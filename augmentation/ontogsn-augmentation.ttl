@@ -166,12 +166,14 @@ gsnaug:currentReport rdf:type owl:ObjectProperty ;
 
 gsnaug:readsTerm rdf:type owl:ObjectProperty ;
     rdfs:domain gsnaug:Mechanism ;
+    rdfs:range owl:Thing ;
     rdfs:label "reads term"@en ;
     skos:definition "A class or property of a domain ontology that the mechanism depends on."@en ;
-    skos:note "The term is used as an individual (OWL 2 punning), so no range is declared. Used for change impact analysis: which artefacts, and through them which claims, rest on a term that the domain ontology changed or withdrew."@en .
+    skos:note "The term is used as an individual (OWL 2 punning). Used for change impact analysis: which artefacts, and through them which claims, rest on a term that the domain ontology changed or withdrew."@en .
 
 gsnaug:writesTerm rdf:type owl:ObjectProperty ;
     rdfs:domain gsnaug:Mechanism ;
+    rdfs:range owl:Thing ;
     rdfs:label "writes term"@en ;
     skos:definition "A class or property of a domain ontology that the mechanism asserts in its result."@en ;
     skos:note "Same form as gsnaug:readsTerm. Together they let the output of one mechanism be matched against the input of another."@en .
@@ -361,6 +363,7 @@ gsnaug:tag rdf:type owl:DatatypeProperty ;
                             gsn:Relationship
                             )
             ] ;
+    rdfs:range xsd:string ;
     rdfs:label "tag"@en ;
     skos:definition "An informal keyword for adding custom metadata as literals."@en ;
     skos:note "Informal. Used for custom filtering and grouping."@en .
