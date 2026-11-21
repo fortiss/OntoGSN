@@ -1,0 +1,530 @@
+{
+  "pitfalls": [
+    {
+      "code": "P19",
+      "title": "Defining multiple domains or ranges in properties",
+      "importance": "CRITICAL",
+      "cases": 2,
+      "description": "The domain or range (or both) of a property (relationships and attributes) is defined by stating more than one rdfs:domain or rdfs:range statements. In OWL multiple rdfs:domain or rdfs:range axioms are allowed, but they are interpreted as conjunction, therefore being equivalent to the construct owl:intersectionOf. This pitfall is related to the common error that appears when defining domains and ranges described in [7].",
+      "elements": [
+        [
+          "http://www.w3.org/ns/prov#hadActivity"
+        ],
+        [
+          "http://www.w3.org/ns/prov#hadRole"
+        ]
+      ]
+    },
+    {
+      "code": "P11",
+      "title": "Missing domain or range in properties",
+      "importance": "IMPORTANT",
+      "cases": 6,
+      "description": "Object and/or datatype properties missing domain or range (or both of them) are included in the ontology.",
+      "elements": [
+        [
+          "http://purl.org/dc/terms/isPartOf"
+        ],
+        [
+          "http://purl.org/dc/terms/requires"
+        ],
+        [
+          "http://schema.org/description"
+        ],
+        [
+          "http://schema.org/identifier"
+        ],
+        [
+          "http://www.w3.org/ns/prov#influenced"
+        ],
+        [
+          "http://www.w3.org/ns/prov#value"
+        ]
+      ]
+    },
+    {
+      "code": "P24",
+      "title": "Using recursive definitions",
+      "importance": "IMPORTANT",
+      "cases": 3,
+      "description": "An ontology element (a class, an object property or a datatype property) is used in its own definition. Some examples of this would be: (a) the definition of a class as the enumeration of several classes including itself; (b) the appearance of a class within its owl:equivalentClass or rdfs:subClassOf axioms; (c) the appearance of an object property in its rdfs:domain or range rdfs:range definitions; or (d) the appearance of a datatype property in its rdfs:domain definition.",
+      "elements": [
+        [
+          "https://w3id.org/OntoGSN/ontology#Goal"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#Module"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#Relationship"
+        ]
+      ]
+    },
+    {
+      "code": "P30",
+      "title": "Equivalent classes not explicitly declared",
+      "importance": "IMPORTANT",
+      "cases": 3,
+      "description": "This pitfall consists in missing the definition of equivalent classes (owl:equivalentClass) in case of duplicated concepts. When an ontology reuses terms from other ontologies, classes that have the same meaning should be defined as equivalent in order to benefit the interoperability between both ontologies.",
+      "elements": [
+        [
+          "http://www.w3.org/1999/02/22-rdf-syntax-ns#Statement",
+          "https://w3id.org/OntoGSN/ontology#Argument"
+        ],
+        [
+          "http://www.w3.org/ns/prov#End",
+          "https://w3id.org/OntoGSN/ontology#Goal"
+        ],
+        [
+          "http://www.w3.org/ns/prov#Organization",
+          "https://w3id.org/OntoGSN/augmentation#System"
+        ]
+      ]
+    },
+    {
+      "code": "P08-A",
+      "title": "Missing annotations - Label & Comment",
+      "importance": "MINOR",
+      "cases": 27,
+      "description": "This pitfall consists in creating an ontology element and failing to provide human readable annotations attached to it. Consequently, ontology elements lack annotation properties that label them (e.g. rdfs:label, lemon:LexicalEntry, skos:prefLabel or skos:altLabel) or that define them (e.g. rdfs:comment or dc:description). This pitfall is related to the guidelines provided in [5].",
+      "elements": [
+        [
+          "http://purl.org/dc/terms/isPartOf"
+        ],
+        [
+          "http://purl.org/dc/terms/requires"
+        ],
+        [
+          "http://schema.org/description"
+        ],
+        [
+          "http://schema.org/identifier"
+        ],
+        [
+          "http://www.w3.org/ns/prov#Activity"
+        ],
+        [
+          "http://www.w3.org/ns/prov#Agent"
+        ],
+        [
+          "http://www.w3.org/ns/prov#Collection"
+        ],
+        [
+          "http://www.w3.org/ns/prov#EmptyCollection"
+        ],
+        [
+          "http://www.w3.org/ns/prov#Entity"
+        ],
+        [
+          "http://www.w3.org/ns/prov#Location"
+        ],
+        [
+          "http://www.w3.org/ns/prov#Organization"
+        ],
+        [
+          "http://www.w3.org/ns/prov#Person"
+        ],
+        [
+          "http://www.w3.org/ns/prov#Role"
+        ],
+        [
+          "http://www.w3.org/ns/prov#SoftwareAgent"
+        ],
+        [
+          "http://www.w3.org/ns/prov#activity"
+        ],
+        [
+          "http://www.w3.org/ns/prov#agent"
+        ],
+        [
+          "http://www.w3.org/ns/prov#alternateOf"
+        ],
+        [
+          "http://www.w3.org/ns/prov#entity"
+        ],
+        [
+          "http://www.w3.org/ns/prov#generated"
+        ],
+        [
+          "http://www.w3.org/ns/prov#hadMember"
+        ],
+        [
+          "http://www.w3.org/ns/prov#hadPrimarySource"
+        ],
+        [
+          "http://www.w3.org/ns/prov#influenced"
+        ],
+        [
+          "http://www.w3.org/ns/prov#invalidated"
+        ],
+        [
+          "http://www.w3.org/ns/prov#specializationOf"
+        ],
+        [
+          "http://www.w3.org/ns/prov#value"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasGeneratedBy"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasInvalidatedBy"
+        ]
+      ]
+    },
+    {
+      "code": "P13-N",
+      "title": "Inverse relationships not explicitly declared - No Suggestion",
+      "importance": "MINOR",
+      "cases": 78,
+      "description": "This pitfall appears when any relationship (except for those that are defined as symmetric properties using owl:SymmetricProperty) does not have an inverse relationship (owl:inverseOf) defined within the ontology.",
+      "elements": [
+        [
+          "http://purl.org/dc/terms/isPartOf"
+        ],
+        [
+          "http://purl.org/dc/terms/requires"
+        ],
+        [
+          "http://www.w3.org/ns/prov#actedOnBehalfOf"
+        ],
+        [
+          "http://www.w3.org/ns/prov#activity"
+        ],
+        [
+          "http://www.w3.org/ns/prov#agent"
+        ],
+        [
+          "http://www.w3.org/ns/prov#atLocation"
+        ],
+        [
+          "http://www.w3.org/ns/prov#entity"
+        ],
+        [
+          "http://www.w3.org/ns/prov#hadActivity"
+        ],
+        [
+          "http://www.w3.org/ns/prov#hadGeneration"
+        ],
+        [
+          "http://www.w3.org/ns/prov#hadMember"
+        ],
+        [
+          "http://www.w3.org/ns/prov#hadPlan"
+        ],
+        [
+          "http://www.w3.org/ns/prov#hadRole"
+        ],
+        [
+          "http://www.w3.org/ns/prov#hadUsage"
+        ],
+        [
+          "http://www.w3.org/ns/prov#influencer"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedAssociation"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedAttribution"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedCommunication"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedDelegation"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedDerivation"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedEnd"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedGeneration"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedInfluence"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedInvalidation"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedPrimarySource"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedQuotation"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedRevision"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedStart"
+        ],
+        [
+          "http://www.w3.org/ns/prov#qualifiedUsage"
+        ],
+        [
+          "http://www.w3.org/ns/prov#used"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasAssociatedWith"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasAttributedTo"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasEndedBy"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasInformedBy"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasStartedBy"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#assures"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#checkableWith"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#checkedWith"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#coveredIn"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#currentReport"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#generableWith"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#generatedBy"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#generatedFrom"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#generatedWith"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#hasRole"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#heldBy"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#instantiableWith"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#instantiatedFrom"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#instantiatedWith"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#issueType"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#linksTo"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#ownedBy"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#partOf"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#raisedAgainst"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#raisedBy"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#raisedIn"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#readsTerm"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#replaces"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#requiredBy"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#respondsTo"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#retrievableWith"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#retrievedWith"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#reviewedBy"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#storedIn"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#supersedes"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#writesTerm"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#associatedWith"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#attachedTo"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#challenges"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#contains"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#depicts"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#inContextOf"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#inModule"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#instantiationOf"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#refersTo"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#substitutedBy"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#transitivelyChallenges"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#transitivelyInContextOf"
+        ],
+        [
+          "https://w3id.org/OntoGSN/ontology#transitivelySupportedBy"
+        ]
+      ]
+    },
+    {
+      "code": "P13-S",
+      "title": "Inverse relationships not explicitly declared - Symmetric or Transitive?",
+      "importance": "MINOR",
+      "cases": 11,
+      "description": "This pitfall appears when any relationship (except for those that are defined as symmetric properties using owl:SymmetricProperty) does not have an inverse relationship (owl:inverseOf) defined within the ontology.",
+      "elements": [
+        [
+          "http://www.w3.org/ns/prov#actedOnBehalfOf"
+        ],
+        [
+          "http://www.w3.org/ns/prov#alternateOf"
+        ],
+        [
+          "http://www.w3.org/ns/prov#hadPrimarySource"
+        ],
+        [
+          "http://www.w3.org/ns/prov#specializationOf"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasDerivedFrom"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasInfluencedBy"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasInformedBy"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasQuotedFrom"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasRevisionOf"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#replaces"
+        ],
+        [
+          "https://w3id.org/OntoGSN/augmentation#supersedes"
+        ]
+      ]
+    },
+    {
+      "code": "P13-Y",
+      "title": "Inverse relationships not explicitly declared - With Suggestion",
+      "importance": "MINOR",
+      "cases": 5,
+      "description": "This pitfall appears when any relationship (except for those that are defined as symmetric properties using owl:SymmetricProperty) does not have an inverse relationship (owl:inverseOf) defined within the ontology.",
+      "elements": [
+        [
+          "http://www.w3.org/ns/prov#alternateOf"
+        ],
+        [
+          "http://www.w3.org/ns/prov#hadPrimarySource"
+        ],
+        [
+          "http://www.w3.org/ns/prov#specializationOf"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasDerivedFrom"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasQuotedFrom"
+        ],
+        [
+          "http://www.w3.org/ns/prov#wasRevisionOf"
+        ]
+      ]
+    },
+    {
+      "code": "P34",
+      "title": "Untyped class",
+      "importance": "MINOR",
+      "cases": 9,
+      "description": "An ontology element is used as a class without having been explicitly declared as such using the primitives owl:Class or rdfs:Class. This pitfall is related with the common problems listed in [8].",
+      "elements": [
+        [
+          "http://www.w3.org/2003/11/swrl#AtomList"
+        ],
+        [
+          "http://www.w3.org/2003/11/swrl#BuiltinAtom"
+        ],
+        [
+          "http://www.w3.org/2003/11/swrl#ClassAtom"
+        ],
+        [
+          "http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom"
+        ],
+        [
+          "http://www.w3.org/2003/11/swrl#DifferentIndividualsAtom"
+        ],
+        [
+          "http://www.w3.org/2003/11/swrl#Imp"
+        ],
+        [
+          "http://www.w3.org/2003/11/swrl#IndividualPropertyAtom"
+        ],
+        [
+          "http://www.w3.org/2003/11/swrl#Variable"
+        ],
+        [
+          "http://www.w3.org/ns/shacl#ValidationReport"
+        ]
+      ]
+    }
+  ],
+  "not_evaluated": [
+    {
+      "checker": "C06",
+      "pitfall": "P06",
+      "error": "java.util.ConcurrentModificationException"
+    }
+  ]
+}

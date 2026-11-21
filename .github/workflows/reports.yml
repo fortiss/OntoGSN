@@ -2,7 +2,8 @@ name: reports
 
 # Regenerates what the website publishes about the ontology - the WIDOCO documentation in
 # docs/documentation/, the OOPS! pitfall scan and the FOOPS! FAIR assessment in
-# docs/evaluation/ - and proposes the result as a pull request. checks.yml verifies and
+# docs/evaluation/, and the same two for the Augmentation in docs/evaluation/augmentation/ -
+# and proposes the result as a pull request. checks.yml verifies and
 # never regenerates. This regenerates and never merges, so what the website shows is still
 # a person's decision.
 #
@@ -15,6 +16,7 @@ on:
     paths:
       - ontology/serializations/ontogsn.ttl
       - ontology/serializations/ontogsn.rdf
+      - augmentation/ontogsn-augmentation.ttl
       - development/dev_tools/reports.py
       - development/dev_tools/oops_check.py
       - .github/workflows/reports.yml
@@ -124,8 +126,64 @@ jobs:
           path: docs/evaluation/foops/
           if-no-files-found: error
 
+  oops-augmentation:
+    if: github.repository == 'fortiss/OntoGSN'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      summary: ${{ steps.report.outputs['oops-augmentation'] }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -c development/dev_tools/constraints.txt rdflib
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: oops-maven-${{ hashFiles('development/dev_tools/reports.py') }}
+          restore-keys: oops-maven-
+      # The Augmentation is scanned together with OntoGSN, as reports.py explains.
+      - name: scan OntoGSN with the Augmentation for pitfalls
+        id: report
+        run: python development/dev_tools/reports.py oops-augmentation --fetch $FORCE
+      - uses: actions/upload-artifact@v7
+        with:
+          name: oops-augmentation
+          path: docs/evaluation/augmentation/oops/
+          if-no-files-found: error
+
+  foops-augmentation:
+    if: github.repository == 'fortiss/OntoGSN'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      summary: ${{ steps.report.outputs['foops-augmentation'] }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -c development/dev_tools/constraints.txt rdflib
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: assess the published Augmentation
+        id: report
+        run: python development/dev_tools/reports.py foops-augmentation --fetch --wait 600 $FORCE
+      - uses: actions/upload-artifact@v7
+        with:
+          name: foops-augmentation
+          path: docs/evaluation/augmentation/foops/
+          if-no-files-found: error
+
   propose:
-    needs: [widoco, oops, foops]
+    needs: [widoco, oops, foops, oops-augmentation, foops-augmentation]
     # also when one report failed: the others are still worth proposing
     if: ${{ !cancelled() && github.repository == 'fortiss/OntoGSN' }}
     runs-on: ubuntu-latest
@@ -159,6 +217,20 @@ jobs:
         with:
           name: foops
           path: docs/evaluation/foops
+      - if: needs['oops-augmentation'].result == 'success'
+        run: rm -rf docs/evaluation/augmentation/oops
+      - if: needs['oops-augmentation'].result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: oops-augmentation
+          path: docs/evaluation/augmentation/oops
+      - if: needs['foops-augmentation'].result == 'success'
+        run: rm -rf docs/evaluation/augmentation/foops
+      - if: needs['foops-augmentation'].result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: foops-augmentation
+          path: docs/evaluation/augmentation/foops
 
       # The Evaluation page states the versions and the totals of the two reports.
       # doc_counts.py writes them from the report files, so that the page and the reports
@@ -184,15 +256,17 @@ jobs:
           commit-message: |
             Regenerate the website reports
 
-            From ontology/serializations/ontogsn.ttl at ${{ github.sha }}, by the reports workflow.
+            From ontology/serializations/ontogsn.ttl and augmentation/ontogsn-augmentation.ttl at ${{ github.sha }}, by the reports workflow.
           title: Regenerate the website reports
           body: |
-            The reports workflow regenerated the website reports from `ontology/serializations/ontogsn.ttl` at ${{ github.sha }}.
+            The reports workflow regenerated the website reports from `ontology/serializations/ontogsn.ttl` and `augmentation/ontogsn-augmentation.ttl` at ${{ github.sha }}.
 
             | Report | Folder | Result |
             | :--- | :--- | :--- |
             | WIDOCO documentation | `docs/documentation/` | ${{ needs.widoco.outputs.summary || needs.widoco.result }} |
             | OOPS! pitfall scan | `docs/evaluation/oops/` | ${{ needs.oops.outputs.summary || needs.oops.result }} |
             | FOOPS! FAIR assessment | `docs/evaluation/foops/` | ${{ needs.foops.outputs.summary || needs.foops.result }} |
+            | OOPS! pitfall scan of the Augmentation | `docs/evaluation/augmentation/oops/` | ${{ needs['oops-augmentation'].outputs.summary || needs['oops-augmentation'].result }} |
+            | FOOPS! FAIR assessment of the Augmentation | `docs/evaluation/augmentation/foops/` | ${{ needs['foops-augmentation'].outputs.summary || needs['foops-augmentation'].result }} |
 
             If a job did not succeed, its report keeps its previous version. The run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

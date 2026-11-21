@@ -1,15 +1,17 @@
 # -*- coding: utf-8 -*-
-"""Regenerate the three reports the website publishes about the ontology.
+"""Regenerate the reports the website publishes about the ontology and the Augmentation.
 
     python development/dev_tools/reports.py                  # regenerate every report that is stale
     python development/dev_tools/reports.py --fetch          # the same, getting a missing tool first
     python development/dev_tools/reports.py oops --force     # regenerate one, even if it is current
     python development/dev_tools/reports.py --check          # exit 1 if a report is stale; runs nothing
 
-    report   tool     written to               made from
-    widoco   WIDOCO   docs/documentation/      ontology/serializations/ontogsn.ttl
-    oops     OOPS!    docs/evaluation/oops/    ontology/serializations/ontogsn.rdf
-    foops    FOOPS!   docs/evaluation/foops/   https://w3id.org/OntoGSN/ontology
+    report               tool     written to                           made from
+    widoco               WIDOCO   docs/documentation/                  ontology/serializations/ontogsn.ttl
+    oops                 OOPS!    docs/evaluation/oops/                ontology/serializations/ontogsn.rdf
+    foops                FOOPS!   docs/evaluation/foops/               https://w3id.org/OntoGSN/ontology
+    oops-augmentation    OOPS!    docs/evaluation/augmentation/oops/   OntoGSN and the Augmentation, merged
+    foops-augmentation   FOOPS!   docs/evaluation/augmentation/foops/  https://w3id.org/OntoGSN/augmentation
 
 .github/workflows/reports.yml runs this when the ontology changes on main, and proposes the
 result as a pull request. Run by hand, it does the same thing on this machine.
@@ -41,6 +43,12 @@ is a sorted summary of it, oops.json. A checker can stop with an exception, and 
 logs it and carries on. The page lists such a checker, so that its missing row does not
 read as a pass.
 
+The Augmentation is not a standalone ontology. OOPS! therefore scans it together with
+OntoGSN, as the graph that oops_check.augmentation_content() builds: one ontology node, the
+Augmentation's, and its import of PROV-O, which OOPS! follows. FOOPS! assesses the
+Augmentation as it is published at its own IRI, because the FAIR checks are about that
+publication: its metadata, its IRI and its licence.
+
 FOOPS! is given the ontology IRI, not a file. Nine of its 24 checks are about publication -
 does the IRI resolve, does it negotiate content, does the version IRI resolve, is the prefix
 registered - and a file cannot answer them. The IRI serves main through
@@ -54,6 +62,7 @@ on things no build.json records - a registry entry, a licence URL that resolves 
 import argparse
 import hashlib
 import html
+import inspect
 import json
 import os
 import re
@@ -72,6 +81,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 ONTOLOGY_TTL = "ontology/serializations/ontogsn.ttl"
 ONTOLOGY_RDF = "ontology/serializations/ontogsn.rdf"
 ONTOLOGY_IRI = "https://w3id.org/OntoGSN/ontology"
+AUGMENTATION_TTL = "augmentation/ontogsn-augmentation.ttl"
+AUGMENTATION_IRI = "https://w3id.org/OntoGSN/augmentation"
 
 # what the IRI serves for each Accept header, and the file here it has to equal
 PUBLISHED = [("text/turtle", "ontology/serializations/ontogsn.ttl"),
@@ -118,9 +129,47 @@ TOOLS = {
     },
 }
 
-OUTPUT = {"widoco": "docs/documentation",
-          "oops": "docs/evaluation/oops",
-          "foops": "docs/evaluation/foops"}
+# What a report is about. "ttl" is the file whose version and checksum identify it, "iri"
+# and "published" are what FOOPS! assesses, and the "oops_" keys are what OOPS! is given.
+SUBJECTS = {
+    "ontogsn": {
+        "ttl": ONTOLOGY_TTL,
+        "iri": ONTOLOGY_IRI,
+        "published": PUBLISHED,
+        "oops_file": ONTOLOGY_RDF,
+        "oops_input": f"{ONTOLOGY_RDF}, ontology node retyped by development/dev_tools/oops_check.py",
+        "oops_content": oops_check.normalised_ontology,
+    },
+    "augmentation": {
+        "ttl": AUGMENTATION_TTL,
+        "iri": AUGMENTATION_IRI,
+        # the IRI serves the Turtle file whatever the Accept header asks for
+        "published": [("text/turtle", AUGMENTATION_TTL)],
+        "oops_file": f"{ONTOLOGY_TTL} and {AUGMENTATION_TTL}",
+        "oops_input": f"{ONTOLOGY_TTL} and {AUGMENTATION_TTL}, merged with the import of PROV-O "
+                      "by development/dev_tools/oops_check.py",
+        "oops_content": oops_check.augmentation_content,
+        # rdflib names the blank nodes of the merged graph anew on each run, so its RDF/XML
+        # is not the same twice. The checksum is of what it is made from instead.
+        "oops_digest": lambda content: sha256_bytes(b"".join(
+            [open(repo_path(path), "rb").read() for path in (ONTOLOGY_TTL, AUGMENTATION_TTL)]
+            + [inspect.getsource(f).encode("utf-8")
+               for f in (oops_check.augmentation_graph, oops_check.augmentation_content,
+                         oops_check.retyped)])),
+    },
+}
+
+# report: (tool, subject, folder, permalink of the page)
+REPORTS = {
+    "widoco": ("widoco", "ontogsn", "docs/documentation", None),
+    "oops": ("oops", "ontogsn", "docs/evaluation/oops", "/evaluation/oops/"),
+    "foops": ("foops", "ontogsn", "docs/evaluation/foops", "/evaluation/foops/"),
+    "oops-augmentation": ("oops", "augmentation", "docs/evaluation/augmentation/oops",
+                          "/evaluation/augmentation/oops/"),
+    "foops-augmentation": ("foops", "augmentation", "docs/evaluation/augmentation/foops",
+                           "/evaluation/augmentation/foops/"),
+}
+OUTPUT = {report: folder for report, (_, _, folder, _) in REPORTS.items()}
 
 WIDOCO_OPTIONS = ["-getOntologyMetadata", "-rewriteAll", "-uniteSections", "-webVowl",
                   "-includeAnnotationProperties", "-excludeProvenance", "-noPlaceHolderText",
@@ -308,10 +357,30 @@ def build_oops(tools_dir):
 # ---------------------------------------------------------------------------------------
 # what a report is made from
 
-def ontology_version():
-    with open(repo_path(ONTOLOGY_TTL), encoding="utf-8") as fh:
+def version_of(path):
+    with open(repo_path(path), encoding="utf-8") as fh:
         match = re.search(r'owl:versionInfo\s+"([^"]+)"', fh.read())
     return match.group(1) if match else "unknown"
+
+
+def ontology_version():
+    return version_of(ONTOLOGY_TTL)
+
+
+def subject_of(report):
+    return SUBJECTS[REPORTS[report][1]]
+
+
+def tool_of(report):
+    return REPORTS[report][0]
+
+
+def about(record):
+    """What a report is about, in words: OntoGSN 1.4.0, or the Augmentation 0.7.0 on it."""
+    if "augmentation_version" in record:
+        return (f"the OntoGSN Augmentation {record['augmentation_version']}, on OntoGSN "
+                f"{record['ontology_version']}")
+    return f"OntoGSN {record['ontology_version']}"
 
 
 def widoco_inputs():
@@ -320,40 +389,44 @@ def widoco_inputs():
             "options": WIDOCO_OPTIONS}
 
 
-def oops_inputs(content):
+def oops_inputs(report, content):
     # the checksum is of what OOPS! is given, so a change to the normalisation counts too
-    return {"input": f"{ONTOLOGY_RDF}, ontology node retyped by development/dev_tools/oops_check.py",
-            "input_sha256": sha256_bytes(content.encode("utf-8"))}
+    subject = subject_of(report)
+    digest = subject.get("oops_digest") or (lambda text: sha256_bytes(text.encode("utf-8")))
+    return {"input": subject["oops_input"], "input_sha256": digest(content)}
 
 
-def foops_inputs(from_file):
+def foops_inputs(report, from_file):
     # Assessed by IRI, the input is what the IRI serves. The run refuses to start until that
     # equals the files here, so the local Turtle's checksum identifies it.
-    return {"input": ONTOLOGY_TTL if from_file else ONTOLOGY_IRI,
-            "input_sha256": sha256_file(repo_path(ONTOLOGY_TTL))}
+    subject = subject_of(report)
+    return {"input": subject["ttl"] if from_file else subject["iri"],
+            "input_sha256": sha256_file(repo_path(subject["ttl"]))}
 
 
-def build_record(name, tool_ref, inputs):
+def build_record(report, tool_ref, inputs):
     """What a report is made from. Two runs with the same record make the same report."""
-    tool = TOOLS[name]
+    tool = TOOLS[tool_of(report)]
     record = {"generator": "development/dev_tools/reports.py",
               "template_version": TEMPLATE_VERSION,
               "tool": tool["name"],
               "tool_version": tool["version"],
               "tool_source": f"{tool['repository']}/tree/{tool_ref}",
               "ontology_version": ontology_version()}
+    if REPORTS[report][1] == "augmentation":
+        record["augmentation_version"] = version_of(AUGMENTATION_TTL)
     record.update(inputs)
     return record
 
 
-def expected_record(name, from_file):
+def expected_record(report, from_file):
     """The record a run would write now, with every tool at its pinned version."""
-    ref = TOOLS[name]["ref"]
-    if name == "widoco":
-        return build_record(name, ref, widoco_inputs())
-    if name == "oops":
-        return build_record(name, ref, oops_inputs(oops_check.normalised_ontology()))
-    return build_record(name, ref, foops_inputs(from_file))
+    ref = TOOLS[tool_of(report)]["ref"]
+    if tool_of(report) == "widoco":
+        return build_record(report, ref, widoco_inputs())
+    if tool_of(report) == "oops":
+        return build_record(report, ref, oops_inputs(report, subject_of(report)["oops_content"]()))
+    return build_record(report, ref, foops_inputs(report, from_file))
 
 
 def recorded(name):
@@ -496,16 +569,18 @@ def oops_summary(result):
     return summary
 
 
-def oops_page(result, record):
-    version = e(record["ontology_version"])
+def oops_page(report, result, record):
+    subject = subject_of(report)
     pitfalls, crashes = result["pitfalls"], result["not_evaluated"]
     body = [
         "<p>OOPS! (OntOlogy Pitfall Scanner!) compares an ontology with a "
         f'<a href="{OOPS_CATALOGUE}">catalogue of frequent modelling mistakes</a>. The '
         "catalogue calls each mistake a pitfall, and gives it an importance: critical, "
-        f"important or minor. This page lists the pitfalls that OOPS! found in OntoGSN "
-        f"{version}.</p>\n",
-        facts([("Ontology", f"OntoGSN {version}, <code>{e(ONTOLOGY_RDF)}</code>"),
+        f"important or minor. This page lists the pitfalls that OOPS! found in "
+        f"{e(about(record))}.</p>\n",
+        oops_scope(report),
+        facts([("Ontology", f"{e(about(record)[:1].upper() + about(record)[1:])}, "
+                            f"<code>{e(subject['oops_file'])}</code>"),
                ("Tool", tool_link(record)),
                ("Result", e(oops_summary(result))),
                ("Data", '<a href="oops.json">oops.json</a>, <a href="build.json">build.json</a>')]),
@@ -536,16 +611,29 @@ def oops_page(result, record):
                 f"<tr><td>{e(c['pitfall'] or c['checker'])}</td>"
                 f"<td><code>{e(c['error'] or 'unknown')}</code></td></tr>\n" for c in crashes)
             + "</tbody>\n</table>\n")
-    return page("OOPS! pitfall scan", "/evaluation/oops/", "".join(body))
+    title = "OOPS! pitfall scan" + (" of the Augmentation" if REPORTS[report][1] == "augmentation"
+                                    else "")
+    return page(title, REPORTS[report][3], "".join(body))
 
 
-def make_oops(tools_dir):
+def oops_scope(report):
+    """For the Augmentation, what the scan covers. Nothing for OntoGSN."""
+    if REPORTS[report][1] != "augmentation":
+        return ""
+    return ("<p>The Augmentation extends OntoGSN and is not used without it. OOPS! therefore "
+            "scans the two as one graph. The graph keeps the Augmentation's import of PROV-O, "
+            "which OOPS! loads, so the table also lists the pitfalls of PROV-O's own terms. "
+            f'The <a href="{e("../../oops/")}">scan of OntoGSN</a> lists the pitfalls of '
+            "OntoGSN alone.</p>\n")
+
+
+def make_oops(tools_dir, report):
     webapp = oops_webapp(tools_dir)
     if not os.path.isdir(os.path.join(webapp, "classes")):
         raise not_fetched("oops", webapp)
-    content = oops_check.normalised_ontology()
+    content = subject_of(report)["oops_content"]()
     ref = head_commit(clone_dir("oops", tools_dir)) or TOOLS["oops"]["ref"]
-    record = build_record("oops", ref, oops_inputs(content))
+    record = build_record(report, ref, oops_inputs(report, content))
     classpath = os.pathsep.join([os.path.join(webapp, "classes"), os.path.join(webapp, "lib", "*")])
     with tempfile.TemporaryDirectory() as tmp:
         write_text(os.path.join(tmp, "ontogsn.rdf"), content)
@@ -561,19 +649,19 @@ def make_oops(tools_dir):
         os.makedirs(out)
         write_json(os.path.join(out, "oops.json"), result)
         write_json(os.path.join(out, "build.json"), record)
-        write_text(os.path.join(out, "index.html"), oops_page(result, record))
-        replace_folder(out, repo_path(OUTPUT["oops"]))
+        write_text(os.path.join(out, "index.html"), oops_page(report, result, record))
+        replace_folder(out, repo_path(OUTPUT[report]))
     return oops_summary(result)
 
 
 # ---------------------------------------------------------------------------------------
 # FOOPS!
 
-def published_differences():
-    """The local files that differ from what the ontology IRI serves for the same format."""
+def published_differences(subject):
+    """The local files that differ from what the IRI serves for the same format."""
     differing = []
-    for accept, local in PUBLISHED:
-        request = urllib.request.Request(ONTOLOGY_IRI, headers={"Accept": accept})
+    for accept, local in subject["published"]:
+        request = urllib.request.Request(subject["iri"], headers={"Accept": accept})
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
                 served = response.read()
@@ -586,18 +674,19 @@ def published_differences():
     return differing
 
 
-def wait_for_publication(wait):
+def wait_for_publication(wait, subject):
+    iri = subject["iri"]
     deadline = time.monotonic() + wait
     while True:
-        differing = published_differences()
+        differing = published_differences(subject)
         if not differing:
             return
         if time.monotonic() >= deadline:
             raise Failed(
-                f"{ONTOLOGY_IRI} does not serve this commit's {', '.join(differing)}, so FOOPS! "
+                f"{iri} does not serve this commit's {', '.join(differing)}, so FOOPS! "
                 "would assess another version. The IRI serves main: run this on main, wait a "
                 "few minutes for the cache, or use --file to assess the local file instead.")
-        print(f"{ONTOLOGY_IRI} still serves another version of {', '.join(differing)}; "
+        print(f"{iri} still serves another version of {', '.join(differing)}; "
               f"checking again in {POLL_SECONDS} seconds")
         time.sleep(POLL_SECONDS)
 
@@ -613,13 +702,18 @@ def foops_summary(data):
             f"{passed} of {len(checks)} checks passed")
 
 
-def foops_page(data, record):
+def foops_page(report, data, record):
     version = e(record["ontology_version"])
-    if record["input"] == ONTOLOGY_IRI:
-        subject = (f'OntoGSN {version} as published at <a href="{ONTOLOGY_IRI}">'
-                   f"{ONTOLOGY_IRI}</a>")
+    source = subject_of(report)
+    if REPORTS[report][1] == "augmentation":
+        name = f"the OntoGSN Augmentation {e(record['augmentation_version'])}"
     else:
-        subject = (f"the file <code>{e(ONTOLOGY_TTL)}</code> of OntoGSN {version}. An "
+        name = f"OntoGSN {version}"
+    if record["input"] == source["iri"]:
+        subject = (f'{name} as published at <a href="{source["iri"]}">'
+                   f"{source['iri']}</a>")
+    else:
+        subject = (f"the file <code>{e(source['ttl'])}</code> of {name}. An "
                    "assessment of a file leaves out the checks that need the published "
                    "ontology")
     checks = sorted(data["checks"], key=lambda c: (fair_rank(c.get("category_id")),
@@ -635,7 +729,7 @@ def foops_page(data, record):
     body = (
         "<p>FOOPS! checks an ontology against the FAIR principles. FAIR stands for findable, "
         f"accessible, interoperable and reusable. FOOPS! assessed {subject}.</p>\n"
-        + facts([("Ontology", f"OntoGSN {version}, <code>{e(record['input'])}</code>"),
+        + facts([("Ontology", f"{name[:1].upper() + name[1:]}, <code>{e(record['input'])}</code>"),
                  ("Tool", tool_link(record)),
                  ("Score", e(foops_summary(data))),
                  ("Data", '<a href="foops.json">foops.json</a>, '
@@ -643,19 +737,22 @@ def foops_page(data, record):
         + "<h2>Checks</h2>\n<table>\n<thead><tr><th>FAIR principle</th><th>Check</th>"
           "<th>Result</th><th>Tests passed</th><th>Explanation</th></tr></thead>\n<tbody>\n"
         + rows + "</tbody>\n</table>\n")
-    return page("FOOPS! FAIR assessment", "/evaluation/foops/", body)
+    title = "FOOPS! FAIR assessment" + (" of the Augmentation"
+                                        if REPORTS[report][1] == "augmentation" else "")
+    return page(title, REPORTS[report][3], body)
 
 
-def make_foops(tools_dir, from_file, wait):
+def make_foops(tools_dir, report, from_file, wait):
     jar = jar_path("foops", tools_dir)
     if not os.path.isfile(jar):
         raise not_fetched("foops", jar)
+    subject = subject_of(report)
     if from_file:
-        target = ["-ontFile", repo_path(ONTOLOGY_TTL)]
+        target = ["-ontFile", repo_path(subject["ttl"])]
     else:
-        wait_for_publication(wait)
-        target = ["-ontURI", ONTOLOGY_IRI]
-    record = build_record("foops", TOOLS["foops"]["ref"], foops_inputs(from_file))
+        wait_for_publication(wait, subject)
+        target = ["-ontURI", subject["iri"]]
+    record = build_record(report, TOOLS["foops"]["ref"], foops_inputs(report, from_file))
     with tempfile.TemporaryDirectory() as tmp:
         # The release JAR starts the FOOPS! web service. PropertiesLauncher starts its command
         # line instead, from the same JAR.
@@ -675,8 +772,8 @@ def make_foops(tools_dir, from_file, wait):
         os.makedirs(out)
         write_text(os.path.join(out, "foops.json"), text.replace("\r\n", "\n"))
         write_json(os.path.join(out, "build.json"), record)
-        write_text(os.path.join(out, "index.html"), foops_page(data, record))
-        replace_folder(out, repo_path(OUTPUT["foops"]))
+        write_text(os.path.join(out, "index.html"), foops_page(report, data, record))
+        replace_folder(out, repo_path(OUTPUT[report]))
     return foops_summary(data)
 
 
@@ -694,7 +791,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Regenerate the WIDOCO, OOPS! and FOOPS! reports the website publishes.")
     parser.add_argument("reports", nargs="*", metavar="REPORT",
-                        help="widoco, oops or foops (default: all three)")
+                        help=f"{', '.join(REPORTS)} (default: all of them)")
     parser.add_argument("--fetch", action="store_true",
                         help="before regenerating a report, clone, download or build its tool "
                              "if it is missing")
@@ -706,7 +803,7 @@ def main():
                         help="where the tool clones live (default: the folder that holds "
                              "this repository)")
     parser.add_argument("--file", action="store_true",
-                        help=f"FOOPS!: assess {ONTOLOGY_TTL} instead of the published ontology")
+                        help="FOOPS!: assess the local Turtle file instead of the published one")
     parser.add_argument("--wait", type=int, default=0, metavar="SECONDS",
                         help="FOOPS!: how long to wait for the published ontology to match "
                              "the files here (default: 0)")
@@ -729,9 +826,9 @@ def main():
             sys.exit(1)
         return
 
-    builders = {"widoco": lambda: make_widoco(tools_dir),
-                "oops": lambda: make_oops(tools_dir),
-                "foops": lambda: make_foops(tools_dir, args.file, args.wait)}
+    builders = {"widoco": lambda report: make_widoco(tools_dir),
+                "oops": lambda report: make_oops(tools_dir, report),
+                "foops": lambda report: make_foops(tools_dir, report, args.file, args.wait)}
     failures = []
     for name in names:
         if not args.force and not stale_fields(name, args.file):
@@ -740,8 +837,8 @@ def main():
         try:
             # fetched only now, so that a run with nothing stale costs no download or build
             if args.fetch:
-                fetch(name, tools_dir)
-            report_summary(name, builders[name]())
+                fetch(tool_of(name), tools_dir)
+            report_summary(name, builders[tool_of(name)](name))
         except Failed as error:
             print(f"{name}: FAILED\n{error}")
             failures.append(name)

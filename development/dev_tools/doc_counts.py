@@ -83,6 +83,8 @@ AUGMENTATION_SHAPES = "augmentation/shapes/ontogsn-augmentation-shapes.ttl"
 ALIGNMENT = "alignments/ontogsn-align.ttl"
 OOPS_REPORT = "docs/evaluation/oops"
 FOOPS_REPORT = "docs/evaluation/foops"
+AUGMENTATION_OOPS_REPORT = "docs/evaluation/augmentation/oops"
+AUGMENTATION_FOOPS_REPORT = "docs/evaluation/augmentation/foops"
 
 QUERY_README = "ontology/queries/README.md"
 TUTORIAL = "docs/_pages/tutorial.md"
@@ -112,6 +114,16 @@ TEXTS = (
      + r" \| (\d+) of (\d+) checks pass, score (\d+) %",
      ("foops_ontology_version", "foops_tool_version", "foops_passed", "foops_checks",
       "foops_score")),
+    (EVALUATION,
+     r"\| " + VERSION + r" with Augmentation " + VERSION + r" \| OOPS! " + VERSION
+     + r" \| (\d+) important and (\d+) minor pitfalls, (\d+) critical \|",
+     ("aug_oops_ontology_version", "aug_oops_augmentation_version", "aug_oops_tool_version",
+      "aug_oops_important", "aug_oops_minor", "aug_oops_critical")),
+    (EVALUATION,
+     r"\| Augmentation " + VERSION + r" \| FOOPS! " + VERSION
+     + r" \| (\d+) of (\d+) checks pass, score (\d+) %",
+     ("aug_foops_augmentation_version", "aug_foops_tool_version", "aug_foops_passed",
+      "aug_foops_checks", "aug_foops_score")),
 )
 
 
@@ -222,12 +234,28 @@ def report_counts():
     pitfalls = load_json(OOPS_REPORT + "/oops.json")["pitfalls"]
     foops_build = load_json(FOOPS_REPORT + "/build.json")
     foops = load_json(FOOPS_REPORT + "/foops.json")
+    aug_oops_build = load_json(AUGMENTATION_OOPS_REPORT + "/build.json")
+    aug_pitfalls = load_json(AUGMENTATION_OOPS_REPORT + "/oops.json")["pitfalls"]
+    aug_foops_build = load_json(AUGMENTATION_FOOPS_REPORT + "/build.json")
+    aug_foops = load_json(AUGMENTATION_FOOPS_REPORT + "/foops.json")
 
-    def importance(level):
-        return len([p for p in pitfalls if p["importance"].upper() == level])
+    def importance(level, found=pitfalls):
+        return len([p for p in found if p["importance"].upper() == level])
 
     checks = foops["checks"]
+    aug_checks = aug_foops["checks"]
     return {
+        "aug_oops_ontology_version": aug_oops_build["ontology_version"],
+        "aug_oops_augmentation_version": aug_oops_build["augmentation_version"],
+        "aug_oops_tool_version": aug_oops_build["tool_version"],
+        "aug_oops_important": importance("IMPORTANT", aug_pitfalls),
+        "aug_oops_minor": importance("MINOR", aug_pitfalls),
+        "aug_oops_critical": importance("CRITICAL", aug_pitfalls),
+        "aug_foops_augmentation_version": aug_foops_build["augmentation_version"],
+        "aug_foops_tool_version": aug_foops_build["tool_version"],
+        "aug_foops_passed": len([c for c in aug_checks if c["status"] == "ok"]),
+        "aug_foops_checks": len(aug_checks),
+        "aug_foops_score": int(round(float(aug_foops["overall_score"]) * 100)),
         "oops_ontology_version": oops_build["ontology_version"],
         "oops_tool_version": oops_build["tool_version"],
         "oops_important": importance("IMPORTANT"),

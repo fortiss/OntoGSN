@@ -99,6 +99,8 @@ produce and re-derive, would become unverifiable if they were separated from it.
 | `docs/documentation/` | `ontogsn.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |
 | `docs/evaluation/oops/` | `ontogsn.rdf` | OOPS!, run by `development/dev_tools/reports.py` |
 | `docs/evaluation/foops/` | the published ontology | FOOPS!, run by `development/dev_tools/reports.py` |
+| `docs/evaluation/augmentation/oops/` | `ontogsn.ttl` and `ontogsn-augmentation.ttl` | OOPS!, run by `development/dev_tools/reports.py` |
+| `docs/evaluation/augmentation/foops/` | the published Augmentation | FOOPS!, run by `development/dev_tools/reports.py` |
 
 Every generator has a `--check` mode. CI and the hook run those checks. They never run a
 generator, with one exception: CI runs `reports.py` (see
@@ -119,8 +121,9 @@ doc_counts.py      every count that a README or a website page states vs its sou
 registry.py        the registries of the queries and rules vs the files and the ID standard
 ontology/example/run_rules.py   apply ontology/queries/rules/ to a case until nothing more is derived (user-facing, so it lives in ontology/example/)
 shacl_check.py     the fixtures vs ontology/shapes/, before and after the rules run
-reasoner_check.py  the ontology and the fixtures vs an OWL-DL reasoner (needs a JVM)
-oops_check.py      the ontology vs the OOPS! pitfall scanner (needs the network, except for P06)
+reasoner_check.py  the ontology, the Augmentation and the fixtures vs an OWL-DL reasoner (needs a JVM)
+oops_check.py      the ontology, and the ontology with the Augmentation, vs the OOPS! pitfall
+                   scanner (needs the network, except for P06)
 reports.py         regenerate the WIDOCO, OOPS! and FOOPS! reports the website publishes
 playground_sync.py copy the OntoGSN Workbench into docs/playground/, and make sure that the copy is current
 prov_check.py      the design record vs the ontology, the shapes and the queries
@@ -310,22 +313,30 @@ python development/dev_tools/oops_check.py --write-baseline
 | | `reasoner_check.py` | `oops_check.py` |
 | :--- | :--- | :--- |
 | Needs | a JVM on the `PATH`, and `owlready2`, which ships the Pellet it runs | `requests`, and `oops.linkeddata.es` to be up |
-| Asks | is the ontology consistent, is any class unsatisfiable, does a real case still reason | does the pitfall scanner find anything new, and is a class its own superclass (P06, a local query, because OOPS! fails on P06) |
+| Asks | is the ontology, alone and with the Augmentation, consistent, is any class unsatisfiable, does a real case still reason | does the pitfall scanner find anything new in the ontology, alone and with the Augmentation, and is a class its own superclass (P06, a local query, because OOPS! fails on P06) |
 | Costs | about eleven seconds | one round trip |
-| Baseline | `development/dev_tools/testdata/reasoner_baseline.txt` | `development/dev_tools/testdata/oops_baseline.txt` |
+| Baseline | `development/dev_tools/testdata/reasoner_baseline.txt` | `development/dev_tools/testdata/oops_baseline.txt` and `oops_baseline_augmentation.txt` |
 | When it cannot run | prints `SKIPPED`, exits 0 | prints `SKIPPED`, exits 0. The local P06 query runs first and still fails `--check` on a cycle |
 
 Neither gates, and neither runs in the pre-commit hook. `check_all.py` runs both; an entry
 marked `"in_hook": False` is skipped under `--staged`.
 
-Two things are worth knowing before reading their output.
+Three things are worth knowing before reading their output.
 
-**One graph is meant to be inconsistent.** The tail of `example_case.ttl` is malformed on
+**Two graphs are meant to be inconsistent.** The tail of `example_case.ttl` is malformed on
 purpose, and it closes a `gsn:supportedBy` cycle. That property is asymmetric and
 irreflexive, so the cycle is an OWL contradiction rather than merely bad practice, and the
 reasoner is right to reject it. `reasoner_check.py` therefore checks the file twice: cut at
 the malformed banner, where the expectation is *consistent*, and whole, where it is
-*inconsistent, for that reason*.
+*inconsistent, for that reason*. The Augmentation's `testdata/example_violations.ttl` is
+wrong on purpose too. One of its issues supersedes itself, and `gsnaug:supersedes` is
+irreflexive.
+
+**The Augmentation is checked together with OntoGSN.** It extends OntoGSN and is not used
+without it. `reasoner_check.py` adds it to OntoGSN for three graphs: the TBox, its example
+case, and its violations. `oops_check.py` scans OntoGSN and the Augmentation as one graph,
+with the Augmentation's import of PROV-O. OOPS! loads PROV-O, so that baseline also holds
+the pitfalls of PROV-O's own terms, for example the critical P19 on `prov:hadActivity`.
 
 **Pellet does not run nine of the rules.** It has no `swrlx:makeOWLThing` builtin, so every
 rule that mints an individual is dropped with a warning — Support Relation Creation,
@@ -344,15 +355,17 @@ in the check.
 
 ## The website reports
 
-`reports.py` regenerates the three reports that the website publishes about the ontology.
+`reports.py` regenerates the five reports that the website publishes about the ontology and the Augmentation.
 
 | Report | Tool | Written to | Made from |
 | :--- | :--- | :--- | :--- |
 | Documentation | [WIDOCO](https://github.com/dgarijo/Widoco) 1.4.25 | `docs/documentation/` | `ontology/serializations/ontogsn.ttl` |
 | Pitfall scan | [OOPS!](https://github.com/oeg-upm/OOPS) 0.3.0-SNAPSHOT | `docs/evaluation/oops/` | `ontology/serializations/ontogsn.rdf` |
 | FAIR assessment | [FOOPS!](https://github.com/oeg-upm/fair_ontologies) 0.4.0 | `docs/evaluation/foops/` | the ontology at `https://w3id.org/OntoGSN/ontology` |
+| Pitfall scan of the Augmentation | OOPS! 0.3.0-SNAPSHOT | `docs/evaluation/augmentation/oops/` | `ontogsn.ttl` and `ontogsn-augmentation.ttl`, merged |
+| FAIR assessment of the Augmentation | FOOPS! 0.4.0 | `docs/evaluation/augmentation/foops/` | the Augmentation at `https://w3id.org/OntoGSN/augmentation` |
 
-`.github/workflows/reports.yml` runs it when the ontology changes on `main`, and opens a
+`.github/workflows/reports.yml` runs it when the ontology or the Augmentation changes on `main`, and opens a
 pull request with the result. To run it yourself, you need Java 17 or newer. OOPS! also
 needs Maven, because it is built from source.
 
@@ -374,7 +387,7 @@ neither changed, the report is current, and `reports.py` does not regenerate it.
 
 FOOPS! assesses the published ontology, which is the version on `main`. If the published
 copy differs from your files, the run stops. `--wait SECONDS` waits for the published copy
-to catch up. `--file` assesses your local `ontogsn.ttl` instead, with fewer checks.
+to catch up. `--file` assesses your local Turtle file instead, with fewer checks.
 
 To move to a newer version of a tool, change its entry in `TOOLS` in `reports.py`. The
 next run with `--fetch` then regenerates every report that the tool makes. For a tool you

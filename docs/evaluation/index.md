@@ -5,12 +5,16 @@ permalink: /evaluation/
 classes: [wide, og-page]
 ---
 
-Two tools evaluate OntoGSN. The reports are regenerated for each new version of the ontology.
+Two tools evaluate OntoGSN and the Augmentation. The reports are regenerated for each new version of the ontology or the Augmentation.
+
+The Augmentation extends OntoGSN and is not used without it. OOPS! therefore scans the two together, as one graph. That graph keeps the import of PROV-O, so OOPS! also reports the pitfalls of PROV-O's own terms. FOOPS! assesses the Augmentation as it is published at its own IRI.
 
 | Report | What it checks | Ontology | Tool | Result |
 | :--- | :--- | :--- | :--- | :--- |
 | [OOPS! pitfall scan](oops/) | Frequent modelling mistakes, for example a property without a domain, or a class that is used in its own definition | 1.4.0 | OOPS! 0.3.0-SNAPSHOT | 4 important and 3 minor pitfalls, 0 critical |
 | [FOOPS! FAIR assessment](foops/) | How findable, accessible, interoperable and reusable the published ontology is | 1.4.0 | FOOPS! 0.4.0 | 24 of 24 checks pass, score 100 % |
+| [OOPS! pitfall scan of the Augmentation](augmentation/oops/) | The same pitfalls, in OntoGSN and the Augmentation as one graph | 1.4.0 with Augmentation 0.7.0 | OOPS! 0.3.0-SNAPSHOT | 3 important and 5 minor pitfalls, 1 critical |
+| [FOOPS! FAIR assessment of the Augmentation](augmentation/foops/) | How findable, accessible, interoperable and reusable the published Augmentation is | Augmentation 0.7.0 | FOOPS! 0.4.0 | 10 of 15 checks pass, score 83 % |
 
 WIDOCO generates the [documentation](../documentation/) in the same way.
 
@@ -27,6 +31,19 @@ Some pitfalls are correct findings that OntoGSN keeps on purpose. The [design re
 | P08 Missing label and comment | Minor | `schema:description`, `schema:identifier` | Kept. Each OntoGSN term has a definition. |
 | P13 Inverse relationships not declared | Minor | 13 object properties | Kept. Design decision dd-1086. |
 | P34 Untyped class | Minor | 8 terms of the SWRL vocabulary | Kept. The SWRL vocabulary is not OntoGSN's to declare. |
+
+The scan of the Augmentation finds these pitfalls in addition to the ones above.
+
+| Pitfall | Importance | Affects | Status |
+| :--- | :--- | :--- | :--- |
+| P19 Multiple domains or ranges | Critical | `prov:hadActivity`, `prov:hadRole` | Kept. The axioms are PROV-O's own, and the Augmentation does not change them. |
+| P30 Equivalent classes not declared | Important | `prov:End` and `gsn:Goal`, `prov:Organization` and `gsnaug:System` | Kept. False matches on the names. |
+| P11 Missing domain or range | Important | `dcterms:isPartOf`, `dcterms:requires` | Kept. A domain on a term of another vocabulary changes that vocabulary. |
+| P08 Missing label and comment | Minor | `dcterms:isPartOf`, `dcterms:requires` | Kept, for the same reason as P11. |
+| P13 Inverse relationships not declared | Minor | The object properties of the Augmentation | Kept, as for OntoGSN. |
+| P34 Untyped class | Minor | `sh:ValidationReport` | Kept. The SHACL vocabulary is not the Augmentation's to declare. |
+
+Most of the other new cases in that report are terms of PROV-O.
 
 OOPS! did not evaluate P06 (cycles in the class hierarchy), because the checker failed. A local query in `development/dev_tools/oops_check.py` runs the same check. It finds no cycle.
 

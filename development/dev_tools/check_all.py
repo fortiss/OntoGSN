@@ -8,16 +8,16 @@
     python development/dev_tools/check_all.py --fix --verify      # also execute the stored queries and record the result
 
 Without --fix, nothing regenerates anything here. This answers one question: is what is
-committed self-consistent? Three of the eleven checks are about derived files being current, one is
+committed self-consistent? Four of the twelve checks are about derived files being current, one is
 about every stored query having been verified against what is committed, one is about
 every file stating the same version and the same number of rules, one is about every
 document stating the counts that its source has, one is about the
 design record still agreeing with the ontology, one is about the generated part of the
 design record being current, one is about the Graffoo diagrams still drawing the
 ontologies, and the last two ask an OWL-DL reasoner and the OOPS! pitfall scanner what
-they make of the ontology as it now stands.
+they make of the ontology and the Augmentation as they now stand.
 
-Only the first six gate. The design-record report lists things a person has to judge - an
+Only the first seven gate. The design-record report lists things a person has to judge - an
 axiom nobody has documented, a sentence that needs rewriting - and a build should not fail
 because a human decision is outstanding; pass --strict-design when you want it to. The
 generated part of the record, ontogsn-design-inventory.ttl, is rebuilt by
@@ -169,12 +169,14 @@ CHECKS = [
      "gating": False,
      "in_hook": False,
      "triggers": ("ontology/serializations/ontogsn.ttl", "ontology/example/", "development/dev_tools/testdata/",
+                  "augmentation/ontogsn-augmentation.ttl", "augmentation/testdata/",
                   "development/dev_tools/reasoner_check.py")},
     {"name": "OOPS! pitfall scan",
      "command": ["development/dev_tools/oops_check.py", "--check"],
      "gating": False,
      "in_hook": False,
-     "triggers": ("ontology/serializations/ontogsn.rdf", "development/dev_tools/oops_check.py")},
+     "triggers": ("ontology/serializations/ontogsn.rdf", "ontology/serializations/ontogsn.ttl",
+                  "augmentation/ontogsn-augmentation.ttl", "development/dev_tools/oops_check.py")},
 ]
 
 
