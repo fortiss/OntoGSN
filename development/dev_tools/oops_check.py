@@ -44,7 +44,6 @@ The baseline of the Augmentation holds these too, and more:
     P30  also prov:End with gsn:Goal, and prov:Organization with gsnaug:System, false matches
     P11, P08  also dcterms:isPartOf and dcterms:requires, for the same reason as above
     P13  also the object properties of the Augmentation and of PROV-O
-    P34  also sh:ValidationReport, which is not the Augmentation's to declare
     P10  gone, because PROV-O declares disjoint classes. OntoGSN's own classes still have none
 
 P06 (cycles in the class hierarchy) is missing because OOPS! fails on it with a

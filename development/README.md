@@ -22,6 +22,12 @@ kind of change decides the tag and the archive copy:
 | Major or minor version of the ontology | 1.3.0, 2.0.0 | `v1.3.0` | A new version of record 17808330 |
 | Patch version of the ontology | 1.3.1 | `v1.3.1` | None |
 | A change around an unchanged ontology version | header metadata, shapes, design record | `v1.3.0+1` | None |
+| A new version of the Augmentation | 0.7.0 | `augmentation-v0.7.0`, in addition to the tag above | None |
+
+The tag `augmentation-v{x.y.z}` goes on the same commit as the tag of that release. It is
+the target of the Augmentation's `owl:versionIRI`, `https://w3id.org/OntoGSN/augmentation/{x.y.z}`.
+At a release of the Augmentation, set `owl:versionIRI`, `owl:priorVersion`, `terms:issued`,
+`terms:modified` and `terms:bibliographicCitation` in its header.
 
 The DOI `10.5281/zenodo.17808330` resolves to the newest Zenodo copy. After a patch, that copy
 is older than the ontology in this repository. The git tag is then the archive of the patch.
@@ -72,5 +78,6 @@ Volunteers maintain that repository, so change the rules only in these two cases
 - You correct a defect in a rule.
 
 A new version of the ontology is not such a case. The rule for `/ontology/{x.y.z}` redirects
-to the file at the git tag `v{x.y.z}`, so the tag is the only step. A tag with a build suffix,
+to the file at the git tag `v{x.y.z}`, so the tag is the only step. In the same way, the rule
+for `/augmentation/{x.y.z}` redirects to the file at the git tag `augmentation-v{x.y.z}`. A tag with a build suffix,
 such as `v1.3.0+1`, has no IRI. A path without a rule answers 404.
