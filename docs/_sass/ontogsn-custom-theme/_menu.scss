@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Submenu of a masthead link: the "children" of an entry in _data/navigation.yml
+   ========================================================================== */
+
+/* The theme clips the list of links on both axes, which also hides a submenu
+   below it. Clip the width only. A browser that does not know "clip" keeps the
+   rule of the theme and shows no submenu. */
+.greedy-nav .visible-links {
+  min-width: 0;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.greedy-nav .visible-links .og-has-submenu {
+  position: relative;
+}
+
+.greedy-nav .visible-links .og-submenu {
+  /* ends where the parent link ends, so that it stays inside the page */
+  display: none;
+  position: absolute;
+  top: 100%;
+  inset-inline-end: 0;
+  margin-top: 0.75em;
+  padding: 5px;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+  background: $background-color;
+  -webkit-box-shadow: 0 2px 4px 0 rgba(#000, 0.16),
+    0 2px 10px 0 rgba(#000, 0.12);
+  box-shadow: 0 2px 4px 0 rgba(#000, 0.16), 0 2px 10px 0 rgba(#000, 0.12);
+  z-index: 30;
+
+  /* covers the gap between the parent link and the submenu, so that the
+     submenu stays open while the pointer moves down */
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 0.75em;
+  }
+
+  li {
+    display: block;
+    border-bottom: 1px solid $border-color;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  a {
+    margin: 0;
+    padding: 0.5em 1em;
+    font-size: 0.875em;
+
+    /* no underline animation, the row has a background instead */
+    &::before {
+      display: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: $masthead-link-color-hover;
+      background: $navicon-link-color-hover;
+    }
+  }
+}
+
+/* the pointer is on the parent, or the keyboard focus is in it */
+.greedy-nav .visible-links .og-has-submenu:hover > .og-submenu,
+.greedy-nav .visible-links .og-has-submenu:focus-within > .og-submenu {
+  display: block;
+}
+
+/* in the menu of a narrow screen the children are indented rows */
+.greedy-nav .hidden-links .og-submenu {
+  border-top: 1px solid $border-color;
+
+  a {
+    padding-inline-start: 40px;
+    font-size: 0.875em;
+  }
+}

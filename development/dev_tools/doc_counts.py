@@ -106,7 +106,7 @@ TEXTS = (
     (TUTORIAL, r"has (\d+) stored SPARQL queries", ("queries",)),
     (EVALUATION,
      r"\| " + VERSION + r" \| OOPS! " + VERSION
-     + r" \| (\d+) important and (\d+) minor pitfalls, (\d+) critical \|",
+     + r" \| (\d+) important and (\d+) minor pitfalls, (\d+) critical(?:\[\^\w+\])? \|",
      ("oops_ontology_version", "oops_tool_version", "oops_important", "oops_minor",
       "oops_critical")),
     (EVALUATION,
@@ -116,7 +116,7 @@ TEXTS = (
       "foops_score")),
     (EVALUATION,
      r"\| " + VERSION + r" with Augmentation " + VERSION + r" \| OOPS! " + VERSION
-     + r" \| (\d+) important and (\d+) minor pitfalls, (\d+) critical \|",
+     + r" \| (\d+) important and (\d+) minor pitfalls, (\d+) critical(?:\[\^\w+\])? \|",
      ("aug_oops_ontology_version", "aug_oops_augmentation_version", "aug_oops_tool_version",
       "aug_oops_important", "aug_oops_minor", "aug_oops_critical")),
     (EVALUATION,

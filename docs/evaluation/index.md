@@ -11,9 +11,9 @@ The Augmentation extends OntoGSN and is not used without it. OOPS! therefore sca
 
 | Report | What it checks | Ontology | Tool | Result |
 | :--- | :--- | :--- | :--- | :--- |
-| [OOPS! pitfall scan](oops/) | Frequent modelling mistakes, for example a property without a domain, or a class that is used in its own definition | 1.4.0 | OOPS! 0.3.0-SNAPSHOT | 4 important and 3 minor pitfalls, 0 critical |
+| [OOPS! pitfall scan](oops/) | Frequent modelling mistakes, for example a property without a domain, or a class that is used in its own definition | 1.4.0 | OOPS! 0.3.0-SNAPSHOT | 4 important and 3 minor pitfalls, 0 critical[^p06] |
 | [FOOPS! FAIR assessment](foops/) | How findable, accessible, interoperable and reusable the published ontology is | 1.4.0 | FOOPS! 0.4.0 | 24 of 24 checks pass, score 100 % |
-| [OOPS! pitfall scan of the Augmentation](augmentation/oops/) | The same pitfalls, in OntoGSN and the Augmentation as one graph | 1.4.0 with Augmentation 0.7.0 | OOPS! 0.3.0-SNAPSHOT | 3 important and 5 minor pitfalls, 1 critical |
+| [OOPS! pitfall scan of the Augmentation](augmentation/oops/) | The same pitfalls, in OntoGSN and the Augmentation as one graph | 1.4.0 with Augmentation 0.7.0 | OOPS! 0.3.0-SNAPSHOT | 3 important and 5 minor pitfalls, 1 critical[^p06] |
 | [FOOPS! FAIR assessment of the Augmentation](augmentation/foops/) | How findable, accessible, interoperable and reusable the published Augmentation is | Augmentation 0.7.0 | FOOPS! 0.4.0 | 15 of 15 checks pass, score 100 % |
 
 WIDOCO generates the [documentation](../documentation/) in the same way.
@@ -44,7 +44,7 @@ The scan of the Augmentation finds these pitfalls in addition to the ones above.
 
 Most of the other new cases in that report are terms of PROV-O.
 
-OOPS! did not evaluate P06 (cycles in the class hierarchy), because the checker failed. A local query in `development/dev_tools/oops_check.py` runs the same check. It finds no cycle.
+[^p06]: OOPS! did not evaluate P06 (cycles in the class hierarchy), because its checker stopped with an error. A local query in `development/dev_tools/oops_check.py` runs the same check. It found no cycle.
 
 ## Database Evaluations
 
