@@ -1,0 +1,251 @@
+@prefix ver:       <https://w3id.org/OntoGSN/versions#> .
+@prefix gsndesign: <https://w3id.org/OntoGSN/design#> .
+@prefix terms:     <http://purl.org/dc/terms/> .
+@prefix prov:      <http://www.w3.org/ns/prov#> .
+@prefix owl:       <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:      <http://www.w3.org/2000/01/rdf-schema#> .
+
+# The versions of the OntoGSN framework and of its components, and what each version
+# depends on. development/dev_tools/version_graph.py compares this file with the headers
+# of the component files, and it draws ontogsn-versions.svg from this file.
+#
+#   terms:hasPart      the framework holds a component, or a component holds a file
+#   terms:requires     the file imports the other with owl:imports
+#   terms:references   the file names terms of the other, and does not import it
+#   terms:source       the file renders the other, which is a standard
+#   terms:subject      the file is a design record of the other
+
+
+#################################################################
+#    The framework
+#################################################################
+
+ver:ontogsn-2026.12.0
+    a prov:Entity ;
+    rdfs:label "OntoGSN 2026.12.0"@en ;
+    owl:versionInfo "2026.12.0" ;
+    terms:hasPart ver:main-1.4.0 ,
+                  ver:augmentation-0.8.0 ,
+                  ver:alignments-0.2.0 ,
+                  ver:design-1.6.0 .
+
+
+#################################################################
+#    OntoGSN-Main
+#################################################################
+
+ver:main-1.4.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
+    rdfs:label "OntoGSN-Main 1.4.0"@en ;
+    owl:versionInfo "1.4.0" ;
+    rdfs:seeAlso <https://w3id.org/OntoGSN/ontology/1.4.0> ;
+    gsndesign:path "ontology/serializations/ontogsn.ttl" ;
+    terms:hasPart ver:shapes-1.3.0 ;
+    terms:source ver:gsn-standard-3 .
+
+ver:shapes-1.3.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/shapes> ;
+    rdfs:label "SHACL shapes 1.3.0"@en ;
+    owl:versionInfo "1.3.0" ;
+    gsndesign:path "ontology/shapes/ontogsn-shapes_0_full.ttl" ;
+    terms:references ver:main-1.4.0 .
+
+
+#################################################################
+#    OntoGSN-Augmentation
+#################################################################
+
+ver:augmentation-0.8.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
+    rdfs:label "OntoGSN-Augmentation 0.8.0"@en ;
+    owl:versionInfo "0.8.0" ;
+    rdfs:seeAlso <https://w3id.org/OntoGSN/augmentation/0.8.0> ;
+    gsndesign:path "augmentation/ontogsn-augmentation.ttl" ;
+    terms:hasPart ver:augmentation-shapes-0.8.0 ;
+    terms:requires ver:main-1.4.0 ,
+                   ver:prov-o-2013 .
+
+ver:augmentation-shapes-0.8.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/augmentation/shapes> ;
+    rdfs:label "Augmentation shapes 0.8.0"@en ;
+    owl:versionInfo "0.8.0" ;
+    gsndesign:path "augmentation/shapes/ontogsn-augmentation-shapes.ttl" ;
+    terms:references ver:augmentation-0.8.0 .
+
+
+#################################################################
+#    OntoGSN-Alignments
+#################################################################
+
+ver:alignments-0.2.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/alignment> ;
+    rdfs:label "OntoGSN-Alignments 0.2.0"@en ;
+    owl:versionInfo "0.2.0" ;
+    gsndesign:path "alignments/ontogsn-align.ttl" ;
+    terms:hasPart ver:alignment-argo-0.1.2 ,
+                  ver:alignment-aif-0.1.0 ,
+                  ver:alignment-amo-0.1.0 ,
+                  ver:alignment-sacm-0.1.0 ;
+    terms:requires ver:main-1.4.0 ,
+                   ver:alignment-argo-0.1.2 ,
+                   ver:alignment-aif-0.1.0 ,
+                   ver:alignment-amo-0.1.0 ,
+                   ver:alignment-sacm-0.1.0 .
+
+ver:alignment-argo-0.1.2
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/alignment/argo> ;
+    rdfs:label "Alignment with ARGO 0.1.2"@en ;
+    owl:versionInfo "0.1.2" ;
+    gsndesign:path "alignments/ontogsn-align-argo.ttl" ;
+    terms:requires ver:main-1.4.0 ,
+                   ver:argo-4-dev .
+
+ver:alignment-aif-0.1.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/alignment/aif> ;
+    rdfs:label "Alignment with AIF 0.1.0"@en ;
+    owl:versionInfo "0.1.0" ;
+    gsndesign:path "alignments/ontogsn-align-aif.ttl" ;
+    terms:requires ver:main-1.4.0 ;
+    terms:references ver:aif-1.0 .
+
+ver:alignment-amo-0.1.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/alignment/amo> ;
+    rdfs:label "Alignment with AMO 0.1.0"@en ;
+    owl:versionInfo "0.1.0" ;
+    gsndesign:path "alignments/ontogsn-align-amo.ttl" ;
+    terms:requires ver:main-1.4.0 ;
+    terms:references ver:amo-1.0.2 .
+
+ver:alignment-sacm-0.1.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/alignment/sacm> ;
+    rdfs:label "Alignment with SACM 0.1.0"@en ;
+    owl:versionInfo "0.1.0" ;
+    gsndesign:path "alignments/ontogsn-align-sacm.ttl" ;
+    terms:requires ver:main-1.4.0 ,
+                   ver:augmentation-0.8.0 ;
+    terms:references ver:sacm-2.3 .
+
+
+#################################################################
+#    OntoGSN-Design
+#################################################################
+
+ver:design-1.6.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/design> ;
+    rdfs:label "OntoGSN-Design 1.6.0"@en ;
+    owl:versionInfo "1.6.0" ;
+    gsndesign:path "development/design/ontogsn-design.ttl" ;
+    terms:hasPart ver:design-data-1.0.0 ,
+                  ver:design-coverage-1.0.0 ,
+                  ver:design-queries-1.0.0 ,
+                  ver:design-inventory-1.0.0 ,
+                  ver:augmentation-design-0.8.0 ,
+                  ver:alignment-design-0.2.0 ;
+    terms:requires ver:prov-o-2013 .
+
+ver:design-data-1.0.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/design/data> ;
+    rdfs:label "Decisions 1.0.0"@en ;
+    owl:versionInfo "1.0.0" ;
+    gsndesign:path "development/design/ontogsn-design-data.ttl" ;
+    terms:requires ver:design-1.6.0 ;
+    terms:subject ver:main-1.4.0 ,
+                  ver:shapes-1.3.0 .
+
+ver:design-coverage-1.0.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/design/coverage> ;
+    rdfs:label "Coverage 1.0.0"@en ;
+    owl:versionInfo "1.0.0" ;
+    gsndesign:path "development/design/ontogsn-design-coverage.ttl" ;
+    terms:requires ver:design-1.6.0 ;
+    terms:subject ver:main-1.4.0 .
+
+ver:design-queries-1.0.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/design/queries> ;
+    rdfs:label "Query verification 1.0.0"@en ;
+    owl:versionInfo "1.0.0" ;
+    gsndesign:path "development/design/ontogsn-design-queries.ttl" ;
+    terms:requires ver:design-1.6.0 ;
+    terms:subject ver:main-1.4.0 .
+
+ver:design-inventory-1.0.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/design/inventory> ;
+    rdfs:label "Inventory 1.0.0"@en ;
+    owl:versionInfo "1.0.0" ;
+    gsndesign:path "development/design/ontogsn-design-inventory.ttl" ;
+    terms:requires ver:design-1.6.0 ;
+    terms:subject ver:main-1.4.0 .
+
+ver:augmentation-design-0.8.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/augmentation/design> ;
+    rdfs:label "Augmentation record 0.8.0"@en ;
+    owl:versionInfo "0.8.0" ;
+    gsndesign:path "development/design/ontogsn-augmentation-design.ttl" ;
+    terms:requires ver:design-1.6.0 ;
+    terms:subject ver:augmentation-0.8.0 .
+
+ver:alignment-design-0.2.0
+    a prov:Entity ;
+    prov:specializationOf <https://w3id.org/OntoGSN/alignment/design> ;
+    rdfs:label "Alignment record 0.2.0"@en ;
+    owl:versionInfo "0.2.0" ;
+    gsndesign:path "development/design/ontogsn-align-design.ttl" ;
+    terms:requires ver:design-1.6.0 ;
+    terms:subject ver:alignments-0.2.0 .
+
+
+#################################################################
+#    Models outside the framework
+#    owl:versionInfo is the string that the dependent file records.
+#################################################################
+
+ver:gsn-standard-3
+    a prov:Entity ;
+    prov:specializationOf <https://scsc.uk/SCSC-141C> ;
+    rdfs:label "GSN Community Standard v3"@en ;
+    owl:versionInfo "Version 3, May 2021, SCSC-141C" .
+
+ver:prov-o-2013
+    a prov:Entity ;
+    prov:specializationOf <http://www.w3.org/ns/prov-o> ;
+    rdfs:label "PROV-O"@en ;
+    owl:versionInfo "W3C Recommendation, 2013-04-30" .
+
+ver:argo-4-dev
+    a prov:Entity ;
+    prov:specializationOf <http://www.github/argumentsontology/> ;
+    rdfs:label "ARGO"@en ;
+    owl:versionInfo "ArgO v.4 development release; git 59dd512f58cf, 2025-12-03" .
+
+ver:aif-1.0
+    a prov:Entity ;
+    prov:specializationOf <http://www.arg.dundee.ac.uk/aif> ;
+    rdfs:label "AIF"@en ;
+    owl:versionInfo "AIF ontology version 1.0, Spring 2012; AIF.owl as served by arg-tech.org on 2026-12-01" .
+
+ver:amo-1.0.2
+    a prov:Entity ;
+    prov:specializationOf <http://purl.org/spar/amo> ;
+    rdfs:label "AMO"@en ;
+    owl:versionInfo "AMO 1.0.2, 2026-10-05; git af62a6848ace, 2026-11-02" .
+
+ver:sacm-2.3
+    a prov:Entity ;
+    prov:specializationOf <https://www.omg.org/spec/SACM/2.3> ;
+    rdfs:label "SACM"@en ;
+    owl:versionInfo "SACM 2.3, formal/23-05-08; metamodel file ptc/22-03-13" .

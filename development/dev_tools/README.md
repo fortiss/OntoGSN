@@ -116,6 +116,9 @@ check_all.py       every check, one command
 query_check.py     the stored queries vs an actual SPARQL engine
 release_check.py   every place that states a version or a rule count vs the ontology header
                    and the version part of each CHANGELOG entry vs its version step
+version_graph.py   the version graph (docs/assets/versions/ontogsn-versions.ttl) vs the
+                   headers of the component files; without --check, it also draws the SVG
+                   of the graph
 doc_counts.py      every count that a README or a website page states vs its source: the
                    design record, the coverage of the standard, the query folder, the
                    augmentation, the alignment and the last reports; without --check, it
