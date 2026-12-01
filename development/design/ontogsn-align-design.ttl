@@ -4,6 +4,13 @@
 @prefix gsn:          <https://w3id.org/OntoGSN/ontology#> .
 @prefix argo:         <http://www.github/argumentsontology/> .
 @prefix argoh:        <http://www.github/argumentsontology#> .
+@prefix aif:          <http://www.arg.dundee.ac.uk/aif#> .
+@prefix amo:          <http://purl.org/spar/amo/> .
+@prefix gsnsacm:      <https://w3id.org/OntoGSN/alignment/sacm#> .
+@prefix sacmxmi:      <https://www.omg.org/spec/SACM/20220301/SACM.xml#> .
+@prefix gsnaug:       <https://w3id.org/OntoGSN/augmentation#> .
+@prefix gsnaugdesign: <https://w3id.org/OntoGSN/augmentation/design#> .
+@prefix terms:        <http://purl.org/dc/terms/> .
 @prefix prov:         <http://www.w3.org/ns/prov#> .
 @prefix dc:           <http://purl.org/dc/elements/1.1/> .
 @prefix owl:          <http://www.w3.org/2002/07/owl#> .
@@ -25,13 +32,15 @@ that were considered and rejected are absent.
 The gsndesign: vocabulary supplies the backbone, so the SPARQL in development/design/README.md works over
 this record unchanged. Four terms are added below because gsndesign:SourcePassage and its
 properties are scoped by definition to the GSN Community Standard v3, and the sources here are
-ARGO's ontology, its first-order axiomatisation and its paper.
+the aligned models: the ontology, the first-order axiomatisation and the paper of ARGO, the
+ontology file and the specification of AIF, the ontology file of AMO, and the specification and
+the metamodel file of SACM with the two SCSC documents that relate GSN to SACM.
 
 Not read by development/dev_tools/prov_check.py, which validates an explicit list of three files in development/design/.
 Statement records here therefore carry no gsndesign:structuralKey: nothing recomputes it, and a key
 nothing checks is a key that silently rots."""@en ;
     vann:preferredNamespacePrefix "gsnaligndesign" ;
-    owl:versionInfo "0.1.1" ;
+    owl:versionInfo "0.2.0" ;
     rdfs:seeAlso <https://w3id.org/OntoGSN/alignment> , <https://w3id.org/OntoGSN/design> .
 
 
@@ -71,15 +80,56 @@ gsnaligndesign:locator rdf:type owl:DatatypeProperty ;
 #    Checksums are of the files as they stood when the record was taken.
 #################################################################
 
-gsnaligndesign:alignment-0.1.1
+gsnaligndesign:alignment-0.2.0
     a gsndesign:FormalGraph ;
     prov:specializationOf <https://w3id.org/OntoGSN/alignment> ;
-    rdfs:label "OntoGSN Alignments 0.1.1"@en ;
-    owl:versionInfo "0.1.1" ;
+    rdfs:label "OntoGSN Alignments 0.2.0"@en ;
+    owl:versionInfo "0.2.0" ;
     gsndesign:path "alignments/ontogsn-align.ttl" ;
     gsndesign:declaresNamespace "https://w3id.org/OntoGSN/alignment#" ;
-    gsndesign:fileChecksum "8edf94b8204c8eaceb72e3f62a7103f0b295cdb8b038931ba6dce5574ba7487e" ;
-    prov:generatedAtTime "2026-11-19T18:33:33Z"^^xsd:dateTime .
+    gsndesign:fileChecksum "e03c2d44aedecee7e810f4f23312c9847f50353a7eeaa1cf78b7e20c4ecea184" ;
+    prov:generatedAtTime "2026-12-01T11:53:47Z"^^xsd:dateTime .
+
+gsnaligndesign:alignment-argo-0.1.2
+    a gsndesign:FormalGraph ;
+    prov:specializationOf <https://w3id.org/OntoGSN/alignment/argo> ;
+    rdfs:label "OntoGSN Alignment with ARGO 0.1.2"@en ;
+    owl:versionInfo "0.1.2" ;
+    gsndesign:path "alignments/ontogsn-align-argo.ttl" ;
+    gsndesign:declaresNamespace "https://w3id.org/OntoGSN/alignment#" ;
+    gsndesign:fileChecksum "32704cae92202a30f7f684492ba246f9341bfc75eef9dac418bc55a9b9dc580b" ;
+    prov:generatedAtTime "2026-12-01T11:53:47Z"^^xsd:dateTime .
+
+gsnaligndesign:alignment-aif-0.1.0
+    a gsndesign:FormalGraph ;
+    prov:specializationOf <https://w3id.org/OntoGSN/alignment/aif> ;
+    rdfs:label "OntoGSN Alignment with AIF 0.1.0"@en ;
+    owl:versionInfo "0.1.0" ;
+    gsndesign:path "alignments/ontogsn-align-aif.ttl" ;
+    gsndesign:declaresNamespace "https://w3id.org/OntoGSN/alignment#" ;
+    gsndesign:fileChecksum "1ddb64382b737f246276f06b6fad3167484602aef5c3aeb0bb257a0459ae6cb4" ;
+    prov:generatedAtTime "2026-12-01T11:53:47Z"^^xsd:dateTime .
+
+gsnaligndesign:alignment-amo-0.1.0
+    a gsndesign:FormalGraph ;
+    prov:specializationOf <https://w3id.org/OntoGSN/alignment/amo> ;
+    rdfs:label "OntoGSN Alignment with AMO 0.1.0"@en ;
+    owl:versionInfo "0.1.0" ;
+    gsndesign:path "alignments/ontogsn-align-amo.ttl" ;
+    gsndesign:declaresNamespace "https://w3id.org/OntoGSN/alignment#" ;
+    gsndesign:fileChecksum "7ebd8ee87c3ddeecb8ac92116d4c570b727feb6474097252b0a5d8bb0801dfbb" ;
+    prov:generatedAtTime "2026-12-01T11:53:47Z"^^xsd:dateTime .
+
+gsnaligndesign:alignment-sacm-0.1.0
+    a gsndesign:FormalGraph ;
+    prov:specializationOf <https://w3id.org/OntoGSN/alignment/sacm> ;
+    rdfs:label "OntoGSN Alignment with SACM 0.1.0"@en ;
+    owl:versionInfo "0.1.0" ;
+    gsndesign:path "alignments/ontogsn-align-sacm.ttl" ;
+    gsndesign:declaresNamespace "https://w3id.org/OntoGSN/alignment#" ;
+    gsndesign:declaresNamespace "https://w3id.org/OntoGSN/alignment/sacm#" ;
+    gsndesign:fileChecksum "89674e5c9b1bb1af3d2a0ee393cc42cdf0f33b7f76e2136f733fea30a1ec0f23" ;
+    prov:generatedAtTime "2026-12-01T11:53:47Z"^^xsd:dateTime .
 
 gsnaligndesign:argo-59dd512f
     a gsndesign:FormalGraph , gsnaligndesign:CitedArtefact ;
@@ -103,6 +153,82 @@ gsnaligndesign:ArgOAxioms
     rdfs:label "ARGO Axioms REVISED.txt"@en ;
     gsndesign:path "Axioms/ARGO Axioms REVISED.txt (upstream; not vendored)" ;
     skos:note "ARGO's first-order axiomatisation, 401 lines, Prover9 syntax. The relations are ternary and time-indexed here, which the OWL serialisation flattens; two findings in this record turn on the difference."@en .
+
+
+gsnaligndesign:aif-owl-1.0
+    a gsnaligndesign:CitedArtefact ;
+    prov:specializationOf <http://www.arg.dundee.ac.uk/aif> ;
+    rdfs:label "The AIF Ontology, version 1.0 (AIF.owl)"@en ;
+    gsndesign:declaredVersion "version 1.0" ;
+    gsndesign:path "wp-content/uploads/AIF.owl (upstream; not vendored)" ;
+    gsndesign:declaresNamespace "http://www.arg.dundee.ac.uk/aif#" ;
+    gsndesign:fileChecksum "947e606c622bcb4a064893c38541bb5ddc42f14aab31ecdef4622d837b7a6df6" ;
+    rdfs:seeAlso <https://arg-tech.org/wp-content/uploads/AIF.owl> ;
+    skos:note "Read on 2026-12-01 from the site of ARG-tech, which calls it the Spring 2012 version of the AIF. The file is in the OWL/XML syntax. The host of its ontology IRI, www.arg.dundee.ac.uk, did not answer on that day. The file states no license, so no copy is kept here."@en ;
+    prov:generatedAtTime "2026-12-01T11:53:47Z"^^xsd:dateTime .
+
+gsnaligndesign:AIFSpecification
+    a gsnaligndesign:CitedArtefact ;
+    rdfs:label "The Argument Interchange Format (AIF) Specification (2011)"@en ;
+    dc:creator "Argumentation Research Group, School of Computing, University of Dundee"@en ;
+    gsndesign:path "wp-content/uploads/2011/09/aif-spec.pdf (upstream; not vendored)" ;
+    gsndesign:fileChecksum "da5180d3f9d38d971292a816732494402a502d59873f1b3c35eae9bc6d42503d" ;
+    rdfs:seeAlso <https://arg-tech.org/wp-content/uploads/2011/09/aif-spec.pdf> ;
+    skos:note "The technical report of 2011-11-08. It describes the upper ontology and the forms ontology that the ontology file implements."@en .
+
+gsnaligndesign:amo-1.0.2
+    a gsnaligndesign:CitedArtefact ;
+    prov:specializationOf <http://purl.org/spar/amo> ;
+    rdfs:label "The Argument Model Ontology (AMO) 1.0.2"@en ;
+    dc:creator "Fabio Vitali, Silvio Peroni"@en ;
+    gsndesign:declaredVersion "1.0.2" ;
+    gsndesign:path "alignments/vendor/amo.ttl" ;
+    gsndesign:declaresNamespace "http://purl.org/spar/amo/" ;
+    gsndesign:fileChecksum "d49e5d310412df1c5b738340e46a7f5739541bfe2aa68e0f7f2d1f406304c981" ;
+    rdfs:seeAlso <https://github.com/SPAROntologies/amo> ;
+    skos:note "Read on 2026-12-01 from http://purl.org/spar/amo. The file is the one of commit af62a6848ace of SPAROntologies/amo (2026-11-02); git blob 726ef35c83e625d57a5688bf173780c69ce5cd3c. Licensed under CC BY 4.0. Vendored on 2026-12-01 as alignments/vendor/amo.ttl, byte for byte the same as docs/current/amo.ttl of that commit."@en ;
+    prov:generatedAtTime "2026-12-01T11:53:47Z"^^xsd:dateTime .
+
+gsnaligndesign:sacm-2.3
+    a gsnaligndesign:CitedArtefact ;
+    prov:specializationOf <https://www.omg.org/spec/SACM> ;
+    rdfs:label "Structured Assurance Case Metamodel (SACM), Version 2.3"@en ;
+    dc:creator "Object Management Group"@en ;
+    gsndesign:declaredVersion "2.3" ;
+    gsndesign:path "formal/23-05-08 (upstream; not vendored)" ;
+    gsndesign:fileChecksum "8004a2ee2e3469552ae199deea22e44ec86a1d4769948bdce4782c7220de3012" ;
+    rdfs:seeAlso <https://www.omg.org/spec/SACM/2.3/PDF> ;
+    skos:note "The text of the specification. Its license does not allow a copy on a network computer, so none is kept here."@en .
+
+gsnaligndesign:sacm-metamodel-20220301
+    a gsnaligndesign:CitedArtefact ;
+    prov:specializationOf <https://www.omg.org/spec/SACM> ;
+    rdfs:label "The normative metamodel file of SACM 2.3 (SACM.xml)"@en ;
+    dc:creator "Object Management Group"@en ;
+    gsndesign:path "ptc/22-03-13 (upstream; not vendored)" ;
+    gsndesign:declaresNamespace "https://www.omg.org/spec/SACM/20220301/SACM.xml#" ;
+    gsndesign:fileChecksum "4bc12020fe38018fe24d39e56ec04f2fc9190fe7cf1161d85452fda5f3fbeb1e" ;
+    rdfs:seeAlso <https://www.omg.org/spec/SACM/20220301/SACM.xml> ;
+    skos:note "The UML model that SACM 2.3 lists as its normative machine-readable document. Each element has an opaque xmi:id. The names of gsnsacm: point at these identifiers."@en ;
+    prov:generatedAtTime "2026-12-01T11:53:47Z"^^xsd:dateTime .
+
+gsnaligndesign:GSNToSACM
+    a gsnaligndesign:CitedArtefact ;
+    rdfs:label "Relationship of GSN to SACM (SCSC, version 1)"@en ;
+    dc:creator "SCSC Assurance Case Working Group"@en ;
+    gsndesign:path "file/gc-main/GSN-and-SACM-v1-1083.pdf (upstream; not vendored)" ;
+    gsndesign:fileChecksum "3b5c410ecd42d58c3e82868eb2c4b846f7b530b1c6f424efc22d5d45a3c9d907" ;
+    rdfs:seeAlso <https://scsc.uk/gsn-meta-model> ;
+    skos:note "The mapping of version 2 of the GSN standard to SACM 2.1, with a transformation in the Epsilon Transformation Language. The GSN Community Standard v3 points to this page of the SCSC for the relationship of GSN to SACM."@en .
+
+gsnaligndesign:GSNMetamodel-2.2
+    a gsnaligndesign:CitedArtefact ;
+    rdfs:label "GSN Metamodel Specification, Version 2.2 (SCSC, July 2021)"@en ;
+    dc:creator "SCSC Assurance Case Working Group"@en ;
+    gsndesign:path "file/gc-main/GSN_metamodelV2-2-1210.pdf (upstream; not vendored)" ;
+    gsndesign:fileChecksum "305fd442d95bc53bbc69f2bc5008aeeb7de24709e84c6581a0bce541946b8939" ;
+    rdfs:seeAlso <https://scsc.uk/gsn-meta-model> ;
+    skos:note "The metamodel of version 2 of the GSN standard, defined as an extension of SACM. Licensed under CC BY 4.0."@en .
 
 
 #################################################################
@@ -230,6 +356,795 @@ gsnaligndesign:src-0017
 
 
 #################################################################
+#    Cited passages - AIF
+#################################################################
+
+gsnaligndesign:src-0018
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:AIFSpecification ;
+    gsnaligndesign:locator "section 1.2" ;
+    gsnaligndesign:passageText "The AIF Upper Ontology places at its core a distinction between information, such as propositions and sentences, and schemes, general patterns of reasoning such as inference or conflict." .
+
+gsnaligndesign:src-0019
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:AIFSpecification ;
+    gsnaligndesign:locator "section 1.2" ;
+    gsnaligndesign:passageText "Accordingly, the Upper Ontology describes two types of nodes for building argument graphs: information nodes (I-nodes) and scheme nodes (S-nodes). Scheme nodes can be rule application nodes (RA-nodes), which denote specific inference relations, conflict application nodes (CA-nodes), which denote specific conflict relations, and preference application nodes (PA-nodes), which denote specific preference relations." .
+
+gsnaligndesign:src-0020
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:AIFSpecification ;
+    gsnaligndesign:locator "section 1.2" ;
+    gsnaligndesign:passageText "For current purposes, we assume that a node consists of some content (i.e. the information or the specific scheme that is being applied) and some identifier." .
+
+gsnaligndesign:src-0021
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:AIFSpecification ;
+    gsnaligndesign:locator "section 1.2, after Definition 1.1" ;
+    gsnaligndesign:passageText "Condition 2 states that I-nodes can only be connected to other I-nodes via S-nodes, that is, there must be a scheme that expresses the rationale behind the relation between I-nodes. S-nodes, on the other hand, can be connected to other S-nodes directly" .
+
+gsnaligndesign:src-0022
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:AIFSpecification ;
+    gsnaligndesign:locator "section 1.2, after Definition 1.1" ;
+    gsnaligndesign:passageText "inference applications (RA-nodes) always have at least one premise node and at most one conclusion node (4), preference applications are always between two distinct nodes of the forms preferred element and dispreferred element (5) and conflict applications always have exactly one conflicting element node and one conflicted element node." .
+
+gsnaligndesign:src-0023
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:AIFSpecification ;
+    gsnaligndesign:locator "section 1.1" ;
+    gsnaligndesign:passageText "The nodes in these graphs then fulfil (i.e. instantiate) specific argumentation-theoretic forms in the Forms Ontology." .
+
+gsnaligndesign:src-0024
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:AIFSpecification ;
+    gsnaligndesign:locator "section 1.3" ;
+    gsnaligndesign:passageText "The individual RA-, CA- and PA-nodes that fulfil these schemes then capture the passage or the process of actually inferring q from p, conflicting p with q and preferring p to q, respectively." .
+
+gsnaligndesign:src-0025
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:AIFSpecification ;
+    gsnaligndesign:locator "section 1.3.1" ;
+    gsnaligndesign:passageText "Thus, specific (but still generalizable) knowledge can be modelled in the AIF in a principled way using argumentation schemes, for which we can assume, for example, a raft of implicit assumptions which may be taken to hold and exceptions which may be taken not to hold." .
+
+gsnaligndesign:src-0026
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:AIFSpecification ;
+    gsnaligndesign:locator "section 1.3.2" ;
+    gsnaligndesign:passageText "Figure 4 shows the application of the conflict scheme Expert Unreliability, which here attacks the application of the Expert Opinion inference scheme as represented by the node ra12" .
+
+gsnaligndesign:src-0027
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:AIFSpecification ;
+    gsnaligndesign:locator "section 1" ;
+    gsnaligndesign:passageText "The purpose of this ontology is not to replace other (formal) languages for expressing argument but rather to serve as an abstract interlingua that acts as the centrepiece (Figure 1) to multiple individual argument languages" .
+
+gsnaligndesign:src-0028
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "AIF.owl:7189-7193" ;
+    gsnaligndesign:passageText """<AnnotationAssertion>
+    <AnnotationProperty abbreviatedIRI="http:www.w3.org/2000/01/rdf-schema#comment"/>
+    <IRI>#I-node</IRI>
+    <Literal datatypeIRI="&rdf;PlainLiteral">I-nodes contain information. They can only be connected through an S-node.</Literal>
+</AnnotationAssertion>""" .
+
+gsnaligndesign:src-0029
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "AIF.owl:7349-7353" ;
+    gsnaligndesign:passageText """<AnnotationAssertion>
+    <AnnotationProperty abbreviatedIRI="http:www.w3.org/2000/01/rdf-schema#comment"/>
+    <IRI>#S-node</IRI>
+    <Literal datatypeIRI="&rdf;PlainLiteral">S-nodes specify relations (e.g. conflict, inference, preference) between other nodes. Note that every S-node must be between 2 other nodes, that is, it is impossible to talk about a relation between 2 nodes (an S-node) without specifying these 2 nodes.</Literal>
+</AnnotationAssertion>""" .
+
+gsnaligndesign:src-0030
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "AIF.owl:3207-3223" ;
+    gsnaligndesign:passageText """<SubClassOf>
+    <Class IRI="#Inference"/>
+    <ObjectMinCardinality cardinality="1">
+        <ObjectProperty IRI="#hasPremise"/>
+        <Class IRI="#Statement"/>
+    </ObjectMinCardinality>
+</SubClassOf>
+<SubClassOf>
+    <Class IRI="#Inference"/>
+    <ObjectExactCardinality cardinality="1">
+        <ObjectProperty IRI="#hasConclusion"/>
+        <ObjectUnionOf>
+            <Class IRI="#Scheme_Application"/>
+            <Class IRI="#Statement"/>
+        </ObjectUnionOf>
+    </ObjectExactCardinality>
+</SubClassOf>""" .
+
+gsnaligndesign:src-0031
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "AIF.owl:2885-2901" ;
+    gsnaligndesign:passageText """<SubClassOf>
+    <Class IRI="#Conflict"/>
+    <ObjectExactCardinality cardinality="1">
+        <ObjectProperty IRI="#hasConflictedElement"/>
+        <ObjectUnionOf>
+            <Class IRI="#Scheme_Application"/>
+            <Class IRI="#Statement"/>
+        </ObjectUnionOf>
+    </ObjectExactCardinality>
+</SubClassOf>
+<SubClassOf>
+    <Class IRI="#Conflict"/>
+    <ObjectExactCardinality cardinality="1">
+        <ObjectProperty IRI="#hasConflictingElement"/>
+        <Class IRI="#Statement"/>
+    </ObjectExactCardinality>
+</SubClassOf>""" .
+
+gsnaligndesign:src-0032
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "AIF.owl:2215-2218, 7076-7079" ;
+    gsnaligndesign:passageText """<EquivalentClasses>
+    <Class IRI="#I-node"/>
+    <Class IRI="#Statement"/>
+</EquivalentClasses>
+<DataPropertyDomain>
+    <DataProperty IRI="#claimText"/>
+    <Class IRI="#Statement"/>
+</DataPropertyDomain>""" .
+
+gsnaligndesign:src-0033
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "AIF.owl:7040-7043, 3621-3627, 3665-3671" ;
+    gsnaligndesign:passageText """<ObjectPropertyDomain>
+    <ObjectProperty IRI="#fulfils"/>
+    <Class IRI="#Node"/>
+</ObjectPropertyDomain>
+<SubClassOf>
+    <Class IRI="#Scheme_Application"/>
+    <ObjectSomeValuesFrom>
+        <ObjectProperty IRI="#fulfils"/>
+        <Class IRI="#Scheme"/>
+    </ObjectSomeValuesFrom>
+</SubClassOf>
+<SubClassOf>
+    <Class IRI="#Statement"/>
+    <ObjectSomeValuesFrom>
+        <ObjectProperty IRI="#fulfils"/>
+        <Class IRI="#Statement_Description"/>
+    </ObjectSomeValuesFrom>
+</SubClassOf>""" .
+
+gsnaligndesign:src-0034
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "AIF.owl:3558-3564" ;
+    gsnaligndesign:passageText """<SubClassOf>
+    <Class IRI="#Presumptive_Inference"/>
+    <ObjectAllValuesFrom>
+        <ObjectProperty IRI="#hasPresumption"/>
+        <Class IRI="#Statement"/>
+    </ObjectAllValuesFrom>
+</SubClassOf>""" .
+
+gsnaligndesign:src-0035
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "AIF.owl:3741-3744" ;
+    gsnaligndesign:passageText """<DisjointClasses>
+    <Class IRI="#I-node"/>
+    <Class IRI="#S-node"/>
+</DisjointClasses>""" .
+
+gsnaligndesign:src-0036
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "AIF.owl:37-40" ;
+    gsnaligndesign:passageText """<Annotation>
+    <AnnotationProperty abbreviatedIRI="http:www.w3.org/2002/07/owl#versionInfo"/>
+    <Literal datatypeIRI="&rdf;PlainLiteral">version 1.0</Literal>
+</Annotation>""" .
+
+gsnaligndesign:src-0037
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "AIF.owl:7037-7039" ;
+    gsnaligndesign:passageText """<FunctionalObjectProperty>
+    <ObjectProperty IRI="#hasAuthor"/>
+</FunctionalObjectProperty>""" .
+
+gsnaligndesign:src-0038
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "search for an AnnotationAssertion on '#L-node', '#TA-node' or '#YA-node'" ;
+    gsnaligndesign:passageText "(no occurrences - the file declares the three classes and attaches no comment and no label to any of them)" .
+
+gsnaligndesign:src-0039
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "the DataProperty declarations of the file" ;
+    gsnaligndesign:passageText "(eight data properties: argTitle, authorName, claimText, createdBy, creationDate, formDescription, formName, schemeName - none records the result of an evaluation)" .
+
+gsnaligndesign:src-0040
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:aif-owl-1.0 ;
+    gsnaligndesign:locator "the Class declarations of the file" ;
+    gsnaligndesign:passageText "(214 classes: Node and its subclasses, Form and its subclasses, and the classes of the argumentation schemes - none stands for an argument, a module or a case)" .
+
+
+#################################################################
+#    Cited passages - AMO
+#################################################################
+
+gsnaligndesign:src-0041
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:37-39" ;
+    gsnaligndesign:passageText "According to this model, every practical argument can be analysed in terms of six interrelated components. Three of them are essential: the claim to be established, the evidence (or data) on which it is founded, and the warrant that bridges from the evidence to the claim. The other three may be omitted in some arguments: the backing that certifies the warrant, the qualifier that expresses the degree of certainty of the claim, and the rebuttal that states the conditions under which the claim would not hold." .
+
+gsnaligndesign:src-0042
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:525, rdfs:comment of amo:Claim" ;
+    gsnaligndesign:passageText "A fact that must be established - e.g., 'This is a consistent OWL ontology'." .
+
+gsnaligndesign:src-0043
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:527-530" ;
+    gsnaligndesign:passageText """owl:equivalentClass [ a owl:Class ;
+        owl:intersectionOf ( amo:ArgumentationEntity [ a owl:Restriction ;
+                    owl:onProperty amo:isClaimIn ;
+                    owl:someValuesFrom amo:Argument ] ) ] ;""" .
+
+gsnaligndesign:src-0044
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:466, rdfs:comment of amo:Evidence" ;
+    gsnaligndesign:passageText "A fact that represents a foundation for the claim - e.g., 'This ontology was developed in OWL'." .
+
+gsnaligndesign:src-0045
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:495, rdfs:comment of amo:Warrant" ;
+    gsnaligndesign:passageText "A statement bridging from the evidence to the claim - e.g., 'An ontology developed in OWL is a consistent OWL ontology'." .
+
+gsnaligndesign:src-0046
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:378, rdfs:comment of amo:Backing" ;
+    gsnaligndesign:passageText "Sort of credentials that certifies the warrant - e.g., the OWL 2 document specifications." .
+
+gsnaligndesign:src-0047
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:395, rdfs:comment of amo:Rebuttal" ;
+    gsnaligndesign:passageText "Restrictions that may be applied to the claim - 'Unless a reasoner for OWL 2 proves that it is not consistent'." .
+
+gsnaligndesign:src-0048
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:481, rdfs:comment of amo:Qualifier" ;
+    gsnaligndesign:passageText "Words or phrases that express the degree of certainty of the claim such as “certainly”, “possible”, “probably”, “presumably”, etc." .
+
+gsnaligndesign:src-0049
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:610-617" ;
+    gsnaligndesign:passageText """rdfs:subClassOf [ a owl:Class ;
+        owl:intersectionOf ( [ a owl:Restriction ;
+                    owl:minCardinality "1"^^xsd:nonNegativeInteger ;
+                    owl:onProperty amo:hasEvidence ] [ a owl:Restriction ;
+                    owl:minCardinality "1"^^xsd:nonNegativeInteger ;
+                    owl:onProperty amo:hasWarrant ] [ a owl:Restriction ;
+                    owl:cardinality "1"^^xsd:nonNegativeInteger ;
+                    owl:onProperty amo:hasClaim ] ) ] ;""" .
+
+gsnaligndesign:src-0050
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:620-621" ;
+    gsnaligndesign:passageText """[] a owl:AllDisjointProperties ;
+    owl:members ( amo:isBackingIn amo:isClaimIn amo:isEvidenceIn amo:isQualifierIn amo:isRebuttalIn amo:isWarrantIn ) .""" .
+
+gsnaligndesign:src-0051
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:249-252" ;
+    gsnaligndesign:passageText """rdfs:comment "An evidence that founds a claim of an argument."@en ;
+rdfs:domain amo:Evidence ;
+rdfs:isDefinedBy amo: ;
+rdfs:range amo:Claim ;""" .
+
+gsnaligndesign:src-0052
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:214-217" ;
+    gsnaligndesign:passageText """rdfs:comment "A claim that is restricted by a rebuttal of an argument."@en ;
+rdfs:domain amo:Claim ;
+rdfs:isDefinedBy amo: ;
+rdfs:range amo:Rebuttal ;""" .
+
+gsnaligndesign:src-0053
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:542-545" ;
+    gsnaligndesign:passageText """rdfs:domain [ a owl:Class ;
+        owl:unionOf ( amo:ArgumentationEntity amo:Qualifier ) ] ;
+rdfs:isDefinedBy amo: ;
+rdfs:range amo:ArgumentationEntity ;""" .
+
+gsnaligndesign:src-0054
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:amo-1.0.2 ;
+    gsnaligndesign:locator "amo.ttl:153-155" ;
+    gsnaligndesign:passageText """owl:priorVersion amo:2026-09-30 ;
+owl:versionIRI amo:2026-10-05 ;
+owl:versionInfo "1.0.2"^^xsd:string ;""" .
+
+
+#################################################################
+#    Cited passages - SACM
+#################################################################
+
+gsnaligndesign:src-0055
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "title page" ;
+    gsnaligndesign:passageText "Structured Assurance Case Metamodel (SACM) Version 2.3 OMG Document Number Formal/23-05-08 Release Date October 2023" .
+
+gsnaligndesign:src-0056
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 7.4" ;
+    gsnaligndesign:passageText "The representation of an argument in SACM does not imply that the argument is complete, valid, or correct. Similarly, the evaluation or acceptance of an argument by a separate party is not covered by the SACM." .
+
+gsnaligndesign:src-0057
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 7.5" ;
+    gsnaligndesign:passageText "Artifacts may be structured together into composite artifacts or collections." .
+
+gsnaligndesign:src-0058
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 4, Claim" ;
+    gsnaligndesign:passageText "A proposition being asserted by the author or utterer that is a true or false statement." .
+
+gsnaligndesign:src-0059
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 4, Package Interface" ;
+    gsnaligndesign:passageText """A Package that is used to specify the elements of one Package that are declared "public" and available for use by other Packages.""" .
+
+gsnaligndesign:src-0060
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 8.2" ;
+    gsnaligndesign:passageText "isCitation[0..1]=false - a flag to indicate whether the SACMElement cites another SACMElement. [...] isAbstract[0..1]=false - a flag to indicate whether the SACMElement is considered to be abstract. For example, this can be used to indicate whether an element is part of a pattern or template. [...] abstractForm:SACMElement[0..1] - an optional reference to another abstract SACMElement to which this concrete SACMElement conforms." .
+
+gsnaligndesign:src-0061
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 8.9" ;
+    gsnaligndesign:passageText "In many cases Description is used to provide the 'content' of a SACM element. For example, it would be used to provide the text of a Claim." .
+
+gsnaligndesign:src-0062
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 8.12" ;
+    gsnaligndesign:passageText "This class represents a simple key/value pair that can be attached to any element in SACM. This is a simple extension mechanism to allow users to add attributes to each element beyond those already specified in SACM." .
+
+gsnaligndesign:src-0063
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clauses 9.1 and 9.2" ;
+    gsnaligndesign:passageText "Assurance cases (AssuranceCasePackages) consist of arguments (contained in ArgumentPackages), evidence descriptions (contained in ArtifactPackages) and Terminology definitions (contained in TerminologyPackages). [...] AssuranceCasePackage is the root class for creating structured assurance cases." .
+
+gsnaligndesign:src-0064
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 10.1" ;
+    gsnaligndesign:passageText "This portion of the SACM metamodel describes and defines the concepts of term, expression and an external interface to terminology information from others." .
+
+gsnaligndesign:src-0065
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 10.11" ;
+    gsnaligndesign:passageText "externalReference: String[0..1] - an attribute recording an external reference (e.g., URI) to the object referred to by the Term [...] It also provides a mechanism whereby terms can reference concepts and terms defined in other ontology and terminology models." .
+
+gsnaligndesign:src-0066
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 11.4" ;
+    gsnaligndesign:passageText "ArgumentPackage is the containing element for a structured argument represented using the SACM Argumentation Metamodel. [...] ArgumentPackages contain structured arguments. These arguments are composed of ArgumentAssets. ArgumentPackages elements can also be nested." .
+
+gsnaligndesign:src-0067
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 11.8" ;
+    gsnaligndesign:passageText "needsSupport - a flag indicating that further argumentation has yet to be provided to support the Assertion. [...] assumed - a flag indicating that the Assertion being made is declared by the author as being assumed to be true rather than being supported by further argumentation. [...] axiomatic - a flag indicating that the Assertion being made by the author is axiomatically true, so that no further argumentation is needed. [...] defeated - a flag indicating that the Assertion is defeated by counter-evidence and/or argumentation." .
+
+gsnaligndesign:src-0068
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 11.9" ;
+    gsnaligndesign:passageText "ArtifactReference enables the citation of an artifact as information that relates to the structured argument. [...] referencedArtifactElement:Base::ArtifactElement[0..*] - reference to a collection of ArtifactElements." .
+
+gsnaligndesign:src-0069
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 11.10" ;
+    gsnaligndesign:passageText "metaClaim:Claim[0..*] - references Claims concerning (i.e., about) the Assertion (e.g., regarding the confidence in the Assertion)" .
+
+gsnaligndesign:src-0070
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 11.11" ;
+    gsnaligndesign:passageText "Claims are used to record the propositions of any structured argument contained in an ArgumentPackage. [...] A Claim that is intentionally declared without any supporting evidence or argumentation can be declared as being assumed (i.e., assertionDeclared = assumed). It is an assumption." .
+
+gsnaligndesign:src-0071
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 11.12" ;
+    gsnaligndesign:passageText "ArgumentReasoning can be used to provide additional description or explanation of the asserted relationship. For example, it can be used to provide description of an AssertedInference that connects one or more Claims (premises) to another Claim (conclusion)." .
+
+gsnaligndesign:src-0072
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 11.13" ;
+    gsnaligndesign:passageText "AssertedRelationship is the abstract association class that enables the ArgumentAssets of any structured argument to be linked together. [...] isCounter:Boolean[1] = false - a flag indicating whether the AssertedRelationship counters its declared purposes (e.g. setting isCounter = true for an AssertedEvidence indicates that the relationship is a counter-evidence). [...] source:ArgumentAsset[1..*] - reference to the ArgumentAsset(s) that are the source (starting point) of the relationship." .
+
+gsnaligndesign:src-0073
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 11.14" ;
+    gsnaligndesign:passageText "AssertedInference association records the inference that a user declares to exist between one or more Assertion (premise) and another Assertion (conclusion)." .
+
+gsnaligndesign:src-0074
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 11.15" ;
+    gsnaligndesign:passageText "AssertedEvidence association records the declaration that one or more artifacts of Evidence (cited by ArtifactReference) provide information that helps establish the truth of a Claim." .
+
+gsnaligndesign:src-0075
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 11.16" ;
+    gsnaligndesign:passageText "AssertedContext can be used to declare that the artifact cited by an ArtifactReference(s) provides the context for the interpretation and scoping of a Claim or ArgumentReasoning element. In addition, the AssertedContext can be used to declare a Claim asserted as necessary context (i.e. a precondition) for another Assertion or ArgumentReasoning." .
+
+gsnaligndesign:src-0076
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 12.1" ;
+    gsnaligndesign:passageText "A given person (Participant) playing the role of system designer could be the owner of the design specification [...] Associations between Artifacts and Activities /Events/Participants/ Resources/Techniques can be recorded by means ArtifactAssetRelationships." .
+
+gsnaligndesign:src-0077
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 12.7" ;
+    gsnaligndesign:passageText "Artifact represents the distinguishable units of data used in a structured assurance case." .
+
+gsnaligndesign:src-0078
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 12.11" ;
+    gsnaligndesign:passageText "Activity represents units of work related to the management of ArtifactAssets. [...] startTime: date[0..1] - time when the activity started." .
+
+gsnaligndesign:src-0079
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 12.12" ;
+    gsnaligndesign:passageText "Technique represents techniques associated with Artifacts (e.g., associated with the creation, inspection, review or analysis of an Artifact)." .
+
+gsnaligndesign:src-0080
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 12.13" ;
+    gsnaligndesign:passageText "Different parties can participate in an assurance case effort, such as specific people, organizations, and tools." .
+
+gsnaligndesign:src-0081
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-2.3 ;
+    gsnaligndesign:locator "clause 12.14" ;
+    gsnaligndesign:passageText "ArtifactAssetRelationship enables the ArtifactAssets of a structured assurance case to be linked together. The linking together of ArtifactAssets allows a user to specify that a relationship exists between the assets. Superclass ArtifactAsset" .
+
+gsnaligndesign:src-0082
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-metamodel-20220301 ;
+    gsnaligndesign:locator "SACM.xml:767-768" ;
+    gsnaligndesign:passageText """<packagedElement xmi:type="uml:Class" xmi:id="_19_0_4_68a022b_1650982060096_568983_5779"
+                 name="Claim">""" .
+
+gsnaligndesign:src-0083
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-metamodel-20220301 ;
+    gsnaligndesign:locator "SACM.xml:620-621" ;
+    gsnaligndesign:passageText """<packagedElement xmi:type="uml:Class" xmi:id="_19_0_4_68a022b_1650982428004_178526_6315"
+                 name="ArtifactAssertedRelationship">""" .
+
+gsnaligndesign:src-0084
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:sacm-metamodel-20220301 ;
+    gsnaligndesign:locator "search for 'top', 'view' and 'instantiat' in the name attributes of the file" ;
+    gsnaligndesign:passageText "(no occurrences)" .
+
+gsnaligndesign:src-0085
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "References" ;
+    gsnaligndesign:passageText "[1] OMG, 2020. Structured Assurance Case Metamodel (SACM) (formal/20-04-01). https://www.omg.org/spec/SACM/2.1/PDF" .
+
+gsnaligndesign:src-0086
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "main text" ;
+    gsnaligndesign:passageText "GSN element Goal extends SACM's Claim." .
+
+gsnaligndesign:src-0087
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "main text" ;
+    gsnaligndesign:passageText "GSN element Assumption extends SACM's Claim. Specifically, a GSN Assumption transforms to a SACM Claim with its +assertionDeclaration set to 'assumed'." .
+
+gsnaligndesign:src-0088
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "main text" ;
+    gsnaligndesign:passageText "GSN element Justification extends SACM's Claim. Specifically, a GSN Justification transforms to a SACM Claim with its +assertionDeclaration set to 'axiomatic'." .
+
+gsnaligndesign:src-0089
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "main text" ;
+    gsnaligndesign:passageText "GSN element Context extends SACM's ArugmentAsset. In GSN, a Context can have two functions: [...] Explanatory context would be represented in SACM as an Axiomatic Claim. [...] Referential context would be represented in SACM using an ArtefactReference." .
+
+gsnaligndesign:src-0090
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "main text" ;
+    gsnaligndesign:passageText "GSN element Solution extends SACM's ArtifactReference." .
+
+gsnaligndesign:src-0091
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "main text" ;
+    gsnaligndesign:passageText "GSN element SupportedBy extends SACM's AssertedInference. [...] N.B. the +source and +target attributes of GSN SupportedBy and SACM AssertedInference are reversed." .
+
+gsnaligndesign:src-0092
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "main text" ;
+    gsnaligndesign:passageText "+isMany - used for GSN patterns to define multiplicity relationships between GSN elements. [...] +isOptional - used for GSN patterns to define optional relationships between GSN elements." .
+
+gsnaligndesign:src-0093
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "main text" ;
+    gsnaligndesign:passageText "GSN element InContextOf extends SACM's AssertedContext." .
+
+gsnaligndesign:src-0094
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "main text" ;
+    gsnaligndesign:passageText "GSN element Stragety extends SACM's ArgumentReasoning. An ArgumentReasoning is a node associated to AssertedRelationships, to provide reasons for the AssertedRelationships. Unlike Strategy, ArgumentReasoning does not connect directly to Claims and ArtifactReferences, special care is needed when transforming GSN from SACM." .
+
+gsnaligndesign:src-0095
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "main text" ;
+    gsnaligndesign:passageText "GSN element Module extends SACM's ArgumentPackage. Both of these contain argumentation elements within them." .
+
+gsnaligndesign:src-0096
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "main text" ;
+    gsnaligndesign:passageText "GSN element AwayGoal extends SACM's Claim. In SACM, Claims can 'cite' other Claims, enabling the referential function of AwayGoal." .
+
+gsnaligndesign:src-0097
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "main text" ;
+    gsnaligndesign:passageText "GSN element ContractModule extends SACM's ArgumentPackageBinding. [...] The semantics of GSN ContractModules and SACM ArgumentPackageBinding are however equivalent." .
+
+gsnaligndesign:src-0098
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "Annex A, rule Goal2Claim" ;
+    gsnaligndesign:passageText """//Undeveloped Goal
+else if(g.undeveloped = true and g.toBeSupportedByContract = false and g.uninstantiated = false) {
+    c.assertionDeclaration = SACM!AssertionDeclaration#needsSupport;
+}
+//Uninstantiated Goal
+else if(g.undeveloped = false and g.toBeSupportedByContract = false and g.uninstantiated = true) {
+    c.isAbstract = true;
+}""" .
+
+gsnaligndesign:src-0099
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "Annex A, rule Goal2Claim" ;
+    gsnaligndesign:passageText """//if public then add TaggedValue
+if(g.isPublic = true) {
+    c.taggedValue.add(createTaggedValue("public"));
+}""" .
+
+gsnaligndesign:src-0100
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNToSACM ;
+    gsnaligndesign:locator "Annex A, rule SupportedBy2AssertedEvidence" ;
+    gsnaligndesign:passageText """rule SupportedBy2AssertedEvidence
+    transform sb: GSN!SupportedBy
+    to ae: SACM!AssertedEvidence {
+        guard : sb.source.forAll(s|s.isTypeOf(GSN!Goal)) and sb.target.forAll(t|t.isTypeOf(GSN!Solution))""" .
+
+gsnaligndesign:src-0101
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNMetamodel-2.2 ;
+    gsnaligndesign:locator "section 1" ;
+    gsnaligndesign:passageText "This document provides a metamodel for GSN as defined in version2 of the GSN standard" .
+
+gsnaligndesign:src-0102
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNMetamodel-2.2 ;
+    gsnaligndesign:locator "section 1" ;
+    gsnaligndesign:passageText "The GSN metamodel is defined by extending the Structured Assurance Case Metamodel (SACM), a standard specified and maintained by the Object Management Group (OMG)." .
+
+gsnaligndesign:src-0103
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNMetamodel-2.2 ;
+    gsnaligndesign:locator "section 1, footnote 3" ;
+    gsnaligndesign:passageText """Note that the term "element" is used differently in SACM from its use in the GSN standard. In SACM, "ArgumentationElement" includes all node entities (such as Claim, ArtifactReference, etc.) as well as relationship entities (such as AssertedContext, AssertedEvidence, etc.). In the GSN standard "GSN Element" is used to refer exclusively to node entities (Goal, Solution, etc.).""" .
+
+gsnaligndesign:src-0104
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNMetamodel-2.2 ;
+    gsnaligndesign:locator "section 2.1" ;
+    gsnaligndesign:passageText """In Figure 2 "Context" is a sub-class of "ArgumentAsset" since in GSN context elements may be either of type Axiomatic Claim or of type ArtifactReference.""" .
+
+gsnaligndesign:src-0105
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaligndesign:GSNMetamodel-2.2 ;
+    gsnaligndesign:locator "section 2.1" ;
+    gsnaligndesign:passageText "Choice is modelled a sub-class of ArgumentAsset to enable its connection to multiple SupportedBy relationships." .
+
+
+#################################################################
+#    Cited passages - OntoGSN and the Augmentation
+#################################################################
+
+gsnaligndesign:src-0106
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:GSNCommunityStandardV3 ;
+    gsnaligndesign:locator "ontogsn.ttl:1112, skos:definition of gsn:Goal, quoting the standard" ;
+    gsnaligndesign:passageText "(Claim is) A proposition being asserted by the author that is a true or false statement." .
+
+gsnaligndesign:src-0107
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:GSNCommunityStandardV3 ;
+    gsnaligndesign:locator "ontogsn.ttl:1289, skos:definition of gsn:Solution, quoting the standard" ;
+    gsnaligndesign:passageText "A solution, rendered as a circle, presents a reference to an evidence item." .
+
+gsnaligndesign:src-0108
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:GSNCommunityStandardV3 ;
+    gsnaligndesign:locator "ontogsn.ttl:971, skos:definition of gsn:Assumption, quoting the standard" ;
+    gsnaligndesign:passageText "An assumption, rendered as an oval with the letter 'A' at the top- or bottom-right, presents an intentionally unsubstantiated statement." .
+
+gsnaligndesign:src-0109
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:GSNCommunityStandardV3 ;
+    gsnaligndesign:locator "ontogsn.ttl:1142, skos:definition of gsn:Justification, quoting the standard" ;
+    gsnaligndesign:passageText "A justification, rendered as an oval with the letter 'J' at the top- or bottom-right, presents a statement of rationale." .
+
+gsnaligndesign:src-0110
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:GSNCommunityStandardV3 ;
+    gsnaligndesign:locator "ontogsn.ttl:1027, skos:definition of gsn:Context, quoting the standard" ;
+    gsnaligndesign:passageText "A context, rendered as shown left, presents a contextual artefact. This can be a reference to contextual information, or a statement." .
+
+gsnaligndesign:src-0111
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:GSNCommunityStandardV3 ;
+    gsnaligndesign:locator "ontogsn.ttl:919, skos:definition of gsn:Argument, quoting the standard" ;
+    gsnaligndesign:passageText "A body of information presented with the intention to establish one or more claims through the presentation of related supporting claims, evidence and contextual information." .
+
+gsnaligndesign:src-0112
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:GSNCommunityStandardV3 ;
+    gsnaligndesign:locator "ontogsn.ttl:332, skos:definition of gsn:challenges, quoting the standard" ;
+    gsnaligndesign:passageText "Allows a Challenge to any GSN entity to be documented. A goal, (core element) can be used in a dialectic context to assert a challenge to part of the argument. A solution, (core element) can be used to present a reference to an evidence item that asserts a challenge to part of the argument." .
+
+gsnaligndesign:src-0113
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:GSNCommunityStandardV3 ;
+    gsnaligndesign:locator "ontogsn.ttl:1052, skos:definition of gsn:Defeater, quoting the standard" ;
+    gsnaligndesign:passageText "The source of challenge being applied; can be directed at any part of an argument. A defeater (goal or solution) can challenge any element in a goal structure, e.g. goal, solution, strategy, context, assumption, justification." .
+
+gsnaligndesign:src-0114
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:GSNCommunityStandardV3 ;
+    gsnaligndesign:locator "ontogsn.ttl:640, skos:definition of gsn:defeated, quoting the standard" ;
+    gsnaligndesign:passageText "This decorator symbol indicates that the element is defeated. The Defeated decorator can be applied to any of the GSN elements." .
+
+gsnaligndesign:src-0115
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:GSNCommunityStandardV3 ;
+    gsnaligndesign:locator "ontogsn.ttl:585, skos:definition of gsn:assuranceClaimPoint, quoting the standard" ;
+    gsnaligndesign:passageText "An Assurance Claim Point (ACP) can be used in GSN to indicate that a confidence argument is associated with an assertion in a risk argument." .
+
+gsnaligndesign:src-0116
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:ontology-1.4.0 ;
+    gsnaligndesign:locator "ontogsn.ttl:1222, skos:definition of gsn:Relationship" ;
+    gsnaligndesign:passageText "[OntoGSN] A link between GSN elements treated as an individual in its own right, carrying its subject, object and type, so that the link itself can be decorated and described." .
+
+gsnaligndesign:src-0117
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:ontology-1.4.0 ;
+    gsnaligndesign:locator "ontogsn.ttl:786, skos:definition of gsn:statement" ;
+    gsnaligndesign:passageText "[OntoGSN] The text the element asserts, written to the grammatical rules the standard sets for GSN statements." .
+
+gsnaligndesign:src-0118
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:ontology-1.4.0 ;
+    gsnaligndesign:locator "ontogsn.ttl:434, skos:definition of gsn:instantiationOf" ;
+    gsnaligndesign:passageText "[OntoGSN] Relates an argument or element to the pattern it was instantiated from, or an element to the element of the pattern that it copies." .
+
+gsnaligndesign:src-0119
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:ontology-1.4.0 ;
+    gsnaligndesign:locator "ontogsn.ttl:1195, skos:definition of gsn:Pattern" ;
+    gsnaligndesign:passageText "[OntoGSN] A reusable argument structure, accompanied by a description that defines its intent and the constraints on its use, from which concrete arguments are instantiated." .
+
+gsnaligndesign:src-0120
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsndesign:ontology-1.4.0 ;
+    gsnaligndesign:locator "ontogsn.ttl:962, skos:definition of gsn:ArtefactReference" ;
+    gsnaligndesign:passageText "[OntoGSN] An element that makes no claim of its own and instead points at an artefact, such as a solution or a context expressed as a noun phrase." .
+
+gsnaligndesign:src-0121
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaugdesign:augmentation-0.7.0 ;
+    gsnaligndesign:locator "ontogsn-augmentation.ttl:66, skos:definition of gsnaug:Mechanism" ;
+    gsnaligndesign:passageText "Means through which some GSN-linked artefact is generated, retrieved or checked." .
+
+gsnaligndesign:src-0122
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaugdesign:augmentation-0.7.0 ;
+    gsnaligndesign:locator "ontogsn-augmentation.ttl:86, skos:definition of gsnaug:AuditCycle" ;
+    gsnaligndesign:passageText "One round of review, from the moment it opens to the moment its report is issued." .
+
+gsnaligndesign:src-0123
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaugdesign:augmentation-0.7.0 ;
+    gsnaligndesign:locator "ontogsn-augmentation.ttl:62, skos:definition of gsnaug:ArtefactPart" ;
+    gsnaligndesign:passageText "A part of an artefact identified in its own right." .
+
+gsnaligndesign:src-0124
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaugdesign:augmentation-0.7.0 ;
+    gsnaligndesign:locator "ontogsn-augmentation.ttl:386, skos:definition of gsnaug:tag" ;
+    gsnaligndesign:passageText "An informal keyword for adding custom metadata as literals." .
+
+gsnaligndesign:src-0125
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaugdesign:augmentation-0.7.0 ;
+    gsnaligndesign:locator "ontogsn-augmentation.ttl:371, skos:definition of gsnaug:linksTo" ;
+    gsnaligndesign:passageText "A custom link from anything GSN-related to anything non-GSN-related." .
+
+gsnaligndesign:src-0126
+    a gsnaligndesign:CitedPassage ;
+    prov:specializationOf gsnaugdesign:augmentation-0.7.0 ;
+    gsnaligndesign:locator "ontogsn-augmentation.ttl:74, skos:definition of gsnaug:Issue" ;
+    gsnaligndesign:passageText "An ask raised by an agent against something in an assurance case." .
+
+
+#################################################################
 #    Rationales
 #################################################################
 
@@ -295,6 +1210,185 @@ gsnaligndesign:why-0020 a gsndesign:Rationale ; gsndesign:rationaleText
 
 
 #################################################################
+#    Rationales - version 0.2.0
+#################################################################
+
+gsnaligndesign:why-0021 a gsndesign:Rationale ; gsndesign:rationaleText
+    "The four alignments have different costs. The ARGO file imports ARGO, and ARGO imports BFO. The three other files state SKOS mappings and import no aligned model. One file for each model lets a reader load one alignment without the cost of another. The file ontogsn-align.ttl keeps the ontology IRI of the alignment, so a reader who loads that IRI gets all four."@en .
+
+gsnaligndesign:why-0022 a gsndesign:Rationale ; gsndesign:rationaleText
+    "An alignment is valid only against the versions that it was written for. The ontology file of AIF states 'version 1.0' and no date. The page of ARG-tech that serves the file calls it the Spring 2012 version. The annotation gives both, and this record holds the checksum of the file as read."@en .
+
+gsnaligndesign:why-0023 a gsndesign:Rationale ; gsndesign:rationaleText
+    "An I-node holds a piece of information, such as a proposition, and has an identifier. A goal holds a claim and has an identifier. The two classes are not equal in either direction. I-nodes also hold the statements that GSN gives to assumptions and justifications. gsn:Goal also holds the uninstantiated goals of a pattern, which AIF files under its forms and not under its nodes."@en .
+
+gsnaligndesign:why-0024 a gsndesign:Rationale ; gsndesign:rationaleText
+    "An RA-node is a node between the premises and the conclusion, and it denotes the inference from one to the other. A strategy is a node between the supporting goals and the parent goal, and it describes that inference. The two differ in one respect. AIF requires a scheme node between two connected information nodes. GSN lets a goal support a goal directly, so a step without a strategy has no node that corresponds to the RA-node."@en .
+
+gsnaligndesign:why-0025 a gsndesign:Rationale ; gsndesign:rationaleText
+    "Both classes make a relation between two nodes into a thing that can carry statements of its own. The match is not exact in either direction. A relationship is one link with one subject and one object, and an RA-node takes several premises. A relationship of the type contextual has no scheme node, and a preference node has no relationship."@en .
+
+gsnaligndesign:why-0026 a gsndesign:Rationale ; gsndesign:rationaleText
+    "AIF names a presumption as a statement that an inference takes to hold. A GSN assumption is a statement that the author leaves without support on purpose. An assumption on a strategy is therefore a presumption of that inference. AIF has no class for it. The presumption is the object of the property aif:hasPresumption, so the mapping names the property."@en .
+
+gsnaligndesign:why-0027 a gsndesign:Rationale ; gsndesign:rationaleText
+    "AIF states support from the inference node: the node has premises and a conclusion. GSN states it from the supported element. The link from a strategy to a supporting goal reads as the premise relation. The link from a goal to its strategy reads as the conclusion relation, in the reverse direction. No AIF property stands for the direct link from a goal to a goal, because AIF does not allow that link."@en .
+
+gsnaligndesign:why-0028 a gsndesign:Rationale ; gsndesign:rationaleText
+    "AIF states a conflict as a node with one conflicting element and one conflicted element. GSN states it as a link from the challenging element to the challenged one. The conflicted element of AIF can be a statement or a scheme application. The range of gsn:challenges is an element or a relationship. Both models can therefore direct a challenge at an inference, which ARGO cannot."@en .
+
+gsnaligndesign:why-0029 a gsndesign:Rationale ; gsndesign:rationaleText
+    "Both properties hold the text of a node as a string. The domain of aif:claimText is the statement, which is the I-node. gsn:statement also holds the text of a strategy and of a solution, which AIF does not treat as statements."@en .
+
+gsnaligndesign:why-0030 a gsndesign:Rationale ; gsndesign:rationaleText
+    "A node of an AIF graph fulfils a form: a statement fulfils a statement description, and a scheme application fulfils a scheme. An element of a GSN argument is an instantiation of the element of the pattern that it copies. The two differ in two respects. gsn:instantiationOf also relates a whole argument to a pattern, and AIF has no node for an argument. AIF requires each node to fulfil a form, and GSN requires no pattern."@en .
+
+gsnaligndesign:why-0031 a gsndesign:Rationale ; gsndesign:rationaleText
+    "Both are reusable forms that a concrete argument instantiates. A scheme is the form of one inference, one conflict or one preference. A pattern is the form of a whole argument structure, which usually has several steps."@en .
+
+gsnaligndesign:why-0032 a gsndesign:Rationale ; gsndesign:rationaleText
+    "An alignment is valid only against the versions that it was written for. AMO states a version IRI for each release, and that IRI serves the current file. A later release therefore replaces what the IRI returns. The annotation gives the git commit of the file that was read, so the exact text stays retrievable."@en .
+
+gsnaligndesign:why-0033 a gsndesign:Rationale ; gsndesign:rationaleText
+    "Both terms name the proposition that an argument must establish. The classes are not equal. AMO defines a claim by its role: an entity is a claim if it is the claim of some argument. A goal that nothing supports is the claim of no argument. A goal that supports another goal is also evidence in the argument above it."@en .
+
+gsnaligndesign:why-0034 a gsndesign:Rationale ; gsndesign:rationaleText
+    "Evidence in AMO is the foundation of the claim, which is the data of Toulmin's model. A solution is the element of a GSN argument that brings the evidence in. The classes are not equal. A solution refers to an evidence item and states no fact itself. A goal that supports another goal also has the role of evidence."@en .
+
+gsnaligndesign:why-0035 a gsndesign:Rationale ; gsndesign:rationaleText
+    "The warrant is the statement that bridges from the evidence to the claim. A strategy stands at the same place, between a goal and the goals that support it, and describes the inference between them. The match is close and not exact, because a strategy names the bridge and need not state it. A strategy names the approach, for example an argument over each identified hazard. The warrant in full is the statement that the system is safe if each of those hazards is mitigated."@en .
+
+gsnaligndesign:why-0036 a gsndesign:Rationale ; gsndesign:rationaleText
+    "A justification states the rationale of a goal or of a strategy. Toulmin's model splits the rationale of an inference in two parts. The warrant is the bridging statement, and the backing is the credential that certifies the warrant. GSN has one element for both parts. A justification on a strategy can state the warrant in full, or it can name the standard that certifies it. The wording of each justification decides which part it is, so the mapping names both and equates neither."@en .
+
+gsnaligndesign:why-0037 a gsndesign:Rationale ; gsndesign:rationaleText
+    "A rebuttal states a condition under which the claim does not hold. A defeater is a goal or a solution that challenges a part of the argument. Both limit a claim. They differ in three respects. The author of an argument writes the rebuttal as a part of that argument, and a defeater can come from a reviewer. A rebuttal restricts the claim only, and a defeater can challenge any element or a relationship. The two properties point in opposite directions: from the claim to the rebuttal, and from the defeater to the challenged element."@en .
+
+gsnaligndesign:why-0038 a gsndesign:Rationale ; gsndesign:rationaleText
+    "amo:proves leads from the evidence to the claim that it founds. gsn:supportedBy leads from the supported element to the supporting one, so the two point in opposite directions. gsn:supportedBy also covers the links of a strategy and of a module, which are not links from evidence to a claim."@en .
+
+gsnaligndesign:why-0039 a gsndesign:Rationale ; gsndesign:rationaleText
+    "An AMO argument has exactly one claim, at least one piece of evidence and at least one warrant. It is one step of reasoning. A GSN argument is a whole structure of such steps and can have more than one top goal. The two classes share a name and are not the same thing. Each parent goal with the elements that support it is one AMO argument."@en .
+
+gsnaligndesign:why-0040 a gsndesign:Rationale ; gsndesign:rationaleText
+    "An alignment is valid only against the versions that it was written for. The names in the SACM file point into the normative metamodel file, so the annotation names that file next to the specification. The file also maps terms of the Augmentation, so it names the version of the Augmentation too."@en .
+
+gsnaligndesign:why-0041 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM is a UML metamodel. Its normative file identifies each element by an opaque identifier. A mapping that uses those identifiers is not readable. A readable IRI under omg.org puts a term into a namespace that belongs to the OMG. A name in the namespace of this alignment is readable and states nothing about SACM. The property terms:source ties each name to the element that it stands for."@en .
+
+gsnaligndesign:why-0042 a gsndesign:Rationale ; gsndesign:rationaleText
+    "The assurance case package is the root of a SACM model and holds the arguments and the evidence of a case. gsn:AssuranceCase contains the arguments and the artefacts of a case. The match is not exact. A package can contain other packages and terminology, and OntoGSN has no counterpart for either."@en .
+
+gsnaligndesign:why-0043 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM has one class for the container of a structured argument, and argument packages can be nested. OntoGSN has two classes: the argument, which contains the elements, and the module, which contains arguments and modules. A package that contains elements corresponds to an argument. A package that contains packages corresponds to a module. The SCSC mapping states the second correspondence."@en .
+
+gsnaligndesign:why-0044 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM states with a class what GSN states with a decorator. A module with gsn:contract true is a contract module, and the SCSC mapping gives the contract module the semantics of the package binding. An element with gsn:public true is visible to other modules. SACM lists such elements in a package interface. The SCSC transformation keeps the decorator as a tagged value and builds no interface, so both mappings are related matches."@en .
+
+gsnaligndesign:why-0045 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM has one class for each element that states a proposition, and an attribute says how the claim is declared. GSN has three elements. The SCSC mapping defines each of the three as an extension of the SACM claim. An assumption is a claim that is declared as assumed, and a justification is a claim that is declared as axiomatic. The SACM claim is therefore broader than each GSN class, and the two literals name what distinguishes two of them."@en .
+
+gsnaligndesign:why-0046 a gsndesign:Rationale ; gsndesign:rationaleText
+    "Both describe the reasoning between claims. They differ in how they connect. A strategy is a node on the path: the goal is supported by the strategy, and the strategy is supported by the sub-goals. Argument reasoning is attached to an asserted relationship and does not connect to the claims directly. The SCSC mapping names this difference."@en .
+
+gsnaligndesign:why-0047 a gsndesign:Rationale ; gsndesign:rationaleText
+    "An artifact reference cites an artifact in the argument, and gsn:ArtefactReference points at an artefact and makes no claim. The SCSC mapping defines the solution as an extension of the artifact reference. The same mapping gives the context two functions. A context that refers to an artefact is an artifact reference, and a context that explains is an axiomatic claim. Their common SACM superclass is the argument asset. OntoGSN files each context under the artefact reference, so the two models differ for a context that is a statement."@en .
+
+gsnaligndesign:why-0048 a gsndesign:Rationale ; gsndesign:rationaleText
+    "Both classes stand for a unit of information that is offered as evidence or as context. Both relations lead from the reference in the argument to the thing that it cites. The range of the SACM relation is wider. It is the artifact element, which includes each element of an argument, of an artifact package and of the terminology. A reference can therefore cite a claim or a package."@en .
+
+gsnaligndesign:why-0049 a gsndesign:Rationale ; gsndesign:rationaleText
+    "Both classes make the link between two elements of an argument into a thing of its own, which can carry statements. They differ in arity. A SACM relationship has one target and one or more sources, so one relationship holds a whole step. An OntoGSN relationship is one link with one subject and one object."@en .
+
+gsnaligndesign:why-0050 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM has one association class for each kind of link. The support of a goal by a goal is an asserted inference. The support of a goal by a solution is asserted evidence. gsn:supportedBy covers both, so it is related to each and equal to neither. gsn:inContextOf has one counterpart, the asserted context. Source and target are reversed in each case: GSN reads from the supported element, and SACM reads from the supporting one. gsn:relationshipType states the kind of link with the values inferential, evidential and contextual."@en .
+
+gsnaligndesign:why-0051 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM has no class for a challenge. It marks an asserted inference or asserted evidence as counter. A goal that challenges is then a counter-argument, and a solution that challenges is counter-evidence. GSN states the same with a relation of its own. The SCSC mapping is for version 2 of the GSN standard and does not cover the dialectic extension."@en .
+
+gsnaligndesign:why-0052 a gsndesign:Rationale ; gsndesign:rationaleText
+    "A meta-claim is a claim about an assertion, for example about the confidence in it. gsn:associatedWith links a relationship that carries an assurance claim point to its confidence argument. Both attach confidence to a link of the argument. They differ in the target, which is a claim in SACM and an argument in GSN."@en .
+
+gsnaligndesign:why-0053 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM uses the description of an element for its content, for example for the text of a claim. gsn:statement holds the text that an element asserts. A SACM description can also hold text that is not content, and it can exist in several languages."@en .
+
+gsnaligndesign:why-0054 a gsndesign:Rationale ; gsndesign:rationaleText
+    "Each pair states the same condition of an element. An undeveloped goal needs support. A defeated element is defeated. An away element cites an element of another module. An uninstantiated element is abstract. The SCSC transformation sets three of the SACM values: needsSupport, isCitation and isAbstract. The fourth pair rests on the two definitions. The matches are close and not exact, because the SACM literals apply to assertions only. A solution is an artifact reference and has no assertion declaration."@en .
+
+gsnaligndesign:why-0055 a gsndesign:Rationale ; gsndesign:rationaleText
+    "abstractForm leads from a concrete element to the abstract element that it conforms to. gsn:instantiationOf leads from an element to the element of the pattern that it copies. gsn:instantiationOf also leads from a whole argument to its pattern, and SACM has no class for a pattern."@en .
+
+gsnaligndesign:why-0056 a gsndesign:Rationale ; gsndesign:rationaleText
+    "A technique is a method that is associated with the creation, the inspection, the review or the analysis of an artifact. A mechanism is a means through which an artefact is generated, retrieved or checked. The match is not exact. A mechanism can carry the script that performs it, and it can be automated. SACM also has the activity for a unit of work and the participant for a tool."@en .
+
+gsnaligndesign:why-0057 a gsndesign:Rationale ; gsndesign:rationaleText
+    "An activity is a unit of work with a start time and an end time. An audit cycle is one round of review from its opening to its report, so it is one kind of activity. A part of an artefact is an artefact in the Augmentation, and SACM lets artifacts form a composite."@en .
+
+gsnaligndesign:why-0058 a gsndesign:Rationale ; gsndesign:rationaleText
+    "Both pairs are the extension points of their models. A tagged value adds a key and a value to an element, and gsnaug:tag adds a keyword. The external reference of a term leads to a concept of another ontology. gsnaug:linksTo leads from a part of a case to a thing outside GSN. The second pair is a related match. The SACM attribute belongs to a term of the terminology and not to an element of the argument."@en .
+
+gsnaligndesign:why-0059 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM has one class for each link between an artifact and a technique, a participant, a resource, an activity or another artifact. The name and the description of the relationship state its meaning. The Augmentation has one property for each meaning. Each property whose subject is an artefact is therefore narrower than the SACM class. gsnaug:ownedBy and gsnaug:reviewedBy also apply to an element of the argument, and SACM relates artifact assets only, so these two are related matches."@en .
+
+gsnaligndesign:why-0060 a gsndesign:Rationale ; gsndesign:rationaleText
+    "A SKOS mapping names a term of the other model and uses no axiom of it. An import adds a dependency and no check. The ontology IRI of AIF did not answer on 2026-12-01, and the file that ARG-tech serves states no license, so no copy is kept here. The version IRI of AMO serves the current file, so an import does not pin the version that was read. SACM has no ontology to import."@en .
+
+gsnaligndesign:why-0061 a gsndesign:Rationale ; gsndesign:rationaleText
+    "gsnalign:InferenceStep is one parent goal with the elements that support it. An AIF RA-node has at least one premise and exactly one conclusion. An AMO argument has exactly one claim. The step is therefore the natural counterpart of both. A subclass axiom needs the bridge class in each file that states it. That needs a file that the alignments share, or an import of the ARGO file and with it BFO. This version keeps each file independent, so the correspondence is recorded here and stated by no axiom."@en .
+
+gsnaligndesign:why-0062 a gsndesign:Rationale ; gsndesign:rationaleText
+    "A subclass axiom from a gsn: class into AIF brings the disjointness of I-nodes and S-nodes into OntoGSN, which declares no disjointness. A sub-property axiom from gsn:instantiationOf into aif:fulfils types each instantiated argument as an AIF node. The support and challenge relations of GSN are links, and their AIF counterparts are nodes, so no sub-property axiom states them. The mappings are therefore SKOS only."@en .
+
+gsnaligndesign:why-0063 a gsndesign:Rationale ; gsndesign:rationaleText
+    "An AIF I-node is a statement and carries a claim text. The GSN standard says that a solution makes no claim and is a noun phrase. A mapping to the I-node presents the reference to an evidence item as a claim that the author did not write. The decision follows dd-0019 of the ARGO alignment."@en .
+
+gsnaligndesign:why-0064 a gsndesign:Rationale ; gsndesign:rationaleText
+    "AIF has no node for the scope of a claim, so a context has no counterpart. A justification states the rationale of a goal or of a strategy. In AIF the rationale of an inference is the scheme that the RA-node fulfils. A justification is a statement of this one argument and not a general scheme, so it is not mapped to the scheme."@en .
+
+gsnaligndesign:why-0065 a gsndesign:Rationale ; gsndesign:rationaleText
+    "The AIF ontology describes the structure of an argument graph. It has no term for the result of an evaluation. The specification leaves evaluation to the argument languages that translate to and from AIF."@en .
+
+gsnaligndesign:why-0066 a gsndesign:Rationale ; gsndesign:rationaleText
+    "The AIF ontology has classes for nodes and for forms. An argument is a set of nodes and has no individual. gsn:Argument, gsn:Module, gsn:AssuranceCase, gsn:Artefact and gsn:View therefore have no counterpart."@en .
+
+gsnaligndesign:why-0067 a gsndesign:Rationale ; gsndesign:rationaleText
+    "A preference application node states that one element is preferred to another. GSN has no relation of preference between elements. The alignment adds no term to OntoGSN, so the node stays without a counterpart."@en .
+
+gsnaligndesign:why-0068 a gsndesign:Rationale ; gsndesign:rationaleText
+    "The issues and responses of the Augmentation are a dialogue between a reviewer and the owner of a case. The AIF ontology declares L-nodes, transition nodes and illocution nodes, which belong to its dialogue extension. The file gives them no definition, and the specification of 2011 does not describe them. A mapping rests on their names only. The same holds for aif:hasAuthor, which the file declares with no definition, no domain and no range. The other terms of the Augmentation describe artefacts and mechanisms, which AIF does not model."@en .
+
+gsnaligndesign:why-0069 a gsndesign:Rationale ; gsndesign:rationaleText
+    "AMO defines each of its component classes by a role in an argument. A subclass axiom therefore states that each goal is the claim of some argument, which is false for a goal that nothing supports. The properties of AMO carry domains and ranges of these role classes. A sub-property axiom from gsn:supportedBy types a strategy or a module as evidence. The mappings are therefore SKOS only."@en .
+
+gsnaligndesign:why-0070 a gsndesign:Rationale ; gsndesign:rationaleText
+    "A qualifier is a word or a phrase that states the degree of certainty of a claim. GSN states a claim without a qualifier. The confidence argument of GSN argues for trust in a part of the case and is not a degree on the claim. gsn:true and gsn:inDoubt record the result of an evaluation and not the force that the author gives to the claim."@en .
+
+gsnaligndesign:why-0071 a gsndesign:Rationale ; gsndesign:rationaleText
+    "Toulmin's model has six components. None of them is a statement that the author leaves without support on purpose, and none sets the scope of a claim. An assumption and a context therefore have no AMO class to map to. AMO also has no term for a module, a case, a pattern or an artefact."@en .
+
+gsnaligndesign:why-0072 a gsndesign:Rationale ; gsndesign:rationaleText
+    "The Augmentation describes the artefacts, the agents, the mechanisms and the review of a case. AMO describes the components of one argument. An issue of the Augmentation reaches AMO only through the goal that a rule derives from it, and that goal maps as each goal does."@en .
+
+gsnaligndesign:why-0073 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM is a UML metamodel and publishes no ontology. A subclass axiom needs an OWL class for each SACM class. Those classes are an OWL rendering of SACM, which the OMG did not publish and which this alignment does not write. The SCSC metamodel defines each GSN element as an extension of a SACM class. A broad match records that relation and commits no reasoner."@en .
+
+gsnaligndesign:why-0074 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM represents an argument as its author asserts it. The specification excludes the evaluation and the acceptance of an argument by another party. SACM therefore has no term for the result that a reviewer or a rule records. The literal defeated is the one exception, and gsn:defeated maps to it."@en .
+
+gsnaligndesign:why-0075 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM has no class for a pattern. It marks an element as abstract and attaches implementation constraints to it. A pattern is then a package of abstract elements. The SCSC metamodel adds the multiplicity and the optionality of a link as attributes of its own, because SACM has none. The pattern classes and the other pattern decorators of GSN therefore have no SACM term to map to."@en .
+
+gsnaligndesign:why-0076 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM does not mark the claim at the top of an argument. It defines no view of a model, because a view belongs to a notation. It has no element for the data that instantiate a template."@en .
+
+gsnaligndesign:why-0077 a gsndesign:Rationale ; gsndesign:rationaleText
+    "An issue and a response belong to the review of a case, which SACM excludes. SACM has no class for a requirement or for the system that a case assures: both appear in the text of claims. The role of an agent is named in the text of the specification and has no class. The agents themselves are instances of prov:Agent, which is not a term of the Augmentation. Their SACM counterpart is the participant."@en .
+
+gsnaligndesign:why-0078 a gsndesign:Rationale ; gsndesign:rationaleText
+    "SACM models the terms and the expressions that the text of a case uses. OntoGSN keeps the text of an element as one string and links the element to concepts of other ontologies with RDF. The two approaches serve the same purpose with different means, so no class of the terminology package is mapped. The one mapping is from gsnaug:linksTo to the external reference of a term."@en .
+
+
+#################################################################
 #    Decisions that produced an axiom
 #################################################################
 
@@ -309,7 +1403,7 @@ gsnaligndesign:dd-0001
 gsnaligndesign:st-0001
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0001 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText """gsnalign:alignedOntoGSNVersion "1.4.0" ; gsnalign:alignedARGOVersion "ArgO v.4 development release; git 59dd512f58cf, 2025-12-03" .""" ;
     gsndesign:aboutTerm gsnalign:alignedOntoGSNVersion ;
     gsndesign:mentionsTerm gsnalign:alignedARGOVersion .
@@ -325,7 +1419,7 @@ gsnaligndesign:dd-0002
 gsnaligndesign:st-0002
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0002 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText """@prefix argo: <http://www.github/argumentsontology/> . @prefix argoh: <http://www.github/argumentsontology#> .""" .
 
 gsnaligndesign:dd-0003
@@ -339,7 +1433,7 @@ gsnaligndesign:dd-0003
 gsnaligndesign:st-0003
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0003 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsn:supportedBy rdfs:subPropertyOf argo:isSupportedBy ." ;
     gsndesign:aboutTerm gsn:supportedBy ;
     prov:wasDerivedFrom gsnaligndesign:src-0001 ;
@@ -356,7 +1450,7 @@ gsnaligndesign:dd-0004
 gsnaligndesign:st-0004
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0004 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsn:challenges rdfs:subPropertyOf argo:opposes ." ;
     gsndesign:aboutTerm gsn:challenges ;
     prov:wasDerivedFrom gsnaligndesign:src-0002 ;
@@ -373,7 +1467,7 @@ gsnaligndesign:dd-0005
 gsnaligndesign:st-0005
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0005 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsn:Argument skos:closeMatch argoh:complexargument ." ;
     gsndesign:aboutTerm gsn:Argument ;
     prov:wasDerivedFrom gsnaligndesign:src-0006 .
@@ -389,7 +1483,7 @@ gsnaligndesign:dd-0006
 gsnaligndesign:st-0006
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0006 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsn:Goal skos:relatedMatch argo:statement ." ;
     gsndesign:aboutTerm gsn:Goal .
 
@@ -404,7 +1498,7 @@ gsnaligndesign:dd-0007
 gsnaligndesign:st-0007
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0007 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsn:Assumption skos:closeMatch argo:supposition ." ;
     gsndesign:aboutTerm gsn:Assumption ;
     prov:wasDerivedFrom gsnaligndesign:src-0012 .
@@ -420,7 +1514,7 @@ gsnaligndesign:dd-0008
 gsnaligndesign:st-0008
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0008 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsn:Strategy owl:disjointWith argo:actofinferring ." ;
     gsndesign:aboutTerm gsn:Strategy ;
     prov:wasDerivedFrom gsnaligndesign:src-0009 ;
@@ -437,7 +1531,7 @@ gsnaligndesign:dd-0009
 gsnaligndesign:st-0009
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0009 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsnalign:InferenceStep rdfs:subClassOf argo:argument ." ;
     gsndesign:aboutTerm gsnalign:InferenceStep .
 
@@ -452,7 +1546,7 @@ gsnaligndesign:dd-0010
 gsnaligndesign:st-0010
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0010 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsnalign:CaseArgument rdfs:subClassOf argoh:complexargument ." ;
     gsndesign:aboutTerm gsnalign:CaseArgument ;
     prov:wasDerivedFrom gsnaligndesign:src-0005 ;
@@ -469,7 +1563,7 @@ gsnaligndesign:dd-0011
 gsnaligndesign:st-0011
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0011 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsnalign:ElementContent rdfs:subClassOf argo:sentencecontent ." ;
     gsndesign:aboutTerm gsnalign:ElementContent ;
     prov:wasDerivedFrom gsnaligndesign:src-0008 .
@@ -485,7 +1579,7 @@ gsnaligndesign:dd-0012
 gsnaligndesign:st-0012
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0012 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsnalign:expressesContent rdfs:domain gsn:GSNElement ; rdfs:range gsnalign:ElementContent ." ;
     gsndesign:aboutTerm gsnalign:expressesContent ;
     gsndesign:mentionsTerm gsn:GSNElement .
@@ -501,7 +1595,7 @@ gsnaligndesign:dd-0013
 gsnaligndesign:st-0013
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0013 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsnalign:concludes rdfs:subPropertyOf argo:hasConclusion ." ;
     gsndesign:aboutTerm gsnalign:concludes ;
     prov:wasDerivedFrom gsnaligndesign:src-0015 ;
@@ -518,7 +1612,7 @@ gsnaligndesign:dd-0014
 gsnaligndesign:st-0014
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0014 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsnalign:stepPremise rdfs:subPropertyOf argo:hasPremise ." ;
     gsndesign:aboutTerm gsnalign:stepPremise .
 
@@ -533,7 +1627,7 @@ gsnaligndesign:dd-0015
 gsnaligndesign:st-0015
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0015 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsnalign:stepOf rdfs:subPropertyOf argo:properContinuantPartOf ." ;
     gsndesign:aboutTerm gsnalign:stepOf .
 
@@ -548,7 +1642,7 @@ gsnaligndesign:dd-0016
 gsnaligndesign:st-0016
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0016 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsnalign:describedByStrategy rdfs:domain gsnalign:InferenceStep ; rdfs:range gsn:Strategy ." ;
     gsndesign:aboutTerm gsnalign:describedByStrategy ;
     gsndesign:mentionsTerm gsn:Strategy ;
@@ -565,7 +1659,7 @@ gsnaligndesign:dd-0017
 gsnaligndesign:st-0017
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0017 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsnalign:undercuts rdfs:subPropertyOf argo:opposes ; rdfs:range gsnalign:InferenceStep ." ;
     gsndesign:aboutTerm gsnalign:undercuts .
 
@@ -580,10 +1674,671 @@ gsnaligndesign:dd-0018
 gsnaligndesign:st-0018
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0018 ;
-    gsndesign:inGraph gsnaligndesign:alignment-0.1.1 ;
+    gsndesign:inGraph gsnaligndesign:alignment-argo-0.1.2 ;
     gsndesign:statementText "gsnalign:forGoal a owl:FunctionalProperty ; rdfs:range gsn:Goal . gsnalign:forTopGoal a owl:FunctionalProperty ; rdfs:range gsn:Goal ." ;
     gsndesign:aboutTerm gsnalign:forGoal ;
     gsndesign:mentionsTerm gsnalign:forTopGoal , gsn:Goal .
+
+
+#################################################################
+#    Decisions that produced an axiom - the files
+#################################################################
+
+gsnaligndesign:dd-0028
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:OWL ;
+    gsndesign:naturalLanguage "The alignment is one file for each aligned model, and ontogsn-align.ttl imports OntoGSN and the four files."@en ;
+    gsndesign:noSourceRecorded true ;
+    gsndesign:hasRationale gsnaligndesign:why-0021 ;
+    skos:note "The bridge terms keep their IRIs in the namespace gsnalign: and are declared in the ARGO file. Their definitions name ARGO, and seven of the eleven terms state an axiom over an ARGO term."@en ;
+    prov:generated gsnaligndesign:st-0019 .
+
+gsnaligndesign:st-0019
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0028 ;
+    gsndesign:inGraph gsnaligndesign:alignment-0.2.0 ;
+    gsndesign:statementText "<https://w3id.org/OntoGSN/alignment> owl:imports <https://w3id.org/OntoGSN/ontology> , <https://w3id.org/OntoGSN/alignment/argo> , <https://w3id.org/OntoGSN/alignment/aif> , <https://w3id.org/OntoGSN/alignment/amo> , <https://w3id.org/OntoGSN/alignment/sacm> ." .
+
+
+#################################################################
+#    Decisions that produced an axiom - AIF
+#################################################################
+
+gsnaligndesign:dd-0029
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:OWL ;
+    gsndesign:naturalLanguage "The AIF alignment records the version of OntoGSN and the version of the AIF ontology that it was written against."@en ;
+    prov:used gsnaligndesign:src-0036 ;
+    gsndesign:hasRationale gsnaligndesign:why-0022 ;
+    prov:generated gsnaligndesign:st-0020 .
+
+gsnaligndesign:st-0020
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0029 ;
+    gsndesign:inGraph gsnaligndesign:alignment-aif-0.1.0 ;
+    gsndesign:statementText """gsnalign:alignedOntoGSNVersion "1.4.0" ; gsnalign:alignedAIFVersion "AIF ontology version 1.0, Spring 2012; AIF.owl as served by arg-tech.org on 2026-12-01" .""" ;
+    gsndesign:aboutTerm gsnalign:alignedAIFVersion ;
+    gsndesign:mentionsTerm gsnalign:alignedOntoGSNVersion .
+
+gsnaligndesign:dd-0030
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN goal is documented as a close match for an AIF information node."@en ;
+    prov:used gsnaligndesign:src-0019 , gsnaligndesign:src-0020 , gsnaligndesign:src-0028 , gsnaligndesign:src-0032 , gsnaligndesign:src-0106 ;
+    gsndesign:hasRationale gsnaligndesign:why-0023 ;
+    prov:generated gsnaligndesign:st-0021 .
+
+gsnaligndesign:st-0021
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0030 ;
+    gsndesign:inGraph gsnaligndesign:alignment-aif-0.1.0 ;
+    gsndesign:statementText "gsn:Goal skos:closeMatch aif:I-node ." ;
+    gsndesign:aboutTerm gsn:Goal ;
+    prov:wasDerivedFrom gsnaligndesign:src-0028 .
+
+gsnaligndesign:dd-0031
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN strategy is documented as a close match for an AIF rule application node."@en ;
+    prov:used gsnaligndesign:src-0019 , gsnaligndesign:src-0024 , gsnaligndesign:src-0021 , gsnaligndesign:src-0017 ;
+    gsndesign:hasRationale gsnaligndesign:why-0024 ;
+    prov:generated gsnaligndesign:st-0022 .
+
+gsnaligndesign:st-0022
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0031 ;
+    gsndesign:inGraph gsnaligndesign:alignment-aif-0.1.0 ;
+    gsndesign:statementText "gsn:Strategy skos:closeMatch aif:RA-node ." ;
+    gsndesign:aboutTerm gsn:Strategy ;
+    prov:wasDerivedFrom gsnaligndesign:src-0024 .
+
+gsnaligndesign:dd-0032
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "An OntoGSN relationship is documented as a close match for an AIF scheme node."@en ;
+    prov:used gsnaligndesign:src-0029 , gsnaligndesign:src-0019 , gsnaligndesign:src-0116 ;
+    gsndesign:hasRationale gsnaligndesign:why-0025 ;
+    prov:generated gsnaligndesign:st-0023 .
+
+gsnaligndesign:st-0023
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0032 ;
+    gsndesign:inGraph gsnaligndesign:alignment-aif-0.1.0 ;
+    gsndesign:statementText "gsn:Relationship skos:closeMatch aif:S-node ." ;
+    gsndesign:aboutTerm gsn:Relationship ;
+    prov:wasDerivedFrom gsnaligndesign:src-0029 .
+
+gsnaligndesign:dd-0033
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN assumption is documented as related to the presumption of an AIF inference."@en ;
+    prov:used gsnaligndesign:src-0025 , gsnaligndesign:src-0034 , gsnaligndesign:src-0108 ;
+    gsndesign:hasRationale gsnaligndesign:why-0026 ;
+    skos:note "Figure 2 of the specification draws this form as 'Assumption'. The ontology file calls it a presumption."@en ;
+    prov:generated gsnaligndesign:st-0024 .
+
+gsnaligndesign:st-0024
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0033 ;
+    gsndesign:inGraph gsnaligndesign:alignment-aif-0.1.0 ;
+    gsndesign:statementText "gsn:Assumption skos:relatedMatch aif:hasPresumption ." ;
+    gsndesign:aboutTerm gsn:Assumption ;
+    prov:wasDerivedFrom gsnaligndesign:src-0034 .
+
+gsnaligndesign:dd-0034
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "GSN's support relation is documented as related to the premise relation and to the conclusion relation of AIF."@en ;
+    prov:used gsnaligndesign:src-0022 , gsnaligndesign:src-0030 ;
+    gsndesign:hasRationale gsnaligndesign:why-0027 ;
+    prov:generated gsnaligndesign:st-0025 .
+
+gsnaligndesign:st-0025
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0034 ;
+    gsndesign:inGraph gsnaligndesign:alignment-aif-0.1.0 ;
+    gsndesign:statementText "gsn:supportedBy skos:relatedMatch aif:hasPremise , aif:hasConclusion ." ;
+    gsndesign:aboutTerm gsn:supportedBy ;
+    prov:wasDerivedFrom gsnaligndesign:src-0030 .
+
+gsnaligndesign:dd-0035
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "GSN's challenge relation is documented as related to an AIF conflict application node."@en ;
+    prov:used gsnaligndesign:src-0019 , gsnaligndesign:src-0031 , gsnaligndesign:src-0026 , gsnaligndesign:src-0112 ;
+    gsndesign:hasRationale gsnaligndesign:why-0028 ;
+    prov:generated gsnaligndesign:st-0026 .
+
+gsnaligndesign:st-0026
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0035 ;
+    gsndesign:inGraph gsnaligndesign:alignment-aif-0.1.0 ;
+    gsndesign:statementText "gsn:challenges skos:relatedMatch aif:CA-node ." ;
+    gsndesign:aboutTerm gsn:challenges ;
+    prov:wasDerivedFrom gsnaligndesign:src-0031 .
+
+gsnaligndesign:dd-0036
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "The statement of a GSN element is documented as a close match for the claim text of an AIF statement."@en ;
+    prov:used gsnaligndesign:src-0032 , gsnaligndesign:src-0117 ;
+    gsndesign:hasRationale gsnaligndesign:why-0029 ;
+    prov:generated gsnaligndesign:st-0027 .
+
+gsnaligndesign:st-0027
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0036 ;
+    gsndesign:inGraph gsnaligndesign:alignment-aif-0.1.0 ;
+    gsndesign:statementText "gsn:statement skos:closeMatch aif:claimText ." ;
+    gsndesign:aboutTerm gsn:statement ;
+    prov:wasDerivedFrom gsnaligndesign:src-0032 .
+
+gsnaligndesign:dd-0037
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "GSN's instantiation relation is documented as a close match for AIF's fulfils relation."@en ;
+    prov:used gsnaligndesign:src-0023 , gsnaligndesign:src-0033 , gsnaligndesign:src-0118 ;
+    gsndesign:hasRationale gsnaligndesign:why-0030 ;
+    prov:generated gsnaligndesign:st-0028 .
+
+gsnaligndesign:st-0028
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0037 ;
+    gsndesign:inGraph gsnaligndesign:alignment-aif-0.1.0 ;
+    gsndesign:statementText "gsn:instantiationOf skos:closeMatch aif:fulfils ." ;
+    gsndesign:aboutTerm gsn:instantiationOf ;
+    prov:wasDerivedFrom gsnaligndesign:src-0023 .
+
+gsnaligndesign:dd-0038
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN pattern is documented as related to an AIF scheme."@en ;
+    prov:used gsnaligndesign:src-0018 , gsnaligndesign:src-0119 ;
+    gsndesign:hasRationale gsnaligndesign:why-0031 ;
+    prov:generated gsnaligndesign:st-0029 .
+
+gsnaligndesign:st-0029
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0038 ;
+    gsndesign:inGraph gsnaligndesign:alignment-aif-0.1.0 ;
+    gsndesign:statementText "gsn:Pattern skos:relatedMatch aif:Scheme ." ;
+    gsndesign:aboutTerm gsn:Pattern ;
+    prov:wasDerivedFrom gsnaligndesign:src-0018 .
+
+
+#################################################################
+#    Decisions that produced an axiom - AMO
+#################################################################
+
+gsnaligndesign:dd-0039
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:OWL ;
+    gsndesign:naturalLanguage "The AMO alignment records the version of OntoGSN and the version of AMO that it was written against."@en ;
+    prov:used gsnaligndesign:src-0054 ;
+    gsndesign:hasRationale gsnaligndesign:why-0032 ;
+    prov:generated gsnaligndesign:st-0030 .
+
+gsnaligndesign:st-0030
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0039 ;
+    gsndesign:inGraph gsnaligndesign:alignment-amo-0.1.0 ;
+    gsndesign:statementText """gsnalign:alignedOntoGSNVersion "1.4.0" ; gsnalign:alignedAMOVersion "AMO 1.0.2, 2026-10-05; git af62a6848ace, 2026-11-02" .""" ;
+    gsndesign:aboutTerm gsnalign:alignedAMOVersion ;
+    gsndesign:mentionsTerm gsnalign:alignedOntoGSNVersion .
+
+gsnaligndesign:dd-0040
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN goal is documented as a close match for an AMO claim."@en ;
+    prov:used gsnaligndesign:src-0042 , gsnaligndesign:src-0043 , gsnaligndesign:src-0106 ;
+    gsndesign:hasRationale gsnaligndesign:why-0033 ;
+    prov:generated gsnaligndesign:st-0031 .
+
+gsnaligndesign:st-0031
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0040 ;
+    gsndesign:inGraph gsnaligndesign:alignment-amo-0.1.0 ;
+    gsndesign:statementText "gsn:Goal skos:closeMatch amo:Claim ." ;
+    gsndesign:aboutTerm gsn:Goal ;
+    prov:wasDerivedFrom gsnaligndesign:src-0042 .
+
+gsnaligndesign:dd-0041
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN solution is documented as a close match for AMO evidence."@en ;
+    prov:used gsnaligndesign:src-0044 , gsnaligndesign:src-0107 ;
+    gsndesign:hasRationale gsnaligndesign:why-0034 ;
+    skos:note "The mapping mints no claim for the solution, so it does not conflict with dd-0019."@en ;
+    prov:generated gsnaligndesign:st-0032 .
+
+gsnaligndesign:st-0032
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0041 ;
+    gsndesign:inGraph gsnaligndesign:alignment-amo-0.1.0 ;
+    gsndesign:statementText "gsn:Solution skos:closeMatch amo:Evidence ." ;
+    gsndesign:aboutTerm gsn:Solution ;
+    prov:wasDerivedFrom gsnaligndesign:src-0044 .
+
+gsnaligndesign:dd-0042
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN strategy is documented as a close match for an AMO warrant."@en ;
+    prov:used gsnaligndesign:src-0045 , gsnaligndesign:src-0041 , gsnaligndesign:src-0017 ;
+    gsndesign:hasRationale gsnaligndesign:why-0035 ;
+    prov:generated gsnaligndesign:st-0033 .
+
+gsnaligndesign:st-0033
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0042 ;
+    gsndesign:inGraph gsnaligndesign:alignment-amo-0.1.0 ;
+    gsndesign:statementText "gsn:Strategy skos:closeMatch amo:Warrant ." ;
+    gsndesign:aboutTerm gsn:Strategy ;
+    prov:wasDerivedFrom gsnaligndesign:src-0045 .
+
+gsnaligndesign:dd-0043
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN justification is documented as related to the AMO warrant and to the AMO backing."@en ;
+    prov:used gsnaligndesign:src-0045 , gsnaligndesign:src-0046 , gsnaligndesign:src-0109 ;
+    gsndesign:hasRationale gsnaligndesign:why-0036 ;
+    skos:note "Decision dd-0024 calls a justification a Toulmin warrant and leaves it unmapped, because ARGO has no warrant. The two decisions agree."@en ;
+    prov:generated gsnaligndesign:st-0034 .
+
+gsnaligndesign:st-0034
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0043 ;
+    gsndesign:inGraph gsnaligndesign:alignment-amo-0.1.0 ;
+    gsndesign:statementText "gsn:Justification skos:relatedMatch amo:Warrant , amo:Backing ." ;
+    gsndesign:aboutTerm gsn:Justification ;
+    prov:wasDerivedFrom gsnaligndesign:src-0046 .
+
+gsnaligndesign:dd-0044
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN defeater is documented as related to an AMO rebuttal, and the challenge relation as related to AMO's is-valid-unless relation."@en ;
+    prov:used gsnaligndesign:src-0047 , gsnaligndesign:src-0052 , gsnaligndesign:src-0113 ;
+    gsndesign:hasRationale gsnaligndesign:why-0037 ;
+    prov:generated gsnaligndesign:st-0035 .
+
+gsnaligndesign:st-0035
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0044 ;
+    gsndesign:inGraph gsnaligndesign:alignment-amo-0.1.0 ;
+    gsndesign:statementText "gsn:Defeater skos:relatedMatch amo:Rebuttal . gsn:challenges skos:relatedMatch amo:isValidUnless ." ;
+    gsndesign:aboutTerm gsn:Defeater ;
+    gsndesign:mentionsTerm gsn:challenges ;
+    prov:wasDerivedFrom gsnaligndesign:src-0047 .
+
+gsnaligndesign:dd-0045
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "GSN's support relation is documented as related to AMO's proves relation."@en ;
+    prov:used gsnaligndesign:src-0051 ;
+    gsndesign:hasRationale gsnaligndesign:why-0038 ;
+    prov:generated gsnaligndesign:st-0036 .
+
+gsnaligndesign:st-0036
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0045 ;
+    gsndesign:inGraph gsnaligndesign:alignment-amo-0.1.0 ;
+    gsndesign:statementText "gsn:supportedBy skos:relatedMatch amo:proves ." ;
+    gsndesign:aboutTerm gsn:supportedBy ;
+    prov:wasDerivedFrom gsnaligndesign:src-0051 .
+
+gsnaligndesign:dd-0046
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN argument is documented as related to an AMO argument."@en ;
+    prov:used gsnaligndesign:src-0049 , gsnaligndesign:src-0005 , gsnaligndesign:src-0111 ;
+    gsndesign:hasRationale gsnaligndesign:why-0039 ;
+    prov:generated gsnaligndesign:st-0037 .
+
+gsnaligndesign:st-0037
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0046 ;
+    gsndesign:inGraph gsnaligndesign:alignment-amo-0.1.0 ;
+    gsndesign:statementText "gsn:Argument skos:relatedMatch amo:Argument ." ;
+    gsndesign:aboutTerm gsn:Argument ;
+    prov:wasDerivedFrom gsnaligndesign:src-0049 .
+
+
+#################################################################
+#    Decisions that produced an axiom - SACM
+#################################################################
+
+gsnaligndesign:dd-0047
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:OWL ;
+    gsndesign:naturalLanguage "The SACM alignment records the versions of OntoGSN, of the Augmentation and of SACM that it was written against."@en ;
+    prov:used gsnaligndesign:src-0055 , gsnaligndesign:src-0085 , gsnaligndesign:src-0101 ;
+    gsndesign:hasRationale gsnaligndesign:why-0040 ;
+    skos:note "The SCSC documents that the mappings cite describe version 2 of the GSN standard, against SACM 2.1. OntoGSN renders version 3, and the names point into the metamodel of SACM 2.3. Version 3 added the dialectic extension, which has no SCSC mapping. The decisions on those terms say so."@en ;
+    prov:generated gsnaligndesign:st-0038 .
+
+gsnaligndesign:st-0038
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0047 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText """gsnalign:alignedOntoGSNVersion "1.4.0" ; gsnalign:alignedAugmentationVersion "0.7.0" ; gsnalign:alignedSACMVersion "SACM 2.3, formal/23-05-08; metamodel file ptc/22-03-13" .""" ;
+    gsndesign:aboutTerm gsnalign:alignedSACMVersion ;
+    gsndesign:mentionsTerm gsnalign:alignedOntoGSNVersion , gsnalign:alignedAugmentationVersion .
+
+gsnaligndesign:dd-0048
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "Each SACM element that the alignment maps to has a name in the namespace gsnsacm:. Each name points at the element of the normative metamodel file."@en ;
+    prov:used gsnaligndesign:src-0082 ;
+    gsndesign:hasRationale gsnaligndesign:why-0041 ;
+    skos:note "29 names: 17 classes, 4 literals of AssertionDeclaration, and 8 attributes and association ends. The names are SKOS concepts and not OWL classes, so the file is not an OWL rendering of SACM."@en ;
+    prov:generated gsnaligndesign:st-0039 .
+
+gsnaligndesign:st-0039
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0048 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText """gsnsacm:Claim rdf:type skos:Concept ; skos:prefLabel "Claim"@en ; skos:notation "Argumentation::Claim" ; terms:source sacmxmi:_19_0_4_68a022b_1650982060096_568983_5779 .""" ;
+    gsndesign:aboutTerm gsnsacm:Claim ;
+    prov:wasDerivedFrom gsnaligndesign:src-0082 .
+
+gsnaligndesign:dd-0049
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN assurance case is documented as a close match for a SACM assurance case package."@en ;
+    prov:used gsnaligndesign:src-0063 ;
+    gsndesign:hasRationale gsnaligndesign:why-0042 ;
+    prov:generated gsnaligndesign:st-0040 .
+
+gsnaligndesign:st-0040
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0049 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:AssuranceCase skos:closeMatch gsnsacm:AssuranceCasePackage ." ;
+    gsndesign:aboutTerm gsn:AssuranceCase ;
+    prov:wasDerivedFrom gsnaligndesign:src-0063 .
+
+gsnaligndesign:dd-0050
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN argument and a GSN module are each documented as a close match for a SACM argument package."@en ;
+    prov:used gsnaligndesign:src-0066 , gsnaligndesign:src-0095 , gsnaligndesign:src-0111 ;
+    gsndesign:hasRationale gsnaligndesign:why-0043 ;
+    prov:generated gsnaligndesign:st-0041 .
+
+gsnaligndesign:st-0041
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0050 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:Argument skos:closeMatch gsnsacm:ArgumentPackage . gsn:Module skos:closeMatch gsnsacm:ArgumentPackage ." ;
+    gsndesign:aboutTerm gsn:Argument ;
+    gsndesign:mentionsTerm gsn:Module ;
+    prov:wasDerivedFrom gsnaligndesign:src-0066 .
+
+gsnaligndesign:dd-0051
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "The contract decorator and the public decorator are documented as related to the binding and to the interface of a SACM argument package."@en ;
+    prov:used gsnaligndesign:src-0097 , gsnaligndesign:src-0059 , gsnaligndesign:src-0099 ;
+    gsndesign:hasRationale gsnaligndesign:why-0044 ;
+    prov:generated gsnaligndesign:st-0042 .
+
+gsnaligndesign:st-0042
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0051 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:contract skos:relatedMatch gsnsacm:ArgumentPackageBinding . gsn:public skos:relatedMatch gsnsacm:ArgumentPackageInterface ." ;
+    gsndesign:aboutTerm gsn:contract ;
+    gsndesign:mentionsTerm gsn:public ;
+    prov:wasDerivedFrom gsnaligndesign:src-0097 .
+
+gsnaligndesign:dd-0052
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN goal, a GSN assumption and a GSN justification are each documented as narrower than a SACM claim."@en ;
+    prov:used gsnaligndesign:src-0058 , gsnaligndesign:src-0070 , gsnaligndesign:src-0067 , gsnaligndesign:src-0086 , gsnaligndesign:src-0087 , gsnaligndesign:src-0088 , gsnaligndesign:src-0106 ;
+    gsndesign:hasRationale gsnaligndesign:why-0045 ;
+    skos:note "The glossaries of the GSN standard and of SACM define a claim in nearly the same words."@en ;
+    prov:generated gsnaligndesign:st-0043 .
+
+gsnaligndesign:st-0043
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0052 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:Goal skos:broadMatch gsnsacm:Claim . gsn:Assumption skos:broadMatch gsnsacm:Claim ; skos:relatedMatch gsnsacm:assumed . gsn:Justification skos:broadMatch gsnsacm:Claim ; skos:relatedMatch gsnsacm:axiomatic ." ;
+    gsndesign:aboutTerm gsn:Goal ;
+    gsndesign:mentionsTerm gsn:Assumption , gsn:Justification ;
+    prov:wasDerivedFrom gsnaligndesign:src-0086 .
+
+gsnaligndesign:dd-0053
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN strategy is documented as a close match for SACM argument reasoning."@en ;
+    prov:used gsnaligndesign:src-0071 , gsnaligndesign:src-0094 , gsnaligndesign:src-0017 ;
+    gsndesign:hasRationale gsnaligndesign:why-0046 ;
+    prov:generated gsnaligndesign:st-0044 .
+
+gsnaligndesign:st-0044
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0053 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:Strategy skos:closeMatch gsnsacm:ArgumentReasoning ." ;
+    gsndesign:aboutTerm gsn:Strategy ;
+    prov:wasDerivedFrom gsnaligndesign:src-0094 .
+
+gsnaligndesign:dd-0054
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "OntoGSN's artefact reference is documented as a close match for SACM's. A solution is documented as narrower than it, and a context as narrower than a SACM argument asset."@en ;
+    prov:used gsnaligndesign:src-0068 , gsnaligndesign:src-0090 , gsnaligndesign:src-0089 , gsnaligndesign:src-0104 , gsnaligndesign:src-0120 , gsnaligndesign:src-0110 ;
+    gsndesign:hasRationale gsnaligndesign:why-0047 ;
+    prov:generated gsnaligndesign:st-0045 .
+
+gsnaligndesign:st-0045
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0054 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:ArtefactReference skos:closeMatch gsnsacm:ArtifactReference . gsn:Solution skos:broadMatch gsnsacm:ArtifactReference . gsn:Context skos:broadMatch gsnsacm:ArgumentAsset ." ;
+    gsndesign:aboutTerm gsn:ArtefactReference ;
+    gsndesign:mentionsTerm gsn:Solution , gsn:Context ;
+    prov:wasDerivedFrom gsnaligndesign:src-0068 .
+
+gsnaligndesign:dd-0055
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A GSN artefact is documented as a close match for a SACM artifact. The refers-to relation is documented as a close match for the referenced artifact element."@en ;
+    prov:used gsnaligndesign:src-0077 , gsnaligndesign:src-0068 ;
+    gsndesign:hasRationale gsnaligndesign:why-0048 ;
+    prov:generated gsnaligndesign:st-0046 .
+
+gsnaligndesign:st-0046
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0055 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:Artefact skos:closeMatch gsnsacm:Artifact . gsn:refersTo skos:closeMatch gsnsacm:referencedArtifactElement ." ;
+    gsndesign:aboutTerm gsn:Artefact ;
+    gsndesign:mentionsTerm gsn:refersTo ;
+    prov:wasDerivedFrom gsnaligndesign:src-0077 .
+
+gsnaligndesign:dd-0056
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "An OntoGSN relationship is documented as a close match for a SACM asserted relationship."@en ;
+    prov:used gsnaligndesign:src-0072 , gsnaligndesign:src-0116 , gsnaligndesign:src-0103 ;
+    gsndesign:hasRationale gsnaligndesign:why-0049 ;
+    prov:generated gsnaligndesign:st-0047 .
+
+gsnaligndesign:st-0047
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0056 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:Relationship skos:closeMatch gsnsacm:AssertedRelationship ." ;
+    gsndesign:aboutTerm gsn:Relationship ;
+    prov:wasDerivedFrom gsnaligndesign:src-0072 .
+
+gsnaligndesign:dd-0057
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "GSN's support relation is documented as related to SACM's asserted inference and asserted evidence. The context relation is documented as a close match for the asserted context."@en ;
+    prov:used gsnaligndesign:src-0073 , gsnaligndesign:src-0074 , gsnaligndesign:src-0075 , gsnaligndesign:src-0091 , gsnaligndesign:src-0093 , gsnaligndesign:src-0100 ;
+    gsndesign:hasRationale gsnaligndesign:why-0050 ;
+    prov:generated gsnaligndesign:st-0048 .
+
+gsnaligndesign:st-0048
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0057 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:supportedBy skos:relatedMatch gsnsacm:AssertedInference , gsnsacm:AssertedEvidence . gsn:inContextOf skos:closeMatch gsnsacm:AssertedContext ." ;
+    gsndesign:aboutTerm gsn:supportedBy ;
+    gsndesign:mentionsTerm gsn:inContextOf ;
+    prov:wasDerivedFrom gsnaligndesign:src-0091 .
+
+gsnaligndesign:dd-0058
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "GSN's challenge relation is documented as related to the counter flag of a SACM asserted relationship."@en ;
+    prov:used gsnaligndesign:src-0072 , gsnaligndesign:src-0112 ;
+    gsndesign:hasRationale gsnaligndesign:why-0051 ;
+    prov:generated gsnaligndesign:st-0049 .
+
+gsnaligndesign:st-0049
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0058 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:challenges skos:relatedMatch gsnsacm:isCounter ." ;
+    gsndesign:aboutTerm gsn:challenges ;
+    prov:wasDerivedFrom gsnaligndesign:src-0072 .
+
+gsnaligndesign:dd-0059
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "The confidence link of GSN is documented as related to the meta-claim of a SACM assertion."@en ;
+    prov:used gsnaligndesign:src-0069 , gsnaligndesign:src-0115 ;
+    gsndesign:hasRationale gsnaligndesign:why-0052 ;
+    prov:generated gsnaligndesign:st-0050 .
+
+gsnaligndesign:st-0050
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0059 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:associatedWith skos:relatedMatch gsnsacm:metaClaim ." ;
+    gsndesign:aboutTerm gsn:associatedWith ;
+    prov:wasDerivedFrom gsnaligndesign:src-0069 .
+
+gsnaligndesign:dd-0060
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "The statement of a GSN element is documented as a close match for the description of a SACM model element."@en ;
+    prov:used gsnaligndesign:src-0061 , gsnaligndesign:src-0117 ;
+    gsndesign:hasRationale gsnaligndesign:why-0053 ;
+    prov:generated gsnaligndesign:st-0051 .
+
+gsnaligndesign:st-0051
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0060 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:statement skos:closeMatch gsnsacm:description ." ;
+    gsndesign:aboutTerm gsn:statement ;
+    prov:wasDerivedFrom gsnaligndesign:src-0061 .
+
+gsnaligndesign:dd-0061
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "Four GSN decorators are documented as close matches for two literals and two attributes of SACM."@en ;
+    prov:used gsnaligndesign:src-0067 , gsnaligndesign:src-0060 , gsnaligndesign:src-0098 , gsnaligndesign:src-0096 , gsnaligndesign:src-0114 ;
+    gsndesign:hasRationale gsnaligndesign:why-0054 ;
+    prov:generated gsnaligndesign:st-0052 .
+
+gsnaligndesign:st-0052
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0061 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:undeveloped skos:closeMatch gsnsacm:needsSupport . gsn:defeated skos:closeMatch gsnsacm:defeated . gsn:away skos:closeMatch gsnsacm:isCitation . gsn:uninstantiated skos:closeMatch gsnsacm:isAbstract ." ;
+    gsndesign:aboutTerm gsn:undeveloped ;
+    gsndesign:mentionsTerm gsn:defeated , gsn:away , gsn:uninstantiated ;
+    prov:wasDerivedFrom gsnaligndesign:src-0067 .
+
+gsnaligndesign:dd-0062
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "GSN's instantiation relation is documented as a close match for the abstract form of a SACM element."@en ;
+    prov:used gsnaligndesign:src-0060 , gsnaligndesign:src-0118 ;
+    gsndesign:hasRationale gsnaligndesign:why-0055 ;
+    prov:generated gsnaligndesign:st-0053 .
+
+gsnaligndesign:st-0053
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0062 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsn:instantiationOf skos:closeMatch gsnsacm:abstractForm ." ;
+    gsndesign:aboutTerm gsn:instantiationOf ;
+    prov:wasDerivedFrom gsnaligndesign:src-0060 .
+
+gsnaligndesign:dd-0063
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "A mechanism of the Augmentation is documented as a close match for a SACM technique."@en ;
+    prov:used gsnaligndesign:src-0079 , gsnaligndesign:src-0080 , gsnaligndesign:src-0121 ;
+    gsndesign:hasRationale gsnaligndesign:why-0056 ;
+    prov:generated gsnaligndesign:st-0054 .
+
+gsnaligndesign:st-0054
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0063 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsnaug:Mechanism skos:closeMatch gsnsacm:Technique ." ;
+    gsndesign:aboutTerm gsnaug:Mechanism ;
+    prov:wasDerivedFrom gsnaligndesign:src-0079 .
+
+gsnaligndesign:dd-0064
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "An audit cycle is documented as narrower than a SACM activity, and a part of an artefact as narrower than a SACM artifact."@en ;
+    prov:used gsnaligndesign:src-0078 , gsnaligndesign:src-0077 , gsnaligndesign:src-0057 , gsnaligndesign:src-0122 , gsnaligndesign:src-0123 ;
+    gsndesign:hasRationale gsnaligndesign:why-0057 ;
+    prov:generated gsnaligndesign:st-0055 .
+
+gsnaligndesign:st-0055
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0064 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsnaug:AuditCycle skos:broadMatch gsnsacm:Activity . gsnaug:ArtefactPart skos:broadMatch gsnsacm:Artifact ." ;
+    gsndesign:aboutTerm gsnaug:AuditCycle ;
+    gsndesign:mentionsTerm gsnaug:ArtefactPart ;
+    prov:wasDerivedFrom gsnaligndesign:src-0078 .
+
+gsnaligndesign:dd-0065
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "The tag of the Augmentation is documented as a close match for a SACM tagged value. The custom link is documented as related to the external reference of a SACM term."@en ;
+    prov:used gsnaligndesign:src-0062 , gsnaligndesign:src-0065 , gsnaligndesign:src-0124 , gsnaligndesign:src-0125 ;
+    gsndesign:hasRationale gsnaligndesign:why-0058 ;
+    prov:generated gsnaligndesign:st-0056 .
+
+gsnaligndesign:st-0056
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0065 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsnaug:tag skos:closeMatch gsnsacm:TaggedValue . gsnaug:linksTo skos:relatedMatch gsnsacm:externalReference ." ;
+    gsndesign:aboutTerm gsnaug:tag ;
+    gsndesign:mentionsTerm gsnaug:linksTo ;
+    prov:wasDerivedFrom gsnaligndesign:src-0062 .
+
+gsnaligndesign:dd-0066
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:RDF ;
+    gsndesign:naturalLanguage "Eleven artefact links of the Augmentation are documented as narrower than a SACM artifact asset relationship, and two as related to it."@en ;
+    prov:used gsnaligndesign:src-0076 , gsnaligndesign:src-0081 , gsnaligndesign:src-0083 ;
+    gsndesign:hasRationale gsnaligndesign:why-0059 ;
+    skos:note "SACM names this class in two ways. Clause 12.14 calls it ArtifactAssetRelationship and gives it the superclass ArtifactAsset. The normative metamodel file calls it ArtifactAssertedRelationship and gives it no superclass. The name gsnsacm:ArtifactAssetRelationship follows the clause and points at the element of the file."@en ;
+    prov:generated gsnaligndesign:st-0057 .
+
+gsnaligndesign:st-0057
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaligndesign:dd-0066 ;
+    gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
+    gsndesign:statementText "gsnaug:generableWith skos:broadMatch gsnsacm:ArtifactAssetRelationship . gsnaug:generatedWith skos:broadMatch gsnsacm:ArtifactAssetRelationship . gsnaug:generatedBy skos:broadMatch gsnsacm:ArtifactAssetRelationship . gsnaug:generatedFrom skos:broadMatch gsnsacm:ArtifactAssetRelationship . gsnaug:retrievableWith skos:broadMatch gsnsacm:ArtifactAssetRelationship . gsnaug:retrievedWith skos:broadMatch gsnsacm:ArtifactAssetRelationship . gsnaug:checkableWith skos:broadMatch gsnsacm:ArtifactAssetRelationship . gsnaug:checkedWith skos:broadMatch gsnsacm:ArtifactAssetRelationship . gsnaug:storedIn skos:broadMatch gsnsacm:ArtifactAssetRelationship . gsnaug:replaces skos:broadMatch gsnsacm:ArtifactAssetRelationship . gsnaug:partOf skos:broadMatch gsnsacm:ArtifactAssetRelationship . gsnaug:ownedBy skos:relatedMatch gsnsacm:ArtifactAssetRelationship . gsnaug:reviewedBy skos:relatedMatch gsnsacm:ArtifactAssetRelationship ." ;
+    gsndesign:aboutTerm gsnaug:generatedWith ;
+    gsndesign:mentionsTerm gsnaug:generableWith , gsnaug:generatedBy , gsnaug:generatedFrom , gsnaug:retrievableWith , gsnaug:retrievedWith , gsnaug:checkableWith , gsnaug:checkedWith , gsnaug:storedIn , gsnaug:replaces , gsnaug:partOf , gsnaug:ownedBy , gsnaug:reviewedBy ;
+    prov:wasDerivedFrom gsnaligndesign:src-0076 .
 
 
 #################################################################
@@ -665,3 +2420,170 @@ gsnaligndesign:dd-0027
     gsndesign:noSourceRecorded true ;
     gsndesign:hasRationale gsnaligndesign:why-0020 ;
     skos:note "The nine rules are tabulated in alignments/README.md. Without them the alignment is a TBox only: it states what the correspondence is, and mints nothing."@en .
+
+
+#################################################################
+#    Decisions to represent nothing - the files
+#################################################################
+
+gsnaligndesign:dd-0067
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "The files for AIF, AMO and SACM do not import the model that they align to."@en ;
+    prov:used gsnaligndesign:src-0054 ;
+    gsndesign:hasRationale gsnaligndesign:why-0060 .
+
+gsnaligndesign:dd-0068
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "The inference step of the ARGO alignment is not declared an AIF rule application node or an AMO argument."@en ;
+    prov:used gsnaligndesign:src-0030 , gsnaligndesign:src-0049 ;
+    gsndesign:hasRationale gsnaligndesign:why-0061 ;
+    gsndesign:mentionsTerm gsnalign:InferenceStep .
+
+
+#################################################################
+#    Decisions to represent nothing - AIF
+#################################################################
+
+gsnaligndesign:dd-0069
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "No OWL axiom is stated between OntoGSN and AIF."@en ;
+    prov:used gsnaligndesign:src-0035 , gsnaligndesign:src-0033 , gsnaligndesign:src-0030 ;
+    gsndesign:hasRationale gsnaligndesign:why-0062 , gsnaligndesign:why-0004 .
+
+gsnaligndesign:dd-0070
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "A GSN solution is not mapped to an AIF information node."@en ;
+    prov:used gsnaligndesign:src-0032 , gsnaligndesign:src-0010 ;
+    gsndesign:hasRationale gsnaligndesign:why-0063 ;
+    gsndesign:mentionsTerm gsn:Solution .
+
+gsnaligndesign:dd-0071
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "GSN's context and justification are left unmapped."@en ;
+    prov:used gsnaligndesign:src-0021 , gsnaligndesign:src-0110 , gsnaligndesign:src-0109 ;
+    gsndesign:hasRationale gsnaligndesign:why-0064 ;
+    gsndesign:mentionsTerm gsn:Context , gsn:Justification .
+
+gsnaligndesign:dd-0072
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "OntoGSN's status decorators are not mapped to AIF."@en ;
+    prov:used gsnaligndesign:src-0027 , gsnaligndesign:src-0039 ;
+    gsndesign:hasRationale gsnaligndesign:why-0065 ;
+    gsndesign:mentionsTerm gsn:true , gsn:valid , gsn:defeated , gsn:inDoubt .
+
+gsnaligndesign:dd-0073
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "GSN's packaging classes are left unmapped."@en ;
+    prov:used gsnaligndesign:src-0040 ;
+    gsndesign:hasRationale gsnaligndesign:why-0066 ;
+    gsndesign:mentionsTerm gsn:Argument , gsn:Module , gsn:AssuranceCase , gsn:Artefact , gsn:View .
+
+gsnaligndesign:dd-0074
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "The preference application node of AIF has no counterpart in GSN, and none is introduced."@en ;
+    prov:used gsnaligndesign:src-0019 ;
+    gsndesign:hasRationale gsnaligndesign:why-0067 .
+
+gsnaligndesign:dd-0075
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "No term of the Augmentation is mapped to AIF."@en ;
+    prov:used gsnaligndesign:src-0038 , gsnaligndesign:src-0037 , gsnaligndesign:src-0126 ;
+    gsndesign:hasRationale gsnaligndesign:why-0068 ;
+    skos:note "The paper that defines the dialogue nodes is Reed, Wells, Devereux and Rowe, 'AIF+: Dialogue in the Argument Interchange Format', COMMA 2008. The server of ARG-tech did not deliver it on 2026-12-01. Read it before this decision is taken again."@en ;
+    gsndesign:mentionsTerm gsnaug:Issue , gsnaug:Response .
+
+
+#################################################################
+#    Decisions to represent nothing - AMO
+#################################################################
+
+gsnaligndesign:dd-0076
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "No OWL axiom is stated between OntoGSN and AMO."@en ;
+    prov:used gsnaligndesign:src-0043 , gsnaligndesign:src-0050 , gsnaligndesign:src-0053 ;
+    gsndesign:hasRationale gsnaligndesign:why-0069 , gsnaligndesign:why-0004 .
+
+gsnaligndesign:dd-0077
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "The qualifier of AMO has no counterpart in GSN, and none is introduced."@en ;
+    prov:used gsnaligndesign:src-0048 ;
+    gsndesign:hasRationale gsnaligndesign:why-0070 .
+
+gsnaligndesign:dd-0078
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "GSN's assumption and context, and its packaging and pattern classes, are left unmapped."@en ;
+    prov:used gsnaligndesign:src-0041 , gsnaligndesign:src-0108 , gsnaligndesign:src-0110 ;
+    gsndesign:hasRationale gsnaligndesign:why-0071 ;
+    gsndesign:mentionsTerm gsn:Assumption , gsn:Context , gsn:Module , gsn:AssuranceCase , gsn:Pattern , gsn:Artefact .
+
+gsnaligndesign:dd-0079
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "No term of the Augmentation is mapped to AMO."@en ;
+    prov:used gsnaligndesign:src-0041 , gsnaligndesign:src-0126 ;
+    gsndesign:hasRationale gsnaligndesign:why-0072 ;
+    gsndesign:mentionsTerm gsnaug:Issue .
+
+
+#################################################################
+#    Decisions to represent nothing - SACM
+#################################################################
+
+gsnaligndesign:dd-0080
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "No OWL axiom is stated between OntoGSN and SACM."@en ;
+    prov:used gsnaligndesign:src-0102 , gsnaligndesign:src-0082 ;
+    gsndesign:hasRationale gsnaligndesign:why-0073 , gsnaligndesign:why-0004 .
+
+gsnaligndesign:dd-0081
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "The status decorators gsn:true, gsn:valid and gsn:inDoubt are not mapped to SACM."@en ;
+    prov:used gsnaligndesign:src-0056 , gsnaligndesign:src-0067 ;
+    gsndesign:hasRationale gsnaligndesign:why-0074 ;
+    gsndesign:mentionsTerm gsn:true , gsn:valid , gsn:inDoubt .
+
+gsnaligndesign:dd-0082
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "GSN's pattern classes, and its pattern decorators other than gsn:uninstantiated, are left unmapped."@en ;
+    prov:used gsnaligndesign:src-0060 , gsnaligndesign:src-0092 , gsnaligndesign:src-0105 ;
+    gsndesign:hasRationale gsnaligndesign:why-0075 ;
+    skos:note "The SCSC metamodel models a choice as a class of its own under ArgumentAsset. SACM has no such class. OntoGSN states a choice as a decorator of a relationship."@en ;
+    gsndesign:mentionsTerm gsn:Pattern , gsn:Template , gsn:Catalogue , gsn:optional , gsn:multiple , gsn:choice .
+
+gsnaligndesign:dd-0083
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "The top-goal decorator, the view and the instantiation data reference are left unmapped."@en ;
+    prov:used gsnaligndesign:src-0084 ;
+    gsndesign:hasRationale gsnaligndesign:why-0076 ;
+    gsndesign:mentionsTerm gsn:top , gsn:View , gsn:InstantiationDataReference .
+
+gsnaligndesign:dd-0084
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "The issues, the responses, the requirements, the roles and the assured system of the Augmentation are left unmapped."@en ;
+    prov:used gsnaligndesign:src-0056 , gsnaligndesign:src-0076 , gsnaligndesign:src-0080 , gsnaligndesign:src-0126 ;
+    gsndesign:hasRationale gsnaligndesign:why-0077 ;
+    gsndesign:mentionsTerm gsnaug:Issue , gsnaug:Response , gsnaug:Requirement , gsnaug:Role , gsnaug:System .
+
+gsnaligndesign:dd-0085
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "The terminology package of SACM has no counterpart in OntoGSN, and none is introduced."@en ;
+    prov:used gsnaligndesign:src-0064 , gsnaligndesign:src-0065 ;
+    gsndesign:hasRationale gsnaligndesign:why-0078 .

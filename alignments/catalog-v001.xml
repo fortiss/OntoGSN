@@ -1,15 +1,26 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!--
-  Maps ARGO's ontology IRI to the vendored copy.
+  Maps two kinds of ontology IRI to local files.
 
-  ARGO declares its base as http://www.github/argumentsontology/ , which is not a resolvable
-  host, so ontogsn-align.ttl's owl:imports cannot be followed over the network. Tools that honour
-  an OWLAPI catalogue (Protege, ROBOT, the OWL API itself) will find the local file through
-  this mapping. Tools that ignore owl:imports altogether - rdflib among them - are unaffected.
+  The first kind is the four alignment files that ontogsn-align.ttl imports. Each has an IRI
+  under https://w3id.org/OntoGSN/alignment/ and maps to its file in this folder, so a clone
+  loads its own files and needs no redirect.
+
+  The second kind is ARGO. ARGO declares its base as http://www.github/argumentsontology/ ,
+  which is not a resolvable host, so the owl:imports of ontogsn-align-argo.ttl cannot be
+  followed over the network. This mapping leads to the vendored copy.
+
+  Tools that honour an OWLAPI catalogue (Protege, ROBOT, the OWL API itself) find the local
+  files through these mappings. Tools that ignore owl:imports altogether - rdflib among them -
+  are unaffected.
 
   Do not edit vendor/argo.ttl. It is byte-identical to upstream so that a diff against a later
   release is meaningful; git blob 340166f4372ca7277243347351dfccf132b79a47.
 -->
 <catalog prefer="public" xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
+    <uri id="Alignment with ARGO" name="https://w3id.org/OntoGSN/alignment/argo" uri="ontogsn-align-argo.ttl"/>
+    <uri id="Alignment with AIF" name="https://w3id.org/OntoGSN/alignment/aif" uri="ontogsn-align-aif.ttl"/>
+    <uri id="Alignment with AMO" name="https://w3id.org/OntoGSN/alignment/amo" uri="ontogsn-align-amo.ttl"/>
+    <uri id="Alignment with SACM" name="https://w3id.org/OntoGSN/alignment/sacm" uri="ontogsn-align-sacm.ttl"/>
     <uri id="ARGO vendored" name="http://www.github/argumentsontology/" uri="vendor/argo.ttl"/>
 </catalog>
