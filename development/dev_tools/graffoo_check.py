@@ -88,6 +88,23 @@ ACCEPTED = {
         "then delete this entry.",
     ("missing", "OntoGSN-Provenance", "gsndesign:differsBy"):
         "As above: new in design record 1.4.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:StandardStatement"):
+        "New in design record 1.6.0, with the seven terms after it. Draw them when the "
+        "Provenance page is laid out again, then delete these entries.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:StatementKind"):
+        "As above: new in design record 1.6.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:CoverageStatus"):
+        "As above: new in design record 1.6.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:statementKind"):
+        "As above: new in design record 1.6.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:quotedIn"):
+        "As above: new in design record 1.6.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:coverageOverride"):
+        "As above: new in design record 1.6.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:modalVerb"):
+        "As above: new in design record 1.6.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:ordinal"):
+        "As above: new in design record 1.6.0, not drawn yet.",
 }
 
 # Graffoo fill colours -> what a box is. The newer pages wrap them in light-dark().

@@ -30,6 +30,8 @@ The `ontology/serializations/ontogsn.ttl` is the core file containing the axioms
 
 If you are adding an axiom, add the reasoning using `python development/dev_tools/prov_add.py --write`. If you are modifying an existing axiom, add your comment to the design decision. If you are *removing* an axiom, retire its decision rather than deleting it.
 
+A list of the statements of the standard shows which statements have a decision. If a decision gets a passage or loses one, run `python development/dev_tools/coverage_check.py`. The section ["Coverage of the standard"](development/design/README.md#coverage-of-the-standard) of `development/design/README.md` gives the rule for that list.
+
 ## Adding a query or a rule
 
 The file name of a stored query or a rule is its ID, and each file has a row in the registry of its component. The section ["The ID of a query or a rule"](development/dev_tools/README.md#the-id-of-a-query-or-a-rule) of `development/dev_tools/README.md` gives the form of the ID, the folder of the file and the columns of the registry.

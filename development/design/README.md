@@ -9,14 +9,15 @@ at the time. PROV-O is the backbone; `gsndesign:` adds only the terms PROV-O has
 | File | Role |
 | :--- | :--- |
 | `ontogsn-design.ttl` | the vocabulary. Hand-written. |
-| `ontogsn-design-data.ttl` | the record — 971 decisions, 297 passages, 264 rationales, 923 statements. **Source of truth**, edited by hand. |
+| `ontogsn-design-data.ttl` | the record — 974 decisions, 297 passages, 267 rationales, 923 statements. **Source of truth**, edited by hand. |
+| `ontogsn-design-coverage.ttl` | the statements of the standard that the record is measured against, each with its kind and the passages that quote it. **Source of truth**, edited by hand. See [Coverage of the standard](#coverage-of-the-standard). |
 | `ontogsn-design-inventory.ttl` | requirements, competency questions, stored queries, build chains. **Generated**, rebuilt by `development/dev_tools/prov_inventory.py`. |
 | `Design Documentation.xlsx` | a human-readable view of the record. **Generated**, never read back. |
 | `requirements.csv` | the initial requirements R1 to R7. Hand-maintained; read by `development/dev_tools/prov_inventory.py`, with the registries of the queries, `ontology/queries/registry.csv` and `augmentation/registry.csv`. |
 | `Graffoo Diagram.drawio` | the editable source of the Graffoo diagrams of the ontologies. Hand-maintained; `development/dev_tools/graffoo_check.py` compares it with the files that it draws. |
-
 | `Graffoo Diagram OntoGSN-Main.svg`, `Graffoo Diagram OntoGSN-Main compact.svg` | Core GSN and the four extensions on one portrait page, in the proportion of A4 and in a lower, compact form. **Generated**, rebuilt by `development/dev_tools/graffoo_combined.py`, which also compares them with the five pages of `Graffoo Diagram.drawio` that they combine. |
 | `Graffoo Diagram OntoGSN-Augmented.svg` | the Augmentation on one page with four panels: artefact provenance, roles, issues and links. It has the text sizes of the compact page of OntoGSN-Main, and it is 1248 units wide against 1340. **Generated**, rebuilt by `development/dev_tools/graffoo_augmented.py`, which also compares it with the page "OntoGSN-Augmented" of `Graffoo Diagram.drawio`. |
+
 `ontogsn.ttl` does **not** `owl:imports` any of this. It would drag roughly two thousand
 design-record individuals into the ABox of every reasoner run over an assurance case.
 
@@ -109,7 +110,7 @@ README of its folder, and the reason for a choice is a decision here.
 
 `gsndesign:DesignDecision ⊑ prov:Activity`, not `prov:Entity`. It `prov:used` the passages it
 rested on and `prov:generated` the statement it produced — so a decision to represent
-**nothing** is still well-formed: it simply generated nothing. 120 of the 971 decisions are
+**nothing** is still well-formed: it simply generated nothing. 123 of the 974 decisions are
 of that kind, and PROV-O has no notion of an entity that deliberately does not exist.
 
 That also makes the decision the natural home for the rationale, because the decision *is*
@@ -134,6 +135,176 @@ is none"* from *"nobody has looked yet"*, which is the absence of both the flag 
 value. The design document conflated the two — 137 cells said `(none)` and 347 were blank
 for the same meaning — and the distinction is worth keeping.
 
+## Coverage of the standard
+
+`ontogsn-design-coverage.ttl` lists each statement of the GSN Community Standard v3 in the
+scope below. With the record, it gives two measures, and
+`development/dev_tools/coverage_check.py` computes both.
+
+| Measure | Question | Direction |
+| :--- | :--- | :--- |
+| Completeness | Does each normative statement of the standard have a design decision? | From the standard to the ontology |
+| Faithfulness | Does each axiom and each rule cite a passage of the standard? | From the ontology to the standard |
+
+### The rule for a statement
+
+Follow this rule when you add or change a statement of the list. `coverage_check.py` fails
+on a statement that breaks the part of the rule that a script can test.
+
+| Part of the rule | Content |
+| :--- | :--- |
+| Scope | Part 0 (pages 10 to 15), Part 1 (pages 16 to 56) and the Glossary (page 128). The front matter, Part 2, the annexes and the references are outside the scope. |
+| Unit | One sentence. |
+| Lists | If one item of a list has a sentence of its own, or is a term with its meaning, each item is a unit. In every other list, the sentence that introduces the list is one unit together with its items. |
+| Text that is no unit | A heading, a caption, the table of contents, a running head, the name of a table row, and the text inside a figure. |
+| Symbols | The picture of a symbol in a table is no unit. The definition next to the picture is the unit. |
+| Figures | A figure is a unit only if it states a rule that no sentence states. The first pass found no such figure. |
+| Identifier | `gsndesign:std-0001` and so on, in the order of the standard. An identifier never changes. A new statement gets the next free number. |
+| Clause | `gsndesign:clause` is the numbered paragraph (`1:2.1.2`), the table (`Table 1:2-1`) or the entry of the glossary (`Glossary: Claim`). A footnote has the clause of its mark. |
+| Page and position | `gsndesign:page` is the page on which the statement starts. `gsndesign:ordinal` is the position of the statement in its clause. |
+| Section | `gsndesign:section` is the section of the record that holds the clause. Clause 1:1 counts with Core GSN, and the Glossary counts with Part 0. |
+| Text | `gsndesign:quotedText` has the wording of the PDF. A list is on one line, with `•` before each item. A footnote mark is left out. |
+| Passages | `gsndesign:quotedIn` names each passage of the record that quotes the statement, in whole or in part. A sentence that is only similar is no quote. |
+
+Each statement has one kind, in `gsndesign:statementKind`.
+
+| Kind | A statement has this kind if it | Usual wording |
+| :--- | :--- | :--- |
+| Requirement | Obliges, forbids or recommends. | "shall", "must", "should", "cannot", "needs to", "is not permitted", "preferred" |
+| Permission | Allows something, or says that something is optional or not necessary. | "may", "can", "could", "permitted connections are", "optional" |
+| Definition | Says what a term, a symbol or a structure is or means. | "is", "presents", "indicates", "is taken to be" |
+| Informative | Explains, gives an example, describes a figure, or points to another place. | "Figure 1:2-1 shows", "This section", "For example" |
+
+A requirement, a permission and a definition are normative. These rules decide a doubt:
+
+| Case | Rule |
+| :--- | :--- |
+| A sentence with two parts | The stronger part gives the kind: a requirement before a permission, and a permission before a definition. |
+| "can" and "may" | The sentence is a permission if it allows the user to do something that the notation leaves open. It is a definition if it says what an element is for. It is informative if it only says that something is possible. |
+| A sentence about a figure | It is informative if it says what the figure shows. It is a definition if it says what the structure means. |
+| Part 0 | The standard calls Part 0 informative and Part 1 normative. The kind follows the wording in both parts, and each table has a row for Part 1 alone. |
+| The modal verb | `gsndesign:modalVerb` holds the modal verb that carries the kind of a requirement or of a permission. It is absent if no modal verb carries the kind. |
+| A kind that stays in doubt | Give the statement the most likely kind, and say in a `skos:editorialNote` what the other kind is. |
+
+### The status of a normative statement
+
+The status is derived from the decisions that use a passage of the statement. It is not stored.
+
+| Status | Condition |
+| :--- | :--- |
+| Represented | At least one live decision uses a passage that quotes the statement, and that decision is not a decision to represent nothing. |
+| Deliberately not represented | Each live decision that uses such a passage is a decision to represent nothing (`gsndesign:NoFormalism`). |
+| No decision | No passage quotes the statement, or only retired decisions use the passage. |
+
+A passage is coarser than a statement. If a passage quotes several normative statements, read
+it with its decisions. If the derived status of a statement is wrong, set
+`gsndesign:coverageOverride` to the right status, and say why in a `skos:note`.
+
+A represented statement has one or more forms, from the decisions of its passages.
+
+| Form | Condition |
+| :--- | :--- |
+| Axiom | An OWL decision that did not produce an annotation. |
+| Rule | A SWRL decision. |
+| Shape | A SHACL decision. |
+| Annotation only | Each decision produced an annotation: a label, a definition, a note, a rendering, a section tag, or the declaration or the domain of an annotation property. A reasoner reads none of these. |
+
+### The numbers
+
+[count]: <> (standard_statements normative_statements informative_statements)
+
+The list holds 487 statements. 358 of them are normative, and 129 are informative.
+
+[count]: <> (passages_quoting passages passages_outside_scope)
+
+279 of the 297 passages of the record quote a statement of the scope. The other 18 passages
+quote the front matter or Part 2, and the list gives the reason for each one.
+
+[count]: <> (coverage_overrides statements_in_doubt)
+
+A person set the status of 9 statements, and 37 statements have a kind in doubt.
+
+The first table gives the completeness. "Decided" is the sum of "Represented" and "Deliberately
+not represented".
+
+[table]: <> (coverage_by_section)
+
+| Section | Normative statements | Represented | Deliberately not represented | No decision | Represented, share | Decided, share |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Part 0 and Glossary | 40 | 21 | 8 | 11 | 52.5 % | 72.5 % |
+| Core GSN | 84 | 40 | 10 | 34 | 47.6 % | 59.5 % |
+| Argument Pattern Extension | 59 | 39 | 17 | 3 | 66.1 % | 94.9 % |
+| Modular Extension | 108 | 37 | 60 | 11 | 34.3 % | 89.8 % |
+| Confidence Argument Extension | 25 | 16 | 7 | 2 | 64.0 % | 92.0 % |
+| Dialectic Extension | 42 | 26 | 11 | 5 | 61.9 % | 88.1 % |
+| Part 1 | 318 | 158 | 105 | 55 | 49.7 % | 82.7 % |
+| All | 358 | 179 | 113 | 66 | 50.0 % | 81.6 % |
+
+The second table gives the forms of the represented statements. A statement with several forms
+counts in each form.
+
+[table]: <> (coverage_forms)
+
+| Section | Represented | As an axiom | As a rule | As a shape | As an annotation only |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Part 0 and Glossary | 21 | 13 | 8 | 3 | 3 |
+| Core GSN | 40 | 28 | 13 | 5 | 1 |
+| Argument Pattern Extension | 39 | 20 | 2 | 6 | 19 |
+| Modular Extension | 37 | 15 | 16 | 4 | 11 |
+| Confidence Argument Extension | 16 | 8 | 7 | 0 | 2 |
+| Dialectic Extension | 26 | 11 | 10 | 0 | 7 |
+| Part 1 | 158 | 82 | 48 | 15 | 40 |
+| All | 179 | 95 | 56 | 18 | 43 |
+
+The third table gives the faithfulness. Its unit is one live decision that produced a statement
+record. The unit is not an axiom of `ontogsn.ttl`: one axiom can have several decisions. A
+decision with no passage has `gsndesign:noSourceRecorded`, and it is an interpretation of the
+ontology, not text of the standard.
+
+[table]: <> (coverage_faithfulness)
+
+| Decisions that produced | Decisions | Cite a passage | No passage: interpretation | Not examined | Cite a passage, share |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| OWL axioms | 215 | 181 | 34 | 0 | 84.2 % |
+| SWRL rules | 62 | 55 | 7 | 0 | 88.7 % |
+| OWL axioms and SWRL rules | 277 | 236 | 41 | 0 | 85.2 % |
+| OWL annotations | 348 | 289 | 59 | 0 | 83.0 % |
+| OWL and SWRL, with the annotations | 625 | 525 | 100 | 0 | 84.0 % |
+| SHACL shapes | 186 | 19 | 167 | 0 | 10.2 % |
+
+Three limits apply to these numbers.
+
+| Limit | Meaning |
+| :--- | :--- |
+| One person classified the statements. | A second reader can give a statement another kind. The notes in the list mark the kinds in doubt. |
+| A status says that a decision exists. | It does not say how much of the statement the axiom, the rule or the shape captures. |
+| "No decision" is a statement about the record. | The ontology can represent the content through a decision that cites another statement with the same content. |
+
+### Asking the list things
+
+```sparql
+# Which normative statements does no passage of the record quote?
+SELECT ?statement ?clause ?text WHERE {
+    ?statement a gsndesign:StandardStatement ;
+               gsndesign:statementKind ?kind ;
+               gsndesign:clause ?clause ;
+               gsndesign:quotedText ?text .
+    FILTER (?kind != gsndesign:kind-informative)
+    FILTER NOT EXISTS { ?statement gsndesign:quotedIn ?passage }
+}
+```
+
+```sparql
+# Which decisions rest on a requirement with "shall"? Load the list and the record.
+SELECT ?clause ?text ?decision WHERE {
+    ?statement gsndesign:modalVerb "shall" ;
+               gsndesign:clause ?clause ;
+               gsndesign:quotedText ?text ;
+               gsndesign:quotedIn ?passage .
+    ?decision prov:used ?passage .
+}
+```
+
 ## Running it
 
 ```bash
@@ -141,6 +312,8 @@ python development/dev_tools/prov_check.py                # what has drifted
 python development/dev_tools/prov_check.py --strict       # exit 1 if anything needs a human
 python development/dev_tools/prov_inventory.py              # rebuild the inventory
 python development/dev_tools/prov_to_workbook.py          # rebuild Design Documentation.xlsx
+python development/dev_tools/coverage_check.py            # how the record covers the standard
+python development/dev_tools/coverage_check.py -v         # also the statements to look at
 ```
 
 The record began life as a hand-maintained spreadsheet, `OntoGSN Design Document.xlsx`,

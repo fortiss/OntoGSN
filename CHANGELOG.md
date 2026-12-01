@@ -25,7 +25,7 @@ release. These are the current versions:
 | SHACL shapes | 1.3.0 | `ontology/shapes/ontogsn-shapes_0_full.ttl` |
 | Augmentation, and its shapes | 0.8.0 | `augmentation/ontogsn-augmentation.ttl` |
 | Alignment | 0.2.0 | `alignments/ontogsn-align.ttl` |
-| Design record | 1.5.0 | `development/design/ontogsn-design.ttl` |
+| Design record | 1.6.0 | `development/design/ontogsn-design.ttl` |
 
 The SHACL shapes (`ontology/shapes/`) version independently, but a shapes release is only meaningful
 against an ontology version, so both are listed together.
@@ -44,6 +44,33 @@ Versions 1.0 and 1.1 predate this repository; no artefact of either survives her
 The ontology as published is described in the paper (arXiv:2506.11023).
 
 ---
+
+## Design record 1.6.0 (2026-12-01)
+
+Version part: minor.
+
+**Not breaking.** The record can now be measured against the standard. A new file lists each
+statement of Part 0, Part 1 and the Glossary of the GSN Community Standard v3, with its kind and
+the passages of the record that quote it.
+
+- `development/design/ontogsn-design-coverage.ttl` is new. It holds 487 statements, and 358 of
+  them are normative: a requirement, a permission or a definition. It quotes the text of each
+  statement under the license of the standard, CC BY 4.0.
+- The vocabulary has the new class `gsndesign:StandardStatement`, and the new properties
+  `gsndesign:statementKind`, `gsndesign:modalVerb`, `gsndesign:ordinal`, `gsndesign:quotedIn` and
+  `gsndesign:coverageOverride`. `gsndesign:StatementKind` has four members, and
+  `gsndesign:CoverageStatus` has three.
+- A statement has a part, a section, a clause, a page and a quoted text. The domain of
+  `gsndesign:part` and of `gsndesign:section` is now a decision or a statement. The domain of
+  `gsndesign:quotedText`, `gsndesign:clause` and `gsndesign:page` is now a passage or a statement.
+- `development/dev_tools/coverage_check.py` computes the coverage in both directions: how many
+  normative statements have a decision, and how many axioms and rules cite a passage. It compares
+  the result with a baseline. `check_all.py` runs it, and `doc_counts.py` writes its numbers into
+  `development/design/README.md`, which also gives the rule for a statement.
+- The four decisions on the two shapes of the top goal, `dd-0968` to `dd-0971`, now use the
+  passage `src-0042`, the glossary entry "Top Goal". They had no passage and no flag.
+- Decisions `dd-1142` to `dd-1144` give the reasons. The ontology, the shapes, the Augmentation
+  and the alignment do not change.
 
 ## Alignment 0.2.0 (2026-12-01)
 

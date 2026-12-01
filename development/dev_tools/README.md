@@ -78,6 +78,7 @@ produce and re-derive, would become unverifiable if they were separated from it.
 | `ontology/shapes/ontogsn-shapes_[1-5]*.ttl` | the five SHACL sections |
 | `development/design/ontogsn-design.ttl` | the design-record vocabulary |
 | `development/design/ontogsn-design-data.ttl` | **the design record** — ~36,000 words of quoted standard passages, rationale and prose that exist nowhere else |
+| `development/design/ontogsn-design-coverage.ttl` | the statements of the GSN standard that the record is measured against, each with its kind |
 | `development/design/requirements.csv` | the initial requirements R1 to R7 |
 | `ontology/queries/registry.csv`, `augmentation/registry.csv` | the ID, the question and the order of each query and rule |
 | `ontology/queries/*.rq` | the stored CRUD queries, one per competency question |
@@ -116,9 +117,13 @@ query_check.py     the stored queries vs an actual SPARQL engine
 release_check.py   every place that states a version or a rule count vs the ontology header
                    and the version part of each CHANGELOG entry vs its version step
 doc_counts.py      every count that a README or a website page states vs its source: the
-                   design record, the query folder, the augmentation, the alignment and
-                   the last reports; without --check, it corrects the stale numbers.
-                   It also reports what registry.py finds
+                   design record, the coverage of the standard, the query folder, the
+                   augmentation, the alignment and the last reports; without --check, it
+                   corrects the stale numbers. It also reports what registry.py finds, and
+                   what breaks the rule of the list of statements
+coverage_check.py  the design record vs the statements of the GSN standard: how many
+                   normative statements have a decision, and how many axioms and rules
+                   cite a passage, vs a recorded baseline
 registry.py        the registries of the queries and rules vs the files and the ID standard
 align_check.py     the alignment files vs the catalog, and each term that a mapping names vs
                    OntoGSN, the Augmentation and the local copy of the aligned model
@@ -141,6 +146,10 @@ graffoo_edit.py    layout-preserving edits to the diagram, and the rebuild of
                    "All Extensions" from the four extension pages
 record_check.py    the records of the Augmentation and of the alignment: each link leads
                    to a node that the record defines, and each node has its text
+graffoo_combined.py  Core GSN and the four extensions on one portrait page, as SVG (A4 and
+                   compact), vs the five diagram pages they combine (needs Pillow and Arial)
+graffoo_augmented.py  the Augmentation on one page with four panels, as SVG, vs the diagram
+                   page "OntoGSN-Augmented" (needs Pillow and Arial)
 prov_add.py        draft a decision for an axiom nobody has documented
 prov_retire.py     retire a decision, or bring it back
 prov_inventory.py    rebuild the requirements / questions / queries / build-chain graph
@@ -149,10 +158,6 @@ prov_to_workbook.py  rebuild the readable spreadsheet
 prov_ttl.py        deterministic Turtle writer (rdflib's ordering is not stable)
 ttl_model.py       ontogsn.ttl -> a flat inventory of statements and rules
 shapes_model.py    ontology/shapes/*.ttl -> a flat inventory of constraints
-graffoo_combined.py  Core GSN and the four extensions on one portrait page, as SVG (A4 and
-                   compact), vs the five diagram pages they combine (needs Pillow and Arial)
-graffoo_augmented.py  the Augmentation on one page with four panels, as SVG, vs the diagram
-                   page "OntoGSN-Augmented" (needs Pillow and Arial)
 matching.py        normalisation, checksums, structural keys, and which formalism a
                    statement is in
 nl.py              a statement -> an English sentence
@@ -189,6 +194,50 @@ python development/dev_tools/prov_retire.py dd-0680 --reason "..." --superseded-
 axiom is gone), `undocumented` (the new one has no decision), and `release-edited-in-place`
 (the file's checksum moved while `owl:versionInfo` did not). Fix the record, then update
 `gsndesign:fileChecksum` on the `gsndesign:FormalGraph` node, or bump the ontology version.
+
+## The coverage of the standard
+
+`coverage_check.py` measures how the design record covers the GSN Community Standard v3. It
+reads `development/design/ontogsn-design-coverage.ttl`, which lists each statement of Part 0,
+Part 1 and the Glossary, and the design record.
+
+```bash
+python development/dev_tools/coverage_check.py                    # the report
+python development/dev_tools/coverage_check.py -v                 # also list the statements to look at
+python development/dev_tools/coverage_check.py --check            # exit 1 on a difference from the baseline
+python development/dev_tools/coverage_check.py --write-baseline   # record the current report
+python development/dev_tools/coverage_check.py --source FILE      # compare the list with a copy of the standard
+```
+
+| | `coverage_check.py` |
+| :--- | :--- |
+| Needs | `rdflib` only. `--source` with a PDF also needs PyMuPDF (`pip install pymupdf`) |
+| Asks | how many normative statements of the standard have a decision, and how many axioms and rules cite a passage |
+| Costs | about four seconds |
+| Baseline | `development/dev_tools/testdata/coverage_baseline.txt` |
+| Gates | No. `doc_counts.py` reads the same numbers, and it gates |
+
+The section ["Coverage of the standard"](../design/README.md#coverage-of-the-standard) of
+`development/design/README.md` gives the rule for a statement, the kinds and the status. Follow
+that rule when you add or change a statement.
+
+| Change | What to do |
+| :--- | :--- |
+| A decision gets a passage, loses one, or is retired | Run `coverage_check.py`. If the new numbers are right, run it with `--write-baseline`, and then run `doc_counts.py`. |
+| A new passage in the record | Add `gsndesign:quotedIn` to each statement that the passage quotes. If the passage quotes no statement of the scope, give it a `skos:scopeNote` in the coverage file. |
+| A statement of the list is wrong | Correct it by hand, by the rule. Never change an identifier. |
+
+The check does not fail because a statement has no decision. It fails when the report differs
+from the baseline. It also fails, with or without `--check`, when the list breaks its rule: a
+statement without one kind, clause, page and position, a `gsndesign:quotedIn` to a passage that
+does not hold the text, an override without a note, or a passage with neither a statement nor a
+reason.
+
+The standard is not in this repository. With a copy of it, `--source` makes sure that the text
+of each statement is in the copy, in the order of the list and on the page that the list
+states. It also prints the text between two statements, so that you can see that the list
+leaves out only headings, captions and the labels of figures and tables. Use the PDF from
+<http://scsc.uk/SCSC-141C>. A text file from a conversion can have paragraphs in another order.
 
 ## Stored queries
 

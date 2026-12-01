@@ -24,7 +24,7 @@
 <https://w3id.org/OntoGSN/design/data> a owl:Ontology ;
     owl:imports <https://w3id.org/OntoGSN/design> ;
     dc:title "OntoGSN Design Record - the decisions"@en ;
-    dc:description "Why each of the 971 axioms, rules and constraints of OntoGSN exists."@en ;
+    dc:description "Why each of the 974 axioms, rules and constraints of OntoGSN exists."@en ;
     owl:versionInfo "1.0.0" .
 
 
@@ -24653,6 +24653,7 @@ gsndesign:dd-0968
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "A goal marked as a top goal must not be supported by a goal or strategy of its own module, and must not challenge any part of the argument."@en ;
     gsndesign:nlWrittenFor "3b2a58ff" ;
+    prov:used gsndesign:src-0042 ;
     gsndesign:hasRationale gsndesign:why-0213 ;
     prov:generated gsndesign:st-0968 .
 
@@ -24684,6 +24685,7 @@ gsndesign:dd-0969
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "{$this} is marked as a top goal, but {?value} supports it from within its own module, or it challenges part of the argument; the top goal presents the pinnacle claim of its argument."@en ;
     gsndesign:nlWrittenFor "c5faf79e" ;
+    prov:used gsndesign:src-0042 ;
     gsndesign:hasRationale gsndesign:why-0213 ;
     prov:generated gsndesign:st-0969 .
 
@@ -24710,6 +24712,7 @@ gsndesign:dd-0970
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "A goal that no goal or strategy of its own module supports, and that challenges nothing, is a top goal and should be marked as one."@en ;
     gsndesign:nlWrittenFor "211c237c" ;
+    prov:used gsndesign:src-0042 ;
     gsndesign:hasRationale gsndesign:why-0213 ;
     prov:generated gsndesign:st-0970 .
 
@@ -24739,6 +24742,7 @@ gsndesign:dd-0971
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "{$this} is supported by nothing within its own module and challenges nothing, so it is a top goal and should be marked as one."@en ;
     gsndesign:nlWrittenFor "be37af37" ;
+    prov:used gsndesign:src-0042 ;
     gsndesign:hasRationale gsndesign:why-0213 ;
     prov:generated gsndesign:st-0971 .
 
@@ -28913,3 +28917,51 @@ gsndesign:st-1140
         gsn:supportedBy ,
         gsnsh:GoalInScopeOfContextShape .
 
+
+#################################################################
+#    The coverage of the standard (3 decisions)
+#    Written by hand. A decision here is about the list of the statements of the
+#    standard, ontogsn-design-coverage.ttl, so it generates no statement.
+#################################################################
+
+gsndesign:why-0270
+    a gsndesign:Rationale ;
+    gsndesign:rationaleText "The paper calls the ontology a complete and faithful formalization of the standard. A review on 2026-12-01 found no measure for either word. The record held only the passages that a decision cites, so it held the numerator of a coverage and not the denominator. The list holds each statement of Part 0, Part 1 and the Glossary with its kind, so the normative statements can be counted. A statement is one sentence, or one list item that stands alone, because a rule of the standard is usually one sentence, and a passage often quotes several. The list is in ontogsn-design-coverage.ttl and not in ontogsn-design-data.ttl, because the data file has a workbook view with a fixed form. The list quotes the full text of each statement. The standard is licensed under CC BY 4.0, and a reader cannot judge the kind of a statement without its text. Part 2 is outside the scope, because it is guidance on the use of the notation, and the ontology formalizes the notation."@en .
+
+gsndesign:why-0271
+    a gsndesign:Rationale ;
+    gsndesign:rationaleText "A statement of the standard has a part, a section, a clause, a page and a quoted text, as a decision or a passage has. gsndesign:part and gsndesign:section had the domain gsndesign:DesignDecision, and gsndesign:quotedText, gsndesign:clause and gsndesign:page had the domain gsndesign:SourcePassage. With those domains, a reasoner types a statement as a decision and as a passage. Each domain is now the union with gsndesign:StandardStatement. The other option was a second set of properties with the same meaning, which doubles the terms for no gain. A statement is not a kind of passage: a passage exists because a decision cites it, and a statement exists because the standard states it."@en .
+
+gsndesign:why-0272
+    a gsndesign:Rationale ;
+    gsndesign:rationaleText "The status follows from data that the record holds: the passages that quote the statement, and the decisions that use those passages. A stored status goes stale when a decision is added or retired, so coverage_check.py derives it. A passage is coarser than a statement. If a passage quotes three statements and its decisions address two, the third one looks represented. gsndesign:coverageOverride holds the status that a reading of the passage gave such a statement, and a note says why. The kind of a statement is different: a person judges it, so it is stored, and a skos:editorialNote marks a doubt."@en .
+
+gsndesign:dd-1142
+    a gsndesign:DesignDecision ;
+    gsndesign:positionKey "S01.R81" ;
+    gsndesign:part gsndesign:part-0 ;
+    gsndesign:section gsndesign:sec-ontology-specific ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "The coverage of the standard is measured over a list of its statements, with one node for each statement, in a file of its own."@en ;
+    gsndesign:noSourceRecorded "true"^^xsd:boolean ;
+    gsndesign:hasRationale gsndesign:why-0270 .
+
+gsndesign:dd-1143
+    a gsndesign:DesignDecision ;
+    gsndesign:positionKey "S01.R82" ;
+    gsndesign:part gsndesign:part-0 ;
+    gsndesign:section gsndesign:sec-ontology-specific ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "The properties that locate a passage, and the part and the section of a decision, also apply to a statement of the standard."@en ;
+    gsndesign:noSourceRecorded "true"^^xsd:boolean ;
+    gsndesign:hasRationale gsndesign:why-0271 .
+
+gsndesign:dd-1144
+    a gsndesign:DesignDecision ;
+    gsndesign:positionKey "S01.R83" ;
+    gsndesign:part gsndesign:part-0 ;
+    gsndesign:section gsndesign:sec-ontology-specific ;
+    gsndesign:formalism gsndesign:NoFormalism ;
+    gsndesign:naturalLanguage "The coverage status of a statement is derived from the decisions on its passages, and a person can override it."@en ;
+    gsndesign:noSourceRecorded "true"^^xsd:boolean ;
+    gsndesign:hasRationale gsndesign:why-0272 .

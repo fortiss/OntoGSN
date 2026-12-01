@@ -26,7 +26,7 @@ deliberately NOT imported by either of them: doing so would drag roughly two tho
 individuals into the ABox of every reasoner run over an assurance case."""@en ;
     dc:source "The Assurance Case Working Group (ACWG). (2021 May). Goal Structuring Notation Community Standard Version 3. URL: http://scsc.uk/SCSC-141C"@en ;
     vann:preferredNamespacePrefix "gsndesign" ;
-    owl:versionInfo "1.5.0" ;
+    owl:versionInfo "1.6.0" ;
     rdfs:seeAlso <https://w3id.org/OntoGSN/ontology> , <https://w3id.org/OntoGSN/shapes> .
 
 
@@ -158,6 +158,28 @@ gsndesign:StandardSection rdf:type owl:Class ;
     rdfs:label "standard section"@en ;
     skos:definition "A section of the GSN Community Standard v3, or one of the two groupings that sit outside it (ontology-specific statements, preamble)."@en .
 
+###  https://w3id.org/OntoGSN/design#StandardStatement
+gsndesign:StandardStatement rdf:type owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "standard statement"@en ;
+    skos:definition "One statement of the GSN Community Standard v3: a sentence, or a list item that stands alone, located by clause, page and position."@en ;
+    skos:note "The list of the statements holds each statement of its scope. A source passage exists only where a decision cites it. Related to the standard by prov:specializationOf, and to each passage that quotes it by gsndesign:quotedIn."@en ;
+    skos:scopeNote "The IRI local name is the number of the statement in the reading order of the standard (std-0001). It never changes. development/design/README.md gives the rule for the unit and the scope."@en .
+
+###  https://w3id.org/OntoGSN/design#StatementKind
+gsndesign:StatementKind rdf:type owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "statement kind"@en ;
+    skos:definition "What a statement of the standard does for its reader: it requires, it permits, it defines, or it informs."@en ;
+    skos:note "A requirement, a permission and a definition are normative: they bind a user of the standard. An informative statement binds nobody."@en .
+
+###  https://w3id.org/OntoGSN/design#CoverageStatus
+gsndesign:CoverageStatus rdf:type owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "coverage status"@en ;
+    skos:definition "What the design record did with a normative statement of the standard: it represented it, it decided to represent nothing, or it holds no decision."@en ;
+    skos:note "Derived from the decisions that use a passage of the statement, and not stored. development/dev_tools/coverage_check.py derives it. gsndesign:coverageOverride holds the status that a person set in place of the derived one."@en .
+
 
 #################################################################
 #    Object properties
@@ -189,13 +211,13 @@ gsndesign:formalism rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
 
 ###  https://w3id.org/OntoGSN/design#part
 gsndesign:part rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
-    rdfs:domain gsndesign:DesignDecision ;
+    rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( gsndesign:DesignDecision gsndesign:StandardStatement ) ] ;
     rdfs:range gsndesign:StandardPart ;
     rdfs:label "part"@en .
 
 ###  https://w3id.org/OntoGSN/design#section
 gsndesign:section rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
-    rdfs:domain gsndesign:DesignDecision ;
+    rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( gsndesign:DesignDecision gsndesign:StandardStatement ) ] ;
     rdfs:range gsndesign:StandardSection ;
     rdfs:label "section"@en .
 
@@ -255,6 +277,31 @@ gsndesign:restsOnStatement rdf:type owl:ObjectProperty ;
     skos:note "Weaker than gsndesign:translatesStatement and derived rather than curated: for every gsn: term the query names, the axiom that declares that term to be a class or a property. It answers 'which part of the ontology is this query standing on, and why does that part exist?' in one hop, because the declaring axiom carries the design decision, the rationale and the passage of the standard."@en ;
     skos:note "It is deliberately the DECLARATION and not every axiom about the term. A query naming gsn:Goal rests on 'Goal is a class'; it does not rest on every restriction ever written about goals, and linking it to all of them would produce a few thousand edges that say nothing."@en ;
     skos:note "One term may resolve to more than one declaring record, where two ontology terms share a rendering - dc:description and schema:description both read as 'description a AnnotationProperty'. Both are asserted, since the query rests on whichever the store resolves."@en .
+
+
+###  https://w3id.org/OntoGSN/design#statementKind
+gsndesign:statementKind rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain gsndesign:StandardStatement ;
+    rdfs:range gsndesign:StatementKind ;
+    rdfs:label "statement kind"@en ;
+    skos:definition "The kind of this statement of the standard: requirement, permission, definition or informative."@en ;
+    skos:scopeNote "A person assigns the kind, by the rule in development/design/README.md. A skos:editorialNote on the statement marks a kind that is in doubt."@en .
+
+###  https://w3id.org/OntoGSN/design#quotedIn
+gsndesign:quotedIn rdf:type owl:ObjectProperty ;
+    rdfs:domain gsndesign:StandardStatement ;
+    rdfs:range gsndesign:SourcePassage ;
+    rdfs:label "quoted in"@en ;
+    skos:definition "A source passage that quotes this statement, in whole or in part."@en ;
+    skos:note "The link from the standard to the design record: the decisions that prov:used the passage are the decisions about the statement. Repeatable, because the record quotes one statement in several passages."@en .
+
+###  https://w3id.org/OntoGSN/design#coverageOverride
+gsndesign:coverageOverride rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain gsndesign:StandardStatement ;
+    rdfs:range gsndesign:CoverageStatus ;
+    rdfs:label "coverage override"@en ;
+    skos:definition "The coverage status that a person set for this statement, in place of the derived status."@en ;
+    skos:scopeNote "Each statement with an override has a skos:note that says why."@en .
 
 
 #################################################################
@@ -323,27 +370,29 @@ gsndesign:noRationaleRecorded rdf:type owl:DatatypeProperty , owl:FunctionalProp
 
 ###  https://w3id.org/OntoGSN/design#quotedText
 gsndesign:quotedText rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
-    rdfs:domain gsndesign:SourcePassage ;
+    rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( gsndesign:SourcePassage gsndesign:StandardStatement ) ] ;
     rdfs:range xsd:string ;
     rdfs:label "quoted text"@en ;
-    skos:definition "The passage, quoted verbatim from the standard."@en ;
+    skos:definition "The passage or the statement, quoted verbatim from the standard."@en ;
     skos:note "May concatenate several passages and a glossary entry, as the standard states one requirement in more than one place."@en .
 
 ###  https://w3id.org/OntoGSN/design#clause
 gsndesign:clause rdf:type owl:DatatypeProperty ;
-    rdfs:domain gsndesign:SourcePassage ;
+    rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( gsndesign:SourcePassage gsndesign:StandardStatement ) ] ;
     rdfs:range xsd:string ;
     rdfs:label "clause"@en ;
     skos:definition "The clause citation the passage carries, as part:clause - '0:4.3', '1:5.3.1'."@en ;
-    skos:note "Repeatable, and recovered from the quoted text rather than recorded separately."@en .
+    skos:note "Repeatable, and recovered from the quoted text rather than recorded separately."@en ;
+    skos:scopeNote "A standard statement has one value: the numbered paragraph that holds it ('1:2.1.2'), or the table ('Table 1:2-1'), or the entry of the glossary ('Glossary: Claim')."@en .
 
 ###  https://w3id.org/OntoGSN/design#page
 gsndesign:page rdf:type owl:DatatypeProperty ;
-    rdfs:domain gsndesign:SourcePassage ;
+    rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( gsndesign:SourcePassage gsndesign:StandardStatement ) ] ;
     rdfs:range xsd:string ;
     rdfs:label "page"@en ;
     skos:definition "A page of the standard the passage appears on."@en ;
-    skos:note "Repeatable, one value per page. gsndesign:pageRef holds the same information as it was originally written."@en .
+    skos:note "Repeatable, one value per page. gsndesign:pageRef holds the same information as it was originally written."@en ;
+    skos:scopeNote "A standard statement has one value: the page on which it starts."@en .
 
 ###  https://w3id.org/OntoGSN/design#pageRef
 gsndesign:pageRef rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -352,6 +401,26 @@ gsndesign:pageRef rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:label "page reference"@en ;
     skos:definition "The page reference exactly as written, separators and all."@en ;
     skos:note "Redundant against gsndesign:page, and kept only so the human-readable workbook can be regenerated character-for-character. Query gsndesign:page instead."@en .
+
+
+#################################################################
+#    Datatype properties - the statement of the standard
+#################################################################
+
+###  https://w3id.org/OntoGSN/design#modalVerb
+gsndesign:modalVerb rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain gsndesign:StandardStatement ;
+    rdfs:range xsd:string ;
+    rdfs:label "modal verb"@en ;
+    skos:definition "The modal verb that carries the kind of a requirement or of a permission, in lower case: 'shall', 'must', 'should', 'may', 'can'."@en ;
+    skos:scopeNote "Also 'could', 'cannot', 'can only' and 'need to', as the standard writes them. Absent where the statement has no modal verb, or where its modal verb does not carry the kind."@en .
+
+###  https://w3id.org/OntoGSN/design#ordinal
+gsndesign:ordinal rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain gsndesign:StandardStatement ;
+    rdfs:range xsd:integer ;
+    rdfs:label "ordinal"@en ;
+    skos:definition "The position of the statement in its clause, counted from 1."@en .
 
 
 #################################################################
@@ -588,6 +657,22 @@ gsndesign:sec-dialectic rdf:type gsndesign:StandardSection ;
 gsndesign:sec-part2 rdf:type gsndesign:StandardSection ;
     skos:prefLabel "Part 2" ; gsndesign:sectionCode "S09" .
 
+gsndesign:kind-requirement rdf:type gsndesign:StatementKind ; skos:prefLabel "requirement" ;
+    skos:definition "The statement obliges, forbids or recommends."@en .
+gsndesign:kind-permission rdf:type gsndesign:StatementKind ; skos:prefLabel "permission" ;
+    skos:definition "The statement allows something, or says that something is optional."@en .
+gsndesign:kind-definition rdf:type gsndesign:StatementKind ; skos:prefLabel "definition" ;
+    skos:definition "The statement says what a term, a symbol or a structure is or means."@en .
+gsndesign:kind-informative rdf:type gsndesign:StatementKind ; skos:prefLabel "informative" ;
+    skos:definition "The statement explains, gives an example, or points to another place."@en .
+
+gsndesign:status-represented rdf:type gsndesign:CoverageStatus ; skos:prefLabel "represented" ;
+    skos:definition "At least one live decision that uses a passage of the statement produced an axiom, a rule, a shape or an annotation."@en .
+gsndesign:status-not-represented rdf:type gsndesign:CoverageStatus ; skos:prefLabel "deliberately not represented" ;
+    skos:definition "Each live decision that uses a passage of the statement is a decision to represent nothing."@en .
+gsndesign:status-no-decision rdf:type gsndesign:CoverageStatus ; skos:prefLabel "no decision" ;
+    skos:definition "No live decision uses a passage of the statement."@en .
+
 ###  https://w3id.org/OntoGSN/design#sectionCode
 gsndesign:sectionCode rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain gsndesign:StandardSection ;
@@ -608,4 +693,5 @@ gsndesign:GSNCommunityStandardV3 rdf:type prov:Entity , prov:Plan ;
     dc:date "2021-05" ;
     dc:publisher "Safety-Critical Systems Club"@en ;
     rdfs:seeAlso <http://scsc.uk/SCSC-141C> ;
-    skos:definition "The normative source. Every OntoGSN term traces to a passage of it; the document itself is not redistributed in this repository."@en .
+    skos:definition "The normative source. Every OntoGSN term traces to a passage of it. The document itself is not in this repository."@en ;
+    skos:note "ontogsn-design-coverage.ttl quotes each statement of Part 0, Part 1 and the Glossary, under the license of the standard, CC BY 4.0."@en .

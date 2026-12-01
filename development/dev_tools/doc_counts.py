@@ -5,7 +5,8 @@
     python development/dev_tools/doc_counts.py --check    # exit 1 if a number is stale
 
 Several READMEs and website pages state a count: the decisions of the design record, the
-stored queries, the classes of the augmentation, the pitfalls of the last OOPS! report. A
+statements of the standard that the record covers, the stored queries, the classes of the
+augmentation, the pitfalls of the last OOPS! report. A
 person wrote those numbers, so they went stale. This script counts in the source of each
 number and compares. Without --check, it replaces a stale number in place and changes
 nothing else.
@@ -47,6 +48,7 @@ The number of SWRL rules and the version fields are not here. release_check.py c
 those, and it writes nothing, because a version is a decision and not a count.
 """
 import argparse
+import functools
 import glob
 import io
 import json
@@ -58,9 +60,10 @@ from rdflib import OWL, RDF, SKOS, Graph, Namespace, URIRef
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import coverage_check  # noqa: E402
 import registry  # noqa: E402
 
-REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+REPO =os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 DESIGN = Namespace("https://w3id.org/OntoGSN/design#")
 ALIGNMENT_DESIGN = Namespace("https://w3id.org/OntoGSN/alignment/design#")
@@ -196,6 +199,42 @@ def design_counts():
         "alignment_decisions": len(instances(alignment, DESIGN.DesignDecision)),
         "alignment_passages": len(instances(alignment, ALIGNMENT_DESIGN.CitedPassage)),
         "alignment_rationales": len(instances(alignment, DESIGN.Rationale)),
+    }
+
+
+@functools.lru_cache(maxsize=None)
+def coverage_inputs():
+    """The list of the statements of the standard and the design record, read one time."""
+    return coverage_check.load()
+
+
+@functools.lru_cache(maxsize=None)
+def coverage():
+    """What coverage_check.py measures: how the design record covers the standard."""
+    statements, record, _ = coverage_inputs()
+    return coverage_check.measure(statements, record)
+
+
+def coverage_counts():
+    found = coverage()
+    every = found["sections"]["All"]
+    axioms_and_rules = found["faithfulness"]["OWL axioms and SWRL rules"]
+    return {
+        "standard_statements": found["statements"],
+        "normative_statements": found["normative"],
+        "informative_statements": found["statements"] - found["normative"],
+        "statements_represented": every["represented"],
+        "statements_not_represented": every["not_represented"],
+        "statements_decided": every["decided"],
+        "statements_no_decision": every["no_decision"],
+        "statements_annotation_only": every["forms"]["annotation only"],
+        "coverage_overrides": len(found["overrides"]),
+        "statements_in_doubt": len(found["doubts"]),
+        "passages_quoting": found["passages_quoting"],
+        "passages_outside_scope": found["passages"] - found["passages_quoting"],
+        "decisions_citing": found["decisions_citing"],
+        "axiom_rule_decisions": sum(axioms_and_rules.values()),
+        "axiom_rule_decisions_citing": axioms_and_rules["cites"],
     }
 
 
@@ -341,7 +380,8 @@ def twin_counts():
 def counts():
     """Each value that a text states, by name."""
     found = {}
-    for part in (design_counts, file_counts, vocabulary_counts, report_counts, twin_counts):
+    for part in (design_counts, coverage_counts, file_counts, vocabulary_counts, report_counts,
+                 twin_counts):
         found.update(part())
     return found
 
@@ -354,7 +394,11 @@ def tables():
         lines.append("| [`{rule}`]({file}) | {name} | {section} | {level} | {by} |".format(
             level=level(twin["differences"]), by=", ".join(twin["differences"]) or "none",
             **twin))
-    return {"core_rule_twins": lines}
+    found = coverage()
+    return {"core_rule_twins": lines,
+            "coverage_by_section": coverage_check.completeness_table(found),
+            "coverage_forms": coverage_check.forms_table(found),
+            "coverage_faithfulness": coverage_check.faithfulness_table(found)}
 
 
 def read(relative):
@@ -365,14 +409,17 @@ def read(relative):
 
 def catalogue_gaps():
     """Stored queries without a row in the catalogue, and rows without a query. Also what the
-    test of the registries finds (registry.py)."""
+    test of the registries finds (registry.py), and what breaks the rule of the list of the
+    statements of the standard (coverage_check.py)."""
     listed = set(re.findall(r"^\| `((?:RQ|WQ)-GSN-[a-z0-9_]+)` \|",
                             read(QUERY_README), re.M))
     files = set(query_files())
     return ([QUERY_README + ": no row for " + name + ".rq" for name in sorted(files - listed)]
             + [QUERY_README + ": the row " + name + " has no file in " + QUERY_DIR
                for name in sorted(listed - files)]
-            + registry.problems())
+            + registry.problems()
+            + [coverage_check.COVERAGE + ": " + line
+               for line in coverage_check.problems(*coverage_inputs())])
 
 
 def markdown_files():

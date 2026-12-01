@@ -59,6 +59,13 @@ prepares a commit after a change to the ontology or to a query.
 The alignment check, align_check.py, gates. It asks whether each alignment file loads, and
 whether each term that a mapping names is declared: in OntoGSN, in the Augmentation, or in
 the local copy of the aligned model.
+
+The coverage check, coverage_check.py, measures how the design record covers the GSN
+Community Standard v3: how many normative statements of the standard have a decision, and
+how many axioms and rules cite a passage. It compares the result with a recorded baseline.
+It does not gate, because a new decision moves the numbers, and that is no mistake.
+doc_counts.py reads the same numbers. It gates on a document that states a stale number,
+and on a list of statements that breaks its rule.
 """
 import argparse
 import os
@@ -150,6 +157,7 @@ CHECKS = [
                   "README.md",
                   "docs/_pages/tutorial.md", "docs/evaluation/",
                   "development/dev_tools/README.md",
+                  "development/dev_tools/coverage_check.py",
                   "development/dev_tools/doc_counts.py")},
     # The fixtures against the SHACL shapes of the ontology, before and after the rules run,
     # compared with a recorded baseline. It gates because it needs nothing outside Python,
@@ -199,7 +207,19 @@ CHECKS = [
      "triggers": ("development/design/", "ontology/serializations/", "ontology/shapes/",
                   "ontology/queries/", "augmentation/queries/", "augmentation/rules/",
                   "augmentation/derivations/", "augmentation/registry.csv",
+                  "development/dev_tools/testdata/coverage_baseline.txt",
                   "development/dev_tools/registry.py", "development/dev_tools/prov_inventory.py")},
+    # Reads the list of the statements of the standard and the design record, and compares
+    # the coverage in both directions with a recorded baseline. It needs rdflib only, so it
+    # runs in the hook. A difference means that a decision, a passage or a statement
+    # changed. A person then looks at it and records the baseline again.
+    {"name": "coverage of the standard",
+     "command": ["development/dev_tools/coverage_check.py", "--check"],
+     "gating": False,
+     "triggers": ("development/design/ontogsn-design-coverage.ttl",
+                  "development/design/ontogsn-design-data.ttl",
+                  "development/dev_tools/testdata/coverage_baseline.txt",
+                  "development/dev_tools/coverage_check.py")},
     # The diagrams are drawn by hand, so a difference is a drawing job for a person, not a
     # broken build. It reads the drawio file and the ontologies, nothing else.
     {"name": "Graffoo diagrams",

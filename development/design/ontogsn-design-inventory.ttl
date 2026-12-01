@@ -8034,3 +8034,32 @@ gsndesign:agent-build-separated-py
     rdfs:label "development/dev_tools/build_separated.py"@en ;
     gsndesign:path "development/dev_tools/build_separated.py" .
 
+gsndesign:file-ontogsn-design-coverage
+    a gsndesign:File ;
+    gsndesign:path "development/design/ontogsn-design-coverage.ttl" ;
+    gsndesign:fileChecksum "ddb9083d566e92d35e5c5433043d735a08842aa2aab411d5ca7f1c90062f189d" ;
+    gsndesign:declaredVersion "1.0.0" ;
+    prov:wasDerivedFrom gsndesign:GSNCommunityStandardV3 .
+
+gsndesign:file-coverage-baseline
+    a gsndesign:File ;
+    gsndesign:path "development/dev_tools/testdata/coverage_baseline.txt" ;
+    gsndesign:fileChecksum "aa35e072e4b50a932da8e561f0046dfda9aab63cd21f5688324b7d48b84910e3" ;
+    prov:wasDerivedFrom gsndesign:file-ontogsn-design-coverage ,
+        <https://w3id.org/OntoGSN/design/data> ;
+    prov:wasGeneratedBy gsndesign:build-coverage-baseline .
+
+gsndesign:build-coverage-baseline
+    a prov:Activity ;
+    rdfs:label "development/dev_tools/coverage_check.py"@en ;
+    prov:used gsndesign:file-ontogsn-design-coverage ,
+        <https://w3id.org/OntoGSN/design/data> ;
+    prov:generated gsndesign:file-coverage-baseline ;
+    prov:wasAssociatedWith gsndesign:agent-coverage-check-py .
+
+gsndesign:agent-coverage-check-py
+    a prov:SoftwareAgent ,
+        prov:Plan ;
+    rdfs:label "development/dev_tools/coverage_check.py"@en ;
+    gsndesign:path "development/dev_tools/coverage_check.py" .
+
