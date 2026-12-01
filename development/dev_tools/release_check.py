@@ -39,6 +39,10 @@ AUGMENTATION = "augmentation/ontogsn-augmentation.ttl"
 AUGMENTATION_SHAPES = "augmentation/shapes/ontogsn-augmentation-shapes.ttl"
 AUGMENTATION_README = "augmentation/README.md"
 ALIGNMENT = "alignments/ontogsn-align.ttl"
+# one file for each aligned model; ALIGNMENT imports them, and each has its own version
+ALIGNMENT_SACM = "alignments/ontogsn-align-sacm.ttl"
+ALIGNMENT_PARTS = sorted(["alignments/ontogsn-align-argo.ttl", "alignments/ontogsn-align-aif.ttl",
+                          "alignments/ontogsn-align-amo.ttl", ALIGNMENT_SACM])
 CITATION = "CITATION.cff"
 CHANGELOG = "CHANGELOG.md"
 RELEASES_PAGE = "docs/_pages/releases.md"
@@ -187,9 +191,11 @@ def check_ontology(report):
 
     # The alignment is checked by a person after each ontology release, and the annotation
     # records the release of the last check. A difference is the signal to check again.
-    report.same("gsnalign:alignedOntoGSNVersion",
-                first(r'gsnalign:alignedOntoGSNVersion\s+"([^"]+)"', read(ALIGNMENT)),
-                version, ALIGNMENT, note=True)
+    # Each alignment file states the annotation, because each can be loaded alone.
+    for path in [ALIGNMENT] + ALIGNMENT_PARTS:
+        report.same("gsnalign:alignedOntoGSNVersion",
+                    first(r'gsnalign:alignedOntoGSNVersion\s+"([^"]+)"', read(path)),
+                    version, path, note=True)
     for path, pattern in LAGGING_PAGES:
         for found in re.findall(pattern, read(path)):
             report.same("the ontology version", found, version, path, note=True)
@@ -202,6 +208,11 @@ def check_components(report):
         report.same("owl:versionInfo", versions[path], versions[SHAPES_FULL], path)
     report.same("owl:versionInfo", version_info(AUGMENTATION_SHAPES),
                 version_info(AUGMENTATION), AUGMENTATION_SHAPES)
+    # The SACM file maps terms of the Augmentation, so it also records that version. As for
+    # the ontology version, a difference is a note: a person checks the file again.
+    report.same("gsnalign:alignedAugmentationVersion",
+                first(r'gsnalign:alignedAugmentationVersion\s+"([^"]+)"', read(ALIGNMENT_SACM)),
+                version_info(AUGMENTATION), ALIGNMENT_SACM, note=True)
 
 
 def check_changelog(report, version, issued):

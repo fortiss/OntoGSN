@@ -1,0 +1,69 @@
+@prefix gsnalign: <https://w3id.org/OntoGSN/alignment#> .
+@prefix gsn:      <https://w3id.org/OntoGSN/ontology#> .
+@prefix amo:      <http://purl.org/spar/amo/> .
+@prefix cc:       <http://creativecommons.org/ns#> .
+@prefix dc:       <http://purl.org/dc/elements/1.1/> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix terms:    <http://purl.org/dc/terms/> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@base <https://w3id.org/OntoGSN/alignment/amo> .
+
+<https://w3id.org/OntoGSN/alignment/amo> rdf:type owl:Ontology ;
+    owl:imports <https://w3id.org/OntoGSN/ontology> ;
+    cc:license "https://creativecommons.org/licenses/by/4.0/" ;
+    dc:title "OntoGSN Alignment with AMO"@en ;
+    dc:creator "Tomas Bueno Momčilović"@en ;
+    dc:publisher "https://www.fortiss.org/"@en ;
+    dc:description """A nominal alignment between OntoGSN and the Argument Model Ontology (AMO), which encodes Toulmin's model of argument.
+
+Every correspondence below is a SKOS mapping. Neither aligned ontology is modified, and no
+correspondence commits a reasoner to a subclass or a sub-property axiom. The file does not import
+AMO. To see the AMO terms that it names, load AMO next to it.
+
+The design record holds the reason for each correspondence, and for each correspondence that was
+considered and is absent. See alignments/README.md."""@en ;
+    dc:source "Vitali, F., & Peroni, S. The Argument Model Ontology (AMO). http://purl.org/spar/amo"@en ;
+    terms:created "2026-12-01"^^xsd:date ;
+    owl:versionInfo "0.1.0" ;
+    gsnalign:alignedOntoGSNVersion "1.4.0" ;
+    gsnalign:alignedAMOVersion "AMO 1.0.2, 2026-10-05; git af62a6848ace, 2026-11-02" ;
+    rdfs:seeAlso <https://w3id.org/OntoGSN/ontology> , <https://w3id.org/OntoGSN/alignment> , <https://w3id.org/OntoGSN/alignment/design> .
+
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  https://w3id.org/OntoGSN/alignment#alignedOntoGSNVersion
+gsnalign:alignedOntoGSNVersion rdf:type owl:AnnotationProperty ;
+    rdfs:label "aligned OntoGSN version"@en ;
+    skos:definition "The owl:versionInfo of the OntoGSN release this alignment was written against."@en .
+
+###  https://w3id.org/OntoGSN/alignment#alignedAMOVersion
+gsnalign:alignedAMOVersion rdf:type owl:AnnotationProperty ;
+    rdfs:label "aligned AMO version"@en ;
+    skos:definition "The version of AMO this alignment was written against. The version IRI of AMO serves the current file, so the git commit of the file that was read is given with the version."@en .
+
+
+#################################################################
+#    The components of an argument
+#################################################################
+
+gsn:Goal          skos:closeMatch   amo:Claim .
+gsn:Solution      skos:closeMatch   amo:Evidence .
+gsn:Strategy      skos:closeMatch   amo:Warrant .
+gsn:Justification skos:relatedMatch amo:Warrant ,
+                                    amo:Backing .
+gsn:Defeater      skos:relatedMatch amo:Rebuttal .
+
+
+#################################################################
+#    The argument and its relations
+#################################################################
+
+gsn:Argument      skos:relatedMatch amo:Argument .
+gsn:supportedBy   skos:relatedMatch amo:proves .
+gsn:challenges    skos:relatedMatch amo:isValidUnless .

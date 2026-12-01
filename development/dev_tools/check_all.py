@@ -157,7 +157,7 @@ CHECKS = [
      "command": ["development/dev_tools/graffoo_check.py", "--check"],
      "gating": False,
      "triggers": ("development/design/Graffoo Diagram.drawio", "ontology/serializations/ontogsn.ttl",
-                  "alignments/ontogsn-align.ttl", "augmentation/ontogsn-augmentation.ttl",
+                  "alignments/ontogsn-align-argo.ttl", "augmentation/ontogsn-augmentation.ttl",
                   "development/design/ontogsn-design.ttl", "development/dev_tools/graffoo_check.py")},
     # The two below reach outside Python: one wants a JVM, the other wants oops.linkeddata.es
     # to be up. Both report SKIPPED and exit 0 when what they need is absent, and neither

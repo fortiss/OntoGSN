@@ -54,7 +54,7 @@ import os
 import re
 import sys
 
-from rdflib import OWL, RDF, Graph, Namespace, URIRef
+from rdflib import OWL, RDF, SKOS, Graph, Namespace, URIRef
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -80,7 +80,17 @@ GENERATED = "development/design/ontogsn-design-inventory.ttl"
 ALIGNMENT_RECORD = "development/design/ontogsn-align-design.ttl"
 AUGMENTATION = "augmentation/ontogsn-augmentation.ttl"
 AUGMENTATION_SHAPES = "augmentation/shapes/ontogsn-augmentation-shapes.ttl"
+# the file that imports the alignments, and one file for each aligned model
 ALIGNMENT = "alignments/ontogsn-align.ttl"
+ALIGNMENT_PARTS = {
+    "argo": "alignments/ontogsn-align-argo.ttl",
+    "aif": "alignments/ontogsn-align-aif.ttl",
+    "amo": "alignments/ontogsn-align-amo.ttl",
+    "sacm": "alignments/ontogsn-align-sacm.ttl",
+}
+# the SKOS properties that state a correspondence
+MAPPING_PROPERTIES = (SKOS.exactMatch, SKOS.closeMatch, SKOS.broadMatch, SKOS.narrowMatch,
+                      SKOS.relatedMatch)
 OOPS_REPORT = "docs/evaluation/oops"
 FOOPS_REPORT = "docs/evaluation/foops"
 AUGMENTATION_OOPS_REPORT = "docs/evaluation/augmentation/oops"
@@ -208,9 +218,22 @@ def vocabulary_counts():
     ontology = load(ONTOLOGY)
     augmentation = load(AUGMENTATION)
     shapes = load(AUGMENTATION_SHAPES)
+    parts = {name: load(path) for name, path in ALIGNMENT_PARTS.items()}
+    # the bridge terms have the namespace of the alignment, whichever file declares them
     alignment = load(ALIGNMENT)
+    for part in parts.values():
+        alignment += part
     properties = (OWL.ObjectProperty, OWL.DatatypeProperty, OWL.AnnotationProperty)
+
+    def mappings(graph):
+        return len({(s, p, o) for p in MAPPING_PROPERTIES for s, o in graph.subject_objects(p)})
+
     return {
+        "aif_mappings": mappings(parts["aif"]),
+        "amo_mappings": mappings(parts["amo"]),
+        "sacm_mappings": mappings(parts["sacm"]),
+        # the names that the SACM file gives to elements of the SACM metamodel
+        "sacm_names": len(instances(parts["sacm"], SKOS.Concept)),
         "ontology_classes": len(instances(ontology, OWL.Class, GSN)),
         "ontology_object_properties": len(instances(ontology, OWL.ObjectProperty, GSN)),
         "ontology_datatype_properties": len(instances(ontology, OWL.DatatypeProperty, GSN)),

@@ -24,7 +24,7 @@ release. These are the current versions:
 | Ontology | 1.4.0 | `ontology/serializations/ontogsn.ttl` |
 | SHACL shapes | 1.3.0 | `ontology/shapes/ontogsn-shapes_0_full.ttl` |
 | Augmentation, and its shapes | 0.7.0 | `augmentation/ontogsn-augmentation.ttl` |
-| Alignment | 0.1.1 | `alignments/ontogsn-align.ttl` |
+| Alignment | 0.2.0 | `alignments/ontogsn-align.ttl` |
 | Design record | 1.5.0 | `development/design/ontogsn-design.ttl` |
 
 The SHACL shapes (`ontology/shapes/`) version independently, but a shapes release is only meaningful
@@ -44,6 +44,42 @@ Versions 1.0 and 1.1 predate this repository; no artefact of either survives her
 The ontology as published is described in the paper (arXiv:2506.11023).
 
 ---
+
+## Alignment 0.2.0 (2026-12-01)
+
+Version part: minor.
+
+**Breaking for a tool that reads `ontogsn-align.ttl` alone.** The alignment is now one file for
+each aligned model, and three models are new. `alignments/ontogsn-align.ttl` keeps the ontology
+IRI `https://w3id.org/OntoGSN/alignment` and imports OntoGSN and the four files. It states no correspondence
+itself. A tool that does not follow `owl:imports`, such as `rdflib`, must parse the four files.
+No term is renamed or removed.
+
+| File | Ontology IRI | Content |
+| :--- | :--- | :--- |
+| `ontogsn-align-argo.ttl` | `https://w3id.org/OntoGSN/alignment/argo` | The alignment with ARGO, with the axioms of 0.1.1. The bridge terms keep their IRIs in `gsnalign:` |
+| `ontogsn-align-aif.ttl` | `https://w3id.org/OntoGSN/alignment/aif` | New. 10 SKOS mappings to the ontology of the Argument Interchange Format |
+| `ontogsn-align-amo.ttl` | `https://w3id.org/OntoGSN/alignment/amo` | New. 9 SKOS mappings to the Argument Model Ontology, which encodes the argument model of Toulmin |
+| `ontogsn-align-sacm.ttl` | `https://w3id.org/OntoGSN/alignment/sacm` | New. 46 SKOS mappings to the Structured Assurance Case Metamodel 2.3. 18 of them are from terms of the Augmentation |
+
+- The three new alignments state SKOS mappings only. They state no subclass axiom and no
+  sub-property axiom, and they import no aligned model.
+- SACM is a metamodel and has no ontology. The SACM file gives 29 names in the new namespace
+  `gsnsacm:` to the SACM elements that it maps to. Each name points at the element of the
+  normative metamodel file of SACM.
+- Each file records the versions that it was written against. The new annotation properties are
+  `gsnalign:alignedAIFVersion`, `gsnalign:alignedAMOVersion`, `gsnalign:alignedSACMVersion` and
+  `gsnalign:alignedAugmentationVersion`.
+- In the ARGO file, two notes now describe ontology 1.4.0: a challenge can target a
+  relationship, and a module can be the subject of a support link. No axiom changes.
+- `alignments/catalog-v001.xml` maps the IRIs of the four files to the local files. No redirect
+  is registered for these IRIs at w3id.org yet.
+- Each file has its own version. `ontogsn-align.ttl` is 0.2.0. The ARGO file is 0.1.2, a patch
+  for the two notes, and the three new files start at 0.1.0.
+- `release_check.py` compares the version of each file with the design record. `doc_counts.py`
+  counts the mappings. `graffoo_check.py` reads the ARGO file.
+- The record of the alignment gives the reasons in `dd-0028` to `dd-0085`. 39 of these decisions
+  have a statement, and 19 are decisions to represent nothing.
 
 ## Ontology 1.4.0 — 2026-11-19 — shapes 1.3.0
 
