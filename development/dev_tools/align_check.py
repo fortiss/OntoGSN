@@ -4,6 +4,7 @@
     python development/dev_tools/align_check.py            # report
     python development/dev_tools/align_check.py --check    # CI: exit 1 on any finding
     python development/dev_tools/align_check.py -v         # also list what was counted
+    python development/dev_tools/align_check.py --online   # also look up the terms of AIF
 
 The alignment is one file for each aligned model, and alignments/ontogsn-align.ttl imports
 them. release_check.py compares their versions, and doc_counts.py counts their mappings.
@@ -21,16 +22,23 @@ Five things, in the order in which they can fail:
     5. each SKOS mapping has its subject in OntoGSN or the Augmentation and its object in
        the aligned model of its file, and no pair of terms has two mapping properties
 
-Step 4 covers ARGO, whose file is vendored in alignments/vendor/, and SACM, whose elements
-get a name in the SACM file itself. No copy of AIF or of AMO is in this repository, so the
-terms of these two models are counted and not looked up. The report says so.
+Step 4 covers ARGO and AMO, whose files are vendored in alignments/vendor/, and SACM,
+whose elements get a name in the SACM file itself. The file of AIF states no license, so
+this repository holds no copy of it. The terms of AIF are counted and not looked up, and
+the report says so. With --online, the check downloads the file of AIF, makes sure that it
+is the file that the design record of the alignment names by its checksum, and looks the
+terms up in it. The download is not kept. check_all.py runs the check without --online,
+because a check that gates must not wait for another host.
 
 Everything here is pure Python over files of this repository. The check gates in
 check_all.py: a finding is a mapping that names nothing.
 """
 import argparse
+import hashlib
 import os
+import re
 import sys
+import urllib.request
 import xml.etree.ElementTree as ET
 
 from rdflib import OWL, RDF, SKOS, Graph, URIRef
@@ -64,11 +72,14 @@ MODELS = {
     "alignments/ontogsn-align-aif.ttl": {
         "name": "AIF",
         "namespaces": ("http://www.arg.dundee.ac.uk/aif#",),
-        "source": None},
+        "source": None,
+        # where --online reads the file, and the node of the record that holds its checksum
+        "online": "https://arg-tech.org/wp-content/uploads/AIF.owl",
+        "record_node": "https://w3id.org/OntoGSN/alignment/design#aif-owl-1.0"},
     "alignments/ontogsn-align-amo.ttl": {
         "name": "AMO",
         "namespaces": ("http://purl.org/spar/amo/",),
-        "source": None},
+        "source": "alignments/vendor/amo.ttl"},
     "alignments/ontogsn-align-sacm.ttl": {
         "name": "SACM",
         "namespaces": (GSNSACM,),
@@ -78,6 +89,9 @@ MODELS = {
 MAPPING_PROPERTIES = (SKOS.exactMatch, SKOS.closeMatch, SKOS.broadMatch, SKOS.narrowMatch,
                       SKOS.relatedMatch)
 CATALOG_NS = "{urn:oasis:names:tc:entity:xmlns:xml:catalog}"
+RECORD = "development/design/ontogsn-align-design.ttl"
+OWL_XML = "{http://www.w3.org/2002/07/owl#}"
+TIMEOUT = 30
 
 
 def load(relative):
@@ -105,6 +119,35 @@ def declared(graph):
     return {str(s) for s in graph.subjects(RDF.type, None) if isinstance(s, URIRef)}
 
 
+def online_terms(model):
+    """-> (the IRIs that the file of a model declares, None), or (None, the reason why not).
+
+    The file is in the OWL/XML syntax, which rdflib does not read, so the declarations are
+    read from the XML. The checksum is the one of matching.file_checksum: SHA-256 over the
+    bytes with the line ends as LF."""
+    recorded = Graph().parse(os.path.join(REPO, RECORD), format="turtle").value(
+        URIRef(model["record_node"]), URIRef("https://w3id.org/OntoGSN/design#fileChecksum"))
+    try:
+        request = urllib.request.Request(model["online"], headers={"User-Agent": "align_check"})
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            data = response.read()
+    except Exception as error:  # no network, or the host does not answer
+        return None, "{} did not answer ({})".format(model["online"], type(error).__name__)
+    digest = hashlib.sha256(re.sub(b"\r\n?", b"\n", data)).hexdigest()
+    if recorded is None or str(recorded) != digest:
+        return None, ("{} serves a file with the checksum {}..., and the record names "
+                      "{}...".format(model["online"], digest[:12], str(recorded)[:12]))
+    root = ET.fromstring(data)
+    base = root.get("{http://www.w3.org/XML/1998/namespace}base", "")
+    found = set()
+    for declaration in root.iter(OWL_XML + "Declaration"):
+        for entity in declaration:
+            iri = entity.get("IRI")
+            if iri:
+                found.add(base + iri if iri.startswith("#") else iri)
+    return found, None
+
+
 def catalog():
     """-> {ontology IRI: path of its file, relative to the repository}."""
     tree = ET.parse(os.path.join(REPO, CATALOG))
@@ -116,6 +159,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="exit 1 on any finding")
     parser.add_argument("-v", "--verbose", action="store_true", help="list what was counted")
+    parser.add_argument("--online", action="store_true",
+                        help="download the file of a model that is not vendored, and look "
+                             "its terms up")
     args = parser.parse_args()
 
     findings, notes, counted = [], [], []
@@ -178,8 +224,19 @@ def main():
             continue
         terms = sorted(iri for iri in iris(graphs[path]) if iri.startswith(model["namespaces"]))
         if model["source"] is None:
-            notes.append("{}: {} terms of {} are not looked up, because this repository holds "
-                         "no copy of {}".format(path, len(terms), model["name"], model["name"]))
+            known, reason = online_terms(model) if args.online else (None, None)
+            if known is None:
+                notes.append("{}: {} terms of {} are not looked up, because {}".format(
+                    path, len(terms), model["name"],
+                    reason or "this repository holds no copy of {}. --online reads it from "
+                              "its host".format(model["name"])))
+                continue
+            for iri in terms:
+                if iri not in known:
+                    findings.append("{}: names {}, which {} does not declare".format(
+                        path, short(iri), model["online"]))
+            counted.append("{}: {} terms of {}, looked up in {}".format(
+                path, len(terms), model["name"], model["online"]))
             continue
         source = graphs[path] if model["source"] == path else load(model["source"])
         known = declared(source)

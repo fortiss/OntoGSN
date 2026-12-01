@@ -72,6 +72,9 @@ No term is renamed or removed.
   `gsnalign:alignedAugmentationVersion`.
 - In the ARGO file, two notes now describe ontology 1.4.0: a challenge can target a
   relationship, and a module can be the subject of a support link. No axiom changes.
+- `alignments/vendor/amo.ttl` is a copy of AMO 1.0.2, which its license CC BY 4.0 allows.
+  `align_check.py` looks up the terms of ARGO and of AMO in the two copies. AIF states no
+  license and is not copied.
 - `alignments/catalog-v001.xml` maps the IRIs of the four files to the local files. No redirect
   is registered for these IRIs at w3id.org yet.
 - Each file has its own version. `ontogsn-align.ttl` is 0.2.0. The ARGO file is 0.1.2, a patch

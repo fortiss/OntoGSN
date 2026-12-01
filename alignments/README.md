@@ -25,6 +25,7 @@ defensible answer to a question that is asked often, so that nobody repeats the 
 | `ontogsn-align-sacm.ttl` | The alignment with SACM. Hand-written. 46 SKOS mappings, and 29 names for elements of the SACM metamodel. |
 | `ontogsn-align-design.ttl` | The record, in `development/design/`. It says why each axiom exists and why the rejected correspondences are absent. 85 decisions, 126 cited passages, 78 rationales. |
 | `vendor/argo.ttl` | ARGO, byte for byte the same as upstream. Do not edit it. |
+| `vendor/amo.ttl` | AMO 1.0.2, byte for byte the same as upstream. Do not edit it. |
 | `catalog-v001.xml` | Maps the IRIs of the four alignment files, and the base IRI of ARGO, to local files. Tools built on the OWL API read it. |
 
 The record holds the full analysis, including the correspondences that look right and are not.
@@ -96,13 +97,13 @@ difference.
 `ontogsn-align-design.ttl` carries `gsndesign:fileChecksum` for the five files and for each
 source that was read. Drift is therefore detectable without reading the graphs.
 
-Only one source is copied into this repository.
+Two sources are copied into this repository.
 
 | Source | Copied here | Why |
 | :--- | :--- | :--- |
 | ARGO, `argo.ttl` | Yes, in `vendor/` | Its base IRI does not resolve |
-| AIF, `AIF.owl` and the specification of 2011 | No | The file states no license |
-| AMO, `amo.ttl` | No | It resolves, and the record names the git commit that was read |
+| AIF, `AIF.owl` and the specification of 2011 | No | The file states no license. `align_check.py --online` reads the file from its host and looks up the terms of AIF |
+| AMO, `amo.ttl` | Yes, in `vendor/` | Its license, CC BY 4.0, allows a copy. With the copy, `development/dev_tools/align_check.py` looks up each term of AMO that a mapping names. The creators are Fabio Vitali and Silvio Peroni. The copy is the file `docs/current/amo.ttl` of `SPAROntologies/amo` at commit `af62a6848ace` (2026-11-02), git blob `726ef35c83e625d57a5688bf173780c69ce5cd3c`, not modified |
 | SACM 2.3, the specification and the metamodel file `SACM.xml` | No | The license of the specification does not allow a copy on a network computer |
 | The mapping of GSN to SACM and the metamodel of GSN, both from the SCSC | No | They are at [scsc.uk/gsn-meta-model](https://scsc.uk/gsn-meta-model) |
 
