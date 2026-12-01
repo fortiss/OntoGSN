@@ -9,11 +9,13 @@ openpyxl>=3.1
 pyoxigraph>=0.4          # the SPARQL engine development/dev_tools/query_check.py runs ontology/queries/ against
 pyshacl>=0.25            # validates development/dev_tools/testdata/ against ontology/shapes/ (development/dev_tools/shacl_check.py)
 
-# Only development/dev_tools/reasoner_check.py needs this, and only it needs a JVM on the PATH: it asks
-# the Pellet that owlready2 bundles whether the ontology and the fixtures are consistent.
-# Every other check here is pure Python. check_all.py does run it, but it never gates and it
-# reports SKIPPED when owlready2 or the JVM is absent, so leaving either out costs you that
-# one check and nothing else.
+# Only development/dev_tools/reasoner_check.py and development/dev_tools/profile_check.py need this,
+# and only they need a JVM on the PATH. The first asks the Pellet that owlready2 bundles whether
+# the ontology and the fixtures are consistent. The second asks the OWL API of the same bundle
+# which axioms leave the OWL 2 DL profile.
+# Every other check here is pure Python. check_all.py does run the two, but they never gate and
+# they report SKIPPED when owlready2 or the JVM is absent, so leaving either out costs you these
+# two checks and nothing else.
 owlready2>=0.46
 
 # Only development/dev_tools/oops_check.py needs this: it posts the ontology to oops.linkeddata.es and

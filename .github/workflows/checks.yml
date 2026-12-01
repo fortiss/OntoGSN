@@ -35,9 +35,10 @@ jobs:
       # fixed: prov_check.py now reports nothing. Add the flag when you want an
       # undocumented axiom to fail the build.
       #
-      # The reasoner and OOPS! checks run here and nowhere else - they are kept out of the
-      # pre-commit hook. Neither gates: both compare against a baseline that legitimately
-      # contains findings, and both print SKIPPED and pass when what they need is missing -
-      # a JVM for the reasoner, a reachable oops.linkeddata.es for the scanner.
+      # The profile, reasoner and OOPS! checks run here and nowhere else - they are kept out
+      # of the pre-commit hook. None gates: each compares against a baseline that legitimately
+      # contains findings, and each prints SKIPPED and passes when what it needs is missing -
+      # a JVM for the profile checker and the reasoner, a reachable oops.linkeddata.es for
+      # the scanner.
       - name: derived files current, queries verified, record consistent, ontology reasons
         run: python development/dev_tools/check_all.py --strict

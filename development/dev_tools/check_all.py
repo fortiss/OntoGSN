@@ -8,14 +8,14 @@
     python development/dev_tools/check_all.py --fix --verify      # also execute the stored queries and record the result
 
 Without --fix, nothing regenerates anything here. This answers one question: is what is
-committed self-consistent? Four of the twelve checks are about derived files being current, one is
+committed self-consistent? Four of the thirteen checks are about derived files being current, one is
 about every stored query having been verified against what is committed, one is about
 every file stating the same version and the same number of rules, one is about every
 document stating the counts that its source has, one is about the
 design record still agreeing with the ontology, one is about the generated part of the
 design record being current, one is about the Graffoo diagrams still drawing the
-ontologies, and the last two ask an OWL-DL reasoner and the OOPS! pitfall scanner what
-they make of the ontology and the Augmentation as they now stand.
+ontologies, and the last three ask the OWL 2 DL profile checker, an OWL-DL reasoner and the
+OOPS! pitfall scanner what they make of the ontology and the Augmentation as they now stand.
 
 Only the first seven gate. The design-record report lists things a person has to judge - an
 axiom nobody has documented, a sentence that needs rewriting - and a build should not fail
@@ -27,6 +27,11 @@ reasoner and OOPS! checks compare against a recorded baseline, and both baseline
 findings that are correct and deliberate, so a difference there is a prompt to look, not a
 verdict. Both also depend on something outside this repository - a JVM, somebody else's
 server - and report SKIPPED when it is missing.
+
+The profile check, profile_check.py, is of the same kind as the reasoner check. It asks the
+OWL 2 DL profile checker of the OWL API which axioms leave the profile, and it compares the
+violations with a recorded baseline. It needs a JVM, reports SKIPPED without one, does not
+gate, and never runs in the hook.
 
 --staged exists because the full run takes about 25 seconds, almost all of it in
 development/dev_tools/build.py, which re-serializes the whole ontology to two formats to compare
@@ -159,6 +164,18 @@ CHECKS = [
      "triggers": ("development/design/Graffoo Diagram.drawio", "ontology/serializations/ontogsn.ttl",
                   "alignments/ontogsn-align.ttl", "augmentation/ontogsn-augmentation.ttl",
                   "development/design/ontogsn-design.ttl", "development/dev_tools/graffoo_check.py")},
+    # The OWL 2 DL profile checker of the OWL API, over the ontology and the Augmentation. It
+    # is the same kind of check as the reasoner check after it: it wants a JVM, it reports
+    # SKIPPED and exits 0 without one, it compares with a recorded baseline, it does not gate,
+    # and it stays out of the pre-commit hook. The ontology is not in OWL 2 DL today, so the
+    # question is whether the violations changed.
+    {"name": "OWL 2 DL profile (OWL API)",
+     "command": ["development/dev_tools/profile_check.py", "--check"],
+     "gating": False,
+     "in_hook": False,
+     "triggers": ("ontology/serializations/ontogsn.ttl", "augmentation/ontogsn-augmentation.ttl",
+                  "development/dev_tools/testdata/profile_baseline.txt",
+                  "development/dev_tools/java/", "development/dev_tools/profile_check.py")},
     # The two below reach outside Python: one wants a JVM, the other wants oops.linkeddata.es
     # to be up. Both report SKIPPED and exit 0 when what they need is absent, and neither
     # gates - an ontology is not broken because a machine has no Java or a service is down.

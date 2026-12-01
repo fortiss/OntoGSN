@@ -122,6 +122,8 @@ registry.py        the registries of the queries and rules vs the files and the 
 ontology/example/run_rules.py   apply ontology/queries/rules/ to a case until nothing more is derived (user-facing, so it lives in ontology/example/)
 shacl_check.py     the fixtures vs ontology/shapes/, before and after the rules run
 reasoner_check.py  the ontology, the Augmentation and the fixtures vs an OWL-DL reasoner (needs a JVM)
+profile_check.py   the ontology, and the ontology with the Augmentation, vs the OWL 2 DL profile
+                   checker of the OWL API (needs a JVM)
 oops_check.py      the ontology, and the ontology with the Augmentation, vs the OOPS! pitfall
                    scanner (needs the network, except for P06)
 reports.py         regenerate the WIDOCO, OOPS! and FOOPS! reports the website publishes
@@ -296,10 +298,10 @@ To apply the rules to a case:
 python ontology/example/run_rules.py mycase.ttl --out mycase-materialised.ttl
 ```
 
-## The two checks that leave the repository
+## The three checks that leave the repository
 
-Everything else here is pure Python over files in this repository. These two are not, and
-both are recorded against a baseline rather than against zero findings — several of the
+Everything else here is pure Python over files in this repository. These three are not, and
+all are recorded against a baseline rather than against zero findings — several of the
 things they report are correct and deliberate, so the question is whether the answer
 *changed*.
 
@@ -352,6 +354,57 @@ graph — which OOPS! does not recognise, and it then reports P39 (critical, "no
 declared") and P38 against an ontology that declares both. Fixing `development/dev_tools/build.py`
 would work equally well and would change a published artefact, so the normalisation lives
 in the check.
+
+### The OWL 2 DL profile check
+
+`profile_check.py` is a third check of this kind. It asks the OWL API which axioms leave
+the OWL 2 DL profile. It also compares its result with a baseline, because the ontology is
+not in OWL 2 DL today.
+
+```bash
+python development/dev_tools/profile_check.py                    # which violations are there?
+python development/dev_tools/profile_check.py -v                 # list every violation
+python development/dev_tools/profile_check.py --check            # CI: exit 1 on any difference
+python development/dev_tools/profile_check.py --write-baseline   # record the current result
+```
+
+| | `profile_check.py` |
+| :--- | :--- |
+| Needs | a JVM on the `PATH`, Java 11 or newer, and `owlready2`, which ships the OWL API 3.4.3 that it runs |
+| Asks | is the ontology, alone and with the Augmentation, in OWL 2 DL, and which violations does the profile checker report |
+| Costs | about six seconds |
+| Baseline | `development/dev_tools/testdata/profile_baseline.txt` |
+| When it cannot run | prints `SKIPPED`, exits 0 |
+
+It does not gate, and it does not run in the pre-commit hook. `check_all.py` runs it.
+
+The check does not fail because the ontology is outside OWL 2 DL. It fails when the
+violations differ from the baseline. After a change that you intend, record the result
+again with `--write-baseline`.
+
+The report counts the violations of each graph in four ways.
+
+| Count | Meaning |
+| :--- | :--- |
+| By violation kind | The class name of the violation in the OWL API, for example `UseOfReservedVocabularyForClassIRI` |
+| By entity | The class or the property that the violation names |
+| By ontology | The ontology that holds the axiom: OntoGSN or the Augmentation |
+| By cause | One of the three causes in the next table |
+
+| Cause | Meaning |
+| :--- | :--- |
+| The RDF reification terms | An axiom or a rule names `rdf:Statement`, `rdf:subject`, `rdf:predicate` or `rdf:object`. OWL 2 DL reserves these names. |
+| The terms of an import that is not followed | The check does not load PROV-O. The checker then finds no declaration for a `prov:` term. These violations come from the setup, not from the Augmentation. |
+| Everything else | Any other violation. The report always lists these violations in full. |
+
+Four things are worth knowing before reading the output.
+
+| Topic | What to know |
+| :--- | :--- |
+| The Augmentation | The check loads it together with OntoGSN, which it imports. Its graph therefore holds the violations of OntoGSN too. |
+| The totals | The checker counts each occurrence. A rule that names `rdf:object` two times gives two violations. |
+| The SWRL rules | The checker does not report a rule as such. It reports a rule only when the rule names a term that breaks the profile. |
+| The Java part | `java/ProfileCheck.java` calls the OWL API. Java runs it from the source, so there is no compile step. |
 
 ## The website reports
 
