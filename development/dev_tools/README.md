@@ -149,6 +149,10 @@ prov_to_workbook.py  rebuild the readable spreadsheet
 prov_ttl.py        deterministic Turtle writer (rdflib's ordering is not stable)
 ttl_model.py       ontogsn.ttl -> a flat inventory of statements and rules
 shapes_model.py    ontology/shapes/*.ttl -> a flat inventory of constraints
+graffoo_combined.py  Core GSN and the four extensions on one portrait page, as SVG (A4 and
+                   compact), vs the five diagram pages they combine (needs Pillow and Arial)
+graffoo_augmented.py  the Augmentation on one page with four panels, as SVG, vs the diagram
+                   page "OntoGSN-Augmented" (needs Pillow and Arial)
 matching.py        normalisation, checksums, structural keys, and which formalism a
                    statement is in
 nl.py              a statement -> an English sentence

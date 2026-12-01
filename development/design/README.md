@@ -15,6 +15,8 @@ at the time. PROV-O is the backbone; `gsndesign:` adds only the terms PROV-O has
 | `requirements.csv` | the initial requirements R1 to R7. Hand-maintained; read by `development/dev_tools/prov_inventory.py`, with the registries of the queries, `ontology/queries/registry.csv` and `augmentation/registry.csv`. |
 | `Graffoo Diagram.drawio` | the editable source of the Graffoo diagrams of the ontologies. Hand-maintained; `development/dev_tools/graffoo_check.py` compares it with the files that it draws. |
 
+| `Graffoo Diagram OntoGSN-Main.svg`, `Graffoo Diagram OntoGSN-Main compact.svg` | Core GSN and the four extensions on one portrait page, in the proportion of A4 and in a lower, compact form. **Generated**, rebuilt by `development/dev_tools/graffoo_combined.py`, which also compares them with the five pages of `Graffoo Diagram.drawio` that they combine. |
+| `Graffoo Diagram OntoGSN-Augmented.svg` | the Augmentation on one page with four panels: artefact provenance, roles, issues and links. It has the text sizes of the compact page of OntoGSN-Main, and it is 1248 units wide against 1340. **Generated**, rebuilt by `development/dev_tools/graffoo_augmented.py`, which also compares it with the page "OntoGSN-Augmented" of `Graffoo Diagram.drawio`. |
 `ontogsn.ttl` does **not** `owl:imports` any of this. It would drag roughly two thousand
 design-record individuals into the ABox of every reasoner run over an assurance case.
 
