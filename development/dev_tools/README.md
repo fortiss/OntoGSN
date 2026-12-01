@@ -97,6 +97,7 @@ produce and re-derive, would become unverifiable if they were separated from it.
 | `development/design/Design Documentation.xlsx` | the design record | `development/dev_tools/prov_to_workbook.py` |
 | `docs/playground/` | the OntoGSN Workbench at the commit in `docs/playground/VENDOR.json`, and `ontogsn.ttl` | `development/dev_tools/playground_sync.py` |
 | `docs/documentation/` | `ontogsn.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |
+| `docs/augmentation/` | `ontogsn-augmentation.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |
 | `docs/evaluation/oops/` | `ontogsn.rdf` | OOPS!, run by `development/dev_tools/reports.py` |
 | `docs/evaluation/foops/` | the published ontology | FOOPS!, run by `development/dev_tools/reports.py` |
 | `docs/evaluation/augmentation/oops/` | `ontogsn.ttl` and `ontogsn-augmentation.ttl` | OOPS!, run by `development/dev_tools/reports.py` |
@@ -412,13 +413,14 @@ Four things are worth knowing before reading the output.
 
 ## The website reports
 
-`reports.py` regenerates the five reports that the website publishes about the ontology and the Augmentation.
+`reports.py` regenerates the six reports that the website publishes about the ontology and the Augmentation.
 
 | Report | Tool | Written to | Made from |
 | :--- | :--- | :--- | :--- |
 | Documentation | [WIDOCO](https://github.com/dgarijo/Widoco) 1.4.25 | `docs/documentation/` | `ontology/serializations/ontogsn.ttl` |
 | Pitfall scan | [OOPS!](https://github.com/oeg-upm/OOPS) 0.3.0-SNAPSHOT | `docs/evaluation/oops/` | `ontology/serializations/ontogsn.rdf` |
 | FAIR assessment | [FOOPS!](https://github.com/oeg-upm/fair_ontologies) 0.4.0 | `docs/evaluation/foops/` | the ontology at `https://w3id.org/OntoGSN/ontology` |
+| Documentation of the Augmentation | WIDOCO 1.4.25 | `docs/augmentation/` | `augmentation/ontogsn-augmentation.ttl`, with `ontogsn.ttl` as its import |
 | Pitfall scan of the Augmentation | OOPS! 0.3.0-SNAPSHOT | `docs/evaluation/augmentation/oops/` | `ontogsn.ttl` and `ontogsn-augmentation.ttl`, merged |
 | FAIR assessment of the Augmentation | FOOPS! 0.4.0 | `docs/evaluation/augmentation/foops/` | the Augmentation at `https://w3id.org/OntoGSN/augmentation` |
 

@@ -203,7 +203,7 @@ CHECKS = [
      "gating": False,
      "triggers": ("ontology/serializations/ontogsn.ttl", "ontology/serializations/ontogsn.rdf",
                   "augmentation/ontogsn-augmentation.ttl", "docs/documentation/",
-                  "docs/evaluation/", "development/dev_tools/reports.py",
+                  "docs/augmentation/", "docs/evaluation/", "development/dev_tools/reports.py",
                   "development/dev_tools/oops_check.py")},
     # The OWL 2 DL profile checker of the OWL API, over the ontology and the Augmentation. It
     # is the same kind of check as the reasoner check after it: it wants a JVM, it reports

@@ -1,0 +1,1711 @@
+@prefix : <https://w3id.org/OntoGSN/augmentation#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <https://w3id.org/OntoGSN/augmentation#> .
+
+<https://w3id.org/OntoGSN/augmentation> rdf:type owl:Ontology ;
+                                         owl:versionIRI <https://w3id.org/OntoGSN/augmentation/0.8.0> ;
+                                         owl:imports <http://www.w3.org/ns/prov-o> ,
+                                                     <https://w3id.org/OntoGSN/ontology> ;
+                                         <http://creativecommons.org/ns#license> <https://creativecommons.org/licenses/by/4.0/> ;
+                                         <http://purl.org/dc/elements/1.1/creator> "Tomas Bueno Momčilović"@en ;
+                                         <http://purl.org/dc/elements/1.1/description> "OntoGSN Augmentation is a container for custom extensions to the OntoGSN ontology. It contains the terms for linking a GSN assurance case to external non-GSN elements. Current version includes elements that are common to software auditing processes: the people and roles behind an element; the mechanisms for generating, retrieving and checking an evidence artefact, or checking that the context still holds; the mechanisms for instantiating a template argument from its data; the issues raised against the case as defeaters, and their answers; the (regulatory) requirement a claim answers to; and the system that the case assures."@en ;
+                                         <http://purl.org/dc/elements/1.1/publisher> _:genid1 ;
+                                         <http://purl.org/dc/elements/1.1/source> <https://w3id.org/OntoGSN/ontology> ;
+                                         <http://purl.org/dc/elements/1.1/title> "OntoGSN Augmentation"@en ;
+                                         <http://purl.org/dc/terms/bibliographicCitation> "Bueno Momčilović, T. (2026). OntoGSN Augmentation (Version 0.8.0) [Ontology]. In OntoGSN (Version 1.4.0). https://doi.org/10.5281/zenodo.17808330" ;
+                                         <http://purl.org/dc/terms/created> "2026-08-17"^^xsd:date ;
+                                         <http://purl.org/dc/terms/issued> "2026-12-01"^^xsd:date ;
+                                         <http://purl.org/dc/terms/modified> "2026-12-01"^^xsd:date ;
+                                         <http://purl.org/ontology/bibo/doi> "10.5281/zenodo.17808330" ;
+                                         <http://purl.org/ontology/bibo/status> <http://purl.org/ontology/bibo/status/published> ;
+                                         <http://purl.org/vocab/vann/preferredNamespacePrefix> "gsnaug" ;
+                                         <http://purl.org/vocab/vann/preferredNamespaceUri> "https://w3id.org/OntoGSN/augmentation#" ;
+                                         <http://schema.org/logo> <https://fortiss.github.io/OntoGSN/assets/images/ontogsn-logo.png> ;
+                                         <http://schema.org/url> "https://w3id.org/OntoGSN/"^^xsd:anyURI ;
+                                         owl:priorVersion <https://w3id.org/OntoGSN/augmentation/0.7.0> ;
+                                         owl:versionInfo "0.8.0" ;
+                                         :augmentedOntoGSNVersion "1.4.0" .
+
+_:genid1 <http://schema.org/name> "fortiss GmbH" ;
+          <http://schema.org/url> <https://www.fortiss.org/> .
+
+#################################################################
+#    Annotation properties
+#################################################################
+
+###  http://schema.org/url
+<http://schema.org/url> rdf:type owl:AnnotationProperty .
+
+
+###  https://w3id.org/OntoGSN/augmentation#augmentedOntoGSNVersion
+:augmentedOntoGSNVersion rdf:type owl:AnnotationProperty .
+
+
+###  https://w3id.org/OntoGSN/augmentation#implements
+:implements rdf:type owl:AnnotationProperty ;
+            rdfs:label "implements"@en ;
+            <http://www.w3.org/2004/02/skos/core#definition> "The mechanism that this shape, rule, query or other definition carries out."@en ;
+            <http://www.w3.org/2004/02/skos/core#note> "The definition is a separate node from the mechanism, and it can be a blank node. A SWRL rule is one, because Protege reads a rule that has an IRI of its own with an empty body and head from Turtle. The mechanism keeps its IRI, so that an artefact and a report in another file can name it. On a SWRL rule, the link is an annotation of the rule, as its label is."@en ;
+            rdfs:range :Mechanism .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://purl.org/dc/terms/isPartOf
+<http://purl.org/dc/terms/isPartOf> rdf:type owl:ObjectProperty ;
+                                    rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
+                                    rdfs:label "is part of"@en ;
+                                    <http://www.w3.org/2004/02/skos/core#note> "Reused as the superproperty of gsnaug:partOf. Declared here so that an OWL tool sees a property; no domain, range or other axiom is stated on it, because the term is not this vocabulary's to constrain."@en .
+
+
+###  http://purl.org/dc/terms/requires
+<http://purl.org/dc/terms/requires> rdf:type owl:ObjectProperty ;
+                                    rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
+                                    rdfs:label "requires"@en ;
+                                    <http://www.w3.org/2004/02/skos/core#note> "Reused on a gsnaug:Mechanism for what it needs in order to run. Declared here so that an OWL tool sees a property; no domain, range or other axiom is stated on it, because the term is not this vocabulary's to constrain. gsnaugsh:MechanismRequirementShape checks the use on a mechanism."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#assures
+:assures rdf:type owl:ObjectProperty ;
+         rdfs:domain [ rdf:type owl:Class ;
+                       owl:unionOf ( <https://w3id.org/OntoGSN/ontology#Argument>
+                                     <https://w3id.org/OntoGSN/ontology#AssuranceCase>
+                                     <https://w3id.org/OntoGSN/ontology#Goal>
+                                   )
+                     ] ;
+         rdfs:range :System ;
+         rdfs:label "assures"@en ;
+         <http://www.w3.org/2004/02/skos/core#definition> "What the case is meant to assure."@en ;
+         <http://www.w3.org/2004/02/skos/core#note> "Shortcut or complementary element to the top-level context. GSN recommends having the top-level context with the system, but does not require it, so a conforming case may omit it."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#checkableWith
+:checkableWith rdf:type owl:ObjectProperty ;
+               rdfs:domain <https://w3id.org/OntoGSN/ontology#Artefact> ;
+               rdfs:range :Mechanism ;
+               rdfs:label "checkable with"@en ;
+               <http://www.w3.org/2004/02/skos/core#definition> "What can check the truth or appropriateness of the artefact."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#checkedWith
+:checkedWith rdf:type owl:ObjectProperty ;
+             rdfs:domain <https://w3id.org/OntoGSN/ontology#Artefact> ;
+             rdfs:range :Mechanism ;
+             rdfs:label "checked with"@en ;
+             <http://www.w3.org/2004/02/skos/core#definition> "What checked the truth or appropriateness of the artefact."@en ;
+             <http://www.w3.org/2004/02/skos/core#note> "The mechanism that ran, which is provenance. Distinct from a shape or a rule that decides whether a claim holds."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#coveredIn
+:coveredIn rdf:type owl:ObjectProperty ;
+           rdfs:domain <https://w3id.org/OntoGSN/ontology#AssuranceCase> ;
+           rdfs:range :AuditCycle ;
+           rdfs:label "covered in"@en ;
+           <http://www.w3.org/2004/02/skos/core#definition> "An audit cycle that reviewed this case."@en ;
+           <http://www.w3.org/2004/02/skos/core#note> "Used for assurance-case provenance. Particularly useful for case reuse."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#currentReport
+:currentReport rdf:type owl:ObjectProperty ;
+               rdfs:domain <https://w3id.org/OntoGSN/ontology#Artefact> ;
+               rdfs:range <http://www.w3.org/ns/shacl#ValidationReport> ;
+               rdfs:label "current report"@en ;
+               <http://www.w3.org/2004/02/skos/core#definition> "The newest report of a mechanism over the artefact that is not struck."@en ;
+               <http://www.w3.org/2004/02/skos/core#note> "An artefact has one current report for each mechanism that left a timed report over it. A report without a timestamp is always current. The SWRL rules of the group truth_from_report and of the group validity_from_report read only a current report. The derivation RL-AUG-current_report sets the link from the reports in the graph, and a writer of reports can also set it directly."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#generableWith
+:generableWith rdf:type owl:ObjectProperty ;
+               rdfs:domain <https://w3id.org/OntoGSN/ontology#Artefact> ;
+               rdfs:range :Mechanism ;
+               rdfs:label "generable with"@en ;
+               <http://www.w3.org/2004/02/skos/core#definition> "How is the artefact meant to be produced."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#generatedBy
+:generatedBy rdf:type owl:ObjectProperty ;
+             rdfs:subPropertyOf <http://www.w3.org/ns/prov#wasAttributedTo> ;
+             rdfs:domain <https://w3id.org/OntoGSN/ontology#Artefact> ;
+             rdfs:range <http://www.w3.org/ns/prov#Agent> ;
+             rdfs:label "generated by"@en ;
+             <http://www.w3.org/2004/02/skos/core#definition> "By whom was the artefact produced."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#generatedFrom
+:generatedFrom rdf:type owl:ObjectProperty ;
+               rdfs:subPropertyOf <http://www.w3.org/ns/prov#wasDerivedFrom> ;
+               rdfs:domain <https://w3id.org/OntoGSN/ontology#Artefact> ;
+               rdfs:range <http://www.w3.org/ns/prov#Entity> ;
+               rdfs:label "generated from"@en ;
+               <http://www.w3.org/2004/02/skos/core#definition> "The system the artefact was drawn from."@en ;
+               <http://www.w3.org/2004/02/skos/core#note> "Used when the artefact is generated or retrieved from another system (e.g., monitoring tool) or even the system in question."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#generatedWith
+:generatedWith rdf:type owl:ObjectProperty ;
+               rdfs:subPropertyOf <http://www.w3.org/ns/prov#wasAttributedTo> ;
+               rdfs:domain <https://w3id.org/OntoGSN/ontology#Artefact> ;
+               rdfs:range :Mechanism ;
+               rdfs:label "generated with"@en ;
+               <http://www.w3.org/2004/02/skos/core#definition> "How was the artefact produced."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#hasRole
+:hasRole rdf:type owl:ObjectProperty ;
+         rdfs:domain <http://www.w3.org/ns/prov#Agent> ;
+         rdfs:range :Role ;
+         rdfs:label "has role"@en ;
+         <http://www.w3.org/2004/02/skos/core#definition> "A role the agent holds in the review process."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#heldBy
+:heldBy rdf:type owl:ObjectProperty ;
+        rdfs:domain :Issue ;
+        rdfs:range <http://www.w3.org/ns/prov#Agent> ;
+        rdfs:label "held by"@en ;
+        <http://www.w3.org/2004/02/skos/core#definition> "The agent the issue rests with: whoever has to answer it now."@en ;
+        <http://www.w3.org/2004/02/skos/core#note> "One issue per relay hop, chained with gsnaug:supersedes, rather than one issue whose holder is overwritten. An overwritten holder leaves no trace of the hops, and the number of escalations is a count of them."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#instantiableWith
+:instantiableWith rdf:type owl:ObjectProperty ;
+                  rdfs:domain <https://w3id.org/OntoGSN/ontology#InstantiationDataReference> ;
+                  rdfs:range :Mechanism ;
+                  rdfs:label "instantiable with"@en ;
+                  <http://www.w3.org/2004/02/skos/core#definition> "What can instantiate the template argument below the reference from its data."@en ;
+                  <http://www.w3.org/2004/02/skos/core#note> "A SPARQL query, such as a sh:SPARQLConstructExecutable, or a SWRL rule carries the mechanism out and names it with gsnaug:implements. It reads the artefact that the reference reaches by gsn:refersTo and writes the elements of the argument. gsnaug:readsTerm and gsnaug:writesTerm on the mechanism name the terms on either side."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#instantiatedFrom
+:instantiatedFrom rdf:type owl:ObjectProperty ;
+                  rdfs:domain <https://w3id.org/OntoGSN/ontology#GSNElement> ;
+                  rdfs:range :ArtefactPart ;
+                  rdfs:label "instantiated from"@en ;
+                  <http://www.w3.org/2004/02/skos/core#definition> "The part of an artefact that produced this element."@en ;
+                  <http://www.w3.org/2004/02/skos/core#note> "Completes the pattern-instantiation loop. gsn:attachedTo points from the instantiation data reference to the element it governs, and since OntoGSN 1.3.0 gsn:refersTo points from that reference to the artefact holding the data; this says which part of that artefact produced which element. The part reaches its artefact by gsnaug:partOf."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#instantiatedWith
+:instantiatedWith rdf:type owl:ObjectProperty ;
+                  rdfs:domain <https://w3id.org/OntoGSN/ontology#InstantiationDataReference> ;
+                  rdfs:range :Mechanism ;
+                  rdfs:label "instantiated with"@en ;
+                  <http://www.w3.org/2004/02/skos/core#definition> "What instantiated the template argument below the reference from its data."@en ;
+                  <http://www.w3.org/2004/02/skos/core#note> "The mechanism that ran, which is provenance. Each element it produced names the part of the data it came from with gsnaug:instantiatedFrom."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#issueType
+:issueType rdf:type owl:ObjectProperty ;
+           rdfs:domain :Issue ;
+           rdfs:range [ rdf:type owl:Class ;
+                        owl:oneOf ( :clarify
+                                    :resolve
+                                    :revise
+                                  )
+                      ] ;
+           rdfs:label "issue type"@en ;
+           <http://www.w3.org/2004/02/skos/core#definition> "Which of the three asks this issue is: clarify, revise or resolve."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#linksTo
+:linksTo rdf:type owl:ObjectProperty ;
+         rdfs:domain [ rdf:type owl:Class ;
+                       owl:unionOf ( <https://w3id.org/OntoGSN/ontology#Argument>
+                                     <https://w3id.org/OntoGSN/ontology#Artefact>
+                                     <https://w3id.org/OntoGSN/ontology#AssuranceCase>
+                                     <https://w3id.org/OntoGSN/ontology#GSNElement>
+                                     <https://w3id.org/OntoGSN/ontology#Pattern>
+                                     <https://w3id.org/OntoGSN/ontology#Relationship>
+                                   )
+                     ] ;
+         rdfs:range owl:Thing ;
+         rdfs:label "links to"@en ;
+         <http://www.w3.org/2004/02/skos/core#definition> "A custom link from anything GSN-related to anything non-GSN-related."@en ;
+         <http://www.w3.org/2004/02/skos/core#note> "Used for reaching a term in another ontology that no other property here covers."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#ownedBy
+:ownedBy rdf:type owl:ObjectProperty ;
+         rdfs:domain [ rdf:type owl:Class ;
+                       owl:unionOf ( <https://w3id.org/OntoGSN/ontology#Artefact>
+                                     <https://w3id.org/OntoGSN/ontology#GSNElement>
+                                   )
+                     ] ;
+         rdfs:range <http://www.w3.org/ns/prov#Agent> ;
+         rdfs:label "owned by"@en ;
+         <http://www.w3.org/2004/02/skos/core#definition> "The agent who stands behind this element or artefact."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#partOf
+:partOf rdf:type owl:ObjectProperty ;
+        rdfs:subPropertyOf <http://purl.org/dc/terms/isPartOf> ;
+        rdfs:domain :ArtefactPart ;
+        rdfs:range <https://w3id.org/OntoGSN/ontology#Artefact> ;
+        rdfs:label "part of"@en ;
+        <http://www.w3.org/2004/02/skos/core#definition> "What part is contained by an artefact."@en ;
+        <http://www.w3.org/2004/02/skos/core#note> "Mereological relation. Used when an artefact part (e.g., Excel sheet, document page) can be retrieved from an existing artefact (e.g., Excel table, document), without being stored as an artefact itself."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#raisedAgainst
+:raisedAgainst rdf:type owl:ObjectProperty ;
+               rdfs:domain :Issue ;
+               rdfs:range [ rdf:type owl:Class ;
+                            owl:unionOf ( <https://w3id.org/OntoGSN/ontology#Argument>
+                                          <https://w3id.org/OntoGSN/ontology#Artefact>
+                                          <https://w3id.org/OntoGSN/ontology#AssuranceCase>
+                                          <https://w3id.org/OntoGSN/ontology#GSNElement>
+                                          <https://w3id.org/OntoGSN/ontology#Pattern>
+                                          <https://w3id.org/OntoGSN/ontology#Relationship>
+                                        )
+                          ] ;
+               rdfs:label "raised against"@en ;
+               <http://www.w3.org/2004/02/skos/core#definition> "What the issue is about."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#raisedBy
+:raisedBy rdf:type owl:ObjectProperty ;
+          rdfs:domain :Issue ;
+          rdfs:range <http://www.w3.org/ns/prov#Agent> ;
+          rdfs:label "raised by"@en ;
+          <http://www.w3.org/2004/02/skos/core#definition> "The agent who raised the issue."@en ;
+          <http://www.w3.org/2004/02/skos/core#note> "Distinct from gsnaug:ownedBy, which says who stands behind a GSN element. The raiser of an ask does not change; who has to answer it does."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#raisedIn
+:raisedIn rdf:type owl:ObjectProperty ;
+          rdfs:domain :Issue ;
+          rdfs:range :AuditCycle ;
+          rdfs:label "raised in"@en ;
+          <http://www.w3.org/2004/02/skos/core#definition> "The audit cycle the issue was raised in."@en ;
+          <http://www.w3.org/2004/02/skos/core#note> "Used for issue provenance. Particularly useful for longer-standing issues."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#readsTerm
+:readsTerm rdf:type owl:ObjectProperty ;
+           rdfs:domain :Mechanism ;
+           rdfs:range owl:Thing ;
+           rdfs:label "reads term"@en ;
+           <http://www.w3.org/2004/02/skos/core#definition> "A class or property of a domain ontology that the mechanism depends on."@en ;
+           <http://www.w3.org/2004/02/skos/core#note> "The term is used as an individual (OWL 2 punning). Used for change impact analysis: which artefacts, and through them which claims, rest on a term that the domain ontology changed or withdrew."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#replaces
+:replaces rdf:type owl:ObjectProperty ;
+          rdfs:subPropertyOf <http://www.w3.org/ns/prov#wasRevisionOf> ;
+          rdfs:domain <https://w3id.org/OntoGSN/ontology#Artefact> ;
+          rdfs:range <https://w3id.org/OntoGSN/ontology#Artefact> ;
+          rdfs:label "replaces"@en ;
+          <http://www.w3.org/2004/02/skos/core#definition> "What older artefact does the newer artefact substitute."@en ;
+          <http://www.w3.org/2004/02/skos/core#note> "A revised GSN element, such as a goal with new words or a solution with new evidence, is prov:wasRevisionOf its earlier version, from the new element to the old one. This property is not used for an element."@en ,
+                                                     "Artefacts only. Does not replace a version control system, but instead provides a trace of versions submitted for auditing."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#requiredBy
+:requiredBy rdf:type owl:ObjectProperty ;
+            rdfs:domain <https://w3id.org/OntoGSN/ontology#GSNElement> ;
+            rdfs:range :Requirement ;
+            rdfs:label "required by"@en ;
+            <http://www.w3.org/2004/02/skos/core#definition> "The requirement, regulatory statement or obligation that this element answers to."@en ;
+            <http://www.w3.org/2004/02/skos/core#note> "Close in intent to dcterms:conformsTo, and kept separate because conformance is a claim about an artefact meeting a standard, while this records where a claim in the argument came from."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#respondsTo
+:respondsTo rdf:type owl:ObjectProperty ;
+            rdfs:domain :Response ;
+            rdfs:range :Issue ;
+            rdfs:label "responds to"@en ;
+            <http://www.w3.org/2004/02/skos/core#definition> "The issue this response replies to."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#retrievableWith
+:retrievableWith rdf:type owl:ObjectProperty ;
+                 rdfs:domain <https://w3id.org/OntoGSN/ontology#Artefact> ;
+                 rdfs:range :Mechanism ;
+                 rdfs:label "retrievable with"@en ;
+                 <http://www.w3.org/2004/02/skos/core#definition> "How can the artefact be fetched."@en ;
+                 <http://www.w3.org/2004/02/skos/core#note> "Describes future access via, e.g., queries."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#retrievedWith
+:retrievedWith rdf:type owl:ObjectProperty ;
+               rdfs:domain <https://w3id.org/OntoGSN/ontology#Artefact> ;
+               rdfs:range :Mechanism ;
+               rdfs:label "retrieved with"@en ;
+               <http://www.w3.org/2004/02/skos/core#definition> "How was the artefact fetched."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#reviewedBy
+:reviewedBy rdf:type owl:ObjectProperty ;
+            rdfs:domain [ rdf:type owl:Class ;
+                          owl:unionOf ( <https://w3id.org/OntoGSN/ontology#Artefact>
+                                        <https://w3id.org/OntoGSN/ontology#GSNElement>
+                                      )
+                        ] ;
+            rdfs:range <http://www.w3.org/ns/prov#Agent> ;
+            rdfs:label "reviewed by"@en ;
+            <http://www.w3.org/2004/02/skos/core#definition> "The agent who checked this element or artefact."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#storedIn
+:storedIn rdf:type owl:ObjectProperty ;
+          rdfs:domain <https://w3id.org/OntoGSN/ontology#Artefact> ;
+          rdfs:range :System ;
+          rdfs:label "stored in"@en ;
+          <http://www.w3.org/2004/02/skos/core#definition> "Where the artefact is kept."@en ;
+          <http://www.w3.org/2004/02/skos/core#note> "Names the system that keeps the artefact. The place of the artefact in that system, such as a path or a URL, is schema:url on the artefact."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#supersedes
+:supersedes rdf:type owl:ObjectProperty ,
+                     owl:IrreflexiveProperty ;
+            rdfs:domain :Issue ;
+            rdfs:range :Issue ;
+            rdfs:label "supersedes"@en ;
+            <http://www.w3.org/2004/02/skos/core#definition> "An older issue substituted by a newer issue."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#writesTerm
+:writesTerm rdf:type owl:ObjectProperty ;
+            rdfs:domain :Mechanism ;
+            rdfs:range owl:Thing ;
+            rdfs:label "writes term"@en ;
+            <http://www.w3.org/2004/02/skos/core#definition> "A class or property of a domain ontology that the mechanism asserts in its result."@en ;
+            <http://www.w3.org/2004/02/skos/core#note> "Same form as gsnaug:readsTerm. Together they let the output of one mechanism be matched against the input of another."@en .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://www.w3.org/ns/shacl#conforms
+<http://www.w3.org/ns/shacl#conforms> rdf:type owl:DatatypeProperty ;
+                                      rdfs:comment "True if the validation did not produce any validation results, and false otherwise."@en ;
+                                      rdfs:isDefinedBy <http://www.w3.org/ns/shacl#> ;
+                                      rdfs:label "conforms"@en ;
+                                      <http://www.w3.org/2004/02/skos/core#note> "Reused in the rules of the groups truth_from_report and validity_from_report, which read it on a sh:ValidationReport. Declared here as a data property, with no domain, range or other axiom."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#automated
+:automated rdf:type owl:DatatypeProperty ;
+           rdfs:domain :Mechanism ;
+           rdfs:range xsd:boolean ;
+           rdfs:label "automated"@en ;
+           <http://www.w3.org/2004/02/skos/core#definition> "Whether the mechanism can be executed without manual intervention."@en ;
+           <http://www.w3.org/2004/02/skos/core#note> "Used for automating the execution of retrieval, generation or check of artefacts."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#decides
+:decides rdf:type owl:DatatypeProperty ;
+         rdfs:domain :Mechanism ;
+         rdfs:range [ rdf:type rdfs:Datatype ;
+                      owl:oneOf [ rdf:type rdf:List ;
+                                  rdf:first "truth" ;
+                                  rdf:rest [ rdf:type rdf:List ;
+                                             rdf:first "validity" ;
+                                             rdf:rest rdf:nil
+                                           ]
+                                ]
+                    ] ;
+         rdfs:label "decides"@en ;
+         <http://www.w3.org/2004/02/skos/core#definition> "What a check by the mechanism decides about a solution that refers to the checked artefact. \"truth\": whether the evidence matches what the solution claims. \"validity\": whether the evidence is appropriate for the claim."@en ;
+         <http://www.w3.org/2004/02/skos/core#note> "\"truth\" sets gsn:true through the rules of the group truth_from_report, and \"validity\" sets gsn:valid through the rules of the group validity_from_report. A mechanism that decides both carries both values. A mechanism with no value decides nothing, and the rules read none of its reports."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#issueOutcome
+:issueOutcome rdf:type owl:DatatypeProperty ;
+              rdfs:domain :Issue ;
+              rdfs:range [ rdf:type rdfs:Datatype ;
+                           owl:oneOf [ rdf:type rdf:List ;
+                                       rdf:first "cannot answer" ;
+                                       rdf:rest [ rdf:type rdf:List ;
+                                                  rdf:first "declined" ;
+                                                  rdf:rest [ rdf:type rdf:List ;
+                                                             rdf:first "infeasible" ;
+                                                             rdf:rest [ rdf:type rdf:List ;
+                                                                        rdf:first "resolved" ;
+                                                                        rdf:rest rdf:nil
+                                                                      ]
+                                                           ]
+                                                ]
+                                     ]
+                         ] ;
+              rdfs:label "issue outcome"@en ;
+              <http://www.w3.org/2004/02/skos/core#definition> "How the issue ended."@en ;
+              <http://www.w3.org/2004/02/skos/core#note> "\"resolved\" means the raiser accepted a response. \"cannot answer\", \"declined\" and \"infeasible\" mean the issue ended without one. An issue with no outcome is open, however many responses it has."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#script
+:script rdf:type owl:DatatypeProperty ;
+        rdfs:domain :Mechanism ;
+        rdfs:range xsd:string ;
+        rdfs:label "script"@en ;
+        <http://www.w3.org/2004/02/skos/core#definition> "The text of the script or command that carries the mechanism out."@en ;
+        <http://www.w3.org/2004/02/skos/core#note> "For a mechanism that is code rather than a shape, a rule or a query, which would be in the graph as a separate node that names the mechanism with gsnaug:implements. A PowerShell or shell script, a command line, a pipeline definition. Name the interpreter in the text itself, as a shebang or a PowerShell #requires line, since the literal carries no language tag. A person can read the text, but no tool here derives gsnaug:readsTerm from it, so the terms are declared by hand."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#tag
+:tag rdf:type owl:DatatypeProperty ;
+     rdfs:domain [ rdf:type owl:Class ;
+                   owl:unionOf ( <https://w3id.org/OntoGSN/ontology#Argument>
+                                 <https://w3id.org/OntoGSN/ontology#Artefact>
+                                 <https://w3id.org/OntoGSN/ontology#AssuranceCase>
+                                 <https://w3id.org/OntoGSN/ontology#GSNElement>
+                                 <https://w3id.org/OntoGSN/ontology#Pattern>
+                                 <https://w3id.org/OntoGSN/ontology#Relationship>
+                               )
+                 ] ;
+     rdfs:range xsd:string ;
+     rdfs:label "tag"@en ;
+     <http://www.w3.org/2004/02/skos/core#definition> "An informal keyword for adding custom metadata as literals."@en ;
+     <http://www.w3.org/2004/02/skos/core#note> "Informal. Used for custom filtering and grouping."@en .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://www.w3.org/ns/shacl#ValidationReport
+<http://www.w3.org/ns/shacl#ValidationReport> rdf:type owl:Class ;
+                                              rdfs:comment "The class of SHACL validation reports."@en ;
+                                              rdfs:isDefinedBy <http://www.w3.org/ns/shacl#> ;
+                                              rdfs:label "validation report"@en ;
+                                              <http://www.w3.org/2004/02/skos/core#note> "Reused as the range of gsnaug:currentReport. Declared here so that an OWL tool sees a class; no axiom is stated on it, because the term is not this vocabulary's to constrain."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#ArtefactPart
+:ArtefactPart rdf:type owl:Class ;
+              rdfs:subClassOf <https://w3id.org/OntoGSN/ontology#Artefact> ;
+              rdfs:label "Artefact Part"@en ;
+              <http://www.w3.org/2004/02/skos/core#altLabel> "Artefact Element"@en ;
+              <http://www.w3.org/2004/02/skos/core#definition> "A part of an artefact identified in its own right."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#AuditCycle
+:AuditCycle rdf:type owl:Class ;
+            rdfs:subClassOf <http://www.w3.org/ns/prov#Activity> ;
+            rdfs:label "Audit Cycle"@en ;
+            <http://www.w3.org/2004/02/skos/core#definition> "One round of review, from the moment it opens to the moment its report is issued."@en ;
+            <http://www.w3.org/2004/02/skos/core#note> "Start and end are prov:startedAtTime and prov:endedAtTime, which apply because an audit cycle is a prov:Activity. An issue carries its own date with dcterms:created."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#Issue
+:Issue rdf:type owl:Class ;
+       rdfs:label "Issue"@en ;
+       <http://www.w3.org/2004/02/skos/core#altLabel> "Comment"@en ,
+                                                      "Finding"@en ,
+                                                      "Request"@en ;
+       <http://www.w3.org/2004/02/skos/core#definition> "An ask raised by an agent against something in an assurance case."@en ;
+       <http://www.w3.org/2004/02/skos/core#scopeNote> "The raiser is any agent: a reviewer, the owner of the element, or a tool. Who raised it is gsnaug:raisedBy, and the role that agent holds is gsnaug:hasRole."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#Mechanism
+:Mechanism rdf:type owl:Class ;
+           rdfs:label "Mechanism"@en ;
+           <http://www.w3.org/2004/02/skos/core#definition> "Means through which some GSN-linked artefact is generated, retrieved or checked."@en ;
+           <http://www.w3.org/2004/02/skos/core#note> "Used for maintaining the continuity between a gsn:Artefact and a gsn:GSNElement, and automating the respective activities with rules (where possible). A mechanism states which domain terms it depends on with gsnaug:readsTerm and gsnaug:writesTerm. A SHACL shape, a SWRL rule or a SPARQL query that carries a mechanism out is a separate node, which names the mechanism with gsnaug:implements. A mechanism that is code carries its text in gsnaug:script. One that is neither, such as an interview, carries only its provenance. What a mechanism needs in order to run, such as an interpreter, a package or a credential, is dcterms:requires, with the far end left to a domain ontology."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#Requirement
+:Requirement rdf:type owl:Class ;
+             rdfs:subClassOf <http://www.w3.org/ns/prov#Entity> ;
+             rdfs:label "Requirement"@en ;
+             <http://www.w3.org/2004/02/skos/core#altLabel> "Obligation"@en ;
+             <http://www.w3.org/2004/02/skos/core#definition> "The object of an assurance case; a (regulatory) statement or obligation that an element of the case answers to."@en ;
+             <http://www.w3.org/2004/02/skos/core#note> "A changed requirement is a new individual that is prov:wasRevisionOf the old one."@en ;
+             <http://www.w3.org/2004/02/skos/core#scopeNote> "Distinct from gsndesign:Requirement, which records what OntoGSN itself set out to do."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#Response
+:Response rdf:type owl:Class ;
+          rdfs:label "Response"@en ;
+          <http://www.w3.org/2004/02/skos/core#altLabel> "Answer"@en ;
+          <http://www.w3.org/2004/02/skos/core#definition> "Content offered in reply to an issue."@en ;
+          <http://www.w3.org/2004/02/skos/core#scopeNote> "A response does not close the issue. An issue can collect several responses, and whether the raiser accepted one is recorded on the issue, in gsnaug:issueOutcome."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#Role
+:Role rdf:type owl:Class ;
+      rdfs:label "Role"@en ;
+      <http://www.w3.org/2004/02/skos/core#definition> "A role an agent holds in the auditing process."@en ;
+      <http://www.w3.org/2004/02/skos/core#scopeNote> "One agent may hold several roles, and a role outlives whoever holds it."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#System
+:System rdf:type owl:Class ;
+        rdfs:subClassOf <http://www.w3.org/ns/prov#Entity> ;
+        rdfs:label "System"@en ;
+        <http://www.w3.org/2004/02/skos/core#altLabel> "Assured system"@en ;
+        <http://www.w3.org/2004/02/skos/core#definition> "The subject of an assurance case."@en ;
+        <http://www.w3.org/2004/02/skos/core#note> "Can include the system where the artefact is stored. A changed system, or a changed part of one, is a new individual that is prov:wasRevisionOf the old one; the granularity is the domain ontology's choice."@en .
+
+
+###  https://w3id.org/OntoGSN/ontology#Artefact
+<https://w3id.org/OntoGSN/ontology#Artefact> rdfs:subClassOf <http://www.w3.org/ns/prov#Entity> .
+
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  https://w3id.org/OntoGSN/augmentation#clarify
+:clarify rdf:type owl:NamedIndividual ;
+         rdfs:label "clarify"@en ;
+         <http://www.w3.org/2004/02/skos/core#definition> "An ask to explain the element without changing it."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#resolve
+:resolve rdf:type owl:NamedIndividual ;
+         rdfs:label "resolve"@en ;
+         <http://www.w3.org/2004/02/skos/core#definition> "An ask to address a defeat of the element."@en .
+
+
+###  https://w3id.org/OntoGSN/augmentation#revise
+:revise rdf:type owl:NamedIndividual ;
+        rdfs:label "revise"@en ;
+        <http://www.w3.org/2004/02/skos/core#definition> "An ask to change the element."@en .
+
+
+#################################################################
+#    Annotations
+#################################################################
+
+<http://schema.org/url> rdfs:isDefinedBy <http://schema.org/> ;
+                        rdfs:label "url"@en ;
+                        <http://www.w3.org/2004/02/skos/core#note> "Reused on a gsn:Artefact for the place where its file is found, such as a path or a URL. gsnaug:storedIn names the system, and schema:url the place in it. OntoGSN declares the term an annotation property for its own header, and the same IRI cannot also be a data property in OWL 2 DL, so it stays an annotation property here, with no domain or range."@en .
+
+
+:augmentedOntoGSNVersion rdfs:comment "The version of OntoGSN this augmentation was written against."@en ;
+                         rdfs:label "augmented OntoGSN version"@en .
+
+
+#################################################################
+#    Rules
+#################################################################
+
+<https://w3id.org/OntoGSN/augmentation/swrl#I> rdf:type <http://www.w3.org/2003/11/swrl#Variable> .
+
+<https://w3id.org/OntoGSN/augmentation/swrl#E> rdf:type <http://www.w3.org/2003/11/swrl#Variable> .
+
+<https://w3id.org/OntoGSN/augmentation/swrl#C> rdf:type <http://www.w3.org/2003/11/swrl#Variable> .
+
+<https://w3id.org/OntoGSN/augmentation/swrl#P> rdf:type <http://www.w3.org/2003/11/swrl#Variable> .
+
+<https://w3id.org/OntoGSN/augmentation/swrl#D> rdf:type <http://www.w3.org/2003/11/swrl#Variable> .
+
+<https://w3id.org/OntoGSN/augmentation/swrl#A> rdf:type <http://www.w3.org/2003/11/swrl#Variable> .
+
+<https://w3id.org/OntoGSN/augmentation/swrl#X> rdf:type <http://www.w3.org/2003/11/swrl#Variable> .
+
+<https://w3id.org/OntoGSN/augmentation/swrl#S> rdf:type <http://www.w3.org/2003/11/swrl#Variable> .
+
+<https://w3id.org/OntoGSN/augmentation/swrl#M> rdf:type <http://www.w3.org/2003/11/swrl#Variable> .
+
+<https://w3id.org/OntoGSN/augmentation/swrl#R> rdf:type <http://www.w3.org/2003/11/swrl#Variable> .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Issue I is of type revise AND is raised against Goal E THEN I is a goal that challenges E, and is true"@en ;
+   rdfs:label "Revise Issue Challenges Goal" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> :Issue ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> :issueType ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> :revise
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#propertyPredicate> :raisedAgainst ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Goal> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                                      ] ;
+                                                                            rdf:rest rdf:nil
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Goal> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#true> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> "true"^^xsd:boolean
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#challenges> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                           ] ;
+                                                                 rdf:rest rdf:nil
+                                                               ]
+                                                    ]
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Issue I is of type revise AND is raised against Solution E THEN I is a goal that challenges E, and is true"@en ;
+   rdfs:label "Revise Issue Challenges Solution" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> :Issue ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> :issueType ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> :revise
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#propertyPredicate> :raisedAgainst ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Solution> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                                      ] ;
+                                                                            rdf:rest rdf:nil
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Goal> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#true> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> "true"^^xsd:boolean
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#challenges> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                           ] ;
+                                                                 rdf:rest rdf:nil
+                                                               ]
+                                                    ]
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF ArtefactPart P is part of Artefact A AND A is checkable with X THEN P is checkable with X"@en ;
+   rdfs:label "Part Inherits Checkable With" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> :ArtefactPart ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> :partOf ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Artefact> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#propertyPredicate> :checkableWith ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#X>
+                                                                                      ] ;
+                                                                            rdf:rest rdf:nil
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#propertyPredicate> :checkableWith ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#X>
+                                                     ] ;
+                                           rdf:rest rdf:nil
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides truth, AND a report R generated by M over P does not conform AND R is the current report of P THEN S is not true"@en ;
+   rdfs:label "Failing Part Report Refutes Solution" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Solution> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#refersTo> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Artefact> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#classPredicate> :ArtefactPart ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P>
+                                                                                      ] ;
+                                                                            rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                       rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#propertyPredicate> :partOf ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                                                 ] ;
+                                                                                       rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                  rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#propertyPredicate> :checkableWith ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                                            ] ;
+                                                                                                  rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                             rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#classPredicate> <http://www.w3.org/ns/shacl#ValidationReport> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                                       ] ;
+                                                                                                             rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                        rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#wasGeneratedBy> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                                                                  ] ;
+                                                                                                                        rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                   rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#used> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#P>
+                                                                                                                                             ] ;
+                                                                                                                                   rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                              rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/shacl#conforms> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument2> "false"^^xsd:boolean
+                                                                                                                                                        ] ;
+                                                                                                                                              rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                                         rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                                                     <http://www.w3.org/2003/11/swrl#propertyPredicate> :decides ;
+                                                                                                                                                                     <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#M> ;
+                                                                                                                                                                     <http://www.w3.org/2003/11/swrl#argument2> "truth"
+                                                                                                                                                                   ] ;
+                                                                                                                                                         rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                                                    rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                                                                <http://www.w3.org/2003/11/swrl#propertyPredicate> :currentReport ;
+                                                                                                                                                                                <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                                                                                                <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                                                                                              ] ;
+                                                                                                                                                                    rdf:rest rdf:nil
+                                                                                                                                                                  ]
+                                                                                                                                                       ]
+                                                                                                                                            ]
+                                                                                                                                 ]
+                                                                                                                      ]
+                                                                                                           ]
+                                                                                                ]
+                                                                                     ]
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#true> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument2> "false"^^xsd:boolean
+                                                     ] ;
+                                           rdf:rest rdf:nil
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides validity, AND a report R generated by M over P does not conform AND R is the current report of P THEN S is not valid"@en ;
+   rdfs:label "Failing Part Report Invalidates Solution" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Solution> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#refersTo> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Artefact> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#classPredicate> :ArtefactPart ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P>
+                                                                                      ] ;
+                                                                            rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                       rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#propertyPredicate> :partOf ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                                                 ] ;
+                                                                                       rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                  rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#propertyPredicate> :checkableWith ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                                            ] ;
+                                                                                                  rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                             rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#classPredicate> <http://www.w3.org/ns/shacl#ValidationReport> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                                       ] ;
+                                                                                                             rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                        rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#wasGeneratedBy> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                                                                  ] ;
+                                                                                                                        rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                   rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#used> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#P>
+                                                                                                                                             ] ;
+                                                                                                                                   rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                              rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/shacl#conforms> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument2> "false"^^xsd:boolean
+                                                                                                                                                        ] ;
+                                                                                                                                              rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                                         rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                                                     <http://www.w3.org/2003/11/swrl#propertyPredicate> :decides ;
+                                                                                                                                                                     <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#M> ;
+                                                                                                                                                                     <http://www.w3.org/2003/11/swrl#argument2> "validity"
+                                                                                                                                                                   ] ;
+                                                                                                                                                         rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                                                    rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                                                                <http://www.w3.org/2003/11/swrl#propertyPredicate> :currentReport ;
+                                                                                                                                                                                <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                                                                                                <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                                                                                              ] ;
+                                                                                                                                                                    rdf:rest rdf:nil
+                                                                                                                                                                  ]
+                                                                                                                                                       ]
+                                                                                                                                            ]
+                                                                                                                                 ]
+                                                                                                                      ]
+                                                                                                           ]
+                                                                                                ]
+                                                                                     ]
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#valid> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument2> "false"^^xsd:boolean
+                                                     ] ;
+                                           rdf:rest rdf:nil
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides truth, AND a report R generated by M over P conforms AND R is the current report of P THEN S is true"@en ;
+   rdfs:label "Conforming Part Report Confirms Solution" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Solution> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#refersTo> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Artefact> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#classPredicate> :ArtefactPart ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P>
+                                                                                      ] ;
+                                                                            rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                       rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#propertyPredicate> :partOf ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                                                 ] ;
+                                                                                       rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                  rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#propertyPredicate> :checkableWith ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                                            ] ;
+                                                                                                  rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                             rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#classPredicate> <http://www.w3.org/ns/shacl#ValidationReport> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                                       ] ;
+                                                                                                             rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                        rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#wasGeneratedBy> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                                                                  ] ;
+                                                                                                                        rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                   rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#used> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#P>
+                                                                                                                                             ] ;
+                                                                                                                                   rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                              rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/shacl#conforms> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument2> "true"^^xsd:boolean
+                                                                                                                                                        ] ;
+                                                                                                                                              rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                                         rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                                                     <http://www.w3.org/2003/11/swrl#propertyPredicate> :decides ;
+                                                                                                                                                                     <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#M> ;
+                                                                                                                                                                     <http://www.w3.org/2003/11/swrl#argument2> "truth"
+                                                                                                                                                                   ] ;
+                                                                                                                                                         rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                                                    rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                                                                <http://www.w3.org/2003/11/swrl#propertyPredicate> :currentReport ;
+                                                                                                                                                                                <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                                                                                                <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                                                                                              ] ;
+                                                                                                                                                                    rdf:rest rdf:nil
+                                                                                                                                                                  ]
+                                                                                                                                                       ]
+                                                                                                                                            ]
+                                                                                                                                 ]
+                                                                                                                      ]
+                                                                                                           ]
+                                                                                                ]
+                                                                                     ]
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#true> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument2> "true"^^xsd:boolean
+                                                     ] ;
+                                           rdf:rest rdf:nil
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides validity, AND a report R generated by M over P conforms AND R is the current report of P THEN S is valid"@en ;
+   rdfs:label "Conforming Part Report Validates Solution" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Solution> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#refersTo> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Artefact> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#classPredicate> :ArtefactPart ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P>
+                                                                                      ] ;
+                                                                            rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                       rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#propertyPredicate> :partOf ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                                                 ] ;
+                                                                                       rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                  rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#propertyPredicate> :checkableWith ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                                            ] ;
+                                                                                                  rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                             rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#classPredicate> <http://www.w3.org/ns/shacl#ValidationReport> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                                       ] ;
+                                                                                                             rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                        rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#wasGeneratedBy> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                                                                  ] ;
+                                                                                                                        rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                   rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#used> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#P>
+                                                                                                                                             ] ;
+                                                                                                                                   rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                              rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/shacl#conforms> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument2> "true"^^xsd:boolean
+                                                                                                                                                        ] ;
+                                                                                                                                              rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                                         rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                                                     <http://www.w3.org/2003/11/swrl#propertyPredicate> :decides ;
+                                                                                                                                                                     <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#M> ;
+                                                                                                                                                                     <http://www.w3.org/2003/11/swrl#argument2> "validity"
+                                                                                                                                                                   ] ;
+                                                                                                                                                         rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                                                    rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                                                                <http://www.w3.org/2003/11/swrl#propertyPredicate> :currentReport ;
+                                                                                                                                                                                <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                                                                                                <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                                                                                              ] ;
+                                                                                                                                                                    rdf:rest rdf:nil
+                                                                                                                                                                  ]
+                                                                                                                                                       ]
+                                                                                                                                            ]
+                                                                                                                                 ]
+                                                                                                                      ]
+                                                                                                           ]
+                                                                                                ]
+                                                                                     ]
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#valid> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument2> "true"^^xsd:boolean
+                                                     ] ;
+                                           rdf:rest rdf:nil
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides truth, AND a report R generated by M over A does not conform AND R is the current report of A THEN S is not true"@en ;
+   rdfs:label "Failing Report Refutes Solution" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Solution> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#refersTo> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Artefact> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#propertyPredicate> :checkableWith ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                      ] ;
+                                                                            rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                       rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#classPredicate> <http://www.w3.org/ns/shacl#ValidationReport> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                 ] ;
+                                                                                       rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                  rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#wasGeneratedBy> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                                            ] ;
+                                                                                                  rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                             rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#used> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                                                                       ] ;
+                                                                                                             rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                        rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/shacl#conforms> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument2> "false"^^xsd:boolean
+                                                                                                                                  ] ;
+                                                                                                                        rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                   rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#propertyPredicate> :decides ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#M> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument2> "truth"
+                                                                                                                                             ] ;
+                                                                                                                                   rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                              rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#propertyPredicate> :currentReport ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                                                                        ] ;
+                                                                                                                                              rdf:rest rdf:nil
+                                                                                                                                            ]
+                                                                                                                                 ]
+                                                                                                                      ]
+                                                                                                           ]
+                                                                                                ]
+                                                                                     ]
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#true> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument2> "false"^^xsd:boolean
+                                                     ] ;
+                                           rdf:rest rdf:nil
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides validity, AND a report R generated by M over A does not conform AND R is the current report of A THEN S is not valid"@en ;
+   rdfs:label "Failing Report Invalidates Solution" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Solution> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#refersTo> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Artefact> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#propertyPredicate> :checkableWith ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                      ] ;
+                                                                            rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                       rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#classPredicate> <http://www.w3.org/ns/shacl#ValidationReport> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                 ] ;
+                                                                                       rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                  rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#wasGeneratedBy> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                                            ] ;
+                                                                                                  rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                             rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#used> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                                                                       ] ;
+                                                                                                             rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                        rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/shacl#conforms> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument2> "false"^^xsd:boolean
+                                                                                                                                  ] ;
+                                                                                                                        rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                   rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#propertyPredicate> :decides ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#M> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument2> "validity"
+                                                                                                                                             ] ;
+                                                                                                                                   rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                              rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#propertyPredicate> :currentReport ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                                                                        ] ;
+                                                                                                                                              rdf:rest rdf:nil
+                                                                                                                                            ]
+                                                                                                                                 ]
+                                                                                                                      ]
+                                                                                                           ]
+                                                                                                ]
+                                                                                     ]
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#valid> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument2> "false"^^xsd:boolean
+                                                     ] ;
+                                           rdf:rest rdf:nil
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides truth, AND a report R generated by M over A conforms AND R is the current report of A THEN S is true"@en ;
+   rdfs:label "Conforming Report Confirms Solution" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Solution> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#refersTo> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Artefact> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#propertyPredicate> :checkableWith ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                      ] ;
+                                                                            rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                       rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#classPredicate> <http://www.w3.org/ns/shacl#ValidationReport> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                 ] ;
+                                                                                       rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                  rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#wasGeneratedBy> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                                            ] ;
+                                                                                                  rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                             rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#used> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                                                                       ] ;
+                                                                                                             rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                        rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/shacl#conforms> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument2> "true"^^xsd:boolean
+                                                                                                                                  ] ;
+                                                                                                                        rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                   rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#propertyPredicate> :decides ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#M> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument2> "truth"
+                                                                                                                                             ] ;
+                                                                                                                                   rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                              rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#propertyPredicate> :currentReport ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                                                                        ] ;
+                                                                                                                                              rdf:rest rdf:nil
+                                                                                                                                            ]
+                                                                                                                                 ]
+                                                                                                                      ]
+                                                                                                           ]
+                                                                                                ]
+                                                                                     ]
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#true> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument2> "true"^^xsd:boolean
+                                                     ] ;
+                                           rdf:rest rdf:nil
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides validity, AND a report R generated by M over A conforms AND R is the current report of A THEN S is valid"@en ;
+   rdfs:label "Conforming Report Validates Solution" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Solution> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#refersTo> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Artefact> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#propertyPredicate> :checkableWith ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                      ] ;
+                                                                            rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                       rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#classPredicate> <http://www.w3.org/ns/shacl#ValidationReport> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                 ] ;
+                                                                                       rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                  rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#wasGeneratedBy> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#M>
+                                                                                                            ] ;
+                                                                                                  rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                             rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/prov#used> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                         <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#A>
+                                                                                                                       ] ;
+                                                                                                             rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                        rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://www.w3.org/ns/shacl#conforms> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#R> ;
+                                                                                                                                    <http://www.w3.org/2003/11/swrl#argument2> "true"^^xsd:boolean
+                                                                                                                                  ] ;
+                                                                                                                        rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                   rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#propertyPredicate> :decides ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#M> ;
+                                                                                                                                               <http://www.w3.org/2003/11/swrl#argument2> "validity"
+                                                                                                                                             ] ;
+                                                                                                                                   rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                                                              rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#propertyPredicate> :currentReport ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#A> ;
+                                                                                                                                                          <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#R>
+                                                                                                                                                        ] ;
+                                                                                                                                              rdf:rest rdf:nil
+                                                                                                                                            ]
+                                                                                                                                 ]
+                                                                                                                      ]
+                                                                                                           ]
+                                                                                                ]
+                                                                                     ]
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#valid> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#S> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument2> "true"^^xsd:boolean
+                                                     ] ;
+                                           rdf:rest rdf:nil
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Issue I is a goal AND challenges Goal E AND E is in context of C THEN I is in context of C"@en ;
+   rdfs:label "Issue Goal Context" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> :Issue ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Goal> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#challenges> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Goal> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                                      ] ;
+                                                                            rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                       rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#inContextOf> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#E> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#C>
+                                                                                                 ] ;
+                                                                                       rdf:rest rdf:nil
+                                                                                     ]
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#inContextOf> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#C>
+                                                     ] ;
+                                           rdf:rest rdf:nil
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Issue I is a goal AND challenges Solution E AND E supports P AND P is in context of C THEN I is in context of C"@en ;
+   rdfs:label "Issue Goal Context From Solution" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> :Issue ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Goal> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#challenges> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Solution> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                                      ] ;
+                                                                            rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                       rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#supportedBy> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                   <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                                                 ] ;
+                                                                                       rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                                                  rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#inContextOf> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#P> ;
+                                                                                                              <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#C>
+                                                                                                            ] ;
+                                                                                                  rdf:rest rdf:nil
+                                                                                                ]
+                                                                                     ]
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#inContextOf> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#C>
+                                                     ] ;
+                                           rdf:rest rdf:nil
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Issue I is a goal AND has a description D THEN D is the statement of I"@en ;
+   rdfs:label "Issue Goal Statement" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> :Issue ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Goal> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#propertyPredicate> <http://schema.org/description> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#D>
+                                                                           ] ;
+                                                                 rdf:rest rdf:nil
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#statement> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#D>
+                                                     ] ;
+                                           rdf:rest rdf:nil
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Issue I is of type resolve AND is raised against Goal E THEN I is a goal that challenges E, and E is defeated"@en ;
+   rdfs:label "Resolve Issue Defeats Goal" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> :Issue ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> :issueType ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> :resolve
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#propertyPredicate> :raisedAgainst ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Goal> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                                      ] ;
+                                                                            rdf:rest rdf:nil
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Goal> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#challenges> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#defeated> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#E> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument2> "true"^^xsd:boolean
+                                                                           ] ;
+                                                                 rdf:rest rdf:nil
+                                                               ]
+                                                    ]
+                                         ]
+ ] .
+
+[ <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#isRuleEnabled> "true"^^xsd:boolean ;
+   rdfs:comment "IF Issue I is of type resolve AND is raised against Solution E THEN I is a goal that challenges E, and E is defeated"@en ;
+   rdfs:label "Resolve Issue Defeats Solution" ;
+   rdf:type <http://www.w3.org/2003/11/swrl#Imp> ;
+   <http://www.w3.org/2003/11/swrl#body> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> :Issue ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> :issueType ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> :resolve
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#propertyPredicate> :raisedAgainst ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                           ] ;
+                                                                 rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                            rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Solution> ;
+                                                                                        <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                                      ] ;
+                                                                            rdf:rest rdf:nil
+                                                                          ]
+                                                               ]
+                                                    ]
+                                         ] ;
+   <http://www.w3.org/2003/11/swrl#head> [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                           rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#ClassAtom> ;
+                                                       <http://www.w3.org/2003/11/swrl#classPredicate> <https://w3id.org/OntoGSN/ontology#Goal> ;
+                                                       <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I>
+                                                     ] ;
+                                           rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                      rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#IndividualPropertyAtom> ;
+                                                                  <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#challenges> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#I> ;
+                                                                  <http://www.w3.org/2003/11/swrl#argument2> <https://w3id.org/OntoGSN/augmentation/swrl#E>
+                                                                ] ;
+                                                      rdf:rest [ rdf:type <http://www.w3.org/2003/11/swrl#AtomList> ;
+                                                                 rdf:first [ rdf:type <http://www.w3.org/2003/11/swrl#DatavaluedPropertyAtom> ;
+                                                                             <http://www.w3.org/2003/11/swrl#propertyPredicate> <https://w3id.org/OntoGSN/ontology#defeated> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument1> <https://w3id.org/OntoGSN/augmentation/swrl#E> ;
+                                                                             <http://www.w3.org/2003/11/swrl#argument2> "true"^^xsd:boolean
+                                                                           ] ;
+                                                                 rdf:rest rdf:nil
+                                                               ]
+                                                    ]
+                                         ]
+ ] .
+
+###  Generated by the OWL API (version 5.1.18) https://github.com/owlcs/owlapi/

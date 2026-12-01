@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<link rel="stylesheet" href="resources/primer.css" media="screen"/>
+<link rel="stylesheet" href="resources/rec.css" media="screen"/>
+<link rel="stylesheet" href="resources/extra.css" media="screen"/>
+<link rel="stylesheet" href="resources/owl.css" media="screen"/>
+<link rel="stylesheet" href="resources/dark.css" media="(prefers-color-scheme: dark)"/>
+<link rel="stylesheet" href="resources/light.css" media="(prefers-color-scheme: light)"/>
+<link rel="stylesheet" href="resources/slider.css" media="screen"/>
+<meta name="color-scheme" content="dark light">
+<script type="module" src="resources/dark-mode-toggle.mjs"></script><div class="darkmode">
+	<dark-mode-toggle class="slider"></dark-mode-toggle>
+</div>
+ <title>OntoGSN Augmentation</title>
+
+
+<!-- SCHEMA.ORG METADATA -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","url":"https://w3id.org/OntoGSN/augmentation#","image":"http://vowl.visualdataweb.org/webvowl/#iri=https://w3id.org/OntoGSN/augmentation#","name":"OntoGSN Augmentation", "headline":"Document describing the ontology https://w3id.org/OntoGSN/augmentation#", "dateReleased":"2026-08-17", "dateModified":"2026-12-01", "version":"0.8.0", "license":"https://creativecommons.org/licenses/by/4.0/", "author":[{"@type":"Person","name":"Tomas Bueno Momčilović"}]}</script>
+
+<script src="resources/jquery.js"></script> 
+<script src="resources/marked.min.js"></script> 
+    <script> 
+function loadHash() {
+  jQuery(".markdown").each(function(el){jQuery(this).after(marked.parse(jQuery(this).text())).remove()});
+	var hash = location.hash;
+	if($(hash).offset()!=null){
+	  $('html, body').animate({scrollTop: $(hash).offset().top}, 0);
+}
+	loadTOC();
+}
+function loadTOC(){
+	//process toc dynamically
+	  var t='<h2>Table of contents</h2><ul>';i = 1;j=0;
+	  jQuery(".list").each(function(){
+		if(jQuery(this).is('h2')){
+			if(j>0){
+				t+='</ul>';
+				j=0;
+			}
+			t+= '<li>'+i+'. <a href=#'+ jQuery(this).attr('id')+'>'+ jQuery(this).ignore("span").text()+'</a></li>';
+			i++;
+		}
+		if(jQuery(this).is('h3')){
+			if(j==0){
+				t+='<ul>';
+			}
+			j++;
+			t+= '<li>'+(i-1)+'.'+j+'. '+'<a href=#'+ jQuery(this).attr('id')+'>'+ jQuery(this).ignore("span").text()+'</a></li>';
+		}
+	  });
+	  t+='</ul>';
+	  $("#toc").html(t); 
+}
+$(function(){
+    loadHash();
+}); $.fn.ignore = function(sel){
+        return this.clone().find(sel||">*").remove().end();
+ }; 
+   </script> 
+  </head> 
+
+<body>
+<div class="container">
+<div class="head">
+<div style="float:right">language <a href="index-en.html"><b>en</b></a> </div>
+<h1>OntoGSN Augmentation</h1>
+<img src="https://fortiss.github.io/OntoGSN/assets/images/ontogsn-logo.png" width="50/">
+<h2>Release: 2026-08-17</h2>
+
+
+<dl>
+<dt>Modified on: 2026-12-01</dt>
+<dt>This version:</dt>
+<dd><a href="https://w3id.org/OntoGSN/augmentation/0.8.0">https://w3id.org/OntoGSN/augmentation/0.8.0</a></dd>
+<dt>Previous version:</dt>
+<dd><a href="https://w3id.org/OntoGSN/augmentation/0.7.0">https://w3id.org/OntoGSN/augmentation/0.7.0</a></dd>
+<dt>Revision:</dt>
+<dd>0.8.0</dd>
+<dt>Issued on:</dt>
+<dd>2026-12-01</dd>
+<dt>Authors:</dt>
+<dd>Tomas Bueno Momčilović</dd>
+
+<dt>Publisher:</dt>
+<dd><a href="https://www.fortiss.org/">fortiss GmbH</a></dd>
+<dt>Imported Ontologies:</dt>
+<dd><a href="http://www.w3.org/ns/prov-o#">prov-o#</a></dd><dd><a href="https://w3id.org/OntoGSN/ontology">ontology</a></dd>
+
+<dt>Source:</dt>
+<dd><a href="https://w3id.org/OntoGSN/ontology">https://w3id.org/OntoGSN/ontology</a></dd>
+
+<dt>Download serialization:</dt><dd><span><a href="ontology.jsonld" target="_blank"><img src="https://img.shields.io/badge/Format-JSON_LD-blue.svg" alt="JSON-LD" /></a> </span><span><a href="ontology.owl" target="_blank"><img src="https://img.shields.io/badge/Format-RDF/XML-blue.svg" alt="RDF/XML" /></a> </span><span><a href="ontology.nt" target="_blank"><img src="https://img.shields.io/badge/Format-N_Triples-blue.svg" alt="N-Triples" /></a> </span><span><a href="ontology.ttl" target="_blank"><img src="https://img.shields.io/badge/Format-TTL-blue.svg" alt="TTL" /></a> </span></dd><dt>License:</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank"><img src="https://img.shields.io/badge/License-https://creativecommons.org/licenses/by/4.0/-blue.svg" alt="https://creativecommons.org/licenses/by/4.0/" /></a>
+</dd><dt>Visualization:</dt><dd><a href="webvowl/index.html#" target="_blank"><img src="https://img.shields.io/badge/Visualize_with-WebVowl-blue.svg" alt="Visualize with WebVowl" /></a></dd>
+<!-- <dt>Evaluation:</dt><dd><a href="OOPSevaluation/oopsEval.html#" target="_blank"><img src="https://img.shields.io/badge/Evaluate_with-OOPS! (OntOlogy Pitfall Scanner!)-blue.svg" alt="Evaluate with OOPS!" /></a></dd> --><dt>Cite as:</dt>
+<dd>Bueno Momčilović, T. (2026). OntoGSN Augmentation (Version 0.8.0) [Ontology]. In OntoGSN (Version 1.4.0). https://doi.org/10.5281/zenodo.17808330</dd>
+<dt>DOI:</dt>
+<dd><a href="http://dx.doi.org/10.5281/zenodo.17808330"><img src ="https://img.shields.io/badge/DOI-10.5281/zenodo.17808330-blue.svg" alt="10.5281/zenodo.17808330" /></a></dd>
+</dl>
+
+<hr/>
+</div>
+<div class="status">
+<div>
+<span>published</span>
+</div>
+</div><div id="toc"></div>  
+
+<!--OVERVIEW SECTION-->
+    <div id="overview"><h2 id="overv" class="list">OntoGSN Augmentation: Overview <span class="backlink"> back to <a href="#toc">ToC</a></span></h2>
+<span class="markdown">
+This ontology has the following classes and properties.</span>
+<h4>Classes</h4>
+<ul xmlns:widoco="https://w3id.org/widoco/vocab#"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    class="hlist">
+   <li>
+      <a href="#ArtefactPart"
+         title="https://w3id.org/OntoGSN/augmentation#ArtefactPart">Artefact Part</a>
+   </li>
+   <li>
+      <a href="#AuditCycle"
+         title="https://w3id.org/OntoGSN/augmentation#AuditCycle">Audit Cycle</a>
+   </li>
+   <li>
+      <a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a>
+   </li>
+   <li>
+      <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a>
+   </li>
+   <li>
+      <a href="#Requirement"
+         title="https://w3id.org/OntoGSN/augmentation#Requirement">Requirement</a>
+   </li>
+   <li>
+      <a href="#Response" title="https://w3id.org/OntoGSN/augmentation#Response">Response</a>
+   </li>
+   <li>
+      <a href="#Role" title="https://w3id.org/OntoGSN/augmentation#Role">Role</a>
+   </li>
+   <li>
+      <a href="#System" title="https://w3id.org/OntoGSN/augmentation#System">System</a>
+   </li>
+   <li>
+      <a href="#http://www.w3.org/ns/shacl#ValidationReport" title="http://www.w3.org/ns/shacl#ValidationReport">validation report</a>
+   </li>
+</ul><h4>Object Properties</h4><ul xmlns:widoco="https://w3id.org/widoco/vocab#"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    class="hlist">
+   <li>
+      <a href="#assures" title="https://w3id.org/OntoGSN/augmentation#assures">assures</a>
+   </li>
+   <li>
+      <a href="#checkableWith"
+         title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a>
+   </li>
+   <li>
+      <a href="#checkedWith"
+         title="https://w3id.org/OntoGSN/augmentation#checkedWith">checked with</a>
+   </li>
+   <li>
+      <a href="#coveredIn" title="https://w3id.org/OntoGSN/augmentation#coveredIn">covered in</a>
+   </li>
+   <li>
+      <a href="#currentReport"
+         title="https://w3id.org/OntoGSN/augmentation#currentReport">current report</a>
+   </li>
+   <li>
+      <a href="#generableWith"
+         title="https://w3id.org/OntoGSN/augmentation#generableWith">generable with</a>
+   </li>
+   <li>
+      <a href="#generatedBy"
+         title="https://w3id.org/OntoGSN/augmentation#generatedBy">generated by</a>
+   </li>
+   <li>
+      <a href="#generatedFrom"
+         title="https://w3id.org/OntoGSN/augmentation#generatedFrom">generated from</a>
+   </li>
+   <li>
+      <a href="#generatedWith"
+         title="https://w3id.org/OntoGSN/augmentation#generatedWith">generated with</a>
+   </li>
+   <li>
+      <a href="#hasRole" title="https://w3id.org/OntoGSN/augmentation#hasRole">has role</a>
+   </li>
+   <li>
+      <a href="#heldBy" title="https://w3id.org/OntoGSN/augmentation#heldBy">held by</a>
+   </li>
+   <li>
+      <a href="#instantiableWith"
+         title="https://w3id.org/OntoGSN/augmentation#instantiableWith">instantiable with</a>
+   </li>
+   <li>
+      <a href="#instantiatedFrom"
+         title="https://w3id.org/OntoGSN/augmentation#instantiatedFrom">instantiated from</a>
+   </li>
+   <li>
+      <a href="#instantiatedWith"
+         title="https://w3id.org/OntoGSN/augmentation#instantiatedWith">instantiated with</a>
+   </li>
+   <li>
+      <a href="#http://purl.org/dc/terms/isPartOf" title="http://purl.org/dc/terms/isPartOf">is part of</a>
+   </li>
+   <li>
+      <a href="#issueType" title="https://w3id.org/OntoGSN/augmentation#issueType">issue type</a>
+   </li>
+   <li>
+      <a href="#linksTo" title="https://w3id.org/OntoGSN/augmentation#linksTo">links to</a>
+   </li>
+   <li>
+      <a href="#ownedBy" title="https://w3id.org/OntoGSN/augmentation#ownedBy">owned by</a>
+   </li>
+   <li>
+      <a href="#partOf" title="https://w3id.org/OntoGSN/augmentation#partOf">part of</a>
+   </li>
+   <li>
+      <a href="#raisedAgainst"
+         title="https://w3id.org/OntoGSN/augmentation#raisedAgainst">raised against</a>
+   </li>
+   <li>
+      <a href="#raisedBy" title="https://w3id.org/OntoGSN/augmentation#raisedBy">raised by</a>
+   </li>
+   <li>
+      <a href="#raisedIn" title="https://w3id.org/OntoGSN/augmentation#raisedIn">raised in</a>
+   </li>
+   <li>
+      <a href="#readsTerm" title="https://w3id.org/OntoGSN/augmentation#readsTerm">reads term</a>
+   </li>
+   <li>
+      <a href="#replaces" title="https://w3id.org/OntoGSN/augmentation#replaces">replaces</a>
+   </li>
+   <li>
+      <a href="#requiredBy" title="https://w3id.org/OntoGSN/augmentation#requiredBy">required by</a>
+   </li>
+   <li>
+      <a href="#http://purl.org/dc/terms/requires" title="http://purl.org/dc/terms/requires">requires</a>
+   </li>
+   <li>
+      <a href="#respondsTo" title="https://w3id.org/OntoGSN/augmentation#respondsTo">responds to</a>
+   </li>
+   <li>
+      <a href="#retrievableWith"
+         title="https://w3id.org/OntoGSN/augmentation#retrievableWith">retrievable with</a>
+   </li>
+   <li>
+      <a href="#retrievedWith"
+         title="https://w3id.org/OntoGSN/augmentation#retrievedWith">retrieved with</a>
+   </li>
+   <li>
+      <a href="#reviewedBy" title="https://w3id.org/OntoGSN/augmentation#reviewedBy">reviewed by</a>
+   </li>
+   <li>
+      <a href="#storedIn" title="https://w3id.org/OntoGSN/augmentation#storedIn">stored in</a>
+   </li>
+   <li>
+      <a href="#supersedes" title="https://w3id.org/OntoGSN/augmentation#supersedes">supersedes</a>
+   </li>
+   <li>
+      <a href="#writesTerm" title="https://w3id.org/OntoGSN/augmentation#writesTerm">writes term</a>
+   </li>
+</ul><h4>Data Properties</h4><ul xmlns:widoco="https://w3id.org/widoco/vocab#"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    class="hlist">
+   <li>
+      <a href="#automated" title="https://w3id.org/OntoGSN/augmentation#automated">automated</a>
+   </li>
+   <li>
+      <a href="#http://www.w3.org/ns/shacl#conforms" title="http://www.w3.org/ns/shacl#conforms">conforms</a>
+   </li>
+   <li>
+      <a href="#decides" title="https://w3id.org/OntoGSN/augmentation#decides">decides</a>
+   </li>
+   <li>
+      <a href="#issueOutcome"
+         title="https://w3id.org/OntoGSN/augmentation#issueOutcome">issue outcome</a>
+   </li>
+   <li>
+      <a href="#script" title="https://w3id.org/OntoGSN/augmentation#script">script</a>
+   </li>
+   <li>
+      <a href="#tag" title="https://w3id.org/OntoGSN/augmentation#tag">tag</a>
+   </li>
+</ul><h4>Annotation Properties</h4><ul xmlns:widoco="https://w3id.org/widoco/vocab#"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    class="hlist">
+   <li>
+      <a href="#augmentedOntoGSNVersion"
+         title="https://w3id.org/OntoGSN/augmentation#augmentedOntoGSNVersion">
+         <span>augmented OntoGSN version</span>
+      </a>
+   </li>
+   <li>
+      <a href="#implements" title="https://w3id.org/OntoGSN/augmentation#implements">implements</a>
+   </li>
+   <li>
+      <a href="#http://schema.org/url" title="http://schema.org/url">
+         <span>url</span>
+      </a>
+   </li>
+</ul><h4>Named Individuals</h4><ul xmlns:widoco="https://w3id.org/widoco/vocab#"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    class="hlist">
+   <li>
+      <a href="#clarify" title="https://w3id.org/OntoGSN/augmentation#clarify">clarify</a>
+   </li>
+   <li>
+      <a href="#resolve" title="https://w3id.org/OntoGSN/augmentation#resolve">resolve</a>
+   </li>
+   <li>
+      <a href="#revise" title="https://w3id.org/OntoGSN/augmentation#revise">revise</a>
+   </li>
+</ul><h4> SWRL Rules </h4><ul xmlns:widoco="https://w3id.org/widoco/vocab#"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    class="hlist">
+   <li>
+      <a href="#d4e2322">Conforming Part Report Confirms Solution</a>
+   </li>
+   <li>
+      <a href="#d4e2622">Conforming Part Report Validates Solution</a>
+   </li>
+   <li>
+      <a href="#d4e3438">Conforming Report Confirms Solution</a>
+   </li>
+   <li>
+      <a href="#d4e3696">Conforming Report Validates Solution</a>
+   </li>
+   <li>
+      <a href="#d4e2021">Failing Part Report Invalidates Solution</a>
+   </li>
+   <li>
+      <a href="#d4e1721">Failing Part Report Refutes Solution</a>
+   </li>
+   <li>
+      <a href="#d4e3180">Failing Report Invalidates Solution</a>
+   </li>
+   <li>
+      <a href="#d4e2922">Failing Report Refutes Solution</a>
+   </li>
+   <li>
+      <a href="#d4e3955">Issue Goal Context</a>
+   </li>
+   <li>
+      <a href="#d4e4100">Issue Goal Context From Solution</a>
+   </li>
+   <li>
+      <a href="#d4e4267">Issue Goal Statement</a>
+   </li>
+   <li>
+      <a href="#d4e1596">Part Inherits Checkable With</a>
+   </li>
+   <li>
+      <a href="#d4e4370">Resolve Issue Defeats Goal</a>
+   </li>
+   <li>
+      <a href="#d4e4538">Resolve Issue Defeats Solution</a>
+   </li>
+   <li>
+      <a href="#d4e1260">Revise Issue Challenges Goal</a>
+   </li>
+   <li>
+      <a href="#d4e1428">Revise Issue Challenges Solution</a>
+   </li>
+</ul><iframe src="webvowl/index.html"></iframe> 
+</div>
+  
+
+<!--DESCRIPTION SECTION-->
+    <div id="description"><h2 id="desc" class="list">OntoGSN Augmentation: Description <span class="backlink"> back to <a href="#toc">ToC</a></span></h2>
+
+<span class="markdown">OntoGSN Augmentation is a container for custom extensions to the OntoGSN ontology. It contains the terms for linking a GSN assurance case to external non-GSN elements. Current version includes elements that are common to software auditing processes: the people and roles behind an element; the mechanisms for generating, retrieving and checking an evidence artefact, or checking that the context still holds; the mechanisms for instantiating a template argument from its data; the issues raised against the case as defeaters, and their answers; the (regulatory) requirement a claim answers to; and the system that the case assures.</span></div>
+   
+
+<!--CROSSREF SECTION-->
+   <div id="crossref"><h2 id="crossreference" class="list">Cross-reference for OntoGSN Augmentation classes, object properties and data properties <span class="backlink"> back to <a href="#toc">ToC</a></span></h2>
+This section provides details for each class and property defined by OntoGSN Augmentation.
+<div xmlns:widoco="https://w3id.org/widoco/vocab#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="classes">
+ <h3 id="classes-headline" class="list">Classes</h3>
+ <ul class="hlist">
+  <li><a href="#ArtefactPart" title="https://w3id.org/OntoGSN/augmentation#ArtefactPart">Artefact Part</a></li>
+  <li><a href="#AuditCycle" title="https://w3id.org/OntoGSN/augmentation#AuditCycle">Audit Cycle</a></li>
+  <li><a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a></li>
+  <li><a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a></li>
+  <li><a href="#Requirement" title="https://w3id.org/OntoGSN/augmentation#Requirement">Requirement</a></li>
+  <li><a href="#Response" title="https://w3id.org/OntoGSN/augmentation#Response">Response</a></li>
+  <li><a href="#Role" title="https://w3id.org/OntoGSN/augmentation#Role">Role</a></li>
+  <li><a href="#System" title="https://w3id.org/OntoGSN/augmentation#System">System</a></li>
+  <li><a href="#http://www.w3.org/ns/shacl#ValidationReport" title="http://www.w3.org/ns/shacl#ValidationReport">validation report</a></li>
+ </ul>
+ <div class="entity" id="ArtefactPart">
+  <h3>Artefact Part<sup class="type-c" title="class">c</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#classes">Class ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#ArtefactPart</p>
+  <div class="comment">
+   <span class="markdown">A part of an artefact identified in its own right.</span>
+  </div>
+  <dl class="description">
+   <dt>
+    has super-classes
+   </dt>
+   <dd>
+    <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+   <dt>
+    is in domain of
+   </dt>
+   <dd>
+    <a href="#partOf" title="https://w3id.org/OntoGSN/augmentation#partOf">part of</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+   <dt>
+    is in range of
+   </dt>
+   <dd>
+    <a href="#instantiatedFrom" title="https://w3id.org/OntoGSN/augmentation#instantiatedFrom">instantiated from</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="AuditCycle">
+  <h3>Audit Cycle<sup class="type-c" title="class">c</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#classes">Class ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#AuditCycle</p>
+  <div class="comment">
+   <span class="markdown">One round of review, from the moment it opens to the moment its report is issued.</span>
+  </div>
+  <dl class="description">
+   <dt>
+    has super-classes
+   </dt>
+   <dd>
+    <a href="http://www.w3.org/ns/prov#Activity" target="_blank" title="http://www.w3.org/ns/prov#Activity">Activity</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+   <dt>
+    is in range of
+   </dt>
+   <dd>
+    <a href="#coveredIn" title="https://w3id.org/OntoGSN/augmentation#coveredIn">covered in</a> <sup class="type-op" title="object property">op</sup>, <a href="#raisedIn" title="https://w3id.org/OntoGSN/augmentation#raisedIn">raised in</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="Issue">
+  <h3>Issue<sup class="type-c" title="class">c</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#classes">Class ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#Issue</p>
+  <div class="comment">
+   <span class="markdown">An ask raised by an agent against something in an assurance case.</span>
+  </div>
+  <dl class="description">
+   <dt>
+    is in domain of
+   </dt>
+   <dd>
+    <a href="#heldBy" title="https://w3id.org/OntoGSN/augmentation#heldBy">held by</a> <sup class="type-op" title="object property">op</sup>, <a href="#issueOutcome" title="https://w3id.org/OntoGSN/augmentation#issueOutcome">issue outcome</a> <sup class="type-dp" title="data property">dp</sup>, <a href="#issueType" title="https://w3id.org/OntoGSN/augmentation#issueType">issue type</a> <sup class="type-op" title="object property">op</sup>, <a href="#raisedAgainst" title="https://w3id.org/OntoGSN/augmentation#raisedAgainst">raised against</a> <sup class="type-op" title="object property">op</sup>, <a href="#raisedBy" title="https://w3id.org/OntoGSN/augmentation#raisedBy">raised by</a> <sup class="type-op" title="object property">op</sup>, <a href="#raisedIn" title="https://w3id.org/OntoGSN/augmentation#raisedIn">raised in</a> <sup class="type-op" title="object property">op</sup>, <a href="#supersedes" title="https://w3id.org/OntoGSN/augmentation#supersedes">supersedes</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+   <dt>
+    is in range of
+   </dt>
+   <dd>
+    <a href="#respondsTo" title="https://w3id.org/OntoGSN/augmentation#respondsTo">responds to</a> <sup class="type-op" title="object property">op</sup>, <a href="#supersedes" title="https://w3id.org/OntoGSN/augmentation#supersedes">supersedes</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="Mechanism">
+  <h3>Mechanism<sup class="type-c" title="class">c</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#classes">Class ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#Mechanism</p>
+  <div class="comment">
+   <span class="markdown">Means through which some GSN-linked artefact is generated, retrieved or checked.</span>
+  </div>
+  <dl class="description">
+   <dt>
+    is in domain of
+   </dt>
+   <dd>
+    <a href="#automated" title="https://w3id.org/OntoGSN/augmentation#automated">automated</a> <sup class="type-dp" title="data property">dp</sup>, <a href="#decides" title="https://w3id.org/OntoGSN/augmentation#decides">decides</a> <sup class="type-dp" title="data property">dp</sup>, <a href="#readsTerm" title="https://w3id.org/OntoGSN/augmentation#readsTerm">reads term</a> <sup class="type-op" title="object property">op</sup>, <a href="#script" title="https://w3id.org/OntoGSN/augmentation#script">script</a> <sup class="type-dp" title="data property">dp</sup>, <a href="#writesTerm" title="https://w3id.org/OntoGSN/augmentation#writesTerm">writes term</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+   <dt>
+    is in range of
+   </dt>
+   <dd>
+    <a href="#checkableWith" title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a> <sup class="type-op" title="object property">op</sup>, <a href="#checkedWith" title="https://w3id.org/OntoGSN/augmentation#checkedWith">checked with</a> <sup class="type-op" title="object property">op</sup>, <a href="#generableWith" title="https://w3id.org/OntoGSN/augmentation#generableWith">generable with</a> <sup class="type-op" title="object property">op</sup>, <a href="#generatedWith" title="https://w3id.org/OntoGSN/augmentation#generatedWith">generated with</a> <sup class="type-op" title="object property">op</sup>, <a href="implements" title="https://w3id.org/OntoGSN/augmentation#implements">implements</a> <sup class="type-ap" title="annotation property">ap</sup>, <a href="#instantiableWith" title="https://w3id.org/OntoGSN/augmentation#instantiableWith">instantiable with</a> <sup class="type-op" title="object property">op</sup>, <a href="#instantiatedWith" title="https://w3id.org/OntoGSN/augmentation#instantiatedWith">instantiated with</a> <sup class="type-op" title="object property">op</sup>, <a href="#retrievableWith" title="https://w3id.org/OntoGSN/augmentation#retrievableWith">retrievable with</a> <sup class="type-op" title="object property">op</sup>, <a href="#retrievedWith" title="https://w3id.org/OntoGSN/augmentation#retrievedWith">retrieved with</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="Requirement">
+  <h3>Requirement<sup class="type-c" title="class">c</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#classes">Class ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#Requirement</p>
+  <div class="comment">
+   <span class="markdown">The object of an assurance case; a (regulatory) statement or obligation that an element of the case answers to.</span>
+  </div>
+  <dl class="description">
+   <dt>
+    has super-classes
+   </dt>
+   <dd>
+    <a href="http://www.w3.org/ns/prov#Entity" target="_blank" title="http://www.w3.org/ns/prov#Entity">Entity</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+   <dt>
+    is in range of
+   </dt>
+   <dd>
+    <a href="#requiredBy" title="https://w3id.org/OntoGSN/augmentation#requiredBy">required by</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="Response">
+  <h3>Response<sup class="type-c" title="class">c</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#classes">Class ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#Response</p>
+  <div class="comment">
+   <span class="markdown">Content offered in reply to an issue.</span>
+  </div>
+  <dl class="description">
+   <dt>
+    is in domain of
+   </dt>
+   <dd>
+    <a href="#respondsTo" title="https://w3id.org/OntoGSN/augmentation#respondsTo">responds to</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="Role">
+  <h3>Role<sup class="type-c" title="class">c</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#classes">Class ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#Role</p>
+  <div class="comment">
+   <span class="markdown">A role an agent holds in the auditing process.</span>
+  </div>
+  <dl class="description">
+   <dt>
+    is in range of
+   </dt>
+   <dd>
+    <a href="#hasRole" title="https://w3id.org/OntoGSN/augmentation#hasRole">has role</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="System">
+  <h3>System<sup class="type-c" title="class">c</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#classes">Class ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#System</p>
+  <div class="comment">
+   <span class="markdown">The subject of an assurance case.</span>
+  </div>
+  <dl class="description">
+   <dt>
+    has super-classes
+   </dt>
+   <dd>
+    <a href="http://www.w3.org/ns/prov#Entity" target="_blank" title="http://www.w3.org/ns/prov#Entity">Entity</a> <sup class="type-c" title="class">c</sup>
+   </dd>
+   <dt>
+    is in range of
+   </dt>
+   <dd>
+    <a href="#assures" title="https://w3id.org/OntoGSN/augmentation#assures">assures</a> <sup class="type-op" title="object property">op</sup>, <a href="#storedIn" title="https://w3id.org/OntoGSN/augmentation#storedIn">stored in</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="http://www.w3.org/ns/shacl#ValidationReport">
+  <h3>validation report<sup class="type-c" title="class">c</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#classes">Class ToC</a> </span></h3>
+  <p><strong>IRI:</strong> http://www.w3.org/ns/shacl#ValidationReport</p>
+  <div class="comment">
+   <span class="markdown">The class of SHACL validation reports.</span>
+  </div>
+  <dl class="definedBy">
+   <dt>
+    Is defined by
+   </dt>
+   <dd>
+    <a href="http://www.w3.org/ns/shacl#">http://www.w3.org/ns/shacl#</a>
+   </dd>
+  </dl>
+  <dl class="description">
+   <dt>
+    is in range of
+   </dt>
+   <dd>
+    <a href="#currentReport" title="https://w3id.org/OntoGSN/augmentation#currentReport">current report</a> <sup class="type-op" title="object property">op</sup>
+   </dd>
+  </dl>
+ </div>
+</div><div xmlns:widoco="https://w3id.org/widoco/vocab#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="objectproperties">
+ <h3 id="properties" class="list">Object Properties</h3>
+ <ul class="hlist">
+  <li><a href="#assures" title="https://w3id.org/OntoGSN/augmentation#assures">assures</a></li>
+  <li><a href="#checkableWith" title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a></li>
+  <li><a href="#checkedWith" title="https://w3id.org/OntoGSN/augmentation#checkedWith">checked with</a></li>
+  <li><a href="#coveredIn" title="https://w3id.org/OntoGSN/augmentation#coveredIn">covered in</a></li>
+  <li><a href="#currentReport" title="https://w3id.org/OntoGSN/augmentation#currentReport">current report</a></li>
+  <li><a href="#generableWith" title="https://w3id.org/OntoGSN/augmentation#generableWith">generable with</a></li>
+  <li><a href="#generatedBy" title="https://w3id.org/OntoGSN/augmentation#generatedBy">generated by</a></li>
+  <li><a href="#generatedFrom" title="https://w3id.org/OntoGSN/augmentation#generatedFrom">generated from</a></li>
+  <li><a href="#generatedWith" title="https://w3id.org/OntoGSN/augmentation#generatedWith">generated with</a></li>
+  <li><a href="#hasRole" title="https://w3id.org/OntoGSN/augmentation#hasRole">has role</a></li>
+  <li><a href="#heldBy" title="https://w3id.org/OntoGSN/augmentation#heldBy">held by</a></li>
+  <li><a href="#instantiableWith" title="https://w3id.org/OntoGSN/augmentation#instantiableWith">instantiable with</a></li>
+  <li><a href="#instantiatedFrom" title="https://w3id.org/OntoGSN/augmentation#instantiatedFrom">instantiated from</a></li>
+  <li><a href="#instantiatedWith" title="https://w3id.org/OntoGSN/augmentation#instantiatedWith">instantiated with</a></li>
+  <li><a href="#http://purl.org/dc/terms/isPartOf" title="http://purl.org/dc/terms/isPartOf">is part of</a></li>
+  <li><a href="#issueType" title="https://w3id.org/OntoGSN/augmentation#issueType">issue type</a></li>
+  <li><a href="#linksTo" title="https://w3id.org/OntoGSN/augmentation#linksTo">links to</a></li>
+  <li><a href="#ownedBy" title="https://w3id.org/OntoGSN/augmentation#ownedBy">owned by</a></li>
+  <li><a href="#partOf" title="https://w3id.org/OntoGSN/augmentation#partOf">part of</a></li>
+  <li><a href="#raisedAgainst" title="https://w3id.org/OntoGSN/augmentation#raisedAgainst">raised against</a></li>
+  <li><a href="#raisedBy" title="https://w3id.org/OntoGSN/augmentation#raisedBy">raised by</a></li>
+  <li><a href="#raisedIn" title="https://w3id.org/OntoGSN/augmentation#raisedIn">raised in</a></li>
+  <li><a href="#readsTerm" title="https://w3id.org/OntoGSN/augmentation#readsTerm">reads term</a></li>
+  <li><a href="#replaces" title="https://w3id.org/OntoGSN/augmentation#replaces">replaces</a></li>
+  <li><a href="#requiredBy" title="https://w3id.org/OntoGSN/augmentation#requiredBy">required by</a></li>
+  <li><a href="#http://purl.org/dc/terms/requires" title="http://purl.org/dc/terms/requires">requires</a></li>
+  <li><a href="#respondsTo" title="https://w3id.org/OntoGSN/augmentation#respondsTo">responds to</a></li>
+  <li><a href="#retrievableWith" title="https://w3id.org/OntoGSN/augmentation#retrievableWith">retrievable with</a></li>
+  <li><a href="#retrievedWith" title="https://w3id.org/OntoGSN/augmentation#retrievedWith">retrieved with</a></li>
+  <li><a href="#reviewedBy" title="https://w3id.org/OntoGSN/augmentation#reviewedBy">reviewed by</a></li>
+  <li><a href="#storedIn" title="https://w3id.org/OntoGSN/augmentation#storedIn">stored in</a></li>
+  <li><a href="#supersedes" title="https://w3id.org/OntoGSN/augmentation#supersedes">supersedes</a></li>
+  <li><a href="#writesTerm" title="https://w3id.org/OntoGSN/augmentation#writesTerm">writes term</a></li>
+ </ul>
+ <div class="entity" id="assures">
+  <h3>assures<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#assures</p>
+  <div class="comment">
+   <span class="markdown">What the case is meant to assure.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Argument" target="_blank" title="https://w3id.org/OntoGSN/ontology#Argument">Argument</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#AssuranceCase" target="_blank" title="https://w3id.org/OntoGSN/ontology#AssuranceCase">Assurance Case</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#Goal" target="_blank" title="https://w3id.org/OntoGSN/ontology#Goal">Goal</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#System" title="https://w3id.org/OntoGSN/augmentation#System">System</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="checkableWith">
+  <h3>checkable with<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#checkableWith</p>
+  <div class="comment">
+   <span class="markdown">What can check the truth or appropriateness of the artefact.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="checkedWith">
+  <h3>checked with<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#checkedWith</p>
+  <div class="comment">
+   <span class="markdown">What checked the truth or appropriateness of the artefact.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="coveredIn">
+  <h3>covered in<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#coveredIn</p>
+  <div class="comment">
+   <span class="markdown">An audit cycle that reviewed this case.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#AssuranceCase" target="_blank" title="https://w3id.org/OntoGSN/ontology#AssuranceCase">Assurance Case</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#AuditCycle" title="https://w3id.org/OntoGSN/augmentation#AuditCycle">Audit Cycle</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="currentReport">
+  <h3>current report<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#currentReport</p>
+  <div class="comment">
+   <span class="markdown">The newest report of a mechanism over the artefact that is not struck.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#http://www.w3.org/ns/shacl#ValidationReport" title="http://www.w3.org/ns/shacl#ValidationReport">validation report</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="generableWith">
+  <h3>generable with<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#generableWith</p>
+  <div class="comment">
+   <span class="markdown">How is the artefact meant to be produced.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="generatedBy">
+  <h3>generated by<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#generatedBy</p>
+  <div class="comment">
+   <span class="markdown">By whom was the artefact produced.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has super-properties
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/ns/prov#wasAttributedTo" target="_blank" title="http://www.w3.org/ns/prov#wasAttributedTo">was Attributed To</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/ns/prov#Agent" target="_blank" title="http://www.w3.org/ns/prov#Agent">Agent</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="generatedFrom">
+  <h3>generated from<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#generatedFrom</p>
+  <div class="comment">
+   <span class="markdown">The system the artefact was drawn from.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has super-properties
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/ns/prov#wasDerivedFrom" target="_blank" title="http://www.w3.org/ns/prov#wasDerivedFrom">was Derived From</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/ns/prov#Entity" target="_blank" title="http://www.w3.org/ns/prov#Entity">Entity</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="generatedWith">
+  <h3>generated with<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#generatedWith</p>
+  <div class="comment">
+   <span class="markdown">How was the artefact produced.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has super-properties
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/ns/prov#wasAttributedTo" target="_blank" title="http://www.w3.org/ns/prov#wasAttributedTo">was Attributed To</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="hasRole">
+  <h3>has role<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#hasRole</p>
+  <div class="comment">
+   <span class="markdown">A role the agent holds in the review process.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/ns/prov#Agent" target="_blank" title="http://www.w3.org/ns/prov#Agent">Agent</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Role" title="https://w3id.org/OntoGSN/augmentation#Role">Role</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="heldBy">
+  <h3>held by<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#heldBy</p>
+  <div class="comment">
+   <span class="markdown">The agent the issue rests with: whoever has to answer it now.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/ns/prov#Agent" target="_blank" title="http://www.w3.org/ns/prov#Agent">Agent</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="instantiableWith">
+  <h3>instantiable with<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#instantiableWith</p>
+  <div class="comment">
+   <span class="markdown">What can instantiate the template argument below the reference from its data.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#InstantiationDataReference" target="_blank" title="https://w3id.org/OntoGSN/ontology#InstantiationDataReference">Instantiation Data Reference</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="instantiatedFrom">
+  <h3>instantiated from<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#instantiatedFrom</p>
+  <div class="comment">
+   <span class="markdown">The part of an artefact that produced this element.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#GSNElement" target="_blank" title="https://w3id.org/OntoGSN/ontology#GSNElement">GSN Element</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#ArtefactPart" title="https://w3id.org/OntoGSN/augmentation#ArtefactPart">Artefact Part</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="instantiatedWith">
+  <h3>instantiated with<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#instantiatedWith</p>
+  <div class="comment">
+   <span class="markdown">What instantiated the template argument below the reference from its data.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#InstantiationDataReference" target="_blank" title="https://w3id.org/OntoGSN/ontology#InstantiationDataReference">Instantiation Data Reference</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="http://purl.org/dc/terms/isPartOf">
+  <h3>is part of<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> http://purl.org/dc/terms/isPartOf</p>
+  <dl class="definedBy">
+   <dt>
+    Is defined by
+   </dt>
+   <dd>
+    <a href="http://purl.org/dc/terms/">http://purl.org/dc/terms/</a>
+   </dd>
+  </dl>
+  <div class="description">
+   <dl>
+    <dt>
+     has sub-properties
+    </dt>
+    <dd>
+     <a href="#partOf" title="https://w3id.org/OntoGSN/augmentation#partOf">part of</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="issueType">
+  <h3>issue type<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#issueType</p>
+  <div class="comment">
+   <span class="markdown">Which of the three asks this issue is: clarify, revise or resolve.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     { <a href="#clarify" title="https://w3id.org/OntoGSN/augmentation#clarify">clarify</a> <sup class="type-ni" title="named individual">ni</sup> , <a href="#resolve" title="https://w3id.org/OntoGSN/augmentation#resolve">resolve</a> <sup class="type-ni" title="named individual">ni</sup> , <a href="#revise" title="https://w3id.org/OntoGSN/augmentation#revise">revise</a> <sup class="type-ni" title="named individual">ni</sup> }
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="linksTo">
+  <h3>links to<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#linksTo</p>
+  <div class="comment">
+   <span class="markdown">A custom link from anything GSN-related to anything non-GSN-related.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Argument" target="_blank" title="https://w3id.org/OntoGSN/ontology#Argument">Argument</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#AssuranceCase" target="_blank" title="https://w3id.org/OntoGSN/ontology#AssuranceCase">Assurance Case</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#GSNElement" target="_blank" title="https://w3id.org/OntoGSN/ontology#GSNElement">GSN Element</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#Pattern" target="_blank" title="https://w3id.org/OntoGSN/ontology#Pattern">Pattern</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#Relationship" target="_blank" title="https://w3id.org/OntoGSN/ontology#Relationship">Relationship</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/2002/07/owl#Thing" target="_blank" title="http://www.w3.org/2002/07/owl#Thing">Thing</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="ownedBy">
+  <h3>owned by<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#ownedBy</p>
+  <div class="comment">
+   <span class="markdown">The agent who stands behind this element or artefact.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#GSNElement" target="_blank" title="https://w3id.org/OntoGSN/ontology#GSNElement">GSN Element</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/ns/prov#Agent" target="_blank" title="http://www.w3.org/ns/prov#Agent">Agent</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="partOf">
+  <h3>part of<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#partOf</p>
+  <div class="comment">
+   <span class="markdown">What part is contained by an artefact.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has super-properties
+    </dt>
+    <dd>
+     <a href="#http://purl.org/dc/terms/isPartOf" title="http://purl.org/dc/terms/isPartOf">is part of</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#ArtefactPart" title="https://w3id.org/OntoGSN/augmentation#ArtefactPart">Artefact Part</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="raisedAgainst">
+  <h3>raised against<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#raisedAgainst</p>
+  <div class="comment">
+   <span class="markdown">What the issue is about.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Argument" target="_blank" title="https://w3id.org/OntoGSN/ontology#Argument">Argument</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#AssuranceCase" target="_blank" title="https://w3id.org/OntoGSN/ontology#AssuranceCase">Assurance Case</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#GSNElement" target="_blank" title="https://w3id.org/OntoGSN/ontology#GSNElement">GSN Element</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#Pattern" target="_blank" title="https://w3id.org/OntoGSN/ontology#Pattern">Pattern</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#Relationship" target="_blank" title="https://w3id.org/OntoGSN/ontology#Relationship">Relationship</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="raisedBy">
+  <h3>raised by<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#raisedBy</p>
+  <div class="comment">
+   <span class="markdown">The agent who raised the issue.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/ns/prov#Agent" target="_blank" title="http://www.w3.org/ns/prov#Agent">Agent</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="raisedIn">
+  <h3>raised in<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#raisedIn</p>
+  <div class="comment">
+   <span class="markdown">The audit cycle the issue was raised in.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#AuditCycle" title="https://w3id.org/OntoGSN/augmentation#AuditCycle">Audit Cycle</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="readsTerm">
+  <h3>reads term<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#readsTerm</p>
+  <div class="comment">
+   <span class="markdown">A class or property of a domain ontology that the mechanism depends on.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/2002/07/owl#Thing" target="_blank" title="http://www.w3.org/2002/07/owl#Thing">Thing</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="replaces">
+  <h3>replaces<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#replaces</p>
+  <div class="comment">
+   <span class="markdown">What older artefact does the newer artefact substitute.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has super-properties
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/ns/prov#wasRevisionOf" target="_blank" title="http://www.w3.org/ns/prov#wasRevisionOf">was Revision Of</a> <sup class="type-op" title="object property">op</sup>
+    </dd>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="requiredBy">
+  <h3>required by<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#requiredBy</p>
+  <div class="comment">
+   <span class="markdown">The requirement, regulatory statement or obligation that this element answers to.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#GSNElement" target="_blank" title="https://w3id.org/OntoGSN/ontology#GSNElement">GSN Element</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Requirement" title="https://w3id.org/OntoGSN/augmentation#Requirement">Requirement</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="http://purl.org/dc/terms/requires">
+  <h3>requires<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> http://purl.org/dc/terms/requires</p>
+  <dl class="definedBy">
+   <dt>
+    Is defined by
+   </dt>
+   <dd>
+    <a href="http://purl.org/dc/terms/">http://purl.org/dc/terms/</a>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="respondsTo">
+  <h3>responds to<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#respondsTo</p>
+  <div class="comment">
+   <span class="markdown">The issue this response replies to.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Response" title="https://w3id.org/OntoGSN/augmentation#Response">Response</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="retrievableWith">
+  <h3>retrievable with<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#retrievableWith</p>
+  <div class="comment">
+   <span class="markdown">How can the artefact be fetched.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="retrievedWith">
+  <h3>retrieved with<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#retrievedWith</p>
+  <div class="comment">
+   <span class="markdown">How was the artefact fetched.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="reviewedBy">
+  <h3>reviewed by<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#reviewedBy</p>
+  <div class="comment">
+   <span class="markdown">The agent who checked this element or artefact.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#GSNElement" target="_blank" title="https://w3id.org/OntoGSN/ontology#GSNElement">GSN Element</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/ns/prov#Agent" target="_blank" title="http://www.w3.org/ns/prov#Agent">Agent</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="storedIn">
+  <h3>stored in<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#storedIn</p>
+  <div class="comment">
+   <span class="markdown">Where the artefact is kept.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#System" title="https://w3id.org/OntoGSN/augmentation#System">System</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="supersedes">
+  <h3>supersedes<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#supersedes</p>
+  <div class="comment">
+   <span class="markdown">An older issue substituted by a newer issue.</span>
+  </div>
+  <div class="description">
+   <p><strong>has characteristics: </strong> irreflexive</p>
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="writesTerm">
+  <h3>writes term<sup class="type-op" title="object property">op</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#objectproperties">Object Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#writesTerm</p>
+  <div class="comment">
+   <span class="markdown">A class or property of a domain ontology that the mechanism asserts in its result.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/2002/07/owl#Thing" target="_blank" title="http://www.w3.org/2002/07/owl#Thing">Thing</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+</div><div xmlns:widoco="https://w3id.org/widoco/vocab#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="dataproperties">
+ <h3 id="dataproperties-headline" class="list">Data Properties</h3>
+ <ul class="hlist">
+  <li><a href="#automated" title="https://w3id.org/OntoGSN/augmentation#automated">automated</a></li>
+  <li><a href="#http://www.w3.org/ns/shacl#conforms" title="http://www.w3.org/ns/shacl#conforms">conforms</a></li>
+  <li><a href="#decides" title="https://w3id.org/OntoGSN/augmentation#decides">decides</a></li>
+  <li><a href="#issueOutcome" title="https://w3id.org/OntoGSN/augmentation#issueOutcome">issue outcome</a></li>
+  <li><a href="#script" title="https://w3id.org/OntoGSN/augmentation#script">script</a></li>
+  <li><a href="#tag" title="https://w3id.org/OntoGSN/augmentation#tag">tag</a></li>
+ </ul>
+ <div class="entity" id="automated">
+  <h3>automated<sup class="type-dp" title="data property">dp</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#dataproperties">Data Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#automated</p>
+  <div class="comment">
+   <span class="markdown">Whether the mechanism can be executed without manual intervention.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="http://www.w3.org/ns/shacl#conforms">
+  <h3>conforms<sup class="type-dp" title="data property">dp</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#dataproperties">Data Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> http://www.w3.org/ns/shacl#conforms</p>
+  <div class="comment">
+   <span class="markdown">True if the validation did not produce any validation results, and false otherwise.</span>
+  </div>
+  <dl class="definedBy">
+   <dt>
+    Is defined by
+   </dt>
+   <dd>
+    <a href="http://www.w3.org/ns/shacl#">http://www.w3.org/ns/shacl#</a>
+   </dd>
+  </dl>
+ </div>
+ <div class="entity" id="decides">
+  <h3>decides<sup class="type-dp" title="data property">dp</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#dataproperties">Data Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#decides</p>
+  <div class="comment">
+   <span class="markdown">What a check by the mechanism decides about a solution that refers to the checked artefact. "truth": whether the evidence matches what the solution claims. "validity": whether the evidence is appropriate for the claim.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     { "truth" , "validity" }
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="issueOutcome">
+  <h3>issue outcome<sup class="type-dp" title="data property">dp</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#dataproperties">Data Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#issueOutcome</p>
+  <div class="comment">
+   <span class="markdown">How the issue ended.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     { "cannot answer" , "declined" , "infeasible" , "resolved" }
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="script">
+  <h3>script<sup class="type-dp" title="data property">dp</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#dataproperties">Data Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#script</p>
+  <div class="comment">
+   <span class="markdown">The text of the script or command that carries the mechanism out.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/2001/XMLSchema#string" target="_blank" title="http://www.w3.org/2001/XMLSchema#string">string</a>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="tag">
+  <h3>tag<sup class="type-dp" title="data property">dp</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#dataproperties">Data Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#tag</p>
+  <div class="comment">
+   <span class="markdown">An informal keyword for adding custom metadata as literals.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has domain
+    </dt>
+    <dd>
+     <a href="https://w3id.org/OntoGSN/ontology#Argument" target="_blank" title="https://w3id.org/OntoGSN/ontology#Argument">Argument</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#AssuranceCase" target="_blank" title="https://w3id.org/OntoGSN/ontology#AssuranceCase">Assurance Case</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#GSNElement" target="_blank" title="https://w3id.org/OntoGSN/ontology#GSNElement">GSN Element</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#Pattern" target="_blank" title="https://w3id.org/OntoGSN/ontology#Pattern">Pattern</a> <sup class="type-c" title="class">c</sup> <span class="logic">or</span> <a href="https://w3id.org/OntoGSN/ontology#Relationship" target="_blank" title="https://w3id.org/OntoGSN/ontology#Relationship">Relationship</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="http://www.w3.org/2001/XMLSchema#string" target="_blank" title="http://www.w3.org/2001/XMLSchema#string">string</a>
+    </dd>
+   </dl>
+  </div>
+ </div>
+</div><div xmlns:widoco="https://w3id.org/widoco/vocab#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="annotationproperties">
+ <h3 id="annotationproperties" class="list">Annotation Properties</h3>
+ <ul class="hlist">
+  <li><a href="#augmentedOntoGSNVersion" title="https://w3id.org/OntoGSN/augmentation#augmentedOntoGSNVersion"> <span>augmented OntoGSN version</span> </a></li>
+  <li><a href="#implements" title="https://w3id.org/OntoGSN/augmentation#implements">implements</a></li>
+  <li><a href="#http://schema.org/url" title="http://schema.org/url"> <span>url</span> </a></li>
+ </ul>
+ <div class="entity" id="augmentedOntoGSNVersion">
+  <h3>augmented OntoGSN version<sup class="type-ap" title="annotation property">ap</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#annotationproperties">Annotation Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#augmentedOntoGSNVersion</p>
+ </div>
+ <div class="entity" id="implements">
+  <h3>implements<sup class="type-ap" title="annotation property">ap</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#annotationproperties">Annotation Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#implements</p>
+  <div class="comment">
+   <span class="markdown">The mechanism that this shape, rule, query or other definition carries out.</span>
+  </div>
+  <div class="description">
+   <dl>
+    <dt>
+     has range
+    </dt>
+    <dd>
+     <a href="#Mechanism" title="https://w3id.org/OntoGSN/augmentation#Mechanism">Mechanism</a> <sup class="type-c" title="class">c</sup>
+    </dd>
+   </dl>
+  </div>
+ </div>
+ <div class="entity" id="http://schema.org/url">
+  <h3>url<sup class="type-ap" title="annotation property">ap</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#annotationproperties">Annotation Property ToC</a> </span></h3>
+  <p><strong>IRI:</strong> http://schema.org/url</p>
+ </div>
+</div><div xmlns:widoco="https://w3id.org/widoco/vocab#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="namedindividuals">
+ <h3 id="namedindividuals" class="list">Named Individuals</h3>
+ <ul class="hlist">
+  <li><a href="#clarify" title="https://w3id.org/OntoGSN/augmentation#clarify">clarify</a></li>
+  <li><a href="#resolve" title="https://w3id.org/OntoGSN/augmentation#resolve">resolve</a></li>
+  <li><a href="#revise" title="https://w3id.org/OntoGSN/augmentation#revise">revise</a></li>
+ </ul>
+ <div class="entity" id="clarify">
+  <h3>clarify<sup class="type-ni" title="named individual">ni</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#namedindividuals">Named Individual ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#clarify</p>
+  <div class="comment">
+   <span class="markdown">An ask to explain the element without changing it.</span>
+  </div>
+ </div>
+ <div class="entity" id="resolve">
+  <h3>resolve<sup class="type-ni" title="named individual">ni</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#namedindividuals">Named Individual ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#resolve</p>
+  <div class="comment">
+   <span class="markdown">An ask to address a defeat of the element.</span>
+  </div>
+ </div>
+ <div class="entity" id="revise">
+  <h3>revise<sup class="type-ni" title="named individual">ni</sup> <span class="backlink"> back to <a href="#toc">ToC</a> or <a href="#namedindividuals">Named Individual ToC</a> </span></h3>
+  <p><strong>IRI:</strong> https://w3id.org/OntoGSN/augmentation#revise</p>
+  <div class="comment">
+   <span class="markdown">An ask to change the element.</span>
+  </div>
+ </div>
+</div><div xmlns:widoco="https://w3id.org/widoco/vocab#" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="swrlrules">
+ <h3 id="swrlrules" class="list">SWRL rules</h3>
+ <ul class="hlist">
+  <li><a href="#d4e2322">Conforming Part Report Confirms Solution</a></li>
+  <li><a href="#d4e2622">Conforming Part Report Validates Solution</a></li>
+  <li><a href="#d4e3438">Conforming Report Confirms Solution</a></li>
+  <li><a href="#d4e3696">Conforming Report Validates Solution</a></li>
+  <li><a href="#d4e2021">Failing Part Report Invalidates Solution</a></li>
+  <li><a href="#d4e1721">Failing Part Report Refutes Solution</a></li>
+  <li><a href="#d4e3180">Failing Report Invalidates Solution</a></li>
+  <li><a href="#d4e2922">Failing Report Refutes Solution</a></li>
+  <li><a href="#d4e3955">Issue Goal Context</a></li>
+  <li><a href="#d4e4100">Issue Goal Context From Solution</a></li>
+  <li><a href="#d4e4267">Issue Goal Statement</a></li>
+  <li><a href="#d4e1596">Part Inherits Checkable With</a></li>
+  <li><a href="#d4e4370">Resolve Issue Defeats Goal</a></li>
+  <li><a href="#d4e4538">Resolve Issue Defeats Solution</a></li>
+  <li><a href="#d4e1260">Revise Issue Challenges Goal</a></li>
+  <li><a href="#d4e1428">Revise Issue Challenges Solution</a></li>
+ </ul>
+ <div class="entity" id="d4e2322">
+  <h3>Conforming Part Report Confirms Solution<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides truth, AND a report R generated by M over P conforms AND R is the current report of P THEN S is true<br><br><a href="https://w3id.org/OntoGSN/ontology#Solution" target="_blank" title="https://w3id.org/OntoGSN/ontology#Solution">Solution</a> <sup class="type-c" title="class">c</sup>(?S) , <a href="https://w3id.org/OntoGSN/ontology#refersTo" target="_blank" title="https://w3id.org/OntoGSN/ontology#refersTo">refers to</a> <sup class="type-op" title="object property">op</sup>(?S,?A) , <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>(?A) , <a href="#ArtefactPart" title="https://w3id.org/OntoGSN/augmentation#ArtefactPart">Artefact Part</a> <sup class="type-c" title="class">c</sup>(?P) , <a href="#partOf" title="https://w3id.org/OntoGSN/augmentation#partOf">part of</a> <sup class="type-op" title="object property">op</sup>(?P,?A) , <a href="#checkableWith" title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a> <sup class="type-op" title="object property">op</sup>(?P,?M) , <a href="#http://www.w3.org/ns/shacl#ValidationReport" title="http://www.w3.org/ns/shacl#ValidationReport">validation report</a> <sup class="type-c" title="class">c</sup>(?R) , <a href="http://www.w3.org/ns/prov#wasGeneratedBy" target="_blank" title="http://www.w3.org/ns/prov#wasGeneratedBy">was Generated By</a> <sup class="type-op" title="object property">op</sup>(?R,?M) , <a href="http://www.w3.org/ns/prov#used" target="_blank" title="http://www.w3.org/ns/prov#used">used</a> <sup class="type-op" title="object property">op</sup>(?R,?P) , <a href="#http://www.w3.org/ns/shacl#conforms" title="http://www.w3.org/ns/shacl#conforms">conforms</a> <sup class="type-dp" title="data property">dp</sup>(?R,"true"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>) , <a href="#decides" title="https://w3id.org/OntoGSN/augmentation#decides">decides</a> <sup class="type-dp" title="data property">dp</sup>(?M,"truth") , <a href="#currentReport" title="https://w3id.org/OntoGSN/augmentation#currentReport">current report</a> <sup class="type-op" title="object property">op</sup>(?P,?R) -&gt; <a href="https://w3id.org/OntoGSN/ontology#true" target="_blank" title="https://w3id.org/OntoGSN/ontology#true">true</a> <sup class="type-dp" title="data property">dp</sup>(?S,"true"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>)</p>
+ </div>
+ <div class="entity" id="d4e2622">
+  <h3>Conforming Part Report Validates Solution<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides validity, AND a report R generated by M over P conforms AND R is the current report of P THEN S is valid<br><br><a href="https://w3id.org/OntoGSN/ontology#Solution" target="_blank" title="https://w3id.org/OntoGSN/ontology#Solution">Solution</a> <sup class="type-c" title="class">c</sup>(?S) , <a href="https://w3id.org/OntoGSN/ontology#refersTo" target="_blank" title="https://w3id.org/OntoGSN/ontology#refersTo">refers to</a> <sup class="type-op" title="object property">op</sup>(?S,?A) , <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>(?A) , <a href="#ArtefactPart" title="https://w3id.org/OntoGSN/augmentation#ArtefactPart">Artefact Part</a> <sup class="type-c" title="class">c</sup>(?P) , <a href="#partOf" title="https://w3id.org/OntoGSN/augmentation#partOf">part of</a> <sup class="type-op" title="object property">op</sup>(?P,?A) , <a href="#checkableWith" title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a> <sup class="type-op" title="object property">op</sup>(?P,?M) , <a href="#http://www.w3.org/ns/shacl#ValidationReport" title="http://www.w3.org/ns/shacl#ValidationReport">validation report</a> <sup class="type-c" title="class">c</sup>(?R) , <a href="http://www.w3.org/ns/prov#wasGeneratedBy" target="_blank" title="http://www.w3.org/ns/prov#wasGeneratedBy">was Generated By</a> <sup class="type-op" title="object property">op</sup>(?R,?M) , <a href="http://www.w3.org/ns/prov#used" target="_blank" title="http://www.w3.org/ns/prov#used">used</a> <sup class="type-op" title="object property">op</sup>(?R,?P) , <a href="#http://www.w3.org/ns/shacl#conforms" title="http://www.w3.org/ns/shacl#conforms">conforms</a> <sup class="type-dp" title="data property">dp</sup>(?R,"true"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>) , <a href="#decides" title="https://w3id.org/OntoGSN/augmentation#decides">decides</a> <sup class="type-dp" title="data property">dp</sup>(?M,"validity") , <a href="#currentReport" title="https://w3id.org/OntoGSN/augmentation#currentReport">current report</a> <sup class="type-op" title="object property">op</sup>(?P,?R) -&gt; <a href="https://w3id.org/OntoGSN/ontology#valid" target="_blank" title="https://w3id.org/OntoGSN/ontology#valid">valid</a> <sup class="type-dp" title="data property">dp</sup>(?S,"true"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>)</p>
+ </div>
+ <div class="entity" id="d4e3438">
+  <h3>Conforming Report Confirms Solution<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides truth, AND a report R generated by M over A conforms AND R is the current report of A THEN S is true<br><br><a href="https://w3id.org/OntoGSN/ontology#Solution" target="_blank" title="https://w3id.org/OntoGSN/ontology#Solution">Solution</a> <sup class="type-c" title="class">c</sup>(?S) , <a href="https://w3id.org/OntoGSN/ontology#refersTo" target="_blank" title="https://w3id.org/OntoGSN/ontology#refersTo">refers to</a> <sup class="type-op" title="object property">op</sup>(?S,?A) , <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>(?A) , <a href="#checkableWith" title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a> <sup class="type-op" title="object property">op</sup>(?A,?M) , <a href="#http://www.w3.org/ns/shacl#ValidationReport" title="http://www.w3.org/ns/shacl#ValidationReport">validation report</a> <sup class="type-c" title="class">c</sup>(?R) , <a href="http://www.w3.org/ns/prov#wasGeneratedBy" target="_blank" title="http://www.w3.org/ns/prov#wasGeneratedBy">was Generated By</a> <sup class="type-op" title="object property">op</sup>(?R,?M) , <a href="http://www.w3.org/ns/prov#used" target="_blank" title="http://www.w3.org/ns/prov#used">used</a> <sup class="type-op" title="object property">op</sup>(?R,?A) , <a href="#http://www.w3.org/ns/shacl#conforms" title="http://www.w3.org/ns/shacl#conforms">conforms</a> <sup class="type-dp" title="data property">dp</sup>(?R,"true"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>) , <a href="#decides" title="https://w3id.org/OntoGSN/augmentation#decides">decides</a> <sup class="type-dp" title="data property">dp</sup>(?M,"truth") , <a href="#currentReport" title="https://w3id.org/OntoGSN/augmentation#currentReport">current report</a> <sup class="type-op" title="object property">op</sup>(?A,?R) -&gt; <a href="https://w3id.org/OntoGSN/ontology#true" target="_blank" title="https://w3id.org/OntoGSN/ontology#true">true</a> <sup class="type-dp" title="data property">dp</sup>(?S,"true"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>)</p>
+ </div>
+ <div class="entity" id="d4e3696">
+  <h3>Conforming Report Validates Solution<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides validity, AND a report R generated by M over A conforms AND R is the current report of A THEN S is valid<br><br><a href="https://w3id.org/OntoGSN/ontology#Solution" target="_blank" title="https://w3id.org/OntoGSN/ontology#Solution">Solution</a> <sup class="type-c" title="class">c</sup>(?S) , <a href="https://w3id.org/OntoGSN/ontology#refersTo" target="_blank" title="https://w3id.org/OntoGSN/ontology#refersTo">refers to</a> <sup class="type-op" title="object property">op</sup>(?S,?A) , <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>(?A) , <a href="#checkableWith" title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a> <sup class="type-op" title="object property">op</sup>(?A,?M) , <a href="#http://www.w3.org/ns/shacl#ValidationReport" title="http://www.w3.org/ns/shacl#ValidationReport">validation report</a> <sup class="type-c" title="class">c</sup>(?R) , <a href="http://www.w3.org/ns/prov#wasGeneratedBy" target="_blank" title="http://www.w3.org/ns/prov#wasGeneratedBy">was Generated By</a> <sup class="type-op" title="object property">op</sup>(?R,?M) , <a href="http://www.w3.org/ns/prov#used" target="_blank" title="http://www.w3.org/ns/prov#used">used</a> <sup class="type-op" title="object property">op</sup>(?R,?A) , <a href="#http://www.w3.org/ns/shacl#conforms" title="http://www.w3.org/ns/shacl#conforms">conforms</a> <sup class="type-dp" title="data property">dp</sup>(?R,"true"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>) , <a href="#decides" title="https://w3id.org/OntoGSN/augmentation#decides">decides</a> <sup class="type-dp" title="data property">dp</sup>(?M,"validity") , <a href="#currentReport" title="https://w3id.org/OntoGSN/augmentation#currentReport">current report</a> <sup class="type-op" title="object property">op</sup>(?A,?R) -&gt; <a href="https://w3id.org/OntoGSN/ontology#valid" target="_blank" title="https://w3id.org/OntoGSN/ontology#valid">valid</a> <sup class="type-dp" title="data property">dp</sup>(?S,"true"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>)</p>
+ </div>
+ <div class="entity" id="d4e2021">
+  <h3>Failing Part Report Invalidates Solution<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides validity, AND a report R generated by M over P does not conform AND R is the current report of P THEN S is not valid<br><br><a href="https://w3id.org/OntoGSN/ontology#Solution" target="_blank" title="https://w3id.org/OntoGSN/ontology#Solution">Solution</a> <sup class="type-c" title="class">c</sup>(?S) , <a href="https://w3id.org/OntoGSN/ontology#refersTo" target="_blank" title="https://w3id.org/OntoGSN/ontology#refersTo">refers to</a> <sup class="type-op" title="object property">op</sup>(?S,?A) , <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>(?A) , <a href="#ArtefactPart" title="https://w3id.org/OntoGSN/augmentation#ArtefactPart">Artefact Part</a> <sup class="type-c" title="class">c</sup>(?P) , <a href="#partOf" title="https://w3id.org/OntoGSN/augmentation#partOf">part of</a> <sup class="type-op" title="object property">op</sup>(?P,?A) , <a href="#checkableWith" title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a> <sup class="type-op" title="object property">op</sup>(?P,?M) , <a href="#http://www.w3.org/ns/shacl#ValidationReport" title="http://www.w3.org/ns/shacl#ValidationReport">validation report</a> <sup class="type-c" title="class">c</sup>(?R) , <a href="http://www.w3.org/ns/prov#wasGeneratedBy" target="_blank" title="http://www.w3.org/ns/prov#wasGeneratedBy">was Generated By</a> <sup class="type-op" title="object property">op</sup>(?R,?M) , <a href="http://www.w3.org/ns/prov#used" target="_blank" title="http://www.w3.org/ns/prov#used">used</a> <sup class="type-op" title="object property">op</sup>(?R,?P) , <a href="#http://www.w3.org/ns/shacl#conforms" title="http://www.w3.org/ns/shacl#conforms">conforms</a> <sup class="type-dp" title="data property">dp</sup>(?R,"false"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>) , <a href="#decides" title="https://w3id.org/OntoGSN/augmentation#decides">decides</a> <sup class="type-dp" title="data property">dp</sup>(?M,"validity") , <a href="#currentReport" title="https://w3id.org/OntoGSN/augmentation#currentReport">current report</a> <sup class="type-op" title="object property">op</sup>(?P,?R) -&gt; <a href="https://w3id.org/OntoGSN/ontology#valid" target="_blank" title="https://w3id.org/OntoGSN/ontology#valid">valid</a> <sup class="type-dp" title="data property">dp</sup>(?S,"false"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>)</p>
+ </div>
+ <div class="entity" id="d4e1721">
+  <h3>Failing Part Report Refutes Solution<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides truth, AND a report R generated by M over P does not conform AND R is the current report of P THEN S is not true<br><br><a href="https://w3id.org/OntoGSN/ontology#Solution" target="_blank" title="https://w3id.org/OntoGSN/ontology#Solution">Solution</a> <sup class="type-c" title="class">c</sup>(?S) , <a href="https://w3id.org/OntoGSN/ontology#refersTo" target="_blank" title="https://w3id.org/OntoGSN/ontology#refersTo">refers to</a> <sup class="type-op" title="object property">op</sup>(?S,?A) , <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>(?A) , <a href="#ArtefactPart" title="https://w3id.org/OntoGSN/augmentation#ArtefactPart">Artefact Part</a> <sup class="type-c" title="class">c</sup>(?P) , <a href="#partOf" title="https://w3id.org/OntoGSN/augmentation#partOf">part of</a> <sup class="type-op" title="object property">op</sup>(?P,?A) , <a href="#checkableWith" title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a> <sup class="type-op" title="object property">op</sup>(?P,?M) , <a href="#http://www.w3.org/ns/shacl#ValidationReport" title="http://www.w3.org/ns/shacl#ValidationReport">validation report</a> <sup class="type-c" title="class">c</sup>(?R) , <a href="http://www.w3.org/ns/prov#wasGeneratedBy" target="_blank" title="http://www.w3.org/ns/prov#wasGeneratedBy">was Generated By</a> <sup class="type-op" title="object property">op</sup>(?R,?M) , <a href="http://www.w3.org/ns/prov#used" target="_blank" title="http://www.w3.org/ns/prov#used">used</a> <sup class="type-op" title="object property">op</sup>(?R,?P) , <a href="#http://www.w3.org/ns/shacl#conforms" title="http://www.w3.org/ns/shacl#conforms">conforms</a> <sup class="type-dp" title="data property">dp</sup>(?R,"false"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>) , <a href="#decides" title="https://w3id.org/OntoGSN/augmentation#decides">decides</a> <sup class="type-dp" title="data property">dp</sup>(?M,"truth") , <a href="#currentReport" title="https://w3id.org/OntoGSN/augmentation#currentReport">current report</a> <sup class="type-op" title="object property">op</sup>(?P,?R) -&gt; <a href="https://w3id.org/OntoGSN/ontology#true" target="_blank" title="https://w3id.org/OntoGSN/ontology#true">true</a> <sup class="type-dp" title="data property">dp</sup>(?S,"false"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>)</p>
+ </div>
+ <div class="entity" id="d4e3180">
+  <h3>Failing Report Invalidates Solution<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides validity, AND a report R generated by M over A does not conform AND R is the current report of A THEN S is not valid<br><br><a href="https://w3id.org/OntoGSN/ontology#Solution" target="_blank" title="https://w3id.org/OntoGSN/ontology#Solution">Solution</a> <sup class="type-c" title="class">c</sup>(?S) , <a href="https://w3id.org/OntoGSN/ontology#refersTo" target="_blank" title="https://w3id.org/OntoGSN/ontology#refersTo">refers to</a> <sup class="type-op" title="object property">op</sup>(?S,?A) , <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>(?A) , <a href="#checkableWith" title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a> <sup class="type-op" title="object property">op</sup>(?A,?M) , <a href="#http://www.w3.org/ns/shacl#ValidationReport" title="http://www.w3.org/ns/shacl#ValidationReport">validation report</a> <sup class="type-c" title="class">c</sup>(?R) , <a href="http://www.w3.org/ns/prov#wasGeneratedBy" target="_blank" title="http://www.w3.org/ns/prov#wasGeneratedBy">was Generated By</a> <sup class="type-op" title="object property">op</sup>(?R,?M) , <a href="http://www.w3.org/ns/prov#used" target="_blank" title="http://www.w3.org/ns/prov#used">used</a> <sup class="type-op" title="object property">op</sup>(?R,?A) , <a href="#http://www.w3.org/ns/shacl#conforms" title="http://www.w3.org/ns/shacl#conforms">conforms</a> <sup class="type-dp" title="data property">dp</sup>(?R,"false"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>) , <a href="#decides" title="https://w3id.org/OntoGSN/augmentation#decides">decides</a> <sup class="type-dp" title="data property">dp</sup>(?M,"validity") , <a href="#currentReport" title="https://w3id.org/OntoGSN/augmentation#currentReport">current report</a> <sup class="type-op" title="object property">op</sup>(?A,?R) -&gt; <a href="https://w3id.org/OntoGSN/ontology#valid" target="_blank" title="https://w3id.org/OntoGSN/ontology#valid">valid</a> <sup class="type-dp" title="data property">dp</sup>(?S,"false"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>)</p>
+ </div>
+ <div class="entity" id="d4e2922">
+  <h3>Failing Report Refutes Solution<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides truth, AND a report R generated by M over A does not conform AND R is the current report of A THEN S is not true<br><br><a href="https://w3id.org/OntoGSN/ontology#Solution" target="_blank" title="https://w3id.org/OntoGSN/ontology#Solution">Solution</a> <sup class="type-c" title="class">c</sup>(?S) , <a href="https://w3id.org/OntoGSN/ontology#refersTo" target="_blank" title="https://w3id.org/OntoGSN/ontology#refersTo">refers to</a> <sup class="type-op" title="object property">op</sup>(?S,?A) , <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>(?A) , <a href="#checkableWith" title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a> <sup class="type-op" title="object property">op</sup>(?A,?M) , <a href="#http://www.w3.org/ns/shacl#ValidationReport" title="http://www.w3.org/ns/shacl#ValidationReport">validation report</a> <sup class="type-c" title="class">c</sup>(?R) , <a href="http://www.w3.org/ns/prov#wasGeneratedBy" target="_blank" title="http://www.w3.org/ns/prov#wasGeneratedBy">was Generated By</a> <sup class="type-op" title="object property">op</sup>(?R,?M) , <a href="http://www.w3.org/ns/prov#used" target="_blank" title="http://www.w3.org/ns/prov#used">used</a> <sup class="type-op" title="object property">op</sup>(?R,?A) , <a href="#http://www.w3.org/ns/shacl#conforms" title="http://www.w3.org/ns/shacl#conforms">conforms</a> <sup class="type-dp" title="data property">dp</sup>(?R,"false"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>) , <a href="#decides" title="https://w3id.org/OntoGSN/augmentation#decides">decides</a> <sup class="type-dp" title="data property">dp</sup>(?M,"truth") , <a href="#currentReport" title="https://w3id.org/OntoGSN/augmentation#currentReport">current report</a> <sup class="type-op" title="object property">op</sup>(?A,?R) -&gt; <a href="https://w3id.org/OntoGSN/ontology#true" target="_blank" title="https://w3id.org/OntoGSN/ontology#true">true</a> <sup class="type-dp" title="data property">dp</sup>(?S,"false"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>)</p>
+ </div>
+ <div class="entity" id="d4e3955">
+  <h3>Issue Goal Context<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Issue I is a goal AND challenges Goal E AND E is in context of C THEN I is in context of C<br><br><a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="https://w3id.org/OntoGSN/ontology#Goal" target="_blank" title="https://w3id.org/OntoGSN/ontology#Goal">Goal</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="https://w3id.org/OntoGSN/ontology#challenges" target="_blank" title="https://w3id.org/OntoGSN/ontology#challenges">challenges</a> <sup class="type-op" title="object property">op</sup>(?I,?E) , <a href="https://w3id.org/OntoGSN/ontology#Goal" target="_blank" title="https://w3id.org/OntoGSN/ontology#Goal">Goal</a> <sup class="type-c" title="class">c</sup>(?E) , <a href="https://w3id.org/OntoGSN/ontology#inContextOf" target="_blank" title="https://w3id.org/OntoGSN/ontology#inContextOf">in context of</a> <sup class="type-op" title="object property">op</sup>(?E,?C) -&gt; <a href="https://w3id.org/OntoGSN/ontology#inContextOf" target="_blank" title="https://w3id.org/OntoGSN/ontology#inContextOf">in context of</a> <sup class="type-op" title="object property">op</sup>(?I,?C)</p>
+ </div>
+ <div class="entity" id="d4e4100">
+  <h3>Issue Goal Context From Solution<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Issue I is a goal AND challenges Solution E AND E supports P AND P is in context of C THEN I is in context of C<br><br><a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="https://w3id.org/OntoGSN/ontology#Goal" target="_blank" title="https://w3id.org/OntoGSN/ontology#Goal">Goal</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="https://w3id.org/OntoGSN/ontology#challenges" target="_blank" title="https://w3id.org/OntoGSN/ontology#challenges">challenges</a> <sup class="type-op" title="object property">op</sup>(?I,?E) , <a href="https://w3id.org/OntoGSN/ontology#Solution" target="_blank" title="https://w3id.org/OntoGSN/ontology#Solution">Solution</a> <sup class="type-c" title="class">c</sup>(?E) , <a href="https://w3id.org/OntoGSN/ontology#supportedBy" target="_blank" title="https://w3id.org/OntoGSN/ontology#supportedBy">supported by</a> <sup class="type-op" title="object property">op</sup>(?P,?E) , <a href="https://w3id.org/OntoGSN/ontology#inContextOf" target="_blank" title="https://w3id.org/OntoGSN/ontology#inContextOf">in context of</a> <sup class="type-op" title="object property">op</sup>(?P,?C) -&gt; <a href="https://w3id.org/OntoGSN/ontology#inContextOf" target="_blank" title="https://w3id.org/OntoGSN/ontology#inContextOf">in context of</a> <sup class="type-op" title="object property">op</sup>(?I,?C)</p>
+ </div>
+ <div class="entity" id="d4e4267">
+  <h3>Issue Goal Statement<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Issue I is a goal AND has a description D THEN D is the statement of I<br><br><a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="https://w3id.org/OntoGSN/ontology#Goal" target="_blank" title="https://w3id.org/OntoGSN/ontology#Goal">Goal</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="http://schema.org/description" target="_blank" title="http://schema.org/description">description</a> <sup class="type-dp" title="data property">dp</sup>(?I,?D) -&gt; <a href="https://w3id.org/OntoGSN/ontology#statement" target="_blank" title="https://w3id.org/OntoGSN/ontology#statement">statement</a> <sup class="type-dp" title="data property">dp</sup>(?I,?D)</p>
+ </div>
+ <div class="entity" id="d4e1596">
+  <h3>Part Inherits Checkable With<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF ArtefactPart P is part of Artefact A AND A is checkable with X THEN P is checkable with X<br><br><a href="#ArtefactPart" title="https://w3id.org/OntoGSN/augmentation#ArtefactPart">Artefact Part</a> <sup class="type-c" title="class">c</sup>(?P) , <a href="#partOf" title="https://w3id.org/OntoGSN/augmentation#partOf">part of</a> <sup class="type-op" title="object property">op</sup>(?P,?A) , <a href="https://w3id.org/OntoGSN/ontology#Artefact" target="_blank" title="https://w3id.org/OntoGSN/ontology#Artefact">Artefact</a> <sup class="type-c" title="class">c</sup>(?A) , <a href="#checkableWith" title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a> <sup class="type-op" title="object property">op</sup>(?A,?X) -&gt; <a href="#checkableWith" title="https://w3id.org/OntoGSN/augmentation#checkableWith">checkable with</a> <sup class="type-op" title="object property">op</sup>(?P,?X)</p>
+ </div>
+ <div class="entity" id="d4e4370">
+  <h3>Resolve Issue Defeats Goal<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Issue I is of type resolve AND is raised against Goal E THEN I is a goal that challenges E, and E is defeated<br><br><a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="#issueType" title="https://w3id.org/OntoGSN/augmentation#issueType">issue type</a> <sup class="type-op" title="object property">op</sup>(?I,?resolve) , <a href="#raisedAgainst" title="https://w3id.org/OntoGSN/augmentation#raisedAgainst">raised against</a> <sup class="type-op" title="object property">op</sup>(?I,?E) , <a href="https://w3id.org/OntoGSN/ontology#Goal" target="_blank" title="https://w3id.org/OntoGSN/ontology#Goal">Goal</a> <sup class="type-c" title="class">c</sup>(?E) -&gt; <a href="https://w3id.org/OntoGSN/ontology#Goal" target="_blank" title="https://w3id.org/OntoGSN/ontology#Goal">Goal</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="https://w3id.org/OntoGSN/ontology#challenges" target="_blank" title="https://w3id.org/OntoGSN/ontology#challenges">challenges</a> <sup class="type-op" title="object property">op</sup>(?I,?E) , <a href="https://w3id.org/OntoGSN/ontology#defeated" target="_blank" title="https://w3id.org/OntoGSN/ontology#defeated">defeated</a> <sup class="type-dp" title="data property">dp</sup>(?E,"true"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>)</p>
+ </div>
+ <div class="entity" id="d4e4538">
+  <h3>Resolve Issue Defeats Solution<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Issue I is of type resolve AND is raised against Solution E THEN I is a goal that challenges E, and E is defeated<br><br><a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="#issueType" title="https://w3id.org/OntoGSN/augmentation#issueType">issue type</a> <sup class="type-op" title="object property">op</sup>(?I,?resolve) , <a href="#raisedAgainst" title="https://w3id.org/OntoGSN/augmentation#raisedAgainst">raised against</a> <sup class="type-op" title="object property">op</sup>(?I,?E) , <a href="https://w3id.org/OntoGSN/ontology#Solution" target="_blank" title="https://w3id.org/OntoGSN/ontology#Solution">Solution</a> <sup class="type-c" title="class">c</sup>(?E) -&gt; <a href="https://w3id.org/OntoGSN/ontology#Goal" target="_blank" title="https://w3id.org/OntoGSN/ontology#Goal">Goal</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="https://w3id.org/OntoGSN/ontology#challenges" target="_blank" title="https://w3id.org/OntoGSN/ontology#challenges">challenges</a> <sup class="type-op" title="object property">op</sup>(?I,?E) , <a href="https://w3id.org/OntoGSN/ontology#defeated" target="_blank" title="https://w3id.org/OntoGSN/ontology#defeated">defeated</a> <sup class="type-dp" title="data property">dp</sup>(?E,"true"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>)</p>
+ </div>
+ <div class="entity" id="d4e1260">
+  <h3>Revise Issue Challenges Goal<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Issue I is of type revise AND is raised against Goal E THEN I is a goal that challenges E, and is true<br><br><a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="#issueType" title="https://w3id.org/OntoGSN/augmentation#issueType">issue type</a> <sup class="type-op" title="object property">op</sup>(?I,?revise) , <a href="#raisedAgainst" title="https://w3id.org/OntoGSN/augmentation#raisedAgainst">raised against</a> <sup class="type-op" title="object property">op</sup>(?I,?E) , <a href="https://w3id.org/OntoGSN/ontology#Goal" target="_blank" title="https://w3id.org/OntoGSN/ontology#Goal">Goal</a> <sup class="type-c" title="class">c</sup>(?E) -&gt; <a href="https://w3id.org/OntoGSN/ontology#Goal" target="_blank" title="https://w3id.org/OntoGSN/ontology#Goal">Goal</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="https://w3id.org/OntoGSN/ontology#true" target="_blank" title="https://w3id.org/OntoGSN/ontology#true">true</a> <sup class="type-dp" title="data property">dp</sup>(?I,"true"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>) , <a href="https://w3id.org/OntoGSN/ontology#challenges" target="_blank" title="https://w3id.org/OntoGSN/ontology#challenges">challenges</a> <sup class="type-op" title="object property">op</sup>(?I,?E)</p>
+ </div>
+ <div class="entity" id="d4e1428">
+  <h3>Revise Issue Challenges Solution<span class="backlink">back to <a href="#toc">ToC</a> or <a href="#swrlrules">SWRL ToC</a> </span></h3>
+  <p>IF Issue I is of type revise AND is raised against Solution E THEN I is a goal that challenges E, and is true<br><br><a href="#Issue" title="https://w3id.org/OntoGSN/augmentation#Issue">Issue</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="#issueType" title="https://w3id.org/OntoGSN/augmentation#issueType">issue type</a> <sup class="type-op" title="object property">op</sup>(?I,?revise) , <a href="#raisedAgainst" title="https://w3id.org/OntoGSN/augmentation#raisedAgainst">raised against</a> <sup class="type-op" title="object property">op</sup>(?I,?E) , <a href="https://w3id.org/OntoGSN/ontology#Solution" target="_blank" title="https://w3id.org/OntoGSN/ontology#Solution">Solution</a> <sup class="type-c" title="class">c</sup>(?E) -&gt; <a href="https://w3id.org/OntoGSN/ontology#Goal" target="_blank" title="https://w3id.org/OntoGSN/ontology#Goal">Goal</a> <sup class="type-c" title="class">c</sup>(?I) , <a href="https://w3id.org/OntoGSN/ontology#true" target="_blank" title="https://w3id.org/OntoGSN/ontology#true">true</a> <sup class="type-dp" title="data property">dp</sup>(?I,"true"^^<a href="http://www.w3.org/2001/XMLSchema#boolean" target="_blank" title="http://www.w3.org/2001/XMLSchema#boolean">boolean</a>) , <a href="https://w3id.org/OntoGSN/ontology#challenges" target="_blank" title="https://w3id.org/OntoGSN/ontology#challenges">challenges</a> <sup class="type-op" title="object property">op</sup>(?I,?E)</p>
+ </div>
+</div><div id="legend">
+<h2>Legend <span class="backlink"> back to <a href="#toc">ToC</a></span></h2>
+<div   class="entity">
+<sup class="type-c" title="Classes">c</sup>: Classes <br/>
+<sup class="type-op" title="Object Properties">op</sup>: Object Properties <br/>
+<sup class="type-dp" title="Data Properties">dp</sup>: Data Properties <br/>
+<sup class="type-ni" title="Named Individuals">ni</sup>: Named Individuals <br/>
+</div>
+</div>
+</div>
+   
+
+<!--CHANGELOG SECTION-->
+   <div id="changelog">null</div>
+<div id="acknowledgments">
+<h2 id="ack" class="list">Acknowledgments <span class="backlink"> back to <a href="#toc">ToC</a></span></h2>
+<p>
+The authors would like to thank <a href="http://www.essepuntato.it/">Silvio Peroni</a> for developing <a href="http://www.essepuntato.it/lode">LODE</a>, a Live OWL Documentation Environment, which is used for representing the Cross Referencing Section of this document and <a href="https://w3id.org/people/dgarijo">Daniel Garijo</a> for developing <a href="https://github.com/dgarijo/Widoco">Widoco</a>, the program used to create the template used in this documentation.</p>
+</div>
+
+
+</div>
+</body>
+</html>

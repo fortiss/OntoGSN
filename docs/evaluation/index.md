@@ -16,7 +16,7 @@ The Augmentation extends OntoGSN and is not used without it. OOPS! therefore sca
 | [OOPS! pitfall scan of the Augmentation](augmentation/oops/) | The same pitfalls, in OntoGSN and the Augmentation as one graph | 1.4.0 with Augmentation 0.8.0 | OOPS! 0.3.0-SNAPSHOT | 3 important and 5 minor pitfalls, 1 critical[^p06] |
 | [FOOPS! FAIR assessment of the Augmentation](augmentation/foops/) | How findable, accessible, interoperable and reusable the published Augmentation is | Augmentation 0.8.0 | FOOPS! 0.4.0 | 15 of 15 checks pass, score 100 % |
 
-WIDOCO generates the [documentation](../documentation/) in the same way.
+WIDOCO generates the [documentation of OntoGSN](../documentation/) and the [documentation of the Augmentation](../augmentation/) in the same way.
 
 ## The pitfalls that stay
 

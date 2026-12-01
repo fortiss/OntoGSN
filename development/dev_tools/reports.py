@@ -8,6 +8,7 @@
 
     report               tool     written to                           made from
     widoco               WIDOCO   docs/documentation/                  ontology/serializations/ontogsn.ttl
+    widoco-augmentation  WIDOCO   docs/augmentation/                   augmentation/ontogsn-augmentation.ttl
     oops                 OOPS!    docs/evaluation/oops/                ontology/serializations/ontogsn.rdf
     foops                FOOPS!   docs/evaluation/foops/               https://w3id.org/OntoGSN/ontology
     oops-augmentation    OOPS!    docs/evaluation/augmentation/oops/   OntoGSN and the Augmentation, merged
@@ -34,6 +35,14 @@ What each tool is given, and why:
 
 WIDOCO documents ontology/serializations/ontogsn.ttl, the hand-maintained source. It always names its
 page index-en.html, and a copy is saved as index.html so that /documentation/ serves it.
+
+WIDOCO documents the Augmentation from augmentation/ontogsn-augmentation.ttl, on a page of
+its own in docs/augmentation/. The page holds the terms that the Augmentation declares, and
+not the terms of OntoGSN, which it imports. The import resolves to the file of OntoGSN in
+this repository (-import), so the page is made from this commit and not from main. The
+folder is not inside docs/documentation/, because the report of OntoGSN replaces that folder
+as a whole. WIDOCO also asks the IRI of the prior version for a changelog. While that IRI
+does not resolve, the page has no changelog section.
 
 OOPS! reads RDF/XML only. It is given ontology/serializations/ontogsn.rdf with the ontology node
 retyped, by the function oops_check.py uses for the same reason: written the way rdflib
@@ -147,6 +156,8 @@ SUBJECTS = {
         "iri": AUGMENTATION_IRI,
         # the IRI serves the Turtle file whatever the Accept header asks for
         "published": [("text/turtle", AUGMENTATION_TTL)],
+        # the imports that WIDOCO reads from a file of this repository
+        "widoco_imports": [ONTOLOGY_TTL],
         "oops_file": f"{ONTOLOGY_TTL} and {AUGMENTATION_TTL}",
         "oops_input": f"{ONTOLOGY_TTL} and {AUGMENTATION_TTL}, merged with the import of PROV-O "
                       "by development/dev_tools/oops_check.py",
@@ -166,6 +177,7 @@ REPORTS = {
     "widoco": ("widoco", "ontogsn", "docs/documentation", None),
     "oops": ("oops", "ontogsn", "docs/evaluation/oops", "/evaluation/oops/"),
     "foops": ("foops", "ontogsn", "docs/evaluation/foops", "/evaluation/foops/"),
+    "widoco-augmentation": ("widoco", "augmentation", "docs/augmentation", None),
     "oops-augmentation": ("oops", "augmentation", "docs/evaluation/augmentation/oops",
                           "/evaluation/augmentation/oops/"),
     "foops-augmentation": ("foops", "augmentation", "docs/evaluation/augmentation/foops",
@@ -385,10 +397,14 @@ def about(record):
     return f"OntoGSN {record['ontology_version']}"
 
 
-def widoco_inputs():
-    return {"input": ONTOLOGY_TTL,
-            "input_sha256": sha256_file(repo_path(ONTOLOGY_TTL)),
-            "options": WIDOCO_OPTIONS}
+def widoco_inputs(report):
+    subject = subject_of(report)
+    inputs = {"input": subject["ttl"],
+              "input_sha256": sha256_file(repo_path(subject["ttl"])),
+              "options": WIDOCO_OPTIONS}
+    if subject.get("widoco_imports"):
+        inputs["imports"] = subject["widoco_imports"]
+    return inputs
 
 
 def oops_inputs(report, content):
@@ -425,7 +441,7 @@ def expected_record(report, from_file):
     """The record a run would write now, with every tool at its pinned version."""
     ref = TOOLS[tool_of(report)]["ref"]
     if tool_of(report) == "widoco":
-        return build_record(report, ref, widoco_inputs())
+        return build_record(report, ref, widoco_inputs(report))
     if tool_of(report) == "oops":
         return build_record(report, ref, oops_inputs(report, subject_of(report)["oops_content"]()))
     return build_record(report, ref, foops_inputs(report, from_file))
@@ -488,23 +504,27 @@ def term(iri):
 # ---------------------------------------------------------------------------------------
 # WIDOCO
 
-def make_widoco(tools_dir):
+def make_widoco(tools_dir, report):
     jar = jar_path("widoco", tools_dir)
     if not os.path.isfile(jar):
         raise not_fetched("widoco", jar)
-    record = build_record("widoco", TOOLS["widoco"]["ref"], widoco_inputs())
+    subject = subject_of(report)
+    record = build_record(report, TOOLS["widoco"]["ref"], widoco_inputs(report))
+    # an import that is a file of this repository is read from it, and not from its IRI
+    imports = [part for path in subject.get("widoco_imports", [])
+               for part in ("-import", repo_path(path))]
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, "documentation")
-        log = run([java()] + JAVA_OPTIONS + ["-jar", jar, "-ontFile", repo_path(ONTOLOGY_TTL),
-                                             "-outFolder", out] + WIDOCO_OPTIONS, cwd=tmp)
+        log = run([java()] + JAVA_OPTIONS + ["-jar", jar, "-ontFile", repo_path(subject["ttl"])]
+                  + imports + ["-outFolder", out] + WIDOCO_OPTIONS, cwd=tmp)
         # WIDOCO exits 0 when it cannot load the ontology, so judge it by what it wrote
         written = os.path.join(out, "index-en.html")
         if not os.path.isfile(written):
             raise Failed(f"WIDOCO wrote no index-en.html:\n{last_lines(log)}")
         shutil.copyfile(written, os.path.join(out, "index.html"))
         write_json(os.path.join(out, "build.json"), record)
-        replace_folder(out, repo_path(OUTPUT["widoco"]))
-    return f"documents OntoGSN {record['ontology_version']} with WIDOCO {record['tool_version']}"
+        replace_folder(out, repo_path(OUTPUT[report]))
+    return f"documents {about(record)} with WIDOCO {record['tool_version']}"
 
 
 # ---------------------------------------------------------------------------------------
@@ -873,7 +893,7 @@ def main():
             sys.exit(1)
         return
 
-    builders = {"widoco": lambda report: make_widoco(tools_dir),
+    builders = {"widoco": lambda report: make_widoco(tools_dir, report),
                 "oops": lambda report: make_oops(tools_dir, report),
                 "foops": lambda report: make_foops(tools_dir, report, args.file, args.wait)}
     failures = []

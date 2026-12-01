@@ -2,7 +2,8 @@ name: reports
 
 # Regenerates what the website publishes about the ontology - the WIDOCO documentation in
 # docs/documentation/, the OOPS! pitfall scan and the FOOPS! FAIR assessment in
-# docs/evaluation/, and the same two for the Augmentation in docs/evaluation/augmentation/ -
+# docs/evaluation/, and the same three for the Augmentation in docs/augmentation/ and
+# docs/evaluation/augmentation/ -
 # and proposes the result as a pull request. checks.yml verifies and
 # never regenerates. This regenerates and never merges, so what the website shows is still
 # a person's decision.
@@ -126,6 +127,32 @@ jobs:
           path: docs/evaluation/foops/
           if-no-files-found: error
 
+  widoco-augmentation:
+    if: github.repository == 'fortiss/OntoGSN'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      summary: ${{ steps.report.outputs['widoco-augmentation'] }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -c development/dev_tools/constraints.txt rdflib
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      # WIDOCO reads the import of OntoGSN from the file of this checkout, as reports.py explains.
+      - name: document the Augmentation
+        id: report
+        run: python development/dev_tools/reports.py widoco-augmentation --fetch $FORCE
+      - uses: actions/upload-artifact@v7
+        with:
+          name: widoco-augmentation
+          path: docs/augmentation/
+          if-no-files-found: error
+
   oops-augmentation:
     if: github.repository == 'fortiss/OntoGSN'
     runs-on: ubuntu-latest
@@ -183,7 +210,7 @@ jobs:
           if-no-files-found: error
 
   propose:
-    needs: [widoco, oops, foops, oops-augmentation, foops-augmentation]
+    needs: [widoco, oops, foops, widoco-augmentation, oops-augmentation, foops-augmentation]
     # also when one report failed: the others are still worth proposing
     if: ${{ !cancelled() && github.repository == 'fortiss/OntoGSN' }}
     runs-on: ubuntu-latest
@@ -217,6 +244,13 @@ jobs:
         with:
           name: foops
           path: docs/evaluation/foops
+      - if: needs['widoco-augmentation'].result == 'success'
+        run: rm -rf docs/augmentation
+      - if: needs['widoco-augmentation'].result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: widoco-augmentation
+          path: docs/augmentation
       - if: needs['oops-augmentation'].result == 'success'
         run: rm -rf docs/evaluation/augmentation/oops
       - if: needs['oops-augmentation'].result == 'success'
@@ -252,6 +286,7 @@ jobs:
           delete-branch: true
           add-paths: |
             docs/documentation
+            docs/augmentation
             docs/evaluation
           commit-message: |
             Regenerate the website reports
@@ -266,6 +301,7 @@ jobs:
             | WIDOCO documentation | `docs/documentation/` | ${{ needs.widoco.outputs.summary || needs.widoco.result }} |
             | OOPS! pitfall scan | `docs/evaluation/oops/` | ${{ needs.oops.outputs.summary || needs.oops.result }} |
             | FOOPS! FAIR assessment | `docs/evaluation/foops/` | ${{ needs.foops.outputs.summary || needs.foops.result }} |
+            | WIDOCO documentation of the Augmentation | `docs/augmentation/` | ${{ needs['widoco-augmentation'].outputs.summary || needs['widoco-augmentation'].result }} |
             | OOPS! pitfall scan of the Augmentation | `docs/evaluation/augmentation/oops/` | ${{ needs['oops-augmentation'].outputs.summary || needs['oops-augmentation'].result }} |
             | FOOPS! FAIR assessment of the Augmentation | `docs/evaluation/augmentation/foops/` | ${{ needs['foops-augmentation'].outputs.summary || needs['foops-augmentation'].result }} |
 
