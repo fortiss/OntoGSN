@@ -24,9 +24,9 @@ lists, and RL-AUG-current_report finds the newest report, which SWRL cannot do. 
 are kept out of the twin count. RL-AUG-current_report sets gsnaug:currentReport, the link that the SWRL forms of
 the groups truth_from_report and validity_from_report read in the place of the newest-report guard of the SPARQL twins.
 
-Deliberately standalone. development/dev_tools/check_all.py globs ontology/serializations/, ontology/shapes/ and ontology/queries/, so it
-never sees this directory - which is the point: the augmentation must not be able to break the
-core checks.
+development/dev_tools/check_all.py runs this script as one of its checks, and it gates there.
+The script reads only the Augmentation and the files of the ontology that it imports, so a
+failure here names the Augmentation and not the core.
 """
 import glob
 import os

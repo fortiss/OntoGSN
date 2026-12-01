@@ -8,16 +8,17 @@
     python development/dev_tools/check_all.py --fix --verify      # also execute the stored queries and record the result
 
 Without --fix, nothing regenerates anything here. This answers one question: is what is
-committed self-consistent? Four of the thirteen checks are about derived files being current, one is
+committed self-consistent? Four of the fifteen checks are about derived files being current, one is
 about every stored query having been verified against what is committed, one is about
 every file stating the same version and the same number of rules, one is about every
-document stating the counts that its source has, one is about the
+document stating the counts that its source has, two are about the fixtures of the ontology
+and of the Augmentation still passing the shapes after the rules run, one is about the
 design record still agreeing with the ontology, one is about the generated part of the
 design record being current, one is about the Graffoo diagrams still drawing the
 ontologies, and the last three ask the OWL 2 DL profile checker, an OWL-DL reasoner and the
 OOPS! pitfall scanner what they make of the ontology and the Augmentation as they now stand.
 
-Only the first seven gate. The design-record report lists things a person has to judge - an
+Only the first nine gate. The design-record report lists things a person has to judge - an
 axiom nobody has documented, a sentence that needs rewriting - and a build should not fail
 because a human decision is outstanding; pass --strict-design when you want it to. The
 generated part of the record, ontogsn-design-inventory.ttl, is rebuilt by
@@ -136,6 +137,24 @@ CHECKS = [
                   "docs/_pages/tutorial.md", "docs/evaluation/",
                   "development/dev_tools/README.md",
                   "development/dev_tools/doc_counts.py")},
+    # The fixtures against the SHACL shapes of the ontology, before and after the rules run,
+    # compared with a recorded baseline. It gates because it needs nothing outside Python,
+    # and a finding that is not in the baseline is a shape or a rule that changed its result.
+    {"name": "fixtures validate against the shapes",
+     "command": ["development/dev_tools/shacl_check.py", "--check"],
+     "gating": True,
+     "triggers": ("ontology/shapes/", "ontology/queries/rules/", "ontology/example/",
+                  "ontology/serializations/ontogsn.ttl", "development/dev_tools/testdata/",
+                  "development/dev_tools/shacl_check.py")},
+    # The same question for the Augmentation: its files parse, its rules reach a fixpoint,
+    # each SWRL rule has a SPARQL twin, and its shapes validate its fixture before and after
+    # the rules run. It has no baseline: the script states what it expects, and it gates.
+    {"name": "Augmentation runs and validates",
+     "command": ["development/dev_tools/augmentation_check.py"],
+     "gating": True,
+     "triggers": ("augmentation/", "ontology/shapes/", "ontology/queries/rules/",
+                  "ontology/serializations/ontogsn.ttl",
+                  "development/dev_tools/augmentation_check.py")},
     {"name": "design record",
      "command": ["development/dev_tools/prov_check.py"],
      "gating": False,

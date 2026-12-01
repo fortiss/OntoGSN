@@ -121,6 +121,8 @@ doc_counts.py      every count that a README or a website page states vs its sou
 registry.py        the registries of the queries and rules vs the files and the ID standard
 ontology/example/run_rules.py   apply ontology/queries/rules/ to a case until nothing more is derived (user-facing, so it lives in ontology/example/)
 shacl_check.py     the fixtures vs ontology/shapes/, before and after the rules run
+augmentation_check.py  the Augmentation vs its fixture: its files parse, its rules reach a
+                   fixpoint, and its shapes validate the fixture before and after the rules run
 reasoner_check.py  the ontology, the Augmentation and the fixtures vs an OWL-DL reasoner (needs a JVM)
 profile_check.py   the ontology, and the ontology with the Augmentation, vs the OWL 2 DL profile
                    checker of the OWL API (needs a JVM)
