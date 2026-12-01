@@ -29,6 +29,11 @@ the target of the Augmentation's `owl:versionIRI`, `https://w3id.org/OntoGSN/aug
 At a release of the Augmentation, set `owl:versionIRI`, `owl:priorVersion`, `terms:issued`,
 `terms:modified` and `terms:bibliographicCitation` in its header.
 
+A commit that changes no component file, for example a change of the website or the tooling,
+needs no tag and no CHANGELOG entry. If something outside this repository must point at that
+exact state, create a tag with a build suffix. Examples are the paper, a replication package and
+an evaluation run that records the tool versions. Do not move an existing tag to a later commit.
+
 The DOI `10.5281/zenodo.17808330` resolves to the newest Zenodo copy. After a patch, that copy
 is older than the ontology in this repository. The git tag is then the archive of the patch.
 

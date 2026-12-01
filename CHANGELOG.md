@@ -3,7 +3,7 @@
 The ontology-level view: what changed between two values of `owl:versionInfo` in
 `ontology/serializations/ontogsn.ttl`, for a reader who downloaded the TTL and never looks at this
 repository. Repository-level changes live in the commit log; each `v*` git tag marks the
-**last commit at that version**, so `git diff v1.2.2 v1.2.3 -- serializations/ontogsn.ttl`
+**release commit of that version**, so `git diff v1.2.2 v1.2.3 -- serializations/ontogsn.ttl`
 shows exactly what a version changed. A tag with a build suffix, such as `v1.3.0+1`, marks later
 changes around an unchanged ontology version: the shapes, the augmentation, the design record or
 the header metadata. Entries up to 1.3.0 are reconstructed by hand from the
