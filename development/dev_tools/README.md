@@ -119,6 +119,8 @@ doc_counts.py      every count that a README or a website page states vs its sou
                    the last reports; without --check, it corrects the stale numbers.
                    It also reports what registry.py finds
 registry.py        the registries of the queries and rules vs the files and the ID standard
+align_check.py     the alignment files vs the catalog, and each term that a mapping names vs
+                   OntoGSN, the Augmentation and the local copy of the aligned model
 ontology/example/run_rules.py   apply ontology/queries/rules/ to a case until nothing more is derived (user-facing, so it lives in ontology/example/)
 shacl_check.py     the fixtures vs ontology/shapes/, before and after the rules run
 reasoner_check.py  the ontology, the Augmentation and the fixtures vs an OWL-DL reasoner (needs a JVM)

@@ -48,6 +48,10 @@ part of the design record from that outcome. It runs after the generators and be
 doc_counts.py, because some counts read the generated record. A query that fails stops the
 run, so --verify never records a result that nobody saw. With --fix --verify, one command
 prepares a commit after a change to the ontology or to a query.
+
+The alignment check, align_check.py, gates. It asks whether each alignment file loads, and
+whether each term that a mapping names is declared: in OntoGSN, in the Augmentation, or in
+the local copy of the aligned model.
 """
 import argparse
 import os
@@ -113,6 +117,15 @@ CHECKS = [
                   "ontology/queries/README.md", "ontology/serializations/separated/README.md",
                   "development/dev_tools/README.md",
                   "development/dev_tools/release_check.py")},
+    # The alignment files: each parses, each import leads to a file here, and each term that
+    # a mapping names is declared where its namespace lives. It gates because a mapping that
+    # names a term that does not exist is a mistake, and it needs nothing outside Python.
+    {"name": "alignment files name terms that exist",
+     "command": ["development/dev_tools/align_check.py", "--check"],
+     "gating": True,
+     "triggers": ("alignments/", "ontology/serializations/ontogsn.ttl",
+                  "augmentation/ontogsn-augmentation.ttl",
+                  "development/dev_tools/align_check.py")},
     # Counts in the design record, the query folder, the augmentation, the alignment and
     # the last reports, and compares each number that a README or a website page states.
     # It gates because a wrong count is a mistake, and --fix corrects it.
