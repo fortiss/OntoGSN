@@ -74,7 +74,7 @@ versions in its header.
 | AIF | `gsnalign:alignedAIFVersion` | `AIF ontology version 1.0, Spring 2012; AIF.owl as served by arg-tech.org on 2026-12-01` |
 | AMO | `gsnalign:alignedAMOVersion` | `AMO 1.0.2, 2026-10-05; git af62a6848ace, 2026-11-02` |
 | SACM | `gsnalign:alignedSACMVersion` | `SACM 2.3, formal/23-05-08; metamodel file ptc/22-03-13` |
-| SACM | `gsnalign:alignedAugmentationVersion` | `0.7.0` |
+| SACM | `gsnalign:alignedAugmentationVersion` | `0.8.0` |
 
 Each file has its own version number in `owl:versionInfo`. The number of `ontogsn-align.ttl` is
 the version of the alignment as a whole.
