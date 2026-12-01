@@ -30,9 +30,9 @@ the record holds together:
 A rationale, a passage or a statement record that nothing points at is a note, not a
 finding. So is a term that step 7 cannot look up.
 
-ACCEPTED lists the findings of step 7 that are known and wait for a person. Each one is a
-statement record that still describes a term that a later release renamed or removed. The
-repair is a change of the decision, not of a link, so the check does not make it. The
+ACCEPTED lists the findings of step 7 that are known and wait for a person. It is empty
+now. An entry is a statement record that still describes a term that a later release
+renamed or removed, where the repair is a change of the decision and not of a link. The
 report counts the accepted findings, and an entry that no longer applies is a finding.
 
 Everything here is pure Python over files of this repository. The check gates in
@@ -79,15 +79,7 @@ TERM_FILES = {
 # (record, statement record, term): a current statement record that names a term that no
 # file declares. Remove an entry when its statement record is rewritten or its decision is
 # retired.
-ACCEPTED = {
-    # gsnaug:Answer and gsnaug:answers became gsnaug:Response and gsnaug:respondsTo (dd-0077)
-    ("Augmentation", "st-0037", "https://w3id.org/OntoGSN/augmentation#Answer"),
-    ("Augmentation", "st-0060", "https://w3id.org/OntoGSN/augmentation#Answer"),
-    ("Augmentation", "st-0060", "https://w3id.org/OntoGSN/augmentation#answers"),
-    ("Augmentation", "st-0071", "https://w3id.org/OntoGSN/augmentation#Answer"),
-    # gsnaug:StorageSystem left the vocabulary in 0.3.1
-    ("Augmentation", "st-0051", "https://w3id.org/OntoGSN/augmentation#StorageSystem"),
-}
+ACCEPTED = set()
 
 
 def local(node, namespace):

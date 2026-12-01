@@ -102,7 +102,7 @@ gsnaugdesign:augmentation-rules-0.8.0
     owl:versionInfo "0.8.0" ;
     gsndesign:path "augmentation/rules/" .
 
-#  The 0.7.0 graph is kept because a decision retired at 0.8.0 points at it.
+#  The 0.7.0 graphs are kept because the decisions retired at 0.8.0 point at them.
 
 gsnaugdesign:augmentation-0.7.0
     a gsndesign:FormalGraph ;
@@ -111,6 +111,13 @@ gsnaugdesign:augmentation-0.7.0
     owl:versionInfo "0.7.0" ;
     gsndesign:path "augmentation/ontogsn-augmentation.ttl" ;
     gsndesign:fileChecksum "aefa5a96766ce84c3a00b1b2e8f7379107f61521c5db00c38d9a5c894fbc5944" .
+
+gsnaugdesign:augmentation-queries-0.7.0
+    a gsndesign:FormalGraph ;
+    prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
+    rdfs:label "OntoGSN Augmentation stored queries 0.7.0"@en ;
+    owl:versionInfo "0.7.0" ;
+    gsndesign:path "augmentation/queries/" .
 
 #  The 0.6.0 queries graph is kept because a decision retired at 0.7.0 points at it.
 
@@ -1732,9 +1739,9 @@ gsnaugdesign:st-0037
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0037 ;
     gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
-    gsndesign:statementText "(no statement: gsnaug:Issue and gsnaug:Answer carry schema:description, which OntoGSN declares without a domain, and never gsn:statement, whose domain would retype them)" ;
+    gsndesign:statementText "(no statement: gsnaug:Issue and gsnaug:Response carry schema:description, which OntoGSN declares without a domain, and never gsn:statement, whose domain would retype them)" ;
     gsndesign:aboutTerm gsnaug:Issue ;
-    gsndesign:mentionsTerm gsnaug:Answer , gsnaug:Issue .
+    gsndesign:mentionsTerm gsnaug:Issue , gsnaug:Response .
 
 
 #################################################################
@@ -2163,7 +2170,7 @@ gsnaugdesign:st-0050
 gsnaugdesign:dd-0051
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:OWL ;
-    gsndesign:naturalLanguage "A storage system is a kind of system, and an artefact may be stored in any system."@en ;
+    gsndesign:naturalLanguage "An artefact may be stored in any system, and a storage system has no class of its own."@en ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsnaugdesign:why-0042 ;
     prov:generated gsnaugdesign:st-0051 .
@@ -2172,9 +2179,9 @@ gsnaugdesign:st-0051
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0051 ;
     gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
-    gsndesign:statementText "gsnaug:StorageSystem rdfs:subClassOf gsnaug:System . gsnaug:storedIn rdfs:range gsnaug:System ." ;
-    gsndesign:aboutTerm gsnaug:StorageSystem ;
-    gsndesign:mentionsTerm gsnaug:StorageSystem , gsnaug:System , gsnaug:storedIn .
+    gsndesign:statementText "gsnaug:storedIn rdfs:range gsnaug:System . (no class for a storage system)" ;
+    gsndesign:aboutTerm gsnaug:storedIn ;
+    gsndesign:mentionsTerm gsnaug:System , gsnaug:storedIn .
 
 gsnaugdesign:dd-0052
     a gsndesign:RetiredDecision ;
@@ -2314,7 +2321,9 @@ gsnaugdesign:st-0059
         gsnaugsh:AssuranceScopeShape , gsnaugsh:IssueClosureShape , gsnaugsh:IssueShape , gsnaugsh:LinkShape .
 
 gsnaugdesign:dd-0060
-    a gsndesign:DesignDecision ;
+    a gsndesign:RetiredDecision ;
+    gsndesign:retirementReason "Retired in 0.8.0: since the rename of gsnaug:Answer to gsnaug:Response, an ask is open when it has no outcome, and a response does not close it. dd-0079 holds that decision. The statement record keeps the text of the queries before the rename."@en ;
+    gsndesign:supersededBy gsnaugdesign:dd-0079 ;
     gsndesign:formalism gsndesign:SPARQL ;
     gsndesign:naturalLanguage "The twelve stored queries that read a withdrawn term are rewritten to the simplified one, and an open ask is one with neither an outcome nor an answer."@en ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
@@ -2324,7 +2333,7 @@ gsnaugdesign:dd-0060
 gsnaugdesign:st-0060
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0060 ;
-    gsndesign:inGraph gsnaugdesign:augmentation-queries-0.8.0 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-queries-0.7.0 ;
     gsndesign:statementText "augmentation/queries/RQ-AUG-case_compliance, RQ-AUG-open_clarifications, RQ-AUG-clarification_answers, RQ-AUG-who_holds_the_ask, RQ-AUG-escalation_count, RQ-AUG-revision_rounds, RQ-AUG-revision_diff, RQ-AUG-unresolved_at_audit, RQ-AUG-resolution_state, RQ-AUG-alternative_provision, RQ-AUG-evidence_cannot_be_produced, RQ-AUG-cannot_resolve: gsnaug:accepted, gsnaug:Clarification, gsnaug:Revision, gsnaug:Resolution, gsnaug:revisionOf and the three outcome concepts are replaced; an open ask is FILTER NOT EXISTS { ?answer gsnaug:answers ?issue } ." ;
     gsndesign:aboutTerm gsnaug:answers ;
     gsndesign:mentionsTerm gsnaug:Answer , gsnaug:answers , gsnaug:issueOutcome , gsnaug:replaces .
@@ -2516,9 +2525,9 @@ gsnaugdesign:st-0071
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0071 ;
     gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
-    gsndesign:statementText "gsnaug:Issue skos:definition \"An ask raised by an agent against something in an assurance case.\"@en ; skos:altLabel \"Finding\"@en , \"Comment\"@en . gsnaug:Answer skos:definition \"The response to an ask that aims to close an issue.\"@en ." ;
+    gsndesign:statementText "gsnaug:Issue skos:definition \"An ask raised by an agent against something in an assurance case.\"@en ; skos:altLabel \"Finding\"@en , \"Comment\"@en ." ;
     gsndesign:aboutTerm gsnaug:Issue ;
-    gsndesign:mentionsTerm gsnaug:Answer , gsnaug:Issue , gsnaug:hasRole , gsnaug:raisedBy .
+    gsndesign:mentionsTerm gsnaug:Issue , gsnaug:hasRole , gsnaug:raisedBy .
 
 gsnaugdesign:dd-0072
     a gsndesign:DesignDecision ;

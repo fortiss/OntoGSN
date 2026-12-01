@@ -73,6 +73,9 @@ and no rule changes.
 - The shapes do not change. They take the number 0.8.0 with the Augmentation.
 - The record of the Augmentation gives the reasons in `dd-0121` to `dd-0124`. `dd-0122`
   supersedes `dd-0061`.
+- Four statement records of the record named terms that an earlier release renamed or removed:
+  `gsnaug:Answer`, `gsnaug:answers` and `gsnaug:StorageSystem`. `st-0037`, `st-0051` and `st-0071`
+  now state the vocabulary as it is. `dd-0060` is retired, and `dd-0079` supersedes it.
 
 ## Ontology 1.4.0 — 2026-11-19 — shapes 1.3.0
 
