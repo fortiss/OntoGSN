@@ -136,6 +136,8 @@ graffoo_export.py  the diagram pages as PNG or SVG, optionally before and after 
                    (needs the draw.io desktop app)
 graffoo_edit.py    layout-preserving edits to the diagram, and the rebuild of
                    "All Extensions" from the four extension pages
+record_check.py    the records of the Augmentation and of the alignment: each link leads
+                   to a node that the record defines, and each node has its text
 prov_add.py        draft a decision for an axiom nobody has documented
 prov_retire.py     retire a decision, or bring it back
 prov_inventory.py    rebuild the requirements / questions / queries / build-chain graph

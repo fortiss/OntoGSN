@@ -8,17 +8,18 @@
     python development/dev_tools/check_all.py --fix --verify      # also execute the stored queries and record the result
 
 Without --fix, nothing regenerates anything here. This answers one question: is what is
-committed self-consistent? Four of the fifteen checks are about derived files being current, one is
+committed self-consistent? Four of the seventeen checks are about derived files being current, one is
 about every stored query having been verified against what is committed, one is about
 every file stating the same version and the same number of rules, one is about every
 document stating the counts that its source has, two are about the fixtures of the ontology
 and of the Augmentation still passing the shapes after the rules run, one is about the
+records of the Augmentation and of the alignment holding together, one is about the
 design record still agreeing with the ontology, one is about the generated part of the
 design record being current, one is about the Graffoo diagrams still drawing the
-ontologies, and the last three ask the OWL 2 DL profile checker, an OWL-DL reasoner and the
+ontologies, one is about the website reports being made from this commit, and the last three ask the OWL 2 DL profile checker, an OWL-DL reasoner and the
 OOPS! pitfall scanner what they make of the ontology and the Augmentation as they now stand.
 
-Only the first nine gate. The design-record report lists things a person has to judge - an
+Only the first ten gate. The design-record report lists things a person has to judge - an
 axiom nobody has documented, a sentence that needs rewriting - and a build should not fail
 because a human decision is outstanding; pass --strict-design when you want it to. The
 generated part of the record, ontogsn-design-inventory.ttl, is rebuilt by
@@ -155,6 +156,17 @@ CHECKS = [
      "triggers": ("augmentation/", "ontology/shapes/", "ontology/queries/rules/",
                   "ontology/serializations/ontogsn.ttl",
                   "development/dev_tools/augmentation_check.py")},
+    # The records of the Augmentation and of the alignment, which prov_check.py does not
+    # read. It asks whether each record holds together: each link leads to a node that the
+    # record defines, each node has its text, and each recorded checksum of a current file
+    # is right. It gates because a finding is a broken link, not a decision that waits.
+    {"name": "design records of the Augmentation and the alignment",
+     "command": ["development/dev_tools/record_check.py", "--check"],
+     "gating": True,
+     "triggers": ("development/design/ontogsn-augmentation-design.ttl",
+                  "development/design/ontogsn-align-design.ttl", "augmentation/", "alignments/",
+                  "ontology/serializations/ontogsn.ttl", "ontology/shapes/",
+                  "development/dev_tools/record_check.py")},
     {"name": "design record",
      "command": ["development/dev_tools/prov_check.py"],
      "gating": False,
@@ -183,6 +195,16 @@ CHECKS = [
      "triggers": ("development/design/Graffoo Diagram.drawio", "ontology/serializations/ontogsn.ttl",
                   "alignments/ontogsn-align.ttl", "augmentation/ontogsn-augmentation.ttl",
                   "development/design/ontogsn-design.ttl", "development/dev_tools/graffoo_check.py")},
+    # The reports that the website publishes: is each one made from the files of this
+    # commit? It runs no tool and compares the recorded inputs only. It does not gate,
+    # because the reports workflow regenerates a stale report after the merge to main.
+    {"name": "website reports current",
+     "command": ["development/dev_tools/reports.py", "--check"],
+     "gating": False,
+     "triggers": ("ontology/serializations/ontogsn.ttl", "ontology/serializations/ontogsn.rdf",
+                  "augmentation/ontogsn-augmentation.ttl", "docs/documentation/",
+                  "docs/evaluation/", "development/dev_tools/reports.py",
+                  "development/dev_tools/oops_check.py")},
     # The OWL 2 DL profile checker of the OWL API, over the ontology and the Augmentation. It
     # is the same kind of check as the reasoner check after it: it wants a JVM, it reports
     # SKIPPED and exits 0 without one, it compares with a recorded baseline, it does not gate,

@@ -56,7 +56,8 @@ registered - and a file cannot answer them. The IRI serves main through
 raw.githubusercontent.com, which caches for five minutes, so the published copies are first
 compared with the files here, and the run waits (--wait) or stops rather than assess the
 version before this one. --file assesses ontology/serializations/ontogsn.ttl instead, 15 checks, to
-preview a change that is not on main yet. What the published ontology scores also depends
+preview a change that is not on main yet. --check accepts such a report as current, and says
+that it is from the file. What the published ontology scores also depends
 on things no build.json records - a registry entry, a licence URL that resolves - and
 --force re-assesses it.
 """
@@ -856,6 +857,14 @@ def main():
     if args.check:
         stale = {name: stale_fields(name, args.file) for name in names}
         for name in names:
+            # A FOOPS! report of a change that is not on main yet can only come from the
+            # file. It is current for this commit, and the reports workflow assesses the
+            # published ontology after the merge.
+            if stale[name] and tool_of(name) == "foops" and not stale_fields(name, True):
+                stale[name] = []
+                print(f"{name}: current, from the file. FOOPS! assesses the published one "
+                      "after the merge to main")
+                continue
             print(f"{name}: " + (f"STALE ({', '.join(stale[name])} changed)"
                                  if stale[name] else "current"))
         if any(stale.values()):
