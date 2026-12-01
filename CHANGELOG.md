@@ -23,7 +23,7 @@ release. These are the current versions:
 | :--- | :--- | :--- |
 | Ontology | 1.4.0 | `ontology/serializations/ontogsn.ttl` |
 | SHACL shapes | 1.3.0 | `ontology/shapes/ontogsn-shapes_0_full.ttl` |
-| Augmentation, and its shapes | 0.7.0 | `augmentation/ontogsn-augmentation.ttl` |
+| Augmentation, and its shapes | 0.8.0 | `augmentation/ontogsn-augmentation.ttl` |
 | Alignment | 0.1.1 | `alignments/ontogsn-align.ttl` |
 | Design record | 1.5.0 | `development/design/ontogsn-design.ttl` |
 
@@ -44,6 +44,35 @@ Versions 1.0 and 1.1 predate this repository; no artefact of either survives her
 The ontology as published is described in the paper (arXiv:2506.11023).
 
 ---
+
+## Augmentation 0.8.0 (2026-12-01)
+
+Version part: minor.
+
+**Breaking for reasoners in one case.** `gsnaug:tag` has the range `xsd:string`. A case with a
+tag that has a language tag or another datatype is now inconsistent. Each tag in the examples and
+in the RSC audit hub is a plain string, so no known case changes. No term is renamed or removed,
+and no rule changes.
+
+- `gsnaug:tag` has the range `xsd:string`. `gsnaug:readsTerm` and `gsnaug:writesTerm` have the
+  range `owl:Thing`, as `gsnaug:linksTo` has. OOPS! no longer reports P11 for the three
+  properties.
+- `sh:ValidationReport` is declared as a class, and `sh:conforms` as a data property. No axiom is
+  stated on either term. OOPS! no longer reports `sh:ValidationReport` as an untyped class (P34).
+  The OWL 2 DL profile checker no longer reports `sh:conforms` as undeclared in the eight rules
+  that read a report. OOPS! now reports `sh:conforms` under P11, because the term has no domain
+  and no range here.
+- With OntoGSN, the Augmentation has 94 violations of the OWL 2 DL profile. It had 102. Of the
+  94, 63 are in OntoGSN, and 31 are terms of PROV-O, which the check does not load. No violation
+  is the Augmentation's own.
+- The header has a version IRI and a prior version, a citation, the DOI of the OntoGSN deposit
+  that holds the Augmentation, the dates issued and modified, a status and a logo. The licence,
+  the publisher and the source are IRIs.
+- The version IRI `https://w3id.org/OntoGSN/augmentation/0.8.0` redirects to the file at the git
+  tag `augmentation-v0.8.0`. The rule for this redirect is not registered at w3id.org yet.
+- The shapes do not change. They take the number 0.8.0 with the Augmentation.
+- The record of the Augmentation gives the reasons in `dd-0121` to `dd-0124`. `dd-0122`
+  supersedes `dd-0061`.
 
 ## Ontology 1.4.0 — 2026-11-19 — shapes 1.3.0
 

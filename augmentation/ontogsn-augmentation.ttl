@@ -30,19 +30,19 @@
                  ] ;
     dc:source <https://w3id.org/OntoGSN/ontology> ;
     dc:description """OntoGSN Augmentation is a container for custom extensions to the OntoGSN ontology. It contains the terms for linking a GSN assurance case to external non-GSN elements. Current version includes elements that are common to software auditing processes: the people and roles behind an element; the mechanisms for generating, retrieving and checking an evidence artefact, or checking that the context still holds; the mechanisms for instantiating a template argument from its data; the issues raised against the case as defeaters, and their answers; the (regulatory) requirement a claim answers to; and the system that the case assures."""@en ;
-    terms:bibliographicCitation "Bueno Momčilović, T. (2026). OntoGSN Augmentation (Version 0.7.0) [Ontology]. In OntoGSN (Version 1.4.0). https://doi.org/10.5281/zenodo.17808330" ;
+    terms:bibliographicCitation "Bueno Momčilović, T. (2026). OntoGSN Augmentation (Version 0.8.0) [Ontology]. In OntoGSN (Version 1.4.0). https://doi.org/10.5281/zenodo.17808330" ;
     terms:created "2026-08-17"^^xsd:date ;
-    terms:issued "2026-11-19"^^xsd:date ;
-    terms:modified "2026-11-19"^^xsd:date ;
+    terms:issued "2026-12-01"^^xsd:date ;
+    terms:modified "2026-12-01"^^xsd:date ;
     bibo:doi "10.5281/zenodo.17808330" ;
     bibo:status <http://purl.org/ontology/bibo/status/published> ;
     vann:preferredNamespacePrefix "gsnaug" ;
     vann:preferredNamespaceUri "https://w3id.org/OntoGSN/augmentation#" ;
     schema:logo <https://fortiss.github.io/OntoGSN/assets/images/ontogsn-logo.png> ;
     schema:url "https://w3id.org/OntoGSN/"^^xsd:anyURI ;
-    owl:priorVersion <https://w3id.org/OntoGSN/augmentation/0.6.0> ;
-    owl:versionIRI <https://w3id.org/OntoGSN/augmentation/0.7.0> ;
-    owl:versionInfo "0.7.0" ;
+    owl:priorVersion <https://w3id.org/OntoGSN/augmentation/0.7.0> ;
+    owl:versionIRI <https://w3id.org/OntoGSN/augmentation/0.8.0> ;
+    owl:versionInfo "0.8.0" ;
     gsnaug:augmentedOntoGSNVersion "1.4.0" .
 
 gsnaug:augmentedOntoGSNVersion rdf:type owl:AnnotationProperty ;
@@ -115,6 +115,12 @@ sh:ValidationReport rdf:type owl:Class ;
     rdfs:label "validation report"@en ;
     rdfs:comment "The class of SHACL validation reports."@en ;
     skos:note "Reused as the range of gsnaug:currentReport. Declared here so that an OWL tool sees a class; no axiom is stated on it, because the term is not this vocabulary's to constrain."@en .
+
+sh:conforms rdf:type owl:DatatypeProperty ;
+    rdfs:isDefinedBy <http://www.w3.org/ns/shacl#> ;
+    rdfs:label "conforms"@en ;
+    rdfs:comment "True if the validation did not produce any validation results, and false otherwise."@en ;
+    skos:note "Reused in the rules of the groups truth_from_report and validity_from_report, which read it on a sh:ValidationReport. Declared here as a data property, with no domain, range or other axiom."@en .
 
 terms:requires rdf:type owl:ObjectProperty ;
     rdfs:isDefinedBy <http://purl.org/dc/terms/> ;

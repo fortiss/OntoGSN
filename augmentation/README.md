@@ -271,3 +271,7 @@ Version 0.7.0 reuses `schema:url` for the location of an artefact and `prov:wasR
 revision of an element. `RQ-AUG-revision_diff` also finds an issue against an earlier version of a
 goal. Two reads are new: `RQ-AUG-element_revisions` and `RQ-AUG-tagged_elements`. No term is
 renamed or removed.
+
+Version 0.8.0 gives `gsnaug:tag`, `gsnaug:readsTerm` and `gsnaug:writesTerm` a range. It declares
+the two SHACL terms that the rules read on a report, `sh:ValidationReport` and `sh:conforms`. The
+header has a version IRI for each release. No term is renamed or removed.

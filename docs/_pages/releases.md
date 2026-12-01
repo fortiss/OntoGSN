@@ -9,6 +9,7 @@ Each part of OntoGSN has its own version number: the ontology, the SHACL shapes,
 
 | Date | Part | Version | Breaking | Summary |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-12-01 | Augmentation | [0.8.0](https://github.com/fortiss/OntoGSN/blob/main/CHANGELOG.md#augmentation-080-2026-12-01) | yes, for reasoners, if a tag is not a plain string | `gsnaug:tag`, `gsnaug:readsTerm` and `gsnaug:writesTerm` have a range. The two SHACL terms that the rules read, `sh:ValidationReport` and `sh:conforms`, are declared. The header has a version IRI, a citation and a DOI. |
 | 2026-11-19 | Ontology | [1.4.0](https://github.com/fortiss/OntoGSN/blob/main/CHANGELOG.md#ontology-140--2026-11-19--shapes-130) | yes, for reasoners | The range of `gsn:instantiationOf` includes GSN elements. A goal that challenges is not a top goal, in SWRL too. A goal is in the scope of a context above it. SHACL shapes 1.3.0 follow. The first release under the version protocol. |
 | 2026-11-19 | Alignment | [0.1.1](https://github.com/fortiss/OntoGSN/blob/main/CHANGELOG.md#alignment-011-2026-11-19) | no | Checked against ontology 1.4.0. No axiom changes. |
 | 2026-11-19 | Augmentation | [0.7.0](https://github.com/fortiss/OntoGSN/blob/main/CHANGELOG.md#augmentation-070-2026-11-19) | no | `schema:url` gives the location of an artefact, and `prov:wasRevisionOf` the revision of an element. `RQ-AUG-revision_diff` finds an issue against an earlier version of a goal. Two new reads. |

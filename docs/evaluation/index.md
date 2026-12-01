@@ -13,8 +13,8 @@ The Augmentation extends OntoGSN and is not used without it. OOPS! therefore sca
 | :--- | :--- | :--- | :--- | :--- |
 | [OOPS! pitfall scan](oops/) | Frequent modelling mistakes, for example a property without a domain, or a class that is used in its own definition | 1.4.0 | OOPS! 0.3.0-SNAPSHOT | 4 important and 3 minor pitfalls, 0 critical[^p06] |
 | [FOOPS! FAIR assessment](foops/) | How findable, accessible, interoperable and reusable the published ontology is | 1.4.0 | FOOPS! 0.4.0 | 24 of 24 checks pass, score 100 % |
-| [OOPS! pitfall scan of the Augmentation](augmentation/oops/) | The same pitfalls, in OntoGSN and the Augmentation as one graph | 1.4.0 with Augmentation 0.7.0 | OOPS! 0.3.0-SNAPSHOT | 3 important and 5 minor pitfalls, 1 critical[^p06] |
-| [FOOPS! FAIR assessment of the Augmentation](augmentation/foops/) | How findable, accessible, interoperable and reusable the published Augmentation is | Augmentation 0.7.0 | FOOPS! 0.4.0 | 15 of 15 checks pass, score 100 % |
+| [OOPS! pitfall scan of the Augmentation](augmentation/oops/) | The same pitfalls, in OntoGSN and the Augmentation as one graph | 1.4.0 with Augmentation 0.8.0 | OOPS! 0.3.0-SNAPSHOT | 3 important and 5 minor pitfalls, 1 critical[^p06] |
+| [FOOPS! FAIR assessment of the Augmentation](augmentation/foops/) | How findable, accessible, interoperable and reusable the published Augmentation is | Augmentation 0.8.0 | FOOPS! 0.4.0 | 15 of 15 checks pass, score 100 % |
 
 WIDOCO generates the [documentation](../documentation/) in the same way.
 
@@ -38,7 +38,7 @@ The scan of the Augmentation finds these pitfalls in addition to the ones above.
 | :--- | :--- | :--- | :--- |
 | P19 Multiple domains or ranges | Critical | `prov:hadActivity`, `prov:hadRole` | Kept. The axioms are PROV-O's own, and the Augmentation does not change them. |
 | P30 Equivalent classes not declared | Important | `prov:End` and `gsn:Goal`, `prov:Organization` and `gsnaug:System` | Kept. False matches on the names. |
-| P11 Missing domain or range | Important | `dcterms:isPartOf`, `dcterms:requires` | Kept. A domain on a term of another vocabulary changes that vocabulary. |
+| P11 Missing domain or range | Important | `dcterms:isPartOf`, `dcterms:requires`, `sh:conforms` | Kept. A domain on a term of another vocabulary changes that vocabulary. |
 | P08 Missing label and comment | Minor | `dcterms:isPartOf`, `dcterms:requires` | Kept, for the same reason as P11. |
 | P13 Inverse relationships not declared | Minor | The object properties of the Augmentation | Kept, as for OntoGSN. |
 
