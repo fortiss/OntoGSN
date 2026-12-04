@@ -32,7 +32,7 @@ ontology:
 
 | Ontology | Date | Shapes | Breaking |
 | :--- | :--- | :--- | :--- |
-| 1.4.1 | 2026-12-03 | 1.3.1 | no |
+| 1.4.1 | 2026-12-04 | 1.3.1 | no |
 | 1.4.0 | 2026-11-19 | 1.3.0 | yes, for reasoners |
 | 1.3.1 | 2026-11-17 | 1.2.0 | yes, for reasoners |
 | 1.3.0 | 2026-11-05 | 1.1.0, 1.1.1 | yes, for reasoners |
@@ -43,7 +43,7 @@ ontology:
 
 ---
 
-## Ontology 1.4.1 — 2026-12-03 — shapes 1.3.1
+## Ontology 1.4.1 — 2026-12-04 — shapes 1.3.1
 
 Version part: patch. Shapes: patch.
 
@@ -67,7 +67,7 @@ No term, no axiom, no rule and no shape changes.
 - The statement records `st-0051` and `st-0052` of the design record state the new title and the
   new description.
 
-## Design record 1.6.0 (2026-12-01)
+## Design record 1.6.0 (2026-12-04)
 
 Version part: minor.
 
@@ -98,7 +98,7 @@ the passages of the record that quote it.
 - The record has the name OntoGSN-Design. The titles of its files start with that name, for
   example "OntoGSN-Design - the decisions".
 
-## Alignment 0.2.0 (2026-12-01)
+## Alignment 0.2.0 (2026-12-04)
 
 Version part: minor.
 
@@ -142,7 +142,7 @@ No term is renamed or removed.
   title of each of the four files is that name with the model, for example "OntoGSN-Alignments:
   AIF".
 
-## Augmentation 0.8.0 (2026-12-01)
+## Augmentation 0.8.0 (2026-12-04)
 
 Version part: minor.
 
