@@ -22,7 +22,7 @@ defensible answer to a question that is asked often, so that nobody repeats the 
 | `ontogsn-align-argo.ttl` | The alignment with ARGO. Hand-written. 3 bridge classes, 8 bridge properties, 2 direct assertions, 4 documentation axioms. |
 | `ontogsn-align-aif.ttl` | The alignment with AIF. Hand-written. 10 SKOS mappings. |
 | `ontogsn-align-amo.ttl` | The alignment with AMO. Hand-written. 9 SKOS mappings. |
-| `ontogsn-align-sacm.ttl` | The alignment with SACM. Hand-written. 46 SKOS mappings, and 29 names for elements of the SACM metamodel. |
+| `ontogsn-align-sacm.ttl` | The alignment with SACM. Hand-written. 45 SKOS mappings, and 29 names for elements of the SACM metamodel. |
 | `ontogsn-align-design.ttl` | The record, in `development/design/`. It says why each axiom exists and why the rejected correspondences are absent. 85 decisions, 126 cited passages, 78 rationales. |
 | `vendor/argo.ttl` | ARGO, byte for byte the same as upstream. Do not edit it. |
 | `vendor/amo.ttl` | AMO 1.0.2, byte for byte the same as upstream. Do not edit it. |
@@ -441,7 +441,7 @@ file is not an OWL rendering of SACM.
 | OntoGSN-Main | Match | SACM | What differs |
 | :--- | :--- | :--- | :--- |
 | `gsn:AssuranceCase` | close | `AssuranceCasePackage` | A package can contain other packages and terminology |
-| `gsn:Argument`, `gsn:Module` | close | `ArgumentPackage` | SACM has one class. A package of elements is an argument, and a package of packages is a module |
+| `gsn:Module` | close | `ArgumentPackage` | The SCSC mapping states it. `gsn:Argument` has no mapping, because the standard defines it as a body of information and not as a container |
 | `gsn:contract` | related | `ArgumentPackageBinding` | SACM states with a class what GSN states with a decorator |
 | `gsn:public` | related | `ArgumentPackageInterface` | SACM lists the public elements in an interface. GSN marks each one |
 | `gsn:Goal` | broad | `Claim` | A SACM claim also covers an assumption and a justification |

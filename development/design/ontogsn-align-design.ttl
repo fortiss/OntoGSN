@@ -128,7 +128,7 @@ gsnaligndesign:alignment-sacm-0.1.0
     gsndesign:path "alignments/ontogsn-align-sacm.ttl" ;
     gsndesign:declaresNamespace "https://w3id.org/OntoGSN/alignment#" ;
     gsndesign:declaresNamespace "https://w3id.org/OntoGSN/alignment/sacm#" ;
-    gsndesign:fileChecksum "0694ed84381859c6c777ffd31ca0dd15830c72146ebfc846029c841c0fe8bf57" ;
+    gsndesign:fileChecksum "c80e695b41d022742fff24654eb49de81d0ac9c7535844bf4c2593057f7c87df" ;
     prov:generatedAtTime "2026-12-01T11:53:47Z"^^xsd:dateTime .
 
 gsnaligndesign:argo-59dd512f
@@ -1280,7 +1280,7 @@ gsnaligndesign:why-0042 a gsndesign:Rationale ; gsndesign:rationaleText
     "The assurance case package is the root of a SACM model and holds the arguments and the evidence of a case. gsn:AssuranceCase contains the arguments and the artefacts of a case. The match is not exact. A package can contain other packages and terminology, and OntoGSN-Main has no counterpart for either."@en .
 
 gsnaligndesign:why-0043 a gsndesign:Rationale ; gsndesign:rationaleText
-    "SACM has one class for the container of a structured argument, and argument packages can be nested. OntoGSN-Main has two classes: the argument, which contains the elements, and the module, which contains arguments and modules. A package that contains elements corresponds to an argument. A package that contains packages corresponds to a module. The SCSC mapping states the second correspondence."@en .
+    "SACM has one class for the container of a structured argument, and argument packages can be nested. The SCSC mapping of GSN to SACM states that the module corresponds to the argument package, so the alignment follows that mapping. The GSN standard defines an argument as a body of information that establishes claims, and not as a container, so the alignment states no mapping for the argument."@en .
 
 gsnaligndesign:why-0044 a gsndesign:Rationale ; gsndesign:rationaleText
     "SACM states with a class what GSN states with a decorator. A module with gsn:contract true is a contract module, and the SCSC mapping gives the contract module the semantics of the package binding. An element with gsn:public true is visible to other modules. SACM lists such elements in a package interface. The SCSC transformation keeps the decorator as a tagged value and builds no interface, so both mappings are related matches."@en .
@@ -2059,7 +2059,7 @@ gsnaligndesign:st-0040
 gsnaligndesign:dd-0050
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:RDF ;
-    gsndesign:naturalLanguage "A GSN argument and a GSN module are each documented as a close match for a SACM argument package."@en ;
+    gsndesign:naturalLanguage "A GSN module is documented as a close match for a SACM argument package. A GSN argument is not mapped to SACM."@en ;
     prov:used gsnaligndesign:src-0066 , gsnaligndesign:src-0095 , gsnaligndesign:src-0111 ;
     gsndesign:hasRationale gsnaligndesign:why-0043 ;
     prov:generated gsnaligndesign:st-0041 .
@@ -2068,9 +2068,8 @@ gsnaligndesign:st-0041
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaligndesign:dd-0050 ;
     gsndesign:inGraph gsnaligndesign:alignment-sacm-0.1.0 ;
-    gsndesign:statementText "gsn:Argument skos:closeMatch gsnsacm:ArgumentPackage . gsn:Module skos:closeMatch gsnsacm:ArgumentPackage ." ;
-    gsndesign:aboutTerm gsn:Argument ;
-    gsndesign:mentionsTerm gsn:Module ;
+    gsndesign:statementText "gsn:Module skos:closeMatch gsnsacm:ArgumentPackage ." ;
+    gsndesign:aboutTerm gsn:Module ;
     prov:wasDerivedFrom gsnaligndesign:src-0066 .
 
 gsnaligndesign:dd-0051

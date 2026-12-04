@@ -115,7 +115,7 @@ No term is renamed or removed.
 | `ontogsn-align-argo.ttl` | `https://w3id.org/OntoGSN/alignment/argo` | The alignment with ARGO, with the axioms of 0.1.1. The bridge terms keep their IRIs in `gsnalign:` |
 | `ontogsn-align-aif.ttl` | `https://w3id.org/OntoGSN/alignment/aif` | New. 10 SKOS mappings to the ontology of the Argument Interchange Format |
 | `ontogsn-align-amo.ttl` | `https://w3id.org/OntoGSN/alignment/amo` | New. 9 SKOS mappings to the Argument Model Ontology, which encodes the argument model of Toulmin |
-| `ontogsn-align-sacm.ttl` | `https://w3id.org/OntoGSN/alignment/sacm` | New. 46 SKOS mappings to the Structured Assurance Case Metamodel 2.3. 18 of them are from terms of the Augmentation |
+| `ontogsn-align-sacm.ttl` | `https://w3id.org/OntoGSN/alignment/sacm` | New. 45 SKOS mappings to the Structured Assurance Case Metamodel 2.3. 18 of them are from terms of the Augmentation |
 
 - The three new alignments state SKOS mappings only. They state no subclass axiom and no
   sub-property axiom, and they import no aligned model.
