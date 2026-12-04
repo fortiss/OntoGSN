@@ -8,7 +8,7 @@
     python development/dev_tools/check_all.py --fix --verify      # also execute the stored queries and record the result
 
 Without --fix, nothing regenerates anything here. This answers one question: is what is
-committed self-consistent? Four of the twenty checks are about derived files being current, one is
+committed self-consistent? Five of the twenty-one checks are about derived files being current, one is
 about every stored query having been verified against what is committed, one is about
 every file stating the same version and the same number of rules, one is about the
 alignment files naming terms that exist, one is about the version graph agreeing with the
@@ -22,7 +22,7 @@ still drawing the ontologies, one is about the website reports being made from t
 commit, and the last three ask the OWL 2 DL profile checker, an OWL-DL reasoner and the
 OOPS! pitfall scanner what they make of the ontology and the Augmentation as they now stand.
 
-Only the first twelve gate. The design-record report lists things a person has to judge - an
+Only the first thirteen gate. The design-record report lists things a person has to judge - an
 axiom nobody has documented, a sentence that needs rewriting - and a build should not fail
 because a human decision is outstanding; pass --strict-design when you want it to. The
 generated part of the record, ontogsn-design-inventory.ttl, is rebuilt by

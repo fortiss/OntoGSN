@@ -149,7 +149,7 @@ ontology/example/run_rules.py   apply ontology/queries/rules/ to a case until no
 shacl_check.py     the fixtures vs ontology/shapes/, before and after the rules run
 augmentation_check.py  the Augmentation vs its fixture: its files parse, its rules reach a
                    fixpoint, and its shapes validate the fixture before and after the rules run
-reasoner_check.py  the ontology, the Augmentation and the fixtures vs an OWL-DL reasoner (needs a JVM)
+reasoner_check.py  the ontology, the Augmentation, the fixtures and the ARGO alignment vs an OWL-DL reasoner (needs a JVM)
 profile_check.py   the ontology, and the ontology with the Augmentation, vs the OWL 2 DL profile
                    checker of the OWL API (needs a JVM)
 oops_check.py      the ontology, and the ontology with the Augmentation, vs the OOPS! pitfall
@@ -417,6 +417,11 @@ without it. `reasoner_check.py` adds it to OntoGSN-Main for three graphs: the TB
 case, and its violations. `oops_check.py` scans OntoGSN-Main and the Augmentation as one graph,
 with the Augmentation's import of PROV-O. OOPS! loads PROV-O, so that baseline also holds
 the pitfalls of PROV-O's own terms, for example the critical P19 on `prov:hadActivity`.
+
+**The alignment with ARGO is checked together with ARGO.** One graph holds OntoGSN-Main,
+`alignments/ontogsn-align-argo.ttl` and the vendored `alignments/vendor/argo.ttl`. The reasoner
+reports it as consistent, with no unsatisfiable class. The import of BFO by ARGO is not
+followed. A finding in this graph can belong to ARGO and not to the alignment.
 
 **Pellet does not run nine of the rules.** It has no `swrlx:makeOWLThing` builtin, so every
 rule that mints an individual is dropped with a warning — Support Relation Creation,
