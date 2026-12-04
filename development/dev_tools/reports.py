@@ -37,7 +37,10 @@ WIDOCO documents ontology/serializations/ontogsn.ttl, the hand-maintained source
 page index-en.html, and a copy is saved as index.html so that /documentation/ serves it.
 WIDOCO 1.4.25 writes the heading "Release:" with the date of terms:created, which is the
 day the ontology was created. The run replaces that date with terms:issued, the date of the
-release, and it fails if the heading or the date is missing.
+release, and it fails if the heading or the date is missing. WIDOCO 1.4.25 also writes the
+link to an annotation property in a list of a domain or a range with no "#", so the link
+leaves the page and answers 404. The run adds the "#", and it fails if the page has no
+anchor for such a link.
 
 WIDOCO documents the Augmentation from augmentation/ontogsn-augmentation.ttl, on a page of
 its own in docs/augmentation/. The page holds the terms that the Augmentation declares, and
@@ -106,8 +109,8 @@ POLL_SECONDS = 30
 
 # Bump a tool's number when its page template or the content of its report changes, so that
 # its reports are regenerated although no input moved. WIDOCO writes its own page, and the
-# run corrects the heading "Release:" on it.
-TEMPLATE_VERSION = {"widoco": 2, "oops": 4, "foops": 4}
+# run corrects the heading "Release:" and the links to a term with no "#" on it.
+TEMPLATE_VERSION = {"widoco": 3, "oops": 4, "foops": 4}
 
 TOOLS = {
     "widoco": {
@@ -532,6 +535,30 @@ def correct_release_heading(page_path, ttl):
         fh.write(content)
 
 
+# a link whose target is the local name of the IRI in its title, with no "#" before it
+TERM_LINK = re.compile(rb'<a href="([^"#:/]+)" title="([^"]*#)\1"')
+
+
+def correct_term_links(page_path):
+    """Add the "#" that WIDOCO leaves out of a link to a term of the page.
+
+    The title of the link is the IRI of the term, and the target is its local name. With no
+    "#", a browser reads the target as a file next to the page. Returns the number of links
+    that changed, which is 0 when WIDOCO writes the "#" itself."""
+    with open(page_path, "rb") as fh:
+        content = fh.read()
+    missing = sorted({name.decode("utf-8") for name, _ in TERM_LINK.findall(content)
+                      if b'id="' + name + b'"' not in content})
+    if missing:
+        raise Failed("the WIDOCO page links to a term that has no anchor on it: "
+                     + ", ".join(missing))
+    content, found = TERM_LINK.subn(rb'<a href="#\1" title="\2\1"', content)
+    if found:
+        with open(page_path, "wb") as fh:
+            fh.write(content)
+    return found
+
+
 def make_widoco(tools_dir, report):
     jar = jar_path("widoco", tools_dir)
     if not os.path.isfile(jar):
@@ -550,6 +577,7 @@ def make_widoco(tools_dir, report):
         if not os.path.isfile(written):
             raise Failed(f"WIDOCO wrote no index-en.html:\n{last_lines(log)}")
         correct_release_heading(written, subject["ttl"])
+        correct_term_links(written)
         shutil.copyfile(written, os.path.join(out, "index.html"))
         write_json(os.path.join(out, "build.json"), record)
         replace_folder(out, repo_path(OUTPUT[report]))

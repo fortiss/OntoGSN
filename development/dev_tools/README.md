@@ -509,7 +509,8 @@ python development/dev_tools/reports.py foops --force    # regenerate one report
 
 WIDOCO 1.4.25 writes the heading "Release:" of its page with the date of `terms:created`.
 `reports.py` replaces that date with the date of `terms:issued`, which is the date of the
-release.
+release. WIDOCO 1.4.25 also writes the link to an annotation property with no `#`, so the link
+answers 404. `reports.py` adds the `#`.
 
 `--fetch` gets a missing tool before it regenerates a report. It clones the tool next to
 this repository, at the version that `reports.py` pins. For example, WIDOCO goes to
