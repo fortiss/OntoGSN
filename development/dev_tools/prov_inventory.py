@@ -369,8 +369,8 @@ def main():
     blocks.append(prov_ttl.header(
         "Generated files and what generates them",
         "A derived file with no generating activity is one nobody knows how to rebuild.\n"
-        "The slices under ontology/serializations/separated/ are exactly that, which is why they\n"
-        "appear here with prov:wasDerivedFrom but no prov:wasGeneratedBy."))
+        "Each generated file of ontology/serializations/, ontology/shapes/ and\n"
+        "augmentation/serializations/ appears here with its sources and its activity."))
 
     source_ttl = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
     blocks.append(file_block("gsndesign:file-ontogsn-ttl", source_ttl, [
@@ -417,11 +417,25 @@ def main():
         ("prov:wasDerivedFrom", section_iris),
         ("prov:wasGeneratedBy", ["gsndesign:build-shapes"]),
     ]))
+    # build_full.py also writes each of the six shapes files in RDF/XML and in JSON-LD
+    shape_formats = []
+    for path in [full] + sections:
+        base = os.path.basename(path)[:-4]
+        for extension in ("rdf", "jsonld"):
+            other = path[:-4] + "." + extension
+            if not os.path.isfile(other):
+                continue
+            iri = "gsndesign:file-" + slug(base + "-" + extension)
+            shape_formats.append(iri)
+            blocks.append(file_block(iri, other, [
+                ("prov:wasDerivedFrom", ["gsndesign:file-" + slug(base)]),
+                ("prov:wasGeneratedBy", ["gsndesign:build-shapes"]),
+            ]))
     blocks.append(("gsndesign:build-shapes", [
         ("a", ["prov:Activity"]),
         ("rdfs:label", [Lit("development/dev_tools/build_full.py", lang="en")]),
         ("prov:used", section_iris),
-        ("prov:generated", ["gsndesign:file-ontogsn-shapes-0-full"]),
+        ("prov:generated", ["gsndesign:file-ontogsn-shapes-0-full"] + shape_formats),
         ("prov:wasAssociatedWith", ["gsndesign:agent-build-full-py"]),
     ]))
     blocks.append(("gsndesign:agent-build-full-py", [
@@ -437,7 +451,9 @@ def main():
     slices = sorted(glob.glob(os.path.join(REPO, "ontology", "serializations", "separated",
                                            "*.ttl")) +
                     glob.glob(os.path.join(REPO, "ontology", "serializations", "separated",
-                                           "*.jsonld")))
+                                           "*.jsonld")) +
+                    glob.glob(os.path.join(REPO, "ontology", "serializations", "separated",
+                                           "*.rdf")))
     slice_iris = []
     for path in slices:
         version = declared_version(path)
@@ -461,6 +477,54 @@ def main():
         ("a", ["prov:SoftwareAgent", "prov:Plan"]),
         ("rdfs:label", [Lit("development/dev_tools/build_separated.py", lang="en")]),
         ("gsndesign:path", [Lit("development/dev_tools/build_separated.py")]),
+    ]))
+
+    # The files of augmentation/serializations/. A file with "with-main" in its name also
+    # holds OntoGSN-Main, or the shapes of OntoGSN-Main, so it has two sources.
+    augmentation_ttl = os.path.join(REPO, "augmentation", "ontogsn-augmentation.ttl")
+    augmentation_shapes = os.path.join(REPO, "augmentation", "shapes",
+                                       "ontogsn-augmentation-shapes.ttl")
+    blocks.append(file_block("gsndesign:file-ontogsn-augmentation-ttl", augmentation_ttl, [
+        ("gsndesign:declaredVersion", [Lit(declared_version(augmentation_ttl) or "unknown")]),
+        ("prov:specializationOf", ["<https://w3id.org/OntoGSN/augmentation>"]),
+    ]))
+    blocks.append(file_block("gsndesign:file-ontogsn-augmentation-shapes-ttl",
+                             augmentation_shapes, [
+        ("gsndesign:declaredVersion", [Lit(declared_version(augmentation_shapes) or "unknown")]),
+        ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-augmentation-ttl"]),
+    ]))
+    augmented = sorted(path for extension in ("ttl", "rdf", "jsonld")
+                       for path in glob.glob(os.path.join(REPO, "augmentation", "serializations",
+                                                          "*." + extension)))
+    augmented_iris = []
+    for path in augmented:
+        base, extension = os.path.basename(path).rsplit(".", 1)
+        iri = "gsndesign:file-" + slug(base + "-" + extension)
+        augmented_iris.append(iri)
+        shapes = base.endswith("-shapes")
+        sources = ["gsndesign:file-ontogsn-augmentation-shapes-ttl" if shapes
+                   else "gsndesign:file-ontogsn-augmentation-ttl"]
+        if "-with-main-" in base:
+            sources.append("gsndesign:file-ontogsn-shapes-0-full" if shapes
+                           else "gsndesign:file-ontogsn-ttl")
+        extra = [("prov:wasDerivedFrom", sources)]
+        if not shapes:
+            extra.append(("prov:specializationOf", ["<https://w3id.org/OntoGSN/augmentation>"]))
+        extra.append(("prov:wasGeneratedBy", ["gsndesign:build-augmentation"]))
+        blocks.append(file_block(iri, path, extra))
+    blocks.append(("gsndesign:build-augmentation", [
+        ("a", ["prov:Activity"]),
+        ("rdfs:label", [Lit("development/dev_tools/build_augmentation.py", lang="en")]),
+        ("prov:used", ["gsndesign:file-ontogsn-augmentation-ttl",
+                       "gsndesign:file-ontogsn-augmentation-shapes-ttl",
+                       "gsndesign:file-ontogsn-ttl", "gsndesign:file-ontogsn-shapes-0-full"]),
+        ("prov:generated", augmented_iris),
+        ("prov:wasAssociatedWith", ["gsndesign:agent-build-augmentation-py"]),
+    ]))
+    blocks.append(("gsndesign:agent-build-augmentation-py", [
+        ("a", ["prov:SoftwareAgent", "prov:Plan"]),
+        ("rdfs:label", [Lit("development/dev_tools/build_augmentation.py", lang="en")]),
+        ("gsndesign:path", [Lit("development/dev_tools/build_augmentation.py")]),
     ]))
 
     # The list of the statements of the standard is written by hand from the standard. The
@@ -523,7 +587,8 @@ def main():
 
     print(f"{len(requirements)} requirements, {len(questions)} competency questions, "
           f"{len(rows)} queries")
-    print(f"{len(sections) + len(slices) + 6} files with their derivation chains")
+    print(f"{len(sections) + len(slices) + len(shape_formats) + len(augmented) + 8} "
+          f"files with their derivation chains")
     if unanswered:
         print(f"\n{len(unanswered)} competency questions name a query file that does "
               f"not exist:")

@@ -67,6 +67,19 @@ def locator(graph, passage):
     return ""
 
 
+def quoted(graph, passage):
+    """The words of the passage. The core record and the record of the Augmentation hold
+    them in gsndesign:quotedText. The record of the alignment declares passageText in its
+    own namespace, so that one is matched on the local name, as the locator is."""
+    words = text(graph, passage, P.quotedText)
+    if words:
+        return words
+    for predicate, value in graph.predicate_objects(passage):
+        if str(predicate).rsplit("#", 1)[-1] == "passageText":
+            return str(value)
+    return ""
+
+
 def text(graph, subject, predicate):
     value = graph.value(subject, predicate)
     return "" if value is None else str(value)
@@ -98,7 +111,7 @@ def rows_from(graph, which="OntoGSN-Main"):
             "part": label(graph, graph.value(decision, P.part)),
             "section": label(graph, graph.value(decision, P.section)),
             "language": label(graph, graph.value(decision, P.formalism)),
-            SRC: NONE if no_source else text(graph, passage, P.quotedText),
+            SRC: NONE if no_source else quoted(graph, passage),
             PG: NONE if no_source else locator(graph, passage),
             NL: text(graph, decision, P.naturalLanguage),
             RSN: NONE if no_reason else text(graph, rationale, P.rationaleText),
