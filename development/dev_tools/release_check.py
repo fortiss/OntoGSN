@@ -3,6 +3,7 @@
 
     python development/dev_tools/release_check.py            # report, exit 1 on a disagreement
     python development/dev_tools/release_check.py --check    # the same, the form check_all.py calls
+    python development/dev_tools/release_check.py --online   # after a release: also Zenodo and upstream
 
 It also makes sure that each CHANGELOG entry under the version protocol of
 development/README.md states the version part that it moves, and that the part agrees with
@@ -16,6 +17,14 @@ A disagreement fails the check. A note does not: it marks a place that legitimat
 behind a release, such as the alignment, which a person checks again after each ontology
 release, and the website pages that show the output of a report.
 
+With --online, the script also asks two hosts, as the last step of a release (see the
+checklist in development/README.md, "Releases"). It asks Zenodo for the newest version of the
+record of the framework, and it compares that version with the version of the framework in
+docs/assets/versions/ontogsn-versions.ttl, if the release moves the major or the minor number
+of a component. It asks the two remotes of this clone, origin and upstream, for their branch
+main and their tags, and it compares them. check_all.py and the pre-commit hook do not pass
+--online, because a check of each commit must not depend on a network or on a release.
+
 The fields are single header lines, so the script reads them with regular expressions, as
 build_full.py does for the shapes version. It parses no graph, so it costs well under a second
 in the pre-commit hook.
@@ -23,9 +32,12 @@ in the pre-commit hook.
 import argparse
 import glob
 import io
+import json
 import os
 import re
+import subprocess
 import sys
+import urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -50,6 +62,18 @@ CHANGELOG = "CHANGELOG.md"
 RELEASES_PAGE = "docs/_pages/releases.md"
 FRONT_PAGE = "docs/index.html"
 RULES_DIR = "ontology/queries/rules"
+
+# The versions of the framework and of its components, and the Zenodo record of the
+# framework. The number is the one of the DOI 10.5281/zenodo.17808330, which stands for
+# every version of the record.
+VERSION_GRAPH = "docs/assets/versions/ontogsn-versions.ttl"
+ZENODO_RECORD = "17808330"
+ZENODO_LATEST = "https://zenodo.org/api/records/{}/versions/latest".format(ZENODO_RECORD)
+# a component of the version graph, and its name in the headings of the CHANGELOG
+GRAPH_COMPONENTS = {"main": "Ontology", "augmentation": "Augmentation",
+                    "alignments": "Alignment", "design": "Design record"}
+# the two remotes of development/README.md, "Releases", by their names in a clone
+WORK_REMOTE, RELEASE_REMOTE = "origin", "upstream"
 
 # the design records that hold a gsndesign:FormalGraph node per described file
 DESIGN_RECORDS = (
@@ -364,11 +388,99 @@ def check_rule_counts(report):
     return rules
 
 
+def framework_releases():
+    """[(version of the framework, {name in the CHANGELOG: version of the component})], newest
+    first, from the version graph."""
+    found = []
+    for block in re.split(r"\n\s*\n", read(VERSION_GRAPH)):
+        version = first(r"^ver:ontogsn-(\d{4}\.\d+\.\d+)\b", block, re.M)
+        if not version:
+            continue
+        parts = {GRAPH_COMPONENTS[key]: number
+                 for key, number in re.findall(r"\bver:([a-z]+)-(\d+\.\d+(?:\.\d+)?)\b", block)
+                 if key in GRAPH_COMPONENTS}
+        found.append((version, parts))
+    return sorted(found, key=lambda release: version_tuple(release[0]), reverse=True)
+
+
+def highest_part(release, before):
+    """The highest version part that a component moves in a release of the framework, and
+    the components of the release without an entry that states a part."""
+    stated = {(name, version): first(r"^Version part: (\w+)\.", body, re.M)
+              for name, version, _, body in changelog_entries(read(CHANGELOG))}
+    moved = [(name, version) for name, version in sorted(release[1].items())
+             if not before or before[1].get(name) != version]
+    parts = [stated.get(key) for key in moved]
+    unknown = ["{} {}".format(*key) for key, part in zip(moved, parts) if part not in PARTS]
+    known = [part for part in parts if part in PARTS]
+    return (min(known, key=PARTS.index) if known else None), unknown
+
+
+def check_zenodo(report):
+    """A release of the framework that moves a major or a minor number has a Zenodo copy."""
+    releases = framework_releases()
+    report.holds(bool(releases), VERSION_GRAPH + ": no version of the framework")
+    if not releases:
+        return
+    newest, before = releases[0], (releases[1] if len(releases) > 1 else None)
+    part, unknown = highest_part(newest, before)
+    for name in unknown:
+        report.notes.append("{}: no entry with a version part for {}".format(CHANGELOG, name))
+    try:
+        request = urllib.request.Request(ZENODO_LATEST, headers={
+            "User-Agent": "release_check", "Accept": "application/json"})
+        with urllib.request.urlopen(request, timeout=30) as answer:
+            record = json.load(answer)
+    except (OSError, ValueError) as error:
+        report.errors.append("{} did not answer ({})".format(ZENODO_LATEST, type(error).__name__))
+        return
+    archived = (record.get("metadata") or {}).get("version")
+    where = "the newest version of the Zenodo record {}".format(ZENODO_RECORD)
+    if part in ("major", "minor"):
+        # the copy of the framework has the version of the framework
+        report.same("the version", archived, newest[0], where)
+    else:
+        report.notes.append("{} is {}. OntoGSN {} moves patch numbers only, so it needs no copy"
+                            .format(where, archived, newest[0]))
+
+
+def remote_refs(remote):
+    """{name of the branch main or of a tag: commit} of a remote, or None with the reason."""
+    done = subprocess.run(["git", "ls-remote", "--heads", "--tags", remote],
+                          cwd=REPO, capture_output=True, text=True)
+    if done.returncode:
+        return None, (done.stderr.strip().splitlines() or ["no answer"])[-1]
+    refs = {}
+    for line in done.stdout.splitlines():
+        commit, _, name = line.partition("\t")
+        # "^{}" is the commit behind an annotated tag, and that is the one to compare
+        if name == "refs/heads/main" or name.startswith("refs/tags/"):
+            refs[name[:-3] if name.endswith("^{}") else name] = commit
+    return refs, None
+
+
+def check_upstream(report):
+    """After a release, upstream has the branch main and the tags of origin."""
+    work, why = remote_refs(WORK_REMOTE)
+    release, why_not = remote_refs(RELEASE_REMOTE)
+    for remote, refs, reason in ((WORK_REMOTE, work, why), (RELEASE_REMOTE, release, why_not)):
+        report.holds(refs is not None, "the remote {} did not answer: {}".format(remote, reason))
+    if work is None or release is None:
+        return
+    for name in sorted(work):
+        short = name.replace("refs/heads/", "the branch ").replace("refs/tags/", "the tag ")
+        report.same(short, release.get(name, None) and release[name][:7], work[name][:7],
+                    "the remote " + RELEASE_REMOTE)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true",
                     help="accepted for symmetry with the other checks; the script never writes")
-    ap.parse_args()
+    ap.add_argument("--online", action="store_true",
+                    help="after a release: also compare the newest Zenodo version with the "
+                         "version of the framework, and the remote upstream with origin")
+    args = ap.parse_args()
 
     report = Report()
     version, issued = check_ontology(report)
@@ -377,6 +489,9 @@ def main():
     check_version_parts(report)
     check_design_records(report)
     rules = check_rule_counts(report)
+    if args.online:
+        check_zenodo(report)
+        check_upstream(report)
 
     for line in report.notes:
         print("note: " + line)

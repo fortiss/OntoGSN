@@ -127,7 +127,9 @@ before committing.
 check_all.py       every check, one command
 query_check.py     the stored queries vs an actual SPARQL engine
 release_check.py   every place that states a version or a rule count vs the ontology header
-                   and the version part of each CHANGELOG entry vs its version step
+                   and the version part of each CHANGELOG entry vs its version step; with
+                   --online, after a release, also the newest Zenodo version vs the version
+                   of the framework, and the remote upstream vs origin
 version_graph.py   the version graph (docs/assets/versions/ontogsn-versions.ttl) vs the
                    headers of the component files; without --check, it also draws the SVG
                    of the graph

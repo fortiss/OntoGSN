@@ -36,15 +36,25 @@ OntoGSN-Main. `docs/assets/versions/ontogsn-versions.ttl` states the components 
 
 ## Releases
 
-The version of the ontology is `owl:versionInfo` in `ontology/serializations/ontogsn.ttl`. The
-kind of change decides the tag and the archive copy:
+The repository has two kinds of version. A component has a semantic version, for example
+OntoGSN-Main 1.4.1, and the section "Which number moves" gives its protocol. The framework has a
+calendar version of the form `year.month.counter`, for example 2026.12.0. The counter starts at 0
+in each month. A release is a new version of the framework, and it holds one version of each
+component. `docs/assets/versions/ontogsn-versions.ttl` states which.
 
-| Change | Example | Git tag | Zenodo |
-| :--- | :--- | :--- | :--- |
-| Major or minor version of the ontology | 1.3.0, 2.0.0 | `v1.3.0` | A new version of record 17808330 |
-| Patch version of the ontology | 1.3.1 | `v1.3.1` | None |
-| A change around an unchanged ontology version | header metadata, shapes, design record | `v1.3.0+1` | None |
-| A new version of the Augmentation | 0.7.0 | `augmentation-v0.7.0`, in addition to the tag above | None |
+The version of the ontology is `owl:versionInfo` in `ontology/serializations/ontogsn.ttl`. The
+kind of change decides the tags of a release:
+
+| Change | Example | Git tag |
+| :--- | :--- | :--- |
+| A release of the framework | 2026.12.0 | `ontogsn-2026.12.0` |
+| A new version of the ontology in that release | 1.4.1 | `v1.4.1`, in addition |
+| A new version of the Augmentation in that release | 0.8.0 | `augmentation-v0.8.0`, in addition |
+| A change around an unchanged ontology version, before the framework had a version | header metadata, shapes, design record | `v1.3.0+1` |
+
+The Zenodo record 17808330 holds the framework. A release in which a component moves its major
+or minor number gets a new version of that record, with the version of the framework as its
+version. A release that moves patch numbers only gets no copy.
 
 The tag `augmentation-v{x.y.z}` goes on the same commit as the tag of that release. It is
 the target of the Augmentation's `owl:versionIRI`, `https://w3id.org/OntoGSN/augmentation/{x.y.z}`.
@@ -56,8 +66,34 @@ needs no tag and no CHANGELOG entry. If something outside this repository must p
 exact state, create a tag with a build suffix. Examples are the paper, a replication package and
 an evaluation run that records the tool versions. Do not move an existing tag to a later commit.
 
-The DOI `10.5281/zenodo.17808330` resolves to the newest Zenodo copy. After a patch, that copy
-is older than the ontology in this repository. The git tag is then the archive of the patch.
+The DOI `10.5281/zenodo.17808330` resolves to the newest Zenodo copy. After a release of
+patches only, that copy is older than this repository. The git tag is then the archive of that
+release. Until ontology 1.3.0, the record held the ontology, with the version of the ontology.
+
+The repository has two remotes. The work is in `fortiss/OntoGSN`, the remote `origin`.
+`Tomas-Bueno-Momcilovic/OntoGSN`, the remote `upstream`, gets an update at each release: push
+`main` and the tags of the release to it, after the merge into `main` of `origin`. Between two
+releases, `upstream` can be behind `origin`. Do not push a work branch to `upstream`.
+
+### The steps of a release
+
+Do the steps in this order. A step with a check is done when the check passes.
+
+| # | Step | Check |
+| :--- | :--- | :--- |
+| 1 | Set the version of the framework and of each component that moved in `docs/assets/versions/ontogsn-versions.ttl`, and add the release to `docs/_pages/releases.md` | `version_graph.py --check` |
+| 2 | Set the release date of each component that moved to the day of the merge: the header of its file, its CHANGELOG heading, `CITATION.cff`, and its row on the Releases page. Then update `gsndesign:fileChecksum` of its release node | `release_check.py` |
+| 3 | Regenerate the derived files, the counts and the website reports: `check_all.py --fix --verify`, then `reports.py` | `check_all.py --strict` |
+| 4 | Open the pull request from the release branch to `main` of `origin`, and merge it when CI passes | CI on the pull request |
+| 5 | Create the tags of the table above on the merge commit, and push them to `origin` | `git ls-remote --tags origin` |
+| 6 | Merge the pull request of the reports workflow, which assesses the published files | `reports.py --check` |
+| 7 | If the release has a new IRI, open the pull request for its rule at w3id.org. The section "The w3id redirects" gives the form | The IRI answers 200 |
+| 8 | Push `main` and the tags to `upstream` | `release_check.py --online` |
+| 9 | If a component moved its major or minor number, add a new version to the Zenodo record 17808330 from the tag `ontogsn-{year.month.counter}`, with the version of the framework | `release_check.py --online` |
+
+`release_check.py --online` is the last step. It asks Zenodo for the newest version of the
+record and compares it with the version of the framework. It also compares the branch `main`
+and the tags of `upstream` with `origin`. It needs a network, so `check_all.py` does not run it.
 
 ### Which number moves
 

@@ -1,28 +1,7 @@
 # Changelog
 
-The ontology-level view: what changed between two values of `owl:versionInfo` in
-`ontology/serializations/ontogsn.ttl`, for a reader who downloaded the TTL and never looks at this
-repository. Repository-level changes live in the commit log; each `v*` git tag marks the
-**release commit of that version**, so `git diff v1.2.2 v1.2.3 -- serializations/ontogsn.ttl`
-shows exactly what a version changed. A tag with a build suffix, such as `v1.3.0+1`, marks later
-changes around an unchanged ontology version: the shapes, the augmentation, the design record or
-the header metadata. Entries up to 1.3.0 are reconstructed by hand from the
-commit log and `development/design/`; from the next release on, an entry is written when the version
-number moves.
-
-From ontology 1.4.0, shapes 1.3.0, Augmentation 0.7.0, alignment 0.1.1 and design record 1.5.0 on,
-the kind of change decides which part of a number moves. The section "Which number moves" of
-`development/README.md` gives the protocol. The first line under the heading of each such entry
-states the part, for example `Version part: minor.`
-
-The name OntoGSN stands for the framework: all components of this repository together. Since
-ontology 1.4.1, the ontology of the GSN Community Standard has the name OntoGSN-Main. The other
-components have the names OntoGSN-Augmentation, OntoGSN-Alignments and OntoGSN-Design. The entries
-of earlier releases keep the names that they had.
-
-Each component of the repository has its own version number. Two components can have the same
-number, for example ontology 1.3.0 and design record 1.3.0, and that does not make them one
-release. These are the current versions:
+This file lists the changes in each version of the components of OntoGSN. OntoGSN is the
+framework: all components of this repository together. These are the current versions:
 
 | Component | Version | File |
 | :--- | :--- | :--- |
@@ -32,22 +11,35 @@ release. These are the current versions:
 | Alignment | 0.2.0 | `alignments/ontogsn-align.ttl` |
 | Design record | 1.6.0 | `development/design/ontogsn-design.ttl` |
 
-The SHACL shapes (`ontology/shapes/`) version independently, but a shapes release is only meaningful
-against an ontology version, so both are listed together.
+The ontology has the name OntoGSN-Main. Each component has its own version number, so the same
+number on two components does not make them one release.
+
+A release of the framework has a calendar version, for example 2026.12.0, and it holds one
+version of each component. It has no entry of its own in this file. The section "Releases" of
+`development/README.md` gives the rules for the versions and the tags.
+
+How to read an entry:
+
+- The heading names the component, its version and its date. The newest entries are at the top.
+- The line `Version part:` states which part of the number moved: major, minor or patch. Older
+  entries do not have this line.
+- The first paragraph states if the change is breaking, and it gives a summary.
+- The list below it gives the details. The commit log and the design record in
+  `development/design/` give more.
+
+A version of the shapes belongs to a version of the ontology. These are the releases of the
+ontology:
 
 | Ontology | Date | Shapes | Breaking |
 | :--- | :--- | :--- | :--- |
 | 1.4.1 | 2026-12-03 | 1.3.1 | no |
-| 1.4.0 | 2026-11-19 | 1.3.0 | yes — for reasoners |
-| 1.3.1 | 2026-11-17 | 1.2.0 | yes — for reasoners |
-| 1.3.0 | 2026-11-05 | 1.1.0, 1.1.1 | yes — for reasoners |
+| 1.4.0 | 2026-11-19 | 1.3.0 | yes, for reasoners |
+| 1.3.1 | 2026-11-17 | 1.2.0 | yes, for reasoners |
+| 1.3.0 | 2026-11-05 | 1.1.0, 1.1.1 | yes, for reasoners |
 | 1.2.3 | 2026-08-15 | 1.0.0 | no |
-| 1.2.2 | 2026-08-05 | 1.0.0 (introduced 2026-08-06) | yes — for reasoners |
-| 1.2.1 | 2026-01-23 | — | no |
-| 1.2 | 2025-07-10 | — | first version in this repository |
-
-Versions 1.0 and 1.1 predate this repository; no artefact of either survives here to diff.
-The ontology as published is described in the paper (arXiv:2506.11023).
+| 1.2.2 | 2026-08-05 | 1.0.0 (introduced 2026-08-06) | yes, for reasoners |
+| 1.2.1 | 2026-01-23 | none | no |
+| 1.2 | 2025-07-10 | none | first version in this repository |
 
 ---
 
