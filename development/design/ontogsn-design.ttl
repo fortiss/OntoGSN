@@ -31,28 +31,6 @@ individuals into the ABox of every reasoner run over an assurance case."""@en ;
 
 
 #################################################################
-#    How an axiom is identified
-#################################################################
-#
-#  Two roles are kept apart, because conflating them is what broke the earlier attempts:
-#
-#    IDENTITY  - which axiom a record is *about*, stable across re-serialization.
-#                gsndesign:structuralKey, the blank-node-free (subject, predicate, object)
-#                key produced by development/dev_tools/ttl_model.py and development/dev_tools/shapes_model.py.
-#
-#    EVIDENCE  - what the axiom literally said when the decision was taken.
-#                gsndesign:statementText plus gsndesign:statementChecksum.
-#
-#  Verbatim text cannot serve as identity: whitespace, operand order and blank-node ids
-#  (_:genid83) all change on re-save, and a namespace move once invalidated every record.
-#  Structural keys survive all three.
-#
-#  gsndesign:aboutTerm and gsndesign:mentionsTerm are a THIRD, weaker thing: a direct IRI link
-#  into the ontology, for joining the two graphs in SPARQL. They are one-to-many and
-#  deliberately not granular - see their definitions below.
-
-
-#################################################################
 #    Classes
 #################################################################
 
