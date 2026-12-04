@@ -14,7 +14,7 @@ models and changes neither. It records why each half of the correspondence holds
 It creates no individuals. The gain for OntoGSN-Main is small, and that is known. The value is a
 defensible answer to a question that is asked often, so that nobody repeats the analysis.
 
-[count]: <> (alignment_classes alignment_properties _ _ aif_mappings amo_mappings sacm_mappings sacm_names alignment_decisions alignment_passages alignment_rationales)
+[count]: <> (alignment_classes alignment_properties argo_direct_assertions _ aif_mappings amo_mappings sacm_mappings sacm_names alignment_decisions alignment_passages alignment_rationales)
 
 | File | Role |
 | :--- | :--- |
@@ -148,7 +148,7 @@ The record and this section use seven terms from the ARGO side. This table defin
 | Statement | ARGO's narrower subclass: the meaning of a declarative sentence. It can be true or false, which logicians call a proposition |
 | TBox | The class and property level of an ontology, as opposed to its individuals |
 
-[count]: <> (_ _ ontology_classes ontology_object_properties ontology_datatype_properties)
+[count]: <> (argo_classes argo_object_properties ontology_classes ontology_object_properties ontology_datatype_properties)
 
 ARGO has 16 classes, 22 object properties, no datatype properties and no rules. OntoGSN-Main has 20
 classes, 16 object properties, 25 datatype properties and 61 SWRL rules. The missing datatype

@@ -29,8 +29,8 @@ Some pitfalls are correct findings that OntoGSN-Main keeps on purpose. The [desi
 | P24 Recursive definitions | Important | `gsn:Goal`, `gsn:Module`, `gsn:Relationship` | Kept. Design decision dd-1087. |
 | P30 Equivalent classes not declared | Important | `rdf:Statement` and `gsn:Argument` | Kept. A false match, design decision dd-1088. |
 | P08 Missing label and comment | Minor | `schema:description`, `schema:identifier` | Kept. Each OntoGSN-Main term has a definition. |
-| P13 Inverse relationships not declared | Minor | 13 object properties | Kept. Design decision dd-1086. |
-| P34 Untyped class | Minor | 8 terms of the SWRL vocabulary | Kept. The SWRL vocabulary is not OntoGSN-Main's to declare. |
+| P13 Inverse relationships not declared | Minor | {{ site.data.counts.oops_p13_elements }} object properties | Kept. Design decision dd-1086. |
+| P34 Untyped class | Minor | {{ site.data.counts.oops_p34_elements }} terms of the SWRL vocabulary | Kept. The SWRL vocabulary is not OntoGSN-Main's to declare. |
 
 The scan of the Augmentation finds these pitfalls in addition to the ones above.
 

@@ -63,7 +63,7 @@ import os
 import re
 import sys
 
-from rdflib import OWL, RDF, SKOS, Graph, Namespace, URIRef
+from rdflib import OWL, RDF, RDFS, SKOS, Graph, Namespace, URIRef
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -92,6 +92,10 @@ AUGMENTATION = "augmentation/ontogsn-augmentation.ttl"
 AUGMENTATION_SHAPES = "augmentation/shapes/ontogsn-augmentation-shapes.ttl"
 # the file that imports the alignments, and one file for each aligned model
 ALIGNMENT = "alignments/ontogsn-align.ttl"
+# the vendored copy of ARGO. Its terms have two namespace forms, with "/" and with "#",
+# so the common start of both is the test
+ARGO = "alignments/vendor/argo.ttl"
+ARGO_NS = "http://www.github/argumentsontology"
 ALIGNMENT_PARTS = {
     "argo": "alignments/ontogsn-align-argo.ttl",
     "aif": "alignments/ontogsn-align-aif.ttl",
@@ -258,7 +262,14 @@ def vocabulary_counts():
     def mappings(graph):
         return len({(s, p, o) for p in MAPPING_PROPERTIES for s, o in graph.subject_objects(p)})
 
+    argo = load(ARGO)
     return {
+        # ARGO also declares terms of BFO and CCO, which are not counted as its own
+        "argo_classes": len(instances(argo, OWL.Class, ARGO_NS)),
+        "argo_object_properties": len(instances(argo, OWL.ObjectProperty, ARGO_NS)),
+        # a direct assertion is a sub-property axiom with a term of OntoGSN-Main as subject
+        "argo_direct_assertions": len([s for s in parts["argo"].subjects(RDFS.subPropertyOf)
+                                       if str(s).startswith(GSN)]),
         "aif_mappings": mappings(parts["aif"]),
         "amo_mappings": mappings(parts["amo"]),
         "sacm_mappings": mappings(parts["sacm"]),
@@ -295,9 +306,16 @@ def report_counts():
     def importance(level, found=pitfalls):
         return len([p for p in found if p["importance"].upper() == level])
 
+    def elements(code, found=pitfalls):
+        # the finer codes of the open-source build, P13-N and P13-S, count under P13
+        return sum(len(p["elements"]) for p in found
+                   if p["code"] == code or p["code"].startswith(code + "-"))
+
     checks = foops["checks"]
     aug_checks = aug_foops["checks"]
     return {
+        "oops_p13_elements": elements("P13"),
+        "oops_p34_elements": elements("P34"),
         "aug_oops_ontology_version": aug_oops_build["ontology_version"],
         "aug_oops_augmentation_version": aug_oops_build["augmentation_version"],
         "aug_oops_tool_version": aug_oops_build["tool_version"],
