@@ -35,6 +35,9 @@ What each tool is given, and why:
 
 WIDOCO documents ontology/serializations/ontogsn.ttl, the hand-maintained source. It always names its
 page index-en.html, and a copy is saved as index.html so that /documentation/ serves it.
+WIDOCO 1.4.25 writes the heading "Release:" with the date of terms:created, which is the
+day the ontology was created. The run replaces that date with terms:issued, the date of the
+release, and it fails if the heading or the date is missing.
 
 WIDOCO documents the Augmentation from augmentation/ontogsn-augmentation.ttl, on a page of
 its own in docs/augmentation/. The page holds the terms that the Augmentation declares, and
@@ -102,8 +105,9 @@ PUBLISHED = [("text/turtle", "ontology/serializations/ontogsn.ttl"),
 POLL_SECONDS = 30
 
 # Bump a tool's number when its page template or the content of its report changes, so that
-# its reports are regenerated although no input moved. WIDOCO writes its own page.
-TEMPLATE_VERSION = {"widoco": 1, "oops": 2, "foops": 2}
+# its reports are regenerated although no input moved. WIDOCO writes its own page, and the
+# run corrects the heading "Release:" on it.
+TEMPLATE_VERSION = {"widoco": 2, "oops": 4, "foops": 4}
 
 TOOLS = {
     "widoco": {
@@ -504,6 +508,30 @@ def term(iri):
 # ---------------------------------------------------------------------------------------
 # WIDOCO
 
+RELEASE_HEADING = re.compile(rb"<h2>Release: [^<]*</h2>")
+
+
+def issued_date(path):
+    """The date of terms:issued in the header of an ontology file."""
+    with open(repo_path(path), encoding="utf-8") as fh:
+        match = re.search(r'terms:issued\s+"(\d{4}-\d{2}-\d{2})"', fh.read())
+    if not match:
+        raise Failed(f"{path} has no terms:issued date for the heading of the WIDOCO page")
+    return match.group(1)
+
+
+def correct_release_heading(page_path, ttl):
+    """Write the date of the release into the heading that WIDOCO fills from terms:created."""
+    with open(page_path, "rb") as fh:
+        content = fh.read()
+    heading = f"<h2>Release: {issued_date(ttl)}</h2>".encode("utf-8")
+    content, found = RELEASE_HEADING.subn(heading, content)
+    if found != 1:
+        raise Failed(f'the WIDOCO page has {found} headings "Release:", and the run expects 1')
+    with open(page_path, "wb") as fh:
+        fh.write(content)
+
+
 def make_widoco(tools_dir, report):
     jar = jar_path("widoco", tools_dir)
     if not os.path.isfile(jar):
@@ -521,6 +549,7 @@ def make_widoco(tools_dir, report):
         written = os.path.join(out, "index-en.html")
         if not os.path.isfile(written):
             raise Failed(f"WIDOCO wrote no index-en.html:\n{last_lines(log)}")
+        correct_release_heading(written, subject["ttl"])
         shutil.copyfile(written, os.path.join(out, "index.html"))
         write_json(os.path.join(out, "build.json"), record)
         replace_folder(out, repo_path(OUTPUT[report]))

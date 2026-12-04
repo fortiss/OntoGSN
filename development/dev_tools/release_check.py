@@ -76,7 +76,8 @@ RULE_COUNT_PATTERNS = (r"\b(\d+)\s+SWRL rules\b", r"\bof (\d+) rules fired\b",
 # Pages that show the output of a report or of a run. They follow a release, so a
 # difference here is a note.
 LAGGING_PAGES = (
-    ("docs/evaluation/index.md", r"\|\s*(\d+\.\d+(?:\.\d+)?)\s*\|\s*(?:OOPS!|FOOPS!)"),
+    # the Evaluation page reads the versions of its reports from the data file of the website
+    ("docs/_data/counts.json", r'"(?:oops|foops)_ontology_version": "(\d+\.\d+(?:\.\d+)?)"'),
     ("docs/_pages/tutorial.md", r"comes from OntoGSN-Main (\d+\.\d+(?:\.\d+)?)"),
 )
 

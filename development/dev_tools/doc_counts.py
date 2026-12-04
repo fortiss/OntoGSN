@@ -39,10 +39,17 @@ A second marker names a whole table that this script writes:
 
 The script replaces the block after the marker with the table of that name, from tables().
 
-A file that is not Markdown for GitHub cannot hold a marker: a Turtle header, and the
-pages of the website, which Jekyll renders. For these, TEXTS holds the file, a regular
-expression with one group per value, and the name of the count for each group. A pattern
-that matches nothing is an error.
+A Turtle header cannot hold a marker. For it, TEXTS holds the file, a regular expression
+with one group per value, and the name of the count for each group. A pattern that matches
+nothing is an error.
+
+A page of the website states no number. Jekyll renders the pages, and a page names a count
+as a variable:
+
+    The folder has {{ site.data.counts.queries }} stored SPARQL queries.
+
+This script writes each count of counts() into docs/_data/counts.json, the data file that
+Jekyll reads for these variables. A variable that names no count is an error.
 
 The number of SWRL rules and the version fields are not here. release_check.py compares
 those, and it writes nothing, because a version is a decision and not a count.
@@ -98,10 +105,17 @@ OOPS_REPORT = "docs/evaluation/oops"
 FOOPS_REPORT = "docs/evaluation/foops"
 AUGMENTATION_OOPS_REPORT = "docs/evaluation/augmentation/oops"
 AUGMENTATION_FOOPS_REPORT = "docs/evaluation/augmentation/foops"
+PROFILE_BASELINE = "development/dev_tools/testdata/profile_baseline.txt"
+REASONER_BASELINE = "development/dev_tools/testdata/reasoner_baseline.txt"
 
 QUERY_README = "ontology/queries/README.md"
-TUTORIAL = "docs/_pages/tutorial.md"
-EVALUATION = "docs/evaluation/index.md"
+
+# The website: the data file that this script writes, and a variable of a page that reads it.
+WEBSITE = "docs"
+WEBSITE_COUNTS = "docs/_data/counts.json"
+VARIABLE = re.compile(r"site\.data\.counts\.(\w+)")
+# folders of the website whose files are not pages of ours, or are a build of the pages
+WEBSITE_SKIPPED_FOLDERS = {"_site", "assets", "node_modules", "playground", "vendor"}
 
 # The marker of a count in a Markdown file, and a whole number in the block after it.
 MARKER = re.compile(r"^\[count\]: <> \(([^)\r\n]*)\)[ \t]*\r?$", re.M)
@@ -110,33 +124,10 @@ NUMBER = re.compile(r"(?<![\w.,~/#:\-\[{])\d+(?![\w\-\]]|[.,]\d)")
 # folders whose Markdown files are not read: Jekyll renders the website
 SKIPPED_FOLDERS = {".git", "docs", "vendor", "node_modules", "__pycache__"}
 
-VERSION = r"(\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9.]+)?)"
-
 # (file, pattern with one group per value, the count for each group), for the files that
 # cannot hold a marker
 TEXTS = (
     (RECORD, r"Why each of the (\d+) axioms, rules and constraints", ("decisions",)),
-    (TUTORIAL, r"has (\d+) stored SPARQL queries", ("queries",)),
-    (EVALUATION,
-     r"\| " + VERSION + r" \| OOPS! " + VERSION
-     + r" \| (\d+) important and (\d+) minor pitfalls, (\d+) critical(?:\[\^\w+\])? \|",
-     ("oops_ontology_version", "oops_tool_version", "oops_important", "oops_minor",
-      "oops_critical")),
-    (EVALUATION,
-     r"\| " + VERSION + r" \| FOOPS! " + VERSION
-     + r" \| (\d+) of (\d+) checks pass, score (\d+) %",
-     ("foops_ontology_version", "foops_tool_version", "foops_passed", "foops_checks",
-      "foops_score")),
-    (EVALUATION,
-     r"\| " + VERSION + r" with Augmentation " + VERSION + r" \| OOPS! " + VERSION
-     + r" \| (\d+) important and (\d+) minor pitfalls, (\d+) critical(?:\[\^\w+\])? \|",
-     ("aug_oops_ontology_version", "aug_oops_augmentation_version", "aug_oops_tool_version",
-      "aug_oops_important", "aug_oops_minor", "aug_oops_critical")),
-    (EVALUATION,
-     r"\| Augmentation " + VERSION + r" \| FOOPS! " + VERSION
-     + r" \| (\d+) of (\d+) checks pass, score (\d+) %",
-     ("aug_foops_augmentation_version", "aug_foops_tool_version", "aug_foops_passed",
-      "aug_foops_checks", "aug_foops_score")),
 )
 
 
@@ -377,11 +368,30 @@ def twin_counts():
     }
 
 
+def baseline_counts():
+    """What the baselines of profile_check.py and reasoner_check.py record."""
+    profile = read(PROFILE_BASELINE)
+
+    def violations(pattern):
+        return int(re.search(pattern, profile, re.M).group(1))
+
+    return {
+        "profile_violations": violations(r"^ontogsn: in OWL 2 DL: no, (\d+) violation"),
+        "aug_profile_violations": violations(r"^augmentation: in OWL 2 DL: no, (\d+) violation"),
+        "aug_profile_reification": violations(
+            r"^augmentation: +(\d+)  the RDF reification terms"),
+        "aug_profile_import": violations(
+            r"^augmentation: +(\d+)  the terms of an import that is not followed"),
+        "reasoner_ignored_rules": len(re.findall(r"^ignored rule: ", read(REASONER_BASELINE),
+                                                 re.M)),
+    }
+
+
 def counts():
     """Each value that a text states, by name."""
     found = {}
     for part in (design_counts, coverage_counts, file_counts, vocabulary_counts, report_counts,
-                 twin_counts):
+                 twin_counts, baseline_counts):
         found.update(part())
     return found
 
@@ -431,6 +441,23 @@ def markdown_files():
                 found.append(os.path.relpath(os.path.join(folder, name), REPO)
                              .replace(os.sep, "/"))
     return found
+
+
+def website_files():
+    """The pages, includes and layouts of the website, which can hold a variable."""
+    found = []
+    for folder, folders, files in os.walk(path_of(WEBSITE)):
+        folders[:] = sorted(f for f in folders if f not in WEBSITE_SKIPPED_FOLDERS)
+        for name in sorted(files):
+            if name.endswith((".md", ".html")):
+                found.append(os.path.relpath(os.path.join(folder, name), REPO)
+                             .replace(os.sep, "/"))
+    return found
+
+
+def website_counts(count):
+    """The text of the data file of the website: each count by its name."""
+    return json.dumps(count, indent=2, sort_keys=True) + "\n"
 
 
 def block_after(text, start):
@@ -536,6 +563,18 @@ def main():
 
         texts[path] = re.sub(pattern, correct, text)
 
+    for path in website_files():
+        for name in sorted(set(VARIABLE.findall(read(path))) - set(count)):
+            missing.append("{}: the variable site.data.counts.{} names an unknown count"
+                           .format(path, name))
+    data = website_counts(count)
+    data_is_current = os.path.isfile(path_of(WEBSITE_COUNTS)) and read(WEBSITE_COUNTS) == data
+    if data_is_current:
+        agree += 1
+    else:
+        stale.append("{}: the data file of the website differs from the counts".format(
+            WEBSITE_COUNTS))
+
     for line in missing:
         print("MISSING: " + line)
     for line in stale:
@@ -549,6 +588,10 @@ def main():
                 with io.open(path_of(path), "w", encoding="utf-8", newline="") as handle:
                     handle.write(text)
                 print("wrote " + path)
+        if not data_is_current:
+            with io.open(path_of(WEBSITE_COUNTS), "w", encoding="utf-8", newline="") as handle:
+                handle.write(data)
+            print("wrote " + WEBSITE_COUNTS)
     if missing or (args.check and stale):
         sys.exit(1)
 

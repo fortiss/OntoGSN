@@ -33,8 +33,18 @@ from its source, and `check_all.py --fix` corrects it. The names and their defin
 `counts()` in the script. To cover a new number, add a marker, and add a count to the script
 if none fits. A second marker, `[table]: <> (name)`, stands above a table that the script
 writes as a whole from `tables()`, for example the list of the rules in
-`ontology/queries/rules/README.md`. The pages of the website and the Turtle headers cannot hold a marker, so the
-script finds their numbers with the patterns in `TEXTS`.
+`ontology/queries/rules/README.md`. A Turtle header cannot hold a marker, so the script finds
+its numbers with the patterns in `TEXTS`.
+
+A page of the website states no count as a number. It names the count as a Jekyll variable:
+
+```liquid
+The folder `ontology/queries/` has {{ site.data.counts.queries }} stored SPARQL queries.
+```
+
+`doc_counts.py` writes each count of `counts()` into `docs/_data/counts.json`, the data file
+that Jekyll reads for these variables. `doc_counts.py --check` fails if the data file differs
+from the counts, or if a variable of a page names no count. Do not edit the data file by hand.
 
 ## Automation
 
@@ -121,7 +131,8 @@ version_graph.py   the version graph (docs/assets/versions/ontogsn-versions.ttl)
                    of the graph
 doc_counts.py      every count that a README or a website page states vs its source: the
                    design record, the coverage of the standard, the query folder, the
-                   augmentation, the alignment and the last reports; without --check, it
+                   augmentation, the alignment, the last reports and the baselines of the
+                   profile check and the reasoner check; without --check, it
                    corrects the stale numbers. It also reports what registry.py finds, and
                    what breaks the rule of the list of statements
 coverage_check.py  the design record vs the statements of the GSN standard: how many
@@ -491,6 +502,10 @@ python development/dev_tools/reports.py --fetch          # regenerate every repo
 python development/dev_tools/reports.py --check          # exit 1 if a report is stale
 python development/dev_tools/reports.py foops --force    # regenerate one report, even if it is current
 ```
+
+WIDOCO 1.4.25 writes the heading "Release:" of its page with the date of `terms:created`.
+`reports.py` replaces that date with the date of `terms:issued`, which is the date of the
+release.
 
 `--fetch` gets a missing tool before it regenerates a report. It clones the tool next to
 this repository, at the version that `reports.py` pins. For example, WIDOCO goes to
