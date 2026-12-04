@@ -397,15 +397,25 @@ $og-surface: #fff !default; // background of chips and cards
     }
   }
 
-  // a cell holds one link, which is a download icon. The column says the format.
+  // A cell holds one link with no text, which is a small box of one color in the middle of
+  // the cell. The column says the format. The color is darker on hover and on keyboard
+  // focus, in each skin.
   td a {
     display: block;
-    text-decoration: none;
-    color: $og-navy;
+    width: 2em;
+    height: 1.1em;
+    margin: 0 auto;
+    border-radius: $border-radius;
+    background: $og-navy;
 
     &:hover,
     &:focus {
-      color: $og-navy-dark;
+      background: mix(#000, $og-navy, 25%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $og-ink;
+      outline-offset: 2px;
     }
   }
 
