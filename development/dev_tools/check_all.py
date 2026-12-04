@@ -45,8 +45,8 @@ what the commit touches: editing a shape does not require re-verifying the RDF/X
 reasoner and OOPS! checks never run in the hook at all - eleven seconds and a network round
 trip are not what a commit should cost - which is what "in_hook" below says.
 
---fix runs four scripts before the checks: the three generators build.py,
-build_separated.py and build_full.py, and doc_counts.py, which corrects the counts that the
+--fix runs five scripts before the checks: the four generators build.py,
+build_separated.py, build_full.py and build_augmentation.py, and doc_counts.py, which corrects the counts that the
 READMEs and the website pages state. Each one writes only the files that
 changed, and a generator refuses to write a file that does not say what its source says. A person still starts it, and a person still stages the
 result. CI never passes --fix. It does not run query_check.py, because that script executes
@@ -96,6 +96,17 @@ CHECKS = [
      "fix": ["development/dev_tools/build_full.py"],
      "gating": True,
      "triggers": ("ontology/shapes/", "development/dev_tools/build_full.py")},
+    # OntoGSN-Augmentation alone and with OntoGSN-Main as one file, at the three scopes of
+    # the separated serializations, and the shapes of the two as one file. It is after
+    # the full shapes file, because --fix runs in this order and the script reads that file.
+    {"name": "serializations of the Augmentation",
+     "command": ["development/dev_tools/build_augmentation.py", "--check"],
+     "fix": ["development/dev_tools/build_augmentation.py"],
+     "gating": True,
+     "triggers": ("ontology/serializations/ontogsn.ttl", "augmentation/ontogsn-augmentation.ttl",
+                  "augmentation/serializations/", "augmentation/shapes/", "ontology/shapes/",
+                  "development/dev_tools/build_augmentation.py",
+                  "development/dev_tools/build_separated.py")},
     # Executes nothing: it recomputes each query's verification key and compares it with
     # development/design/ontogsn-design-queries.ttl. A stale key means a query nobody has
     # re-run since it, the ontology or the fixture changed - so it gates, and the fix is
@@ -302,7 +313,7 @@ def main():
                     help="only run the checks affected by the staged changes")
     ap.add_argument("--fix", action="store_true",
                     help="regenerate the derived files first: build.py, "
-                         "build_separated.py and build_full.py, and correct "
+                         "build_separated.py, build_full.py and build_augmentation.py, and correct "
                          "the counts in the documents: doc_counts.py")
     ap.add_argument("--verify", action="store_true",
                     help="execute the stored queries and record the outcome first: "

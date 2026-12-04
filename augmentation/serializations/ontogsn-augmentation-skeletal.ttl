@@ -1,0 +1,228 @@
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+@prefix gsn: <https://w3id.org/OntoGSN/ontology#> .
+@prefix gsnaug: <https://w3id.org/OntoGSN/augmentation#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <http://schema.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix terms: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+terms:requires a owl:ObjectProperty ;
+    rdfs:isDefinedBy terms: .
+
+schema:url a owl:AnnotationProperty ;
+    rdfs:isDefinedBy schema: .
+
+sh:conforms a owl:DatatypeProperty ;
+    rdfs:isDefinedBy sh: .
+
+<https://w3id.org/OntoGSN/augmentation> a owl:Ontology ;
+    dc:description "The skeletal OntoGSN-Augmentation 0.8.0. The file imports OntoGSN-Main 1.4.1 and does not hold its terms. Generated from ontogsn-augmentation.ttl by development/dev_tools/build_augmentation.py. Declarations and logical axioms only - no rules, no prose."@en ;
+    dc:source "https://w3id.org/OntoGSN/augmentation" ;
+    dc:title "OntoGSN-Augmentation"@en ;
+    owl:imports <http://www.w3.org/ns/prov-o>,
+        <https://w3id.org/OntoGSN/ontology> ;
+    owl:versionInfo "0.8.0" ;
+    gsnaug:augmentedOntoGSNVersion "1.4.1" .
+
+gsnaug:assures a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:AssuranceCase gsn:Goal ) ] ;
+    rdfs:range gsnaug:System .
+
+gsnaug:augmentedOntoGSNVersion a owl:AnnotationProperty .
+
+gsnaug:automated a owl:DatatypeProperty ;
+    rdfs:domain gsnaug:Mechanism ;
+    rdfs:range xsd:boolean .
+
+gsnaug:checkableWith a owl:ObjectProperty ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:Mechanism .
+
+gsnaug:checkedWith a owl:ObjectProperty ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:Mechanism .
+
+gsnaug:coveredIn a owl:ObjectProperty ;
+    rdfs:domain gsn:AssuranceCase ;
+    rdfs:range gsnaug:AuditCycle .
+
+gsnaug:currentReport a owl:ObjectProperty ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range sh:ValidationReport .
+
+gsnaug:decides a owl:DatatypeProperty ;
+    rdfs:domain gsnaug:Mechanism ;
+    rdfs:range [ a rdfs:Datatype ;
+            owl:oneOf ( "truth" "validity" ) ] .
+
+gsnaug:generableWith a owl:ObjectProperty ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:Mechanism .
+
+gsnaug:generatedBy a owl:ObjectProperty ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range prov:Agent ;
+    rdfs:subPropertyOf prov:wasAttributedTo .
+
+gsnaug:generatedFrom a owl:ObjectProperty ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range prov:Entity ;
+    rdfs:subPropertyOf prov:wasDerivedFrom .
+
+gsnaug:generatedWith a owl:ObjectProperty ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:Mechanism ;
+    rdfs:subPropertyOf prov:wasAttributedTo .
+
+gsnaug:hasRole a owl:ObjectProperty ;
+    rdfs:domain prov:Agent ;
+    rdfs:range gsnaug:Role .
+
+gsnaug:heldBy a owl:ObjectProperty ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range prov:Agent .
+
+gsnaug:implements a owl:AnnotationProperty ;
+    rdfs:range gsnaug:Mechanism .
+
+gsnaug:instantiableWith a owl:ObjectProperty ;
+    rdfs:domain gsn:InstantiationDataReference ;
+    rdfs:range gsnaug:Mechanism .
+
+gsnaug:instantiatedFrom a owl:ObjectProperty ;
+    rdfs:domain gsn:GSNElement ;
+    rdfs:range gsnaug:ArtefactPart .
+
+gsnaug:instantiatedWith a owl:ObjectProperty ;
+    rdfs:domain gsn:InstantiationDataReference ;
+    rdfs:range gsnaug:Mechanism .
+
+gsnaug:issueOutcome a owl:DatatypeProperty ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range [ a rdfs:Datatype ;
+            owl:oneOf ( "resolved" "cannot answer" "declined" "infeasible" ) ] .
+
+gsnaug:issueType a owl:ObjectProperty ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range [ a owl:Class ;
+            owl:oneOf ( gsnaug:clarify gsnaug:revise gsnaug:resolve ) ] .
+
+gsnaug:linksTo a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:Artefact gsn:AssuranceCase gsn:GSNElement gsn:Pattern gsn:Relationship ) ] ;
+    rdfs:range owl:Thing .
+
+gsnaug:ownedBy a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Artefact gsn:GSNElement ) ] ;
+    rdfs:range prov:Agent .
+
+gsnaug:partOf a owl:ObjectProperty ;
+    rdfs:domain gsnaug:ArtefactPart ;
+    rdfs:range gsn:Artefact ;
+    rdfs:subPropertyOf terms:isPartOf .
+
+gsnaug:raisedAgainst a owl:ObjectProperty ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:Artefact gsn:AssuranceCase gsn:GSNElement gsn:Pattern gsn:Relationship ) ] .
+
+gsnaug:raisedBy a owl:ObjectProperty ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range prov:Agent .
+
+gsnaug:raisedIn a owl:ObjectProperty ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range gsnaug:AuditCycle .
+
+gsnaug:readsTerm a owl:ObjectProperty ;
+    rdfs:domain gsnaug:Mechanism ;
+    rdfs:range owl:Thing .
+
+gsnaug:replaces a owl:ObjectProperty ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsn:Artefact ;
+    rdfs:subPropertyOf prov:wasRevisionOf .
+
+gsnaug:requiredBy a owl:ObjectProperty ;
+    rdfs:domain gsn:GSNElement ;
+    rdfs:range gsnaug:Requirement .
+
+gsnaug:respondsTo a owl:ObjectProperty ;
+    rdfs:domain gsnaug:Response ;
+    rdfs:range gsnaug:Issue .
+
+gsnaug:retrievableWith a owl:ObjectProperty ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:Mechanism .
+
+gsnaug:retrievedWith a owl:ObjectProperty ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:Mechanism .
+
+gsnaug:reviewedBy a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Artefact gsn:GSNElement ) ] ;
+    rdfs:range prov:Agent .
+
+gsnaug:script a owl:DatatypeProperty ;
+    rdfs:domain gsnaug:Mechanism ;
+    rdfs:range xsd:string .
+
+gsnaug:storedIn a owl:ObjectProperty ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:System .
+
+gsnaug:supersedes a owl:IrreflexiveProperty,
+        owl:ObjectProperty ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range gsnaug:Issue .
+
+gsnaug:tag a owl:DatatypeProperty ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:Artefact gsn:AssuranceCase gsn:GSNElement gsn:Pattern gsn:Relationship ) ] ;
+    rdfs:range xsd:string .
+
+gsnaug:writesTerm a owl:ObjectProperty ;
+    rdfs:domain gsnaug:Mechanism ;
+    rdfs:range owl:Thing .
+
+terms:isPartOf a owl:ObjectProperty ;
+    rdfs:isDefinedBy terms: .
+
+sh:ValidationReport a owl:Class ;
+    rdfs:isDefinedBy sh: .
+
+gsnaug:Requirement a owl:Class ;
+    rdfs:subClassOf prov:Entity .
+
+gsnaug:Response a owl:Class .
+
+gsnaug:Role a owl:Class .
+
+gsnaug:clarify a owl:NamedIndividual .
+
+gsnaug:resolve a owl:NamedIndividual .
+
+gsnaug:revise a owl:NamedIndividual .
+
+gsnaug:ArtefactPart a owl:Class ;
+    rdfs:subClassOf gsn:Artefact .
+
+gsnaug:AuditCycle a owl:Class ;
+    rdfs:subClassOf prov:Activity .
+
+gsnaug:System a owl:Class ;
+    rdfs:subClassOf prov:Entity .
+
+gsnaug:Issue a owl:Class .
+
+gsnaug:Mechanism a owl:Class .
+
+gsn:Artefact rdfs:subClassOf prov:Entity .
+

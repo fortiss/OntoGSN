@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regenerate ontology/serializations/separated/ from ontogsn.ttl.
 
-    python development/dev_tools/build_separated.py            # rewrite the 36 derived files
+    python development/dev_tools/build_separated.py            # rewrite the 54 derived files
     python development/dev_tools/build_separated.py --check    # fail if they are out of date (CI)
 
 A full rewrite takes about a minute and a quarter, because every file written is re-parsed
@@ -9,7 +9,8 @@ and compared to its source by graph isomorphism, and blank-node canonicalisation
 cheap on the two `0_full` graphs. `--check` writes nothing and returns in under two
 seconds, so that is the one to put in CI.
 
-Two axes: 6 modules x 3 scopes x 2 formats = 36 files.
+Two axes: 6 modules x 3 scopes = 18 graphs. Each graph has 3 formats (Turtle, RDF/XML and
+JSON-LD), so the folder has 54 files.
 
 SCOPE - what is included. Three levels, one thing removed at each step, so that a
 comparison between any two of them has a single variable in it:
@@ -83,7 +84,7 @@ MODULES = [
     ("5_dialectic", "Dialectic Extension", "dialectic"),
 ]
 
-FORMATS = {"ttl": "turtle", "jsonld": "json-ld"}
+FORMATS = {"ttl": "turtle", "rdf": "xml", "jsonld": "json-ld"}
 
 SCOPES = ("complete", "pruned", "skeletal")
 

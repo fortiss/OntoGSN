@@ -6,6 +6,11 @@ concatenation of their shapes with a single ontology header. Run this after
 editing any module:
 
     python development/dev_tools/build_full.py
+
+The script also writes each of the six shapes files in RDF/XML and JSON-LD, next to the
+Turtle file: 12 files. They are made as build.py makes the formats of the ontology, so an
+unchanged shapes file gives the same bytes, and a file that does not say what its Turtle
+file says is an error.
 """
 
 import argparse
@@ -26,6 +31,9 @@ MODULES = [
 ]
 
 OUT = "ontogsn-shapes_0_full.ttl"
+
+# the formats that are made from each Turtle file
+FORMATS = {"rdf": "xml", "jsonld": "json-ld"}
 
 HEADER = '''@prefix sh:     <http://www.w3.org/ns/shacl#> .
 @prefix gsn:    <https://w3id.org/OntoGSN/ontology#> .
@@ -133,14 +141,60 @@ def main():
         current = io.open(out_path, encoding="utf-8").read()
     if current == text:
         print("{} is current".format(OUT))
-        return
     # without this the one derived file with no --check could drift from its five
     # sources unnoticed, which is exactly what happened to the separated serializations
-    if args.check:
+    elif args.check:
         sys.exit("{} is out of date - run python development/dev_tools/build_full.py".format(OUT))
+    else:
+        io.open(out_path, "w", encoding="utf-8", newline="\n").write(text)
+        print("wrote {}".format(out_path))
 
-    io.open(out_path, "w", encoding="utf-8", newline="\n").write(text)
-    print("wrote {}".format(out_path))
+    derived_formats(args.check)
+
+
+def derived_formats(check):
+    """Write each shapes file in RDF/XML and JSON-LD, or with `check` fail if one is stale."""
+    # imported here, so that the Turtle step above needs no package
+    from rdflib import Graph
+
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import build                              # canonical(), serialize(), verify()
+
+    stale, written, total = [], 0, 0
+    for filename in [OUT] + [name for name, _ in MODULES]:
+        source = Graph()
+        source.parse(os.path.join(HERE, filename), format="turtle")
+        canonical = build.canonical(source)
+        # rdflib reserves `schema` for https://schema.org/, as in build_separated.py
+        canonical.bind("schema", "http://schema.org/", override=True, replace=True)
+        for extension, fmt in sorted(FORMATS.items()):
+            total += 1
+            name = "{}.{}".format(filename[:-len(".ttl")], extension)
+            path = os.path.join(HERE, name)
+            text = build.serialize(canonical, fmt)
+            current = None
+            if os.path.exists(path):
+                current = io.open(path, encoding="utf-8").read()
+            if current == text:
+                continue
+            if check:
+                stale.append(name)
+                continue
+            io.open(path, "w", encoding="utf-8", newline="\n").write(text)
+            rebuilt = Graph()
+            rebuilt.parse(path, format=fmt)
+            ok, _ = build.verify(canonical, rebuilt)
+            if not ok:
+                sys.exit("{} does not say the same thing as {} - not written".format(
+                    name, filename))
+            written += 1
+    if stale:
+        sys.exit("out of date: {}\nrun python development/dev_tools/build_full.py".format(
+            ", ".join(stale)))
+    if check:
+        print("all {} files in RDF/XML and JSON-LD are current".format(total))
+    else:
+        print("wrote {} of {} files in RDF/XML and JSON-LD".format(written, total))
 
 
 if __name__ == "__main__":

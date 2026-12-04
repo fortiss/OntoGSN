@@ -39,6 +39,8 @@ The five per-section files are the source of truth. `ontogsn-shapes_0_full.ttl` 
 python development/dev_tools/build_full.py
 ```
 
+Each of the six files also exists in RDF/XML (`.rdf`) and in JSON-LD (`.jsonld`), with the same name. The same script generates these 12 files from the Turtle files. Do not edit them by hand.
+
 Each section file is a standalone, self-sufficient shapes graph: load only `ontogsn-shapes_1_core.ttl` to validate a core-only assurance case, or load any combination.
 
 ## Slicing by section

@@ -1,0 +1,295 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:gsn="https://w3id.org/OntoGSN/ontology#" xmlns:owl="http://www.w3.org/2002/07/owl#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#" xmlns:sh="http://www.w3.org/ns/shacl#">
+  <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#ArgumentContentShape">
+    <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
+    <rdfs:comment xml:lang="en">The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module.</rdfs:comment>
+    <rdfs:comment xml:lang="en">This axiom is asserted on gsn:Argument but annotated as part of the Confidence Argument Extension.</rdfs:comment>
+    <rdfs:label xml:lang="en">Argument content shape</rdfs:label>
+    <sh:message xml:lang="en">An argument must either contain at least one artefact reference together with at least one goal, or carry a statement; the argument may be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module.</sh:message>
+    <sh:or rdf:nodeID="genid0040" />
+    <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Warning" />
+    <sh:targetClass rdf:resource="https://w3id.org/OntoGSN/ontology#Argument" />
+    <gsn:coreOrExtension xml:lang="en">Confidence Argument Extension</gsn:coreOrExtension>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#ArgumentTypePropertyShape">
+    <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
+    <rdfs:label xml:lang="en">gsn:argumentType</rdfs:label>
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#Argument" />
+    <sh:message xml:lang="en">Only an argument may have an argument type.</sh:message>
+    <sh:property rdf:nodeID="genid0044" />
+    <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Violation" />
+    <sh:targetSubjectsOf rdf:resource="https://w3id.org/OntoGSN/ontology#argumentType" />
+    <gsn:coreOrExtension xml:lang="en">Confidence Argument Extension</gsn:coreOrExtension>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#AssociatedWithPropertyShape">
+    <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
+    <rdfs:label xml:lang="en">gsn:associatedWith — domain</rdfs:label>
+    <sh:message xml:lang="en">Only an artefact reference or a relationship with confidence may be associated with an argument.</sh:message>
+    <sh:or rdf:nodeID="genid0039" />
+    <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Violation" />
+    <sh:targetSubjectsOf rdf:resource="https://w3id.org/OntoGSN/ontology#associatedWith" />
+    <gsn:coreOrExtension xml:lang="en">Confidence Argument Extension</gsn:coreOrExtension>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#AssociatedWithRangePropertyShape">
+    <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
+    <rdfs:label xml:lang="en">gsn:associatedWith — range</rdfs:label>
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#Argument" />
+    <sh:message xml:lang="en">An association must point at an argument.</sh:message>
+    <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Violation" />
+    <sh:targetObjectsOf rdf:resource="https://w3id.org/OntoGSN/ontology#associatedWith" />
+    <gsn:coreOrExtension xml:lang="en">Confidence Argument Extension</gsn:coreOrExtension>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#AssuranceClaimPointHasArgumentShape">
+    <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
+    <rdfs:comment xml:lang="en">Derived from the SWRL rule Confidence Relation Creation (RL-GSN-confidence_relation_creation) and from the class axioms on gsn:RelationshipWithConfidence: marking an assurance claim point is what associates a confidence argument with an assertion in a risk argument.</rdfs:comment>
+    <rdfs:label xml:lang="en">Assurance claim point carries a confidence argument</rdfs:label>
+    <sh:message xml:lang="en">An element marked as an assurance claim point should be associated with a confidence argument.</sh:message>
+    <sh:or rdf:nodeID="genid0031" />
+    <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Warning" />
+    <sh:targetSubjectsOf rdf:resource="https://w3id.org/OntoGSN/ontology#assuranceClaimPoint" />
+    <gsn:coreOrExtension xml:lang="en">Confidence Argument Extension</gsn:coreOrExtension>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#AssuranceClaimPointPropertyShape">
+    <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
+    <rdfs:comment xml:lang="en">An Assurance Claim Point (ACP) can be used in GSN to indicate that a confidence argument is associated with an assertion in a risk argument.</rdfs:comment>
+    <rdfs:label xml:lang="en">gsn:assuranceClaimPoint</rdfs:label>
+    <sh:message xml:lang="en">Only an artefact reference or a relationship with confidence may be marked as an assurance claim point.</sh:message>
+    <sh:or rdf:nodeID="genid0043" />
+    <sh:property rdf:nodeID="genid0034" />
+    <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Violation" />
+    <sh:targetSubjectsOf rdf:resource="https://w3id.org/OntoGSN/ontology#assuranceClaimPoint" />
+    <gsn:coreOrExtension xml:lang="en">Confidence Argument Extension</gsn:coreOrExtension>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#RelationshipWithConfidenceShape">
+    <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
+    <rdfs:comment xml:lang="en">An Assurance Claim Point (ACP) can be used in GSN to indicate that a confidence argument is associated with an assertion in a risk argument.</rdfs:comment>
+    <rdfs:label xml:lang="en">Relationship with Confidence shape</rdfs:label>
+    <sh:property rdf:nodeID="genid0009" />
+    <sh:property rdf:nodeID="genid0010" />
+    <sh:property rdf:nodeID="genid0013" />
+    <sh:property rdf:nodeID="genid0038" />
+    <sh:property rdf:nodeID="genid0042" />
+    <sh:targetClass rdf:resource="https://w3id.org/OntoGSN/ontology#RelationshipWithConfidence" />
+    <gsn:coreOrExtension xml:lang="en">Confidence Argument Extension</gsn:coreOrExtension>
+  </rdf:Description>
+  <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes/confidence">
+    <dc:description xml:lang="en">SHACL shapes derived from the Confidence Argument Extension section of the OntoGSN-Main ontology (https://w3id.org/OntoGSN/ontology). Every shape carries gsn:coreOrExtension "Confidence Argument Extension" so that provenance survives merging with the other shape modules.</dc:description>
+    <dc:source>https://w3id.org/OntoGSN/ontology</dc:source>
+    <dc:title xml:lang="en">OntoGSN SHACL Shapes — Confidence Argument Extension</dc:title>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Ontology" />
+    <owl:versionInfo>1.3.1</owl:versionInfo>
+    <sh:declare rdf:nodeID="genid0036" />
+    <sh:declare rdf:nodeID="genid0041" />
+    <gsn:coreOrExtension xml:lang="en">Confidence Argument Extension</gsn:coreOrExtension>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0001">
+    <sh:hasValue>confidence</sh:hasValue>
+    <sh:message xml:lang="en">An argument associated with a relationship with confidence must be a confidence argument.</sh:message>
+    <sh:name>argument type</sh:name>
+    <sh:path rdf:resource="https://w3id.org/OntoGSN/ontology#argumentType" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0002">
+    <rdf:first rdf:nodeID="genid0033" />
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0003">
+    <rdf:first rdf:nodeID="genid0007" />
+    <rdf:rest rdf:nodeID="genid0032" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0004">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#Argument" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0005">
+    <rdf:first rdf:nodeID="genid0024" />
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0006">
+    <sh:property rdf:nodeID="genid0011" />
+    <sh:property rdf:nodeID="genid0028" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0007">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#Goal" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0008">
+    <rdf:first rdf:nodeID="genid0035" />
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0009">
+    <sh:message xml:lang="en">The target of a relationship with confidence must be a context, a goal, a solution or a strategy.</sh:message>
+    <sh:name>object</sh:name>
+    <sh:or rdf:nodeID="genid0022" />
+    <sh:path rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#object" />
+    <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Violation" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0010">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#Argument" />
+    <sh:message xml:lang="en">A relationship with confidence may only be associated with a confidence argument.</sh:message>
+    <sh:name>associated with</sh:name>
+    <sh:path rdf:resource="https://w3id.org/OntoGSN/ontology#associatedWith" />
+    <sh:property rdf:nodeID="genid0001" />
+    <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Violation" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0011">
+    <sh:name>contains</sh:name>
+    <sh:path rdf:resource="https://w3id.org/OntoGSN/ontology#contains" />
+    <sh:qualifiedMinCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:qualifiedMinCount>
+    <sh:qualifiedValueShape rdf:nodeID="genid0017" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0012">
+    <sh:not rdf:nodeID="genid0026" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0013">
+    <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+    <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+    <sh:message xml:lang="en">A relationship with confidence must have exactly one identifier, written as text.</sh:message>
+    <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+    <sh:name>identifier</sh:name>
+    <sh:path rdf:resource="http://schema.org/identifier" />
+    <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Violation" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0014">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#ArtefactReference" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0015">
+    <rdf:first>risk</rdf:first>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0016">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#Context" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0017">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#Goal" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0018">
+    <sh:name>associated with</sh:name>
+    <sh:path rdf:resource="https://w3id.org/OntoGSN/ontology#associatedWith" />
+    <sh:qualifiedMinCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:qualifiedMinCount>
+    <sh:qualifiedValueShape rdf:nodeID="genid0045" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0019">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#Solution" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0020">
+    <rdf:first>confidence</rdf:first>
+    <rdf:rest rdf:nodeID="genid0030" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0021">
+    <sh:hasValue rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</sh:hasValue>
+    <sh:name>assurance claim point</sh:name>
+    <sh:path rdf:resource="https://w3id.org/OntoGSN/ontology#assuranceClaimPoint" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0022">
+    <rdf:first rdf:nodeID="genid0016" />
+    <rdf:rest rdf:nodeID="genid0003" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0023">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#RelationshipWithConfidence" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0024">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#RelationshipWithConfidence" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0025">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#ArtefactReference" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0026">
+    <sh:property rdf:nodeID="genid0021" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0027">
+    <sh:property rdf:nodeID="genid0047" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0028">
+    <sh:name>contains</sh:name>
+    <sh:path rdf:resource="https://w3id.org/OntoGSN/ontology#contains" />
+    <sh:qualifiedMinCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:qualifiedMinCount>
+    <sh:qualifiedValueShape rdf:nodeID="genid0014" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0029">
+    <rdf:first rdf:nodeID="genid0023" />
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0030">
+    <rdf:first>dialectic</rdf:first>
+    <rdf:rest rdf:nodeID="genid0015" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0031">
+    <rdf:first rdf:nodeID="genid0012" />
+    <rdf:rest rdf:nodeID="genid0002" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0032">
+    <rdf:first rdf:nodeID="genid0019" />
+    <rdf:rest rdf:nodeID="genid0008" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0033">
+    <sh:property rdf:nodeID="genid0018" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0034">
+    <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#boolean" />
+    <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+    <sh:message xml:lang="en">Assurance claim point must be a single true or false value.</sh:message>
+    <sh:name>assurance claim point</sh:name>
+    <sh:path rdf:resource="https://w3id.org/OntoGSN/ontology#assuranceClaimPoint" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0035">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#Strategy" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0036">
+    <sh:namespace rdf:datatype="http://www.w3.org/2001/XMLSchema#anyURI">https://w3id.org/OntoGSN/ontology#</sh:namespace>
+    <sh:prefix>gsn</sh:prefix>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0037">
+    <rdf:first rdf:nodeID="genid0027" />
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0038">
+    <sh:message xml:lang="en">A relationship with confidence should be associated with a confidence argument; this one names none yet.</sh:message>
+    <sh:name>associated with</sh:name>
+    <sh:path rdf:resource="https://w3id.org/OntoGSN/ontology#associatedWith" />
+    <sh:qualifiedMinCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:qualifiedMinCount>
+    <sh:qualifiedValueShape rdf:nodeID="genid0004" />
+    <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Warning" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0039">
+    <rdf:first rdf:nodeID="genid0025" />
+    <rdf:rest rdf:nodeID="genid0005" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0040">
+    <rdf:first rdf:nodeID="genid0006" />
+    <rdf:rest rdf:nodeID="genid0037" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0041">
+    <sh:namespace rdf:datatype="http://www.w3.org/2001/XMLSchema#anyURI">http://www.w3.org/1999/02/22-rdf-syntax-ns#</sh:namespace>
+    <sh:prefix>rdf</sh:prefix>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0042">
+    <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#boolean" />
+    <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+    <sh:message xml:lang="en">A relationship with confidence must say whether it is an assurance claim point, as a single true or false value.</sh:message>
+    <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+    <sh:name>assurance claim point</sh:name>
+    <sh:path rdf:resource="https://w3id.org/OntoGSN/ontology#assuranceClaimPoint" />
+    <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Violation" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0043">
+    <rdf:first rdf:nodeID="genid0046" />
+    <rdf:rest rdf:nodeID="genid0029" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0044">
+    <sh:in rdf:nodeID="genid0020" />
+    <sh:maxCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:maxCount>
+    <sh:message xml:lang="en">An argument type must be exactly one of "confidence", "dialectic" or "risk".</sh:message>
+    <sh:name>argument type</sh:name>
+    <sh:path rdf:resource="https://w3id.org/OntoGSN/ontology#argumentType" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0045">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#Argument" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0046">
+    <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#ArtefactReference" />
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="genid0047">
+    <sh:datatype rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
+    <sh:minCount rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</sh:minCount>
+    <sh:name>statement</sh:name>
+    <sh:path rdf:resource="https://w3id.org/OntoGSN/ontology#statement" />
+  </rdf:Description>
+</rdf:RDF>

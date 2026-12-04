@@ -1,0 +1,1127 @@
+@prefix bibo: <http://purl.org/ontology/bibo/> .
+@prefix cc: <http://creativecommons.org/ns#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+@prefix gsn: <https://w3id.org/OntoGSN/ontology#> .
+@prefix gsnaug: <https://w3id.org/OntoGSN/augmentation#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <http://schema.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix swrla: <http://swrl.stanford.edu/ontologies/3.3/swrla.owl#> .
+@prefix terms: <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+cc:license a owl:AnnotationProperty .
+
+dc:contributor a owl:AnnotationProperty .
+
+dc:creator a owl:AnnotationProperty .
+
+dc:description a owl:AnnotationProperty .
+
+dc:publisher a owl:AnnotationProperty .
+
+dc:source a owl:AnnotationProperty .
+
+dc:title a owl:AnnotationProperty .
+
+terms:abstract a owl:AnnotationProperty .
+
+terms:bibliographicCitation a owl:AnnotationProperty .
+
+terms:created a owl:AnnotationProperty .
+
+terms:issued a owl:AnnotationProperty .
+
+terms:modified a owl:AnnotationProperty .
+
+terms:requires a owl:ObjectProperty ;
+    rdfs:label "requires"@en ;
+    rdfs:isDefinedBy terms: ;
+    skos:note "Reused on a gsnaug:Mechanism for what it needs in order to run. Declared here so that an OWL tool sees a property; no domain, range or other axiom is stated on it, because the term is not this vocabulary's to constrain. gsnaugsh:MechanismRequirementShape checks the use on a mechanism."@en .
+
+bibo:doi a owl:AnnotationProperty .
+
+bibo:status a owl:AnnotationProperty .
+
+vann:preferredNamespacePrefix a owl:AnnotationProperty .
+
+vann:preferredNamespaceUri a owl:AnnotationProperty .
+
+schema:citation a owl:AnnotationProperty .
+
+schema:disclaimer a owl:AnnotationProperty .
+
+schema:includedInDataCatalog a owl:AnnotationProperty .
+
+schema:license a owl:AnnotationProperty .
+
+schema:logo a owl:AnnotationProperty .
+
+schema:name a owl:AnnotationProperty .
+
+schema:url a owl:AnnotationProperty ;
+    rdfs:label "url"@en ;
+    rdfs:isDefinedBy schema: ;
+    skos:note "Reused on a gsn:Artefact for the place where its file is found, such as a path or a URL. gsnaug:storedIn names the system, and schema:url the place in it. OntoGSN-Main declares the term an annotation property for its own header, and the same IRI cannot also be a data property in OWL 2 DL, so it stays an annotation property here, with no domain or range."@en .
+
+swrla:isRuleEnabled a owl:AnnotationProperty .
+
+rdf:predicate a owl:ObjectProperty .
+
+xsd:date a rdfs:Datatype .
+
+skos:altLabel a owl:AnnotationProperty .
+
+skos:definition a owl:AnnotationProperty .
+
+skos:note a owl:AnnotationProperty .
+
+skos:scopeNote a owl:AnnotationProperty .
+
+sh:conforms a owl:DatatypeProperty ;
+    rdfs:label "conforms"@en ;
+    rdfs:comment "True if the validation did not produce any validation results, and false otherwise."@en ;
+    rdfs:isDefinedBy sh: ;
+    skos:note "Reused in the rules of the groups truth_from_report and validity_from_report, which read it on a sh:ValidationReport. Declared here as a data property, with no domain, range or other axiom."@en .
+
+<https://w3id.org/OntoGSN/augmentation> a owl:Ontology ;
+    dc:description "The pruned OntoGSN-Augmentation 0.8.0, together with OntoGSN-Main 1.4.1, which it extends. The file holds the terms of OntoGSN-Main, so it does not import that ontology. Generated from ontogsn-augmentation.ttl and ontogsn.ttl by development/dev_tools/build_augmentation.py. Excludes the SWRL rules, the inferred-only properties and the publication metadata; the term annotations are kept."@en ;
+    dc:source "https://w3id.org/OntoGSN/augmentation",
+        "https://w3id.org/OntoGSN/ontology" ;
+    dc:title "OntoGSN-Augmentation with OntoGSN-Main"@en ;
+    owl:imports <http://www.w3.org/ns/prov-o> ;
+    owl:versionInfo "0.8.0" ;
+    gsnaug:augmentedOntoGSNVersion "1.4.1" .
+
+gsnaug:assures a owl:ObjectProperty ;
+    rdfs:label "assures"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:AssuranceCase gsn:Goal ) ] ;
+    rdfs:range gsnaug:System ;
+    skos:definition "What the case is meant to assure."@en ;
+    skos:note "Shortcut or complementary element to the top-level context. GSN recommends having the top-level context with the system, but does not require it, so a conforming case may omit it."@en .
+
+gsnaug:augmentedOntoGSNVersion a owl:AnnotationProperty ;
+    rdfs:label "augmented OntoGSN-Main version"@en ;
+    rdfs:comment "The version of OntoGSN-Main this augmentation was written against."@en .
+
+gsnaug:automated a owl:DatatypeProperty ;
+    rdfs:label "automated"@en ;
+    rdfs:domain gsnaug:Mechanism ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Whether the mechanism can be executed without manual intervention."@en ;
+    skos:note "Used for automating the execution of retrieval, generation or check of artefacts."@en .
+
+gsnaug:checkableWith a owl:ObjectProperty ;
+    rdfs:label "checkable with"@en ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:Mechanism ;
+    skos:definition "What can check the truth or appropriateness of the artefact."@en .
+
+gsnaug:checkedWith a owl:ObjectProperty ;
+    rdfs:label "checked with"@en ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:Mechanism ;
+    skos:definition "What checked the truth or appropriateness of the artefact."@en ;
+    skos:note "The mechanism that ran, which is provenance. Distinct from a shape or a rule that decides whether a claim holds."@en .
+
+gsnaug:coveredIn a owl:ObjectProperty ;
+    rdfs:label "covered in"@en ;
+    rdfs:domain gsn:AssuranceCase ;
+    rdfs:range gsnaug:AuditCycle ;
+    skos:definition "An audit cycle that reviewed this case."@en ;
+    skos:note "Used for assurance-case provenance. Particularly useful for case reuse."@en .
+
+gsnaug:currentReport a owl:ObjectProperty ;
+    rdfs:label "current report"@en ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range sh:ValidationReport ;
+    skos:definition "The newest report of a mechanism over the artefact that is not struck."@en ;
+    skos:note "An artefact has one current report for each mechanism that left a timed report over it. A report without a timestamp is always current. The SWRL rules of the group truth_from_report and of the group validity_from_report read only a current report. The derivation RL-AUG-current_report sets the link from the reports in the graph, and a writer of reports can also set it directly."@en .
+
+gsnaug:decides a owl:DatatypeProperty ;
+    rdfs:label "decides"@en ;
+    rdfs:domain gsnaug:Mechanism ;
+    rdfs:range [ a rdfs:Datatype ;
+            owl:oneOf ( "truth" "validity" ) ] ;
+    skos:definition "What a check by the mechanism decides about a solution that refers to the checked artefact. \"truth\": whether the evidence matches what the solution claims. \"validity\": whether the evidence is appropriate for the claim."@en ;
+    skos:note "\"truth\" sets gsn:true through the rules of the group truth_from_report, and \"validity\" sets gsn:valid through the rules of the group validity_from_report. A mechanism that decides both carries both values. A mechanism with no value decides nothing, and the rules read none of its reports."@en .
+
+gsnaug:generableWith a owl:ObjectProperty ;
+    rdfs:label "generable with"@en ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:Mechanism ;
+    skos:definition "How is the artefact meant to be produced."@en .
+
+gsnaug:generatedBy a owl:ObjectProperty ;
+    rdfs:label "generated by"@en ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range prov:Agent ;
+    rdfs:subPropertyOf prov:wasAttributedTo ;
+    skos:definition "By whom was the artefact produced."@en .
+
+gsnaug:generatedFrom a owl:ObjectProperty ;
+    rdfs:label "generated from"@en ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range prov:Entity ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    skos:definition "The system the artefact was drawn from."@en ;
+    skos:note "Used when the artefact is generated or retrieved from another system (e.g., monitoring tool) or even the system in question."@en .
+
+gsnaug:generatedWith a owl:ObjectProperty ;
+    rdfs:label "generated with"@en ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:Mechanism ;
+    rdfs:subPropertyOf prov:wasAttributedTo ;
+    skos:definition "How was the artefact produced."@en .
+
+gsnaug:hasRole a owl:ObjectProperty ;
+    rdfs:label "has role"@en ;
+    rdfs:domain prov:Agent ;
+    rdfs:range gsnaug:Role ;
+    skos:definition "A role the agent holds in the review process."@en .
+
+gsnaug:heldBy a owl:ObjectProperty ;
+    rdfs:label "held by"@en ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range prov:Agent ;
+    skos:definition "The agent the issue rests with: whoever has to answer it now."@en ;
+    skos:note "One issue per relay hop, chained with gsnaug:supersedes, rather than one issue whose holder is overwritten. An overwritten holder leaves no trace of the hops, and the number of escalations is a count of them."@en .
+
+gsnaug:implements a owl:AnnotationProperty ;
+    rdfs:label "implements"@en ;
+    rdfs:range gsnaug:Mechanism ;
+    skos:definition "The mechanism that this shape, rule, query or other definition carries out."@en ;
+    skos:note "The definition is a separate node from the mechanism, and it can be a blank node. A SWRL rule is one, because Protege reads a rule that has an IRI of its own with an empty body and head from Turtle. The mechanism keeps its IRI, so that an artefact and a report in another file can name it. On a SWRL rule, the link is an annotation of the rule, as its label is."@en .
+
+gsnaug:instantiableWith a owl:ObjectProperty ;
+    rdfs:label "instantiable with"@en ;
+    rdfs:domain gsn:InstantiationDataReference ;
+    rdfs:range gsnaug:Mechanism ;
+    skos:definition "What can instantiate the template argument below the reference from its data."@en ;
+    skos:note "A SPARQL query, such as a sh:SPARQLConstructExecutable, or a SWRL rule carries the mechanism out and names it with gsnaug:implements. It reads the artefact that the reference reaches by gsn:refersTo and writes the elements of the argument. gsnaug:readsTerm and gsnaug:writesTerm on the mechanism name the terms on either side."@en .
+
+gsnaug:instantiatedFrom a owl:ObjectProperty ;
+    rdfs:label "instantiated from"@en ;
+    rdfs:domain gsn:GSNElement ;
+    rdfs:range gsnaug:ArtefactPart ;
+    skos:definition "The part of an artefact that produced this element."@en ;
+    skos:note "Completes the pattern-instantiation loop. gsn:attachedTo points from the instantiation data reference to the element it governs, and since OntoGSN-Main 1.3.0 gsn:refersTo points from that reference to the artefact holding the data; this says which part of that artefact produced which element. The part reaches its artefact by gsnaug:partOf."@en .
+
+gsnaug:instantiatedWith a owl:ObjectProperty ;
+    rdfs:label "instantiated with"@en ;
+    rdfs:domain gsn:InstantiationDataReference ;
+    rdfs:range gsnaug:Mechanism ;
+    skos:definition "What instantiated the template argument below the reference from its data."@en ;
+    skos:note "The mechanism that ran, which is provenance. Each element it produced names the part of the data it came from with gsnaug:instantiatedFrom."@en .
+
+gsnaug:issueOutcome a owl:DatatypeProperty ;
+    rdfs:label "issue outcome"@en ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range [ a rdfs:Datatype ;
+            owl:oneOf ( "resolved" "cannot answer" "declined" "infeasible" ) ] ;
+    skos:definition "How the issue ended."@en ;
+    skos:note "\"resolved\" means the raiser accepted a response. \"cannot answer\", \"declined\" and \"infeasible\" mean the issue ended without one. An issue with no outcome is open, however many responses it has."@en .
+
+gsnaug:issueType a owl:ObjectProperty ;
+    rdfs:label "issue type"@en ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range [ a owl:Class ;
+            owl:oneOf ( gsnaug:clarify gsnaug:revise gsnaug:resolve ) ] ;
+    skos:definition "Which of the three asks this issue is: clarify, revise or resolve."@en .
+
+gsnaug:linksTo a owl:ObjectProperty ;
+    rdfs:label "links to"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:Artefact gsn:AssuranceCase gsn:GSNElement gsn:Pattern gsn:Relationship ) ] ;
+    rdfs:range owl:Thing ;
+    skos:definition "A custom link from anything GSN-related to anything non-GSN-related."@en ;
+    skos:note "Used for reaching a term in another ontology that no other property here covers."@en .
+
+gsnaug:ownedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Artefact gsn:GSNElement ) ] ;
+    rdfs:range prov:Agent ;
+    skos:definition "The agent who stands behind this element or artefact."@en .
+
+gsnaug:partOf a owl:ObjectProperty ;
+    rdfs:label "part of"@en ;
+    rdfs:domain gsnaug:ArtefactPart ;
+    rdfs:range gsn:Artefact ;
+    rdfs:subPropertyOf terms:isPartOf ;
+    skos:definition "What part is contained by an artefact."@en ;
+    skos:note "Mereological relation. Used when an artefact part (e.g., Excel sheet, document page) can be retrieved from an existing artefact (e.g., Excel table, document), without being stored as an artefact itself."@en .
+
+gsnaug:raisedAgainst a owl:ObjectProperty ;
+    rdfs:label "raised against"@en ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:Artefact gsn:AssuranceCase gsn:GSNElement gsn:Pattern gsn:Relationship ) ] ;
+    skos:definition "What the issue is about."@en .
+
+gsnaug:raisedBy a owl:ObjectProperty ;
+    rdfs:label "raised by"@en ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range prov:Agent ;
+    skos:definition "The agent who raised the issue."@en ;
+    skos:note "Distinct from gsnaug:ownedBy, which says who stands behind a GSN element. The raiser of an ask does not change; who has to answer it does."@en .
+
+gsnaug:raisedIn a owl:ObjectProperty ;
+    rdfs:label "raised in"@en ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range gsnaug:AuditCycle ;
+    skos:definition "The audit cycle the issue was raised in."@en ;
+    skos:note "Used for issue provenance. Particularly useful for longer-standing issues."@en .
+
+gsnaug:readsTerm a owl:ObjectProperty ;
+    rdfs:label "reads term"@en ;
+    rdfs:domain gsnaug:Mechanism ;
+    rdfs:range owl:Thing ;
+    skos:definition "A class or property of a domain ontology that the mechanism depends on."@en ;
+    skos:note "The term is used as an individual (OWL 2 punning). Used for change impact analysis: which artefacts, and through them which claims, rest on a term that the domain ontology changed or withdrew."@en .
+
+gsnaug:replaces a owl:ObjectProperty ;
+    rdfs:label "replaces"@en ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsn:Artefact ;
+    rdfs:subPropertyOf prov:wasRevisionOf ;
+    skos:definition "What older artefact does the newer artefact substitute."@en ;
+    skos:note "A revised GSN element, such as a goal with new words or a solution with new evidence, is prov:wasRevisionOf its earlier version, from the new element to the old one. This property is not used for an element."@en,
+        "Artefacts only. Does not replace a version control system, but instead provides a trace of versions submitted for auditing."@en .
+
+gsnaug:requiredBy a owl:ObjectProperty ;
+    rdfs:label "required by"@en ;
+    rdfs:domain gsn:GSNElement ;
+    rdfs:range gsnaug:Requirement ;
+    skos:definition "The requirement, regulatory statement or obligation that this element answers to."@en ;
+    skos:note "Close in intent to dcterms:conformsTo, and kept separate because conformance is a claim about an artefact meeting a standard, while this records where a claim in the argument came from."@en .
+
+gsnaug:respondsTo a owl:ObjectProperty ;
+    rdfs:label "responds to"@en ;
+    rdfs:domain gsnaug:Response ;
+    rdfs:range gsnaug:Issue ;
+    skos:definition "The issue this response replies to."@en .
+
+gsnaug:retrievableWith a owl:ObjectProperty ;
+    rdfs:label "retrievable with"@en ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:Mechanism ;
+    skos:definition "How can the artefact be fetched."@en ;
+    skos:note "Describes future access via, e.g., queries."@en .
+
+gsnaug:retrievedWith a owl:ObjectProperty ;
+    rdfs:label "retrieved with"@en ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:Mechanism ;
+    skos:definition "How was the artefact fetched."@en .
+
+gsnaug:reviewedBy a owl:ObjectProperty ;
+    rdfs:label "reviewed by"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Artefact gsn:GSNElement ) ] ;
+    rdfs:range prov:Agent ;
+    skos:definition "The agent who checked this element or artefact."@en .
+
+gsnaug:script a owl:DatatypeProperty ;
+    rdfs:label "script"@en ;
+    rdfs:domain gsnaug:Mechanism ;
+    rdfs:range xsd:string ;
+    skos:definition "The text of the script or command that carries the mechanism out."@en ;
+    skos:note "For a mechanism that is code rather than a shape, a rule or a query, which would be in the graph as a separate node that names the mechanism with gsnaug:implements. A PowerShell or shell script, a command line, a pipeline definition. Name the interpreter in the text itself, as a shebang or a PowerShell #requires line, since the literal carries no language tag. A person can read the text, but no tool here derives gsnaug:readsTerm from it, so the terms are declared by hand."@en .
+
+gsnaug:storedIn a owl:ObjectProperty ;
+    rdfs:label "stored in"@en ;
+    rdfs:domain gsn:Artefact ;
+    rdfs:range gsnaug:System ;
+    skos:definition "Where the artefact is kept."@en ;
+    skos:note "Names the system that keeps the artefact. The place of the artefact in that system, such as a path or a URL, is schema:url on the artefact."@en .
+
+gsnaug:supersedes a owl:IrreflexiveProperty,
+        owl:ObjectProperty ;
+    rdfs:label "supersedes"@en ;
+    rdfs:domain gsnaug:Issue ;
+    rdfs:range gsnaug:Issue ;
+    skos:definition "An older issue substituted by a newer issue."@en .
+
+gsnaug:tag a owl:DatatypeProperty ;
+    rdfs:label "tag"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:Artefact gsn:AssuranceCase gsn:GSNElement gsn:Pattern gsn:Relationship ) ] ;
+    rdfs:range xsd:string ;
+    skos:definition "An informal keyword for adding custom metadata as literals."@en ;
+    skos:note "Informal. Used for custom filtering and grouping."@en .
+
+gsnaug:writesTerm a owl:ObjectProperty ;
+    rdfs:label "writes term"@en ;
+    rdfs:domain gsnaug:Mechanism ;
+    rdfs:range owl:Thing ;
+    skos:definition "A class or property of a domain ontology that the mechanism asserts in its result."@en ;
+    skos:note "Same form as gsnaug:readsTerm. Together they let the output of one mechanism be matched against the input of another."@en .
+
+gsn:applicability a owl:AnnotationProperty ;
+    rdfs:label "applicability"@en ;
+    rdfs:domain gsn:Pattern ;
+    skos:definition "The applicability section should state under what circumstances the pattern can be applied, making clear the assumptions and principles underlying the pattern to avoid inappropriate application in a mismatched context. This section should record what contextual information is required in order to apply the pattern."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:attachedTo a owl:ObjectProperty ;
+    rdfs:label "attached to"@en ;
+    rdfs:domain gsn:InstantiationDataReference ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( gsn:GSNElement gsn:Template ) ] ;
+    skos:definition "[OntoGSN] Links an instantiation data reference to the element or template argument it annotates."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en ;
+    gsn:renderedAs "dotted line" .
+
+gsn:choice a owl:DatatypeProperty ;
+    rdfs:label "choice"@en ;
+    rdfs:domain gsn:Relationship ;
+    rdfs:range xsd:boolean ;
+    skos:definition "A GSN choice can be used to denote possible alternatives in satisfying a relationship."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en ;
+    gsn:renderedAs "solid diamond" .
+
+gsn:collaboration a owl:AnnotationProperty ;
+    rdfs:label "collaboration"@en ;
+    rdfs:domain gsn:Pattern ;
+    skos:definition "The collaboration section should describe how elements of the pattern work together to achieve the desired effect, particularly where there are links that are not readily apparent from the argument structure."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:consequences a owl:AnnotationProperty ;
+    rdfs:label "consequences"@en ;
+    rdfs:domain gsn:Pattern ;
+    skos:definition "The consequences section should make clear what work remains after the pattern has been applied. This should highlight where further support to the argument is required, and assumptions that need to be discharged."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:consistentWith a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "consistent with"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Assumption gsn:Context ) ] ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( gsn:Assumption gsn:Context ) ] ;
+    skos:definition "By making the relationship to the away goal the author is asserting not only the inference of support for the parent goal, but also that the context in which the away goal is declared is consistent with the context and assumptions in scope for the parent goal." ;
+    gsn:coreOrExtension "Modular Extension"@en .
+
+gsn:contract a owl:DatatypeProperty ;
+    rdfs:label "contract"@en ;
+    rdfs:domain gsn:Module ;
+    rdfs:range xsd:boolean ;
+    owl:propertyDisjointWith gsn:undeveloped ;
+    skos:definition "A contract module is a special type of module that controls the relationship between argument module interfaces using arguments to define how a goal in one module is supported by one or more goals in one or more other modules."@en ;
+    skos:note "A contract may be described in textual form (e.g. as a table) or for more complex relationships may be described within a contract module using GSN."@en,
+        "Contract modules can be used in the support relationship between modules to aid decoupling. The de-coupling by use of a contract permits argument module construction in cases where the eventual source of support for an argument is unknown at the time of authoring or can be changed for example through re-use or planned product improvement or reconfiguration."@en ;
+    gsn:coreOrExtension "Modular Extension"@en ;
+    gsn:renderedAs "a rectangle with two smaller rectangles (of equal size to each other) adjoining at the top left and bottom right" .
+
+gsn:coreOrExtension a owl:AnnotationProperty ;
+    rdfs:label "core or extension"@en ;
+    skos:definition "Indicator of the sourcing section in the GSN Community Standard v3."@en .
+
+gsn:defeated a owl:DatatypeProperty ;
+    rdfs:label "defeated"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:GSNElement gsn:Relationship ) ] ;
+    rdfs:range xsd:boolean ;
+    skos:definition "This decorator symbol indicates that the element is defeated. The Defeated decorator can be applied to any of the GSN elements."@en ;
+    skos:note "Defeated Relationship indicates that the relationship is defeated. The Defeated decorator can be applied to any of the GSN relationships."@en ;
+    gsn:coreOrExtension "Dialectic Extension"@en ;
+    gsn:renderedAs "cross (‘X’) superimposed on a GSN element or relationship" .
+
+gsn:depicts a owl:ObjectProperty ;
+    rdfs:label "depicts"@en ;
+    rdfs:domain gsn:View ;
+    rdfs:range gsn:Module ;
+    skos:definition "The argument view depicts the argument inside an individual module."@en ;
+    gsn:coreOrExtension "Modular Extension"@en .
+
+gsn:examples a owl:AnnotationProperty ;
+    rdfs:label "examples"@en ;
+    rdfs:domain gsn:Pattern ;
+    skos:definition "It may be useful to provide example illustrations of the application of the pattern, particularly for more abstract patterns. Illustrations should include a typical case and can be supplemented with atypical cases where more than one example is provided."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:final a owl:DatatypeProperty ;
+    rdfs:label "final"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:Pattern ) ] ;
+    rdfs:range xsd:boolean ;
+    skos:definition "[OntoGSN] Determines whether this is the delivered version of the argument or pattern, in which no element remains uninstantiated or undeveloped."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:implementation a owl:AnnotationProperty ;
+    rdfs:label "implementation"@en ;
+    rdfs:domain gsn:Pattern ;
+    skos:definition "The implementation section should communicate how the application of the pattern is carried out e.g. the order in which elements should be developed; communicate hints or techniques that may ease successful application; highlight common or recognised pitfalls with the application of the pattern; and record potential misinterpretation of the terms or concepts in the pattern."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:inDoubt a owl:DatatypeProperty ;
+    rdfs:label "in doubt"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:AssuranceCase gsn:GSNElement gsn:Relationship ) ] ;
+    rdfs:range xsd:boolean ;
+    skos:definition "The dialectic challenge within this structure asserts that if the claim presented in Goal CG1 is true then this is sufficient to establish that the claim in Goal G1 in the original structure is in doubt."@en ;
+    gsn:coreOrExtension "Dialectic Extension"@en .
+
+gsn:inferredOnly a owl:AnnotationProperty ;
+    rdfs:label "inferred only"@en ;
+    skos:definition "[OntoGSN] Marks a property that a rule derives and that a case never asserts."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:instantiationOf a owl:ObjectProperty ;
+    rdfs:label "instantiation of"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:GSNElement ) ] ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( gsn:GSNElement gsn:Pattern ) ] ;
+    skos:definition "[OntoGSN] Relates an argument or element to the pattern it was instantiated from, or an element to the element of the pattern that it copies."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:intent a owl:AnnotationProperty ;
+    rdfs:label "intent"@en ;
+    rdfs:domain gsn:Pattern ;
+    skos:definition "The intent statement should state clearly what the pattern aims to achieve."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:knownUses a owl:AnnotationProperty ;
+    rdfs:label "known uses"@en ;
+    rdfs:domain gsn:Pattern ;
+    skos:definition "It may be useful to provide references to known applications of the pattern. These can serve as additional examples."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:maxCardinality a owl:DatatypeProperty ;
+    rdfs:label "maximum cardinality"@en ;
+    rdfs:domain gsn:Relationship ;
+    rdfs:range xsd:nonNegativeInteger ;
+    skos:definition "[OntoGSN] The upper bound on how many instances of the related element this relationship stands for."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en ;
+    gsn:renderedAs "text" .
+
+gsn:minCardinality a owl:DatatypeProperty ;
+    rdfs:label "minimum cardinality"@en ;
+    rdfs:domain gsn:Relationship ;
+    rdfs:range xsd:nonNegativeInteger ;
+    skos:definition "[OntoGSN] The lower bound on how many instances of the related element this relationship stands for."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en ;
+    gsn:renderedAs "text" .
+
+gsn:motivation a owl:AnnotationProperty ;
+    rdfs:label "motivation"@en ;
+    rdfs:domain gsn:Pattern ;
+    skos:definition "The motivation statement can be used to state why the pattern was created. It could be expressed in terms of previous experiences e.g. as the abstraction of a successfully presented argument, or challenges addressed e.g. argument topics that are often incompletely or poorly addressed."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:multiple a owl:DatatypeProperty ;
+    rdfs:label "multiple"@en ;
+    rdfs:domain gsn:Relationship ;
+    rdfs:range xsd:boolean ;
+    skos:definition "[OntoGSN] Determines whether the relationship stands for multiple instantiations rather than a single one."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en ;
+    gsn:renderedAs "solid ball" .
+
+gsn:offDiagram a owl:DatatypeProperty ;
+    rdfs:label "off-diagram"@en ;
+    rdfs:domain gsn:GSNElement ;
+    rdfs:range xsd:boolean ;
+    skos:definition "[OntoGSN] Determines whether the argument at this element continues in, or is a continuation from, a separate diagram."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:optional a owl:DatatypeProperty ;
+    rdfs:label "optional"@en ;
+    rdfs:domain gsn:Relationship ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Optional instantiation means that the relationship and the argument below may or may not be instantiated."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en ;
+    gsn:renderedAs "hollow ball"@en .
+
+gsn:participants a owl:AnnotationProperty ;
+    rdfs:label "participants"@en ;
+    rdfs:domain gsn:Pattern ;
+    skos:definition "The participants section augments the structure by providing a description of each element. This can provide more complete descriptions, clarify the role of the element in the overall argument and emphasise the aspects that require development or instantiation."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:public a owl:DatatypeProperty ;
+    rdfs:label "public"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Assumption gsn:Context gsn:Goal gsn:Justification gsn:Solution ) ] ;
+    rdfs:range xsd:boolean ;
+    skos:definition "This indicates that the element is publicly visible in one or more interfaces of the module and can be referenced as an away element."@en ;
+    gsn:coreOrExtension "Modular Extension"@en ;
+    gsn:renderedAs "miniature module symbol superimposed on an element at the top right" .
+
+gsn:published a owl:DatatypeProperty ;
+    rdfs:label "published"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:Pattern ) ] ;
+    rdfs:range xsd:boolean ;
+    skos:definition "[OntoGSN] Determines whether the argument or pattern is in its published form, in which the undeveloped decorator is not permitted."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:refersTo a owl:ObjectProperty ;
+    rdfs:label "refers to"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:ArtefactReference gsn:InstantiationDataReference ) ] ;
+    rdfs:range gsn:Artefact ;
+    skos:definition "[OntoGSN] Relates an artefact reference or an instantiation data reference to the artefact it points at."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:relatedTo a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "related to"@en ;
+    rdfs:domain gsn:Pattern ;
+    rdfs:range gsn:Pattern ;
+    skos:definition "This section can be used to reference patterns that are related e.g. addressing the same intent in a different context."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:relationshipType a owl:DatatypeProperty ;
+    rdfs:label "relationship type"@en ;
+    rdfs:domain gsn:Relationship ;
+    rdfs:range [ a rdfs:Datatype ;
+            owl:oneOf [ a rdf:List ;
+                    rdf:first "contextual" ;
+                    rdf:rest [ a rdf:List ;
+                            rdf:first "dialectic" ;
+                            rdf:rest [ a rdf:List ;
+                                    rdf:first "evidential" ;
+                                    rdf:rest [ a rdf:List ;
+                                            rdf:first "inferential" ;
+                                            rdf:rest () ] ] ] ] ] ;
+    skos:definition "An evidential relationship is a declared relationship between a claim and an evidence item by which the claim is substantiated. An inferential relationship is a declared inference between claims in the argument. A contextual relationship draws attention to explanatory contextual information."@en,
+        "SupportedBy relationships – represented by lines with solid arrowheads – indicate inferential or evidential relationships between elements. InContextOf relationships – represented as lines with hollow arrowheads – declare contextual relationships."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:renderedAs a owl:AnnotationProperty ;
+    rdfs:label "rendered as"@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:structure a owl:AnnotationProperty ;
+    rdfs:label "structure"@en ;
+    rdfs:domain gsn:Pattern ;
+    skos:definition "The structure uses the structural and element abstraction notations to present the pattern, clearly indicating where the argument needs to be further developed or populated with details to instantiate the pattern for a specific case."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:structured a owl:DatatypeProperty ;
+    rdfs:label "structured"@en ;
+    rdfs:domain gsn:Argument ;
+    rdfs:range xsd:boolean ;
+    skos:definition "A particular kind of argument where the relationships between the asserted claims, and from the evidence to the claims, are explicitly represented."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:substitutedBy a owl:ObjectProperty ;
+    rdfs:label "substituted by"@en ;
+    rdfs:domain gsn:Justification ;
+    rdfs:range [ a owl:Class ;
+            owl:intersectionOf ( gsn:Goal [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty gsn:away ] ) ] ;
+    skos:definition "There may be occasions when a goal or strategy requires fuller justification than can be provided within the confines of a GSN justification element. In such cases, an away goal can be substituted for the justification."@en ;
+    gsn:coreOrExtension "Modular Extension"@en .
+
+gsn:toBeSupportedByContract a owl:DatatypeProperty ;
+    rdfs:label "to be supported by contract"@en ;
+    rdfs:domain gsn:Goal ;
+    rdfs:range xsd:boolean ;
+    owl:propertyDisjointWith gsn:undeveloped ;
+    skos:definition "Support for the claim presented by the attached goal is intended to be provided from an argument in another module linked by an as-yet-undisclosed contract."@en ;
+    gsn:coreOrExtension "Modular Extension"@en ;
+    gsn:renderedAs "attached centrally immediately below the goal to which it relates" .
+
+gsn:top a owl:DatatypeProperty ;
+    rdfs:label "top (goal)"@en ;
+    rdfs:domain gsn:Goal ;
+    rdfs:range xsd:boolean ;
+    skos:definition "A GSN Goal that presents the pinnacle claim in an argument. It is ‘top’ in terms of the argument hierarchy, rather than necessarily its physical layout. There may be more than one top goal in a GSN structure."@en,
+        "The top goal presents the overall claim asserted by the author and it is up to the reader to determine their belief that it is adequately supported."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:true a owl:DatatypeProperty ;
+    rdfs:label "true"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:GSNElement gsn:Relationship ) ] ;
+    rdfs:range xsd:boolean ;
+    skos:definition "[OntoGSN] Marks whether the claim in the element or relationship is determined (e.g., by the auditor or some process) as correct or not."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:uninstantiated a owl:DatatypeProperty ;
+    rdfs:label "uninstantiated"@en ;
+    rdfs:domain gsn:GSNElement ;
+    rdfs:range xsd:boolean ;
+    skos:definition "The attached element remains to be instantiated: at some later stage the abstract element needs to be replaced with a more concrete instance."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en ;
+    gsn:renderedAs "hollow triangle" .
+
+gsn:valid a owl:DatatypeProperty ;
+    rdfs:label "valid"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:GSNElement gsn:Pattern gsn:Relationship ) ] ;
+    rdfs:range xsd:boolean ;
+    skos:definition "[OntoGSN] Marks whether the element is determined (e.g., by a rule or a manual evaluation) to be consistent with the argument, or otherwise correct with respect to the GSN argument syntax."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:viewType a owl:DatatypeProperty ;
+    rdfs:label "view type"@en ;
+    rdfs:domain gsn:View ;
+    rdfs:range [ a rdfs:Datatype ;
+            owl:oneOf [ a rdf:List ;
+                    rdf:first "architecture" ;
+                    rdf:rest [ a rdf:List ;
+                            rdf:first "argument" ;
+                            rdf:rest () ] ] ] ;
+    skos:definition "[OntoGSN] Determines whether the view shows the argument or the module architecture."@en ;
+    gsn:coreOrExtension "Modular Extension"@en .
+
+terms:isPartOf a owl:ObjectProperty ;
+    rdfs:label "is part of"@en ;
+    rdfs:isDefinedBy terms: ;
+    skos:note "Reused as the superproperty of gsnaug:partOf. Declared here so that an OWL tool sees a property; no domain, range or other axiom is stated on it, because the term is not this vocabulary's to constrain."@en .
+
+schema:description a owl:DatatypeProperty .
+
+rdf:Statement a owl:Class .
+
+rdf:subject a owl:ObjectProperty .
+
+sh:ValidationReport a owl:Class ;
+    rdfs:label "validation report"@en ;
+    rdfs:comment "The class of SHACL validation reports."@en ;
+    rdfs:isDefinedBy sh: ;
+    skos:note "Reused as the range of gsnaug:currentReport. Declared here so that an OWL tool sees a class; no axiom is stated on it, because the term is not this vocabulary's to constrain."@en .
+
+gsnaug:Requirement a owl:Class ;
+    rdfs:label "Requirement"@en ;
+    rdfs:subClassOf prov:Entity ;
+    skos:altLabel "Obligation"@en ;
+    skos:definition "The object of an assurance case; a (regulatory) statement or obligation that an element of the case answers to."@en ;
+    skos:note "A changed requirement is a new individual that is prov:wasRevisionOf the old one."@en ;
+    skos:scopeNote "Distinct from gsndesign:Requirement, which records what OntoGSN itself set out to do."@en .
+
+gsnaug:Response a owl:Class ;
+    rdfs:label "Response"@en ;
+    skos:altLabel "Answer"@en ;
+    skos:definition "Content offered in reply to an issue."@en ;
+    skos:scopeNote "A response does not close the issue. An issue can collect several responses, and whether the raiser accepted one is recorded on the issue, in gsnaug:issueOutcome."@en .
+
+gsnaug:Role a owl:Class ;
+    rdfs:label "Role"@en ;
+    skos:definition "A role an agent holds in the auditing process."@en ;
+    skos:scopeNote "One agent may hold several roles, and a role outlives whoever holds it."@en .
+
+gsnaug:clarify a owl:NamedIndividual ;
+    rdfs:label "clarify"@en ;
+    skos:definition "An ask to explain the element without changing it."@en .
+
+gsnaug:resolve a owl:NamedIndividual ;
+    rdfs:label "resolve"@en ;
+    skos:definition "An ask to address a defeat of the element."@en .
+
+gsnaug:revise a owl:NamedIndividual ;
+    rdfs:label "revise"@en ;
+    skos:definition "An ask to change the element."@en .
+
+gsn:Catalogue a owl:Class ;
+    rdfs:label "Catalogue"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom gsn:Pattern ;
+            owl:onProperty gsn:contains ] ;
+    skos:definition "A pattern catalogue may be created to collate a series of patterns; where such a catalogue is created the structure and format of the definition should be consistent and each pattern’s definition should have a unique {pattern identifier}."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:Defeater a owl:Class ;
+    rdfs:label "Defeater"@en ;
+    rdfs:subClassOf [ a owl:Class ;
+            owl:unionOf ( gsn:Goal gsn:Solution ) ] ;
+    skos:altLabel "Dialectic Element"@en ;
+    skos:definition "The source of challenge being applied; can be directed at any part of an argument. A defeater (goal or solution) can challenge any element in a goal structure, e.g. goal, solution, strategy, context, assumption, justification." ;
+    skos:note "Membership of this class is only meant to be inferred, not asserted! Please do not add individuals to this class manually (i.e., assertions)."@en,
+        "The goal and solution statements should be clearly expressed such that the crux of the challenge is unequivocally communicated. Thus, the link between the part of the argument that is being challenged (target) and the dialectic element (source) is self-evident."@en ;
+    gsn:coreOrExtension "Dialectic Extension"@en .
+
+gsn:Template a owl:Class ;
+    rdfs:label "Template"@en ;
+    rdfs:subClassOf gsn:Pattern ;
+    skos:definition "A template argument is a special case of a pattern argument. It uses the core GSN and argument pattern extension to construct an argument structure which requires no further development."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:argumentType a owl:DatatypeProperty ;
+    rdfs:label "argument type"@en ;
+    rdfs:domain gsn:Argument ;
+    rdfs:range [ a rdfs:Datatype ;
+            owl:oneOf [ a rdf:List ;
+                    rdf:first "confidence" ;
+                    rdf:rest [ a rdf:List ;
+                            rdf:first "dialectic" ;
+                            rdf:rest [ a rdf:List ;
+                                    rdf:first "risk" ;
+                                    rdf:rest () ] ] ] ] ;
+    skos:definition "[OntoGSN] Defines the kind of argument this is: a risk argument (i.e., the main content of assurance), a confidence argument for an assurance claim point, a compliance argument (undefined in the normative standard), or a dialectic argument."@en ;
+    gsn:coreOrExtension "Confidence Argument Extension"@en .
+
+gsn:assuranceClaimPoint a owl:DatatypeProperty ;
+    rdfs:label "assurance claim point"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:ArtefactReference gsn:RelationshipWithConfidence ) ] ;
+    rdfs:range xsd:boolean ;
+    skos:definition "An Assurance Claim Point (ACP) can be used in GSN to indicate that a confidence argument is associated with an assertion in a risk argument."@en ;
+    gsn:coreOrExtension "Confidence Argument Extension"@en ;
+    gsn:renderedAs "solid square" .
+
+gsn:away a owl:DatatypeProperty ;
+    rdfs:label "away"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Assumption gsn:Context gsn:Goal gsn:Justification gsn:Solution ) ] ;
+    rdfs:range xsd:boolean ;
+    skos:definition "An away element reference repeats a claim or evidence presented in another argument module."@en ;
+    skos:note "An away assumption repeats an assumption presented in another argument module and is typically used only in Contract Modules. An away context repeats a reference to context presented in another argument module. An away goal reference repeats a claim presented in another argument module. An away justification repeats a justification presented in another argument module and is typically used only in Contract Modules. An away solution repeats a reference to evidence items presented in another argument module."@en ;
+    gsn:coreOrExtension "Modular Extension"@en ;
+    gsn:renderedAs "bisecting line in the lower half" .
+
+rdf:object a owl:ObjectProperty .
+
+gsnaug:ArtefactPart a owl:Class ;
+    rdfs:label "Artefact Part"@en ;
+    rdfs:subClassOf gsn:Artefact ;
+    skos:altLabel "Artefact Element"@en ;
+    skos:definition "A part of an artefact identified in its own right."@en .
+
+gsnaug:AuditCycle a owl:Class ;
+    rdfs:label "Audit Cycle"@en ;
+    rdfs:subClassOf prov:Activity ;
+    skos:definition "One round of review, from the moment it opens to the moment its report is issued."@en ;
+    skos:note "Start and end are prov:startedAtTime and prov:endedAtTime, which apply because an audit cycle is a prov:Activity. An issue carries its own date with dcterms:created."@en .
+
+gsnaug:System a owl:Class ;
+    rdfs:label "System"@en ;
+    rdfs:subClassOf prov:Entity ;
+    skos:altLabel "Assured system"@en ;
+    skos:definition "The subject of an assurance case."@en ;
+    skos:note "Can include the system where the artefact is stored. A changed system, or a changed part of one, is a new individual that is prov:wasRevisionOf the old one; the granularity is the domain ontology's choice."@en .
+
+gsn:RelationshipWithConfidence a owl:Class ;
+    rdfs:label "Relationship with Confidence"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:intersectionOf ( gsn:Argument [ a owl:Restriction ;
+                                owl:hasValue "confidence" ;
+                                owl:onProperty gsn:argumentType ] ) ] ;
+            owl:onProperty gsn:associatedWith ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( gsn:Context gsn:Goal gsn:Solution gsn:Strategy ) ] ;
+            owl:onProperty rdf:object ],
+        [ a owl:Class ;
+            owl:intersectionOf ( [ a owl:Restriction ;
+                        owl:onProperty gsn:associatedWith ;
+                        owl:someValuesFrom gsn:Argument ] [ a owl:Restriction ;
+                        owl:onProperty gsn:assuranceClaimPoint ;
+                        owl:someValuesFrom xsd:boolean ] ) ],
+        [ a owl:Restriction ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty schema:identifier ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onProperty schema:identifier ;
+            owl:someValuesFrom xsd:string ],
+        gsn:Relationship ;
+    skos:definition "[OntoGSN] A relationship carrying an assurance claim point, whose associated confidence argument documents the reasons for having confidence in the relationship between two elements."@en ;
+    skos:note "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
+    gsn:coreOrExtension "Confidence Argument Extension"@en .
+
+gsn:View a owl:Class ;
+    rdfs:label "View"@en ;
+    skos:definition "The argument view depicts the argument inside an individual module."@en ;
+    gsn:coreOrExtension "Modular Extension"@en .
+
+gsn:associatedWith a owl:ObjectProperty ;
+    rdfs:label "associated with"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:ArtefactReference gsn:RelationshipWithConfidence ) ] ;
+    rdfs:range gsn:Argument ;
+    skos:definition "[OntoGSN] Links a relationship or an artefact reference to the confidence argument provided for it."@en ;
+    gsn:coreOrExtension "Confidence Argument Extension"@en .
+
+gsn:challenges a owl:ObjectProperty ;
+    rdfs:label "challenges"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Goal gsn:Solution ) ] ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( gsn:GSNElement gsn:Relationship ) ] ;
+    skos:definition "Allows a Challenge to any GSN entity to be documented. A goal, (core element) can be used in a dialectic context to assert a challenge to part of the argument. A solution, (core element) can be used to present a reference to an evidence item that asserts a challenge to part of the argument."@en ;
+    skos:note "A challenge must be levied against the appropriate aspect of the goal structure."@en ;
+    gsn:coreOrExtension "Dialectic Extension"@en ;
+    gsn:renderedAs "dashed line with an open arrowhead" .
+
+gsn:undeveloped a owl:DatatypeProperty ;
+    rdfs:label "undeveloped"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Goal gsn:Relationship gsn:Strategy ) ] ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Undeveloped element decorator, rendered as a hollow diamond applied to the bottom centre of an element, indicates that a line of argument has not been developed."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "hollow diamond" .
+
+gsn:supportedBy a owl:AsymmetricProperty,
+        owl:IrreflexiveProperty,
+        owl:ObjectProperty ;
+    rdfs:label "supported by"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Goal gsn:Module gsn:Strategy ) ] ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( gsn:Goal gsn:Module gsn:Solution gsn:Strategy ) ] ;
+    skos:definition "SupportedBy, rendered as a line with a solid arrowhead, allows support relationships between elements to be documented."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "line with a solid arrowhead" .
+
+gsn:InstantiationDataReference a owl:Class ;
+    rdfs:label "Instantiation Data Reference"@en ;
+    skos:definition "This symbol indicates that the GSN argument below the attached element is to be instantiated as a template argument. It provides a reference to the information used to instantiate the template argument." ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en ;
+    gsn:renderedAs "hollow triangle" .
+
+gsn:inContextOf a owl:AsymmetricProperty,
+        owl:IrreflexiveProperty,
+        owl:ObjectProperty ;
+    rdfs:label "in context of"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Goal gsn:Module gsn:Strategy ) ] ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( gsn:Assumption gsn:Context gsn:Justification gsn:Module ) ] ;
+    skos:definition "InContextOf, rendered as a line with a hollow arrowhead, declares a contextual relationship."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "line with a hollow arrowhead" .
+
+schema:identifier a owl:DatatypeProperty .
+
+gsn:ArtefactReference a owl:Class ;
+    rdfs:label "Artefact Reference"@en ;
+    rdfs:subClassOf gsn:GSNElement ;
+    skos:definition "[OntoGSN] An element that makes no claim of its own and instead points at an artefact, such as a solution or a context expressed as a noun phrase."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:Justification a owl:Class ;
+    rdfs:label "Justification"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty gsn:statement ;
+            owl:someValuesFrom xsd:string ],
+        gsn:GSNElement ;
+    skos:definition "A justification, rendered as an oval with the letter 'J' at the top- or bottom-right, presents a statement of rationale."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "oval"@en .
+
+gsn:Assumption a owl:Class ;
+    rdfs:label "Assumption"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty gsn:statement ;
+            owl:someValuesFrom xsd:string ],
+        gsn:GSNElement ;
+    skos:definition "An assumption, rendered as an oval with the letter 'A' at the top- or bottom-right, presents an intentionally unsubstantiated statement."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "oval"@en .
+
+gsn:Solution a owl:Class ;
+    rdfs:label "Solution"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( gsn:GSNElement gsn:Relationship ) ] ;
+            owl:onProperty gsn:challenges ],
+        [ a owl:Restriction ;
+            owl:onProperty gsn:statement ;
+            owl:someValuesFrom xsd:string ],
+        gsn:ArtefactReference ;
+    skos:definition "A solution, rendered as a circle, presents a reference to an evidence item."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "circle"@en .
+
+gsn:Strategy a owl:Class ;
+    rdfs:label "Strategy"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( gsn:Assumption gsn:Context gsn:Justification gsn:Module ) ] ;
+            owl:onProperty gsn:inContextOf ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom gsn:Goal ;
+            owl:onProperty gsn:supportedBy ],
+        [ a owl:Restriction ;
+            owl:onProperty gsn:statement ;
+            owl:someValuesFrom xsd:string ],
+        gsn:GSNElement ;
+    skos:definition "A strategy, rendered as a parallelogram, describes the inference that exists between a goal and its supporting goal(s)."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "parallelogram"@en .
+
+gsn:statement a owl:DatatypeProperty ;
+    rdfs:label "statement"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:AssuranceCase gsn:GSNElement ) ] ;
+    rdfs:range xsd:string ;
+    skos:definition "[OntoGSN] The text the element asserts, written to the grammatical rules the standard sets for GSN statements."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:AssuranceCase a owl:Class ;
+    rdfs:label "Assurance Case"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( gsn:Argument gsn:Artefact ) ] ;
+            owl:onProperty gsn:contains ],
+        [ a owl:Restriction ;
+            owl:onProperty gsn:contains ;
+            owl:someValuesFrom gsn:Artefact ],
+        [ a owl:Restriction ;
+            owl:onProperty gsn:contains ;
+            owl:someValuesFrom gsn:Argument ] ;
+    skos:definition "A reasoned and compelling argument, supported by a body of evidence, that a system, service or organisation will operate as intended for a defined application in a defined environment."@en,
+        "Arguments and evidence intended to demonstrate that a system meets its assurance requirements."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsnaug:Issue a owl:Class ;
+    rdfs:label "Issue"@en ;
+    skos:altLabel "Comment"@en,
+        "Finding"@en,
+        "Request"@en ;
+    skos:definition "An ask raised by an agent against something in an assurance case."@en ;
+    skos:scopeNote "The raiser is any agent: a reviewer, the owner of the element, or a tool. Who raised it is gsnaug:raisedBy, and the role that agent holds is gsnaug:hasRole."@en .
+
+gsn:Context a owl:Class ;
+    rdfs:label "Context"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty gsn:statement ;
+            owl:someValuesFrom xsd:string ],
+        gsn:ArtefactReference ;
+    skos:definition "A context, rendered as shown left, presents a contextual artefact. This can be a reference to contextual information, or a statement."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "rounded rectangle"@en .
+
+gsn:contains a owl:ObjectProperty ;
+    rdfs:label "contains"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:AssuranceCase gsn:Catalogue gsn:Module gsn:Pattern ) ] ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( gsn:Argument gsn:Artefact gsn:GSNElement gsn:Pattern ) ] ;
+    skos:definition "[OntoGSN] Relates a container (e.g., an assurance case, argument, module, catalogue or pattern) to its components (e.g., elements, arguments, patterns or artefacts)."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsnaug:Mechanism a owl:Class ;
+    rdfs:label "Mechanism"@en ;
+    skos:definition "Means through which some GSN-linked artefact is generated, retrieved or checked."@en ;
+    skos:note "Used for maintaining the continuity between a gsn:Artefact and a gsn:GSNElement, and automating the respective activities with rules (where possible). A mechanism states which domain terms it depends on with gsnaug:readsTerm and gsnaug:writesTerm. A SHACL shape, a SWRL rule or a SPARQL query that carries a mechanism out is a separate node, which names the mechanism with gsnaug:implements. A mechanism that is code carries its text in gsnaug:script. One that is neither, such as an interview, carries only its provenance. What a mechanism needs in order to run, such as an interpreter, a package or a credential, is dcterms:requires, with the far end left to a domain ontology."@en .
+
+gsn:Module a owl:Class ;
+    rdfs:label "Module"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( gsn:Argument gsn:Module ) ] ;
+            owl:onProperty gsn:contains ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom gsn:Module ;
+            owl:onProperty gsn:inContextOf ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom gsn:Module ;
+            owl:onProperty gsn:supportedBy ],
+        [ a owl:Restriction ;
+            owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass gsn:Argument ;
+            owl:onProperty gsn:contains ],
+        gsn:GSNElement ;
+    skos:definition "Goal structures can be partitioned into separate, but interrelated, modules. This can allow the division of an overall goal structure into separate goal structures focusing on particular aspects of the overall argument. A module may contain one or more arguments and may contain other modules."@en ;
+    gsn:coreOrExtension "Modular Extension"@en ;
+    gsn:renderedAs "a rectangle with a second smaller rectangle adjoining at the top left" .
+
+gsn:Goal a owl:Class ;
+    rdfs:label "Goal"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty gsn:inContextOf ;
+            owl:someValuesFrom gsn:Context ],
+        [ a owl:Restriction ;
+            owl:onProperty gsn:statement ;
+            owl:someValuesFrom xsd:string ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( gsn:Assumption gsn:Context gsn:Justification gsn:Module ) ] ;
+            owl:onProperty gsn:inContextOf ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( gsn:Goal gsn:Module gsn:Solution gsn:Strategy ) ] ;
+            owl:onProperty gsn:supportedBy ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( gsn:GSNElement gsn:Relationship ) ] ;
+            owl:onProperty gsn:challenges ],
+        gsn:GSNElement ;
+    skos:altLabel "Claim"@en ;
+    skos:definition "(Claim is) A proposition being asserted by the author that is a true or false statement."@en,
+        "A goal, rendered as a rectangle, presents a claim forming part of the argument."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "rectangle"@en .
+
+gsn:Relationship a owl:Class ;
+    rdfs:label "Relationship"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( gsn:Defeater gsn:Goal gsn:Module gsn:Pattern gsn:Strategy ) ] ;
+            owl:onProperty rdf:subject ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( gsn:GSNElement gsn:Relationship ) ] ;
+            owl:onProperty rdf:object ],
+        rdf:Statement ;
+    skos:definition "[OntoGSN] A link between GSN elements treated as an individual in its own right, carrying its subject, object and type, so that the link itself can be decorated and described."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:Argument a owl:Class ;
+    rdfs:label "Argument"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty schema:identifier ;
+            owl:someValuesFrom xsd:string ],
+        [ a owl:Restriction ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty schema:identifier ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( gsn:GSNElement gsn:Pattern ) ] ;
+            owl:onProperty gsn:contains ],
+        [ a owl:Class ;
+            owl:unionOf ( [ a owl:Class ;
+                        owl:intersectionOf ( [ a owl:Restriction ;
+                                    owl:onProperty gsn:contains ;
+                                    owl:someValuesFrom gsn:ArtefactReference ] [ a owl:Restriction ;
+                                    owl:onProperty gsn:contains ;
+                                    owl:someValuesFrom gsn:Goal ] ) ] [ a owl:Restriction ;
+                        owl:onProperty gsn:statement ;
+                        owl:someValuesFrom xsd:string ] ) ] ;
+    skos:definition "A body of information presented with the intention to establish one or more claims through the presentation of related supporting claims, evidence and contextual information."@en,
+        "A connected series of claims intended to establish an overall claim."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:Artefact a owl:Class ;
+    rdfs:label "Artefact"@en ;
+    rdfs:subClassOf prov:Entity ;
+    skos:altLabel "Evidence"@en ;
+    skos:definition "[OntoGSN] Information or objective artefacts (e.g., files) being offered in support or context of one or more claims."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+gsn:Pattern a owl:Class ;
+    rdfs:label "Pattern"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty schema:description ;
+            owl:someValuesFrom rdfs:Literal ] ;
+    skos:definition "[OntoGSN] A reusable argument structure, accompanied by a description that defines its intent and the constraints on its use, from which concrete arguments are instantiated."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
+
+gsn:GSNElement a owl:Class ;
+    rdfs:label "GSN Element"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty schema:identifier ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:onProperty schema:identifier ;
+            owl:someValuesFrom xsd:string ] ;
+    skos:definition "Goals, solutions, strategies, contexts, assumptions and justifications form the principal elements of GSN."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+

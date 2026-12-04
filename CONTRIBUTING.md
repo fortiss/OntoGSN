@@ -48,12 +48,13 @@ Local checks ensure that everything is current and consistent: derived serializa
 
 | If you change... | ...regenerate with |
 | :--- | :--- |
-| `ontology/serializations/ontogsn.ttl` | `development/dev_tools/build.py` and `development/dev_tools/build_separated.py` |
-| any of `ontology/shapes/ontogsn-shapes_[1-5]*.ttl` | `development/dev_tools/build_full.py` |
+| `ontology/serializations/ontogsn.ttl` | `development/dev_tools/build.py`, `development/dev_tools/build_separated.py` and `development/dev_tools/build_augmentation.py` |
+| `augmentation/ontogsn-augmentation.ttl` or `augmentation/shapes/ontogsn-augmentation-shapes.ttl` | `development/dev_tools/build_augmentation.py` |
+| any of `ontology/shapes/ontogsn-shapes_[1-5]*.ttl` | `development/dev_tools/build_full.py`, then `development/dev_tools/build_augmentation.py` |
 | anything in `ontology/queries/` | `development/dev_tools/query_check.py` |
 | `development/design/ontogsn-design-data.ttl`, `development/design/requirements.csv` or a registry of the queries | `development/dev_tools/prov_inventory.py` |
 
-`python development/dev_tools/check_all.py --fix` runs the three build scripts of the first two rows, corrects the counts in the READMEs and the website pages with `development/dev_tools/doc_counts.py`, and then runs every check. With `--verify`, it also runs the scripts of the last two rows.
+`python development/dev_tools/check_all.py --fix` runs the four build scripts of the first three rows, corrects the counts in the READMEs and the website pages with `development/dev_tools/doc_counts.py`, and then runs every check. With `--verify`, it also runs the scripts of the last two rows.
 
 Commit the regenerated files alongside your change. Never hand-edit a generated file.
 

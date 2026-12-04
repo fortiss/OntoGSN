@@ -1,0 +1,836 @@
+[
+  {
+    "@id": "_:genid0001",
+    "http://www.w3.org/ns/shacl#not": [
+      {
+        "@id": "_:genid0010"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0003",
+    "http://www.w3.org/ns/shacl#not": [
+      {
+        "@id": "_:genid0041"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0005",
+    "http://www.w3.org/ns/shacl#datatype": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#boolean"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#maxCount": [
+      {
+        "@type": "http://www.w3.org/2001/XMLSchema#integer",
+        "@value": 1
+      }
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "In doubt must be a single true or false value."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#name": [
+      {
+        "@value": "in doubt"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#path": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#inDoubt"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0006",
+    "http://www.w3.org/ns/shacl#hasValue": [
+      {
+        "@type": "http://www.w3.org/2001/XMLSchema#boolean",
+        "@value": true
+      }
+    ],
+    "http://www.w3.org/ns/shacl#name": [
+      {
+        "@value": "true"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#path": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#true"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0007",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#AssuranceCase"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0010",
+    "http://www.w3.org/ns/shacl#property": [
+      {
+        "@id": "_:genid0025"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0011",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0012",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Solution"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0014",
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "{$this} takes part in a cycle of challenges."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefixes": [
+      {
+        "@id": "https://w3id.org/OntoGSN/shapes/dialectic"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this\n            WHERE {\n                $this gsn:challenges+ $this .\n            }\n        "
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0018",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0019",
+    "http://www.w3.org/ns/shacl#namespace": [
+      {
+        "@type": "http://www.w3.org/2001/XMLSchema#anyURI",
+        "@value": "https://w3id.org/OntoGSN/ontology#"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefix": [
+      {
+        "@value": "gsn"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0021",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Goal"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0023",
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "{$this} challenges itself; the challenged part of the argument and the element raising the challenge must be different."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefixes": [
+      {
+        "@id": "https://w3id.org/OntoGSN/shapes/dialectic"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:challenges ?value .\n                FILTER ( sameTerm($this, ?value) )\n            }\n        "
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0024",
+    "http://www.w3.org/ns/shacl#datatype": [
+      {
+        "@id": "http://www.w3.org/2001/XMLSchema#boolean"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#maxCount": [
+      {
+        "@type": "http://www.w3.org/2001/XMLSchema#integer",
+        "@value": 1
+      }
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "Defeated must be a single true or false value."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#name": [
+      {
+        "@value": "defeated"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#path": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#defeated"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0025",
+    "http://www.w3.org/ns/shacl#hasValue": [
+      {
+        "@type": "http://www.w3.org/2001/XMLSchema#boolean",
+        "@value": true
+      }
+    ],
+    "http://www.w3.org/ns/shacl#name": [
+      {
+        "@value": "defeated"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#path": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#defeated"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0026",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Solution"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0029",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0030",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0031",
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "{$this} is true and challenges {?value}, which has not been marked as in doubt."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefixes": [
+      {
+        "@id": "https://w3id.org/OntoGSN/shapes/dialectic"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:true true ;\n                      gsn:challenges ?value .\n                FILTER NOT EXISTS { ?value gsn:inDoubt true }\n            }\n        "
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0032",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0033",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0034",
+    "http://www.w3.org/ns/shacl#description": [
+      {
+        "@language": "en",
+        "@value": "A challenge must be levied against the appropriate aspect of the goal structure."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "A defeater may only challenge a GSN element or a relationship."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#name": [
+      {
+        "@value": "challenges"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#or": [
+      {
+        "@list": [
+          {
+            "@id": "_:genid0029"
+          },
+          {
+            "@id": "_:genid0032"
+          }
+        ]
+      }
+    ],
+    "http://www.w3.org/ns/shacl#path": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#challenges"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#severity": [
+      {
+        "@id": "http://www.w3.org/ns/shacl#Violation"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0037",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0038",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0040",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Goal"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0041",
+    "http://www.w3.org/ns/shacl#property": [
+      {
+        "@id": "_:genid0006"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/OntoGSN/shapes#ChallengeCycleShape",
+    "@type": [
+      "http://www.w3.org/ns/shacl#NodeShape"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "The challenges are acyclic"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#severity": [
+      {
+        "@id": "http://www.w3.org/ns/shacl#Violation"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#sparql": [
+      {
+        "@id": "_:genid0014"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#targetSubjectsOf": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#challenges"
+      }
+    ],
+    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
+      {
+        "@language": "en",
+        "@value": "Dialectic Extension"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/OntoGSN/shapes#ChallengesIrreflexiveShape",
+    "@type": [
+      "http://www.w3.org/ns/shacl#NodeShape"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@language": "en",
+        "@value": "GSN convention rather than an explicit OWL axiom: the link between the part of the argument that is being challenged (target) and the dialectic element (source) must be self-evident, so an element cannot challenge itself."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "gsn:challenges is irreflexive"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#severity": [
+      {
+        "@id": "http://www.w3.org/ns/shacl#Warning"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#sparql": [
+      {
+        "@id": "_:genid0023"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#targetSubjectsOf": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#challenges"
+      }
+    ],
+    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
+      {
+        "@language": "en",
+        "@value": "Dialectic Extension"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/OntoGSN/shapes#ChallengesPropertyShape",
+    "@type": [
+      "http://www.w3.org/ns/shacl#NodeShape"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@language": "en",
+        "@value": "Allows a Challenge to any GSN entity to be documented. A goal, (core element) can be used in a dialectic context to assert a challenge to part of the argument. A solution, (core element) can be used to present a reference to an evidence item that asserts a challenge to part of the argument."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "gsn:challenges — domain"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "Only a goal or a solution, acting as a defeater, may challenge part of an argument."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#or": [
+      {
+        "@list": [
+          {
+            "@id": "_:genid0021"
+          },
+          {
+            "@id": "_:genid0012"
+          }
+        ]
+      }
+    ],
+    "http://www.w3.org/ns/shacl#severity": [
+      {
+        "@id": "http://www.w3.org/ns/shacl#Violation"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#targetSubjectsOf": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#challenges"
+      }
+    ],
+    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
+      {
+        "@language": "en",
+        "@value": "Dialectic Extension"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/OntoGSN/shapes#ChallengesRangePropertyShape",
+    "@type": [
+      "http://www.w3.org/ns/shacl#NodeShape"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "gsn:challenges — range"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "A challenge must be directed at a GSN element or a relationship."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#or": [
+      {
+        "@list": [
+          {
+            "@id": "_:genid0033"
+          },
+          {
+            "@id": "_:genid0038"
+          }
+        ]
+      }
+    ],
+    "http://www.w3.org/ns/shacl#severity": [
+      {
+        "@id": "http://www.w3.org/ns/shacl#Violation"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#targetObjectsOf": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#challenges"
+      }
+    ],
+    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
+      {
+        "@language": "en",
+        "@value": "Dialectic Extension"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/OntoGSN/shapes#DefeatedElementIsNotTrueShape",
+    "@type": [
+      "http://www.w3.org/ns/shacl#NodeShape"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@language": "en",
+        "@value": "A defeated element has been successfully challenged, so it cannot simultaneously be asserted as true."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "A defeated element is not true"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "An element that has been defeated cannot also be marked as true."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#or": [
+      {
+        "@list": [
+          {
+            "@id": "_:genid0001"
+          },
+          {
+            "@id": "_:genid0003"
+          }
+        ]
+      }
+    ],
+    "http://www.w3.org/ns/shacl#severity": [
+      {
+        "@id": "http://www.w3.org/ns/shacl#Violation"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#targetSubjectsOf": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#defeated"
+      }
+    ],
+    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
+      {
+        "@language": "en",
+        "@value": "Dialectic Extension"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/OntoGSN/shapes#DefeatedPropertyShape",
+    "@type": [
+      "http://www.w3.org/ns/shacl#NodeShape"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@language": "en",
+        "@value": "Defeated Relationship indicates that the relationship is defeated. The Defeated decorator can be applied to any of the GSN relationships."
+      },
+      {
+        "@language": "en",
+        "@value": "This decorator symbol indicates that the element is defeated. The Defeated decorator can be applied to any of the GSN elements."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "gsn:defeated"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "Only a GSN element or a relationship may be marked as defeated."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#or": [
+      {
+        "@list": [
+          {
+            "@id": "_:genid0018"
+          },
+          {
+            "@id": "_:genid0011"
+          }
+        ]
+      }
+    ],
+    "http://www.w3.org/ns/shacl#property": [
+      {
+        "@id": "_:genid0024"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#severity": [
+      {
+        "@id": "http://www.w3.org/ns/shacl#Violation"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#targetSubjectsOf": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#defeated"
+      }
+    ],
+    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
+      {
+        "@language": "en",
+        "@value": "Dialectic Extension"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/OntoGSN/shapes#DefeaterShape",
+    "@type": [
+      "http://www.w3.org/ns/shacl#NodeShape"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@language": "en",
+        "@value": "The source of challenge being applied; can be directed at any part of an argument. Membership of gsn:Defeater is only meant to be inferred, not asserted — this shape checks that any asserted membership at least agrees with the equivalent class ( gsn:Goal or gsn:Solution )."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "Defeater shape"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "Only a goal or a solution can be a defeater. Membership of this class is meant to be inferred by the reasoner, not stated by hand."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#or": [
+      {
+        "@list": [
+          {
+            "@id": "_:genid0040"
+          },
+          {
+            "@id": "_:genid0026"
+          }
+        ]
+      }
+    ],
+    "http://www.w3.org/ns/shacl#property": [
+      {
+        "@id": "_:genid0034"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#severity": [
+      {
+        "@id": "http://www.w3.org/ns/shacl#Violation"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#targetClass": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Defeater"
+      }
+    ],
+    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
+      {
+        "@language": "en",
+        "@value": "Dialectic Extension"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/OntoGSN/shapes#InDoubtPropertyShape",
+    "@type": [
+      "http://www.w3.org/ns/shacl#NodeShape"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@language": "en",
+        "@value": "The dialectic challenge within this structure asserts that if the claim presented in Goal CG1 is true then this is sufficient to establish that the claim in Goal G1 in the original structure is in doubt."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "gsn:inDoubt"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "Only an assurance case, a GSN element or a relationship may be marked as in doubt."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#or": [
+      {
+        "@list": [
+          {
+            "@id": "_:genid0007"
+          },
+          {
+            "@id": "_:genid0037"
+          },
+          {
+            "@id": "_:genid0030"
+          }
+        ]
+      }
+    ],
+    "http://www.w3.org/ns/shacl#property": [
+      {
+        "@id": "_:genid0005"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#severity": [
+      {
+        "@id": "http://www.w3.org/ns/shacl#Violation"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#targetSubjectsOf": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#inDoubt"
+      }
+    ],
+    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
+      {
+        "@language": "en",
+        "@value": "Dialectic Extension"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/OntoGSN/shapes#SuccessfulChallengeCastsDoubtShape",
+    "@type": [
+      "http://www.w3.org/ns/shacl#NodeShape"
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#comment": [
+      {
+        "@language": "en",
+        "@value": "Complements, rather than replaces, the SWRL rules of the Dialectic Extension: if the claim presented in the challenging goal is true then this is sufficient to establish that the claim in the challenged element is in doubt. Run the reasoner if the assertion is expected to be inferred."
+      }
+    ],
+    "http://www.w3.org/2000/01/rdf-schema#label": [
+      {
+        "@language": "en",
+        "@value": "A successful challenge casts doubt on its target"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#severity": [
+      {
+        "@id": "http://www.w3.org/ns/shacl#Info"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#sparql": [
+      {
+        "@id": "_:genid0031"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#targetSubjectsOf": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#challenges"
+      }
+    ],
+    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
+      {
+        "@language": "en",
+        "@value": "Dialectic Extension"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/OntoGSN/shapes/dialectic",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Ontology"
+    ],
+    "http://purl.org/dc/elements/1.1/description": [
+      {
+        "@language": "en",
+        "@value": "SHACL shapes derived from the Dialectic Extension section of the OntoGSN-Main ontology (https://w3id.org/OntoGSN/ontology). Every shape carries gsn:coreOrExtension \"Dialectic Extension\" so that provenance survives merging with the other shape modules."
+      }
+    ],
+    "http://purl.org/dc/elements/1.1/source": [
+      {
+        "@value": "https://w3id.org/OntoGSN/ontology"
+      }
+    ],
+    "http://purl.org/dc/elements/1.1/title": [
+      {
+        "@language": "en",
+        "@value": "OntoGSN SHACL Shapes — Dialectic Extension"
+      }
+    ],
+    "http://www.w3.org/2002/07/owl#versionInfo": [
+      {
+        "@value": "1.3.1"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#declare": [
+      {
+        "@id": "_:genid0019"
+      }
+    ],
+    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
+      {
+        "@language": "en",
+        "@value": "Dialectic Extension"
+      }
+    ]
+  }
+]

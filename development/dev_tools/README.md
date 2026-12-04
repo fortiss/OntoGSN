@@ -11,7 +11,7 @@ python development/dev_tools/check_all.py --fix      # regenerate the derived fi
 python development/dev_tools/check_all.py --fix --verify   # also execute the stored queries and record the result
 ```
 
-`--fix` runs `build.py`, `build_separated.py`, `build_full.py` and `doc_counts.py` before
+`--fix` runs `build.py`, `build_separated.py`, `build_full.py`, `build_augmentation.py` and `doc_counts.py` before
 the checks. Each script writes only the files that changed. Stage the files that it rewrote. `--fix` does not
 run `query_check.py`, because that script executes the stored queries. `--verify` does: it
 runs `query_check.py` and then `prov_inventory.py`, and it stops if a query fails. After a change
@@ -101,8 +101,10 @@ produce and re-derive, would become unverifiable if they were separated from it.
 | Generated | From | By |
 | :--- | :--- | :--- |
 | `ontology/serializations/ontogsn.{rdf,jsonld}` | `ontogsn.ttl` | `development/dev_tools/build.py` |
-| `ontology/serializations/separated/*` (36 files) | `ontogsn.ttl` | `development/dev_tools/build_separated.py` |
+| `ontology/serializations/separated/*` (54 files) | `ontogsn.ttl` | `development/dev_tools/build_separated.py` |
+| `augmentation/serializations/*` (23 files) | `ontogsn-augmentation.ttl`, `ontogsn.ttl` and the shapes of the two | `development/dev_tools/build_augmentation.py` |
 | `ontology/shapes/ontogsn-shapes_0_full.ttl` | the five sections | `development/dev_tools/build_full.py` |
+| `ontology/shapes/ontogsn-shapes_*.{rdf,jsonld}` (12 files) | the six shapes files in Turtle | `development/dev_tools/build_full.py` |
 | `development/design/ontogsn-design-inventory.ttl` | the repo, and the record it links into | `development/dev_tools/prov_inventory.py` |
 | `development/design/ontogsn-design-queries.ttl` | `ontology/queries/`, the ontology, the fixture | `development/dev_tools/query_check.py` |
 | `development/design/Design Documentation.xlsx` | the design record | `development/dev_tools/prov_to_workbook.py` |
@@ -187,7 +189,7 @@ workbook_io.py     one definition of the spreadsheet's columns and styling
 
 ```bash
 python development/dev_tools/build.py            # refresh the derived formats
-python development/dev_tools/build_separated.py  # refresh the 36 slices
+python development/dev_tools/build_separated.py  # refresh the 54 slices
 python development/dev_tools/prov_add.py                  # see what is undocumented
 python development/dev_tools/prov_add.py --write          # draft the decisions
 ```

@@ -37,7 +37,7 @@ python development/dev_tools/build.py
 
 `ontology/serializations/separated/` holds the ontology cut by GSN section (`core`, `pattern`,
 `modular`, `confidence`, `dialectic`) and by scope (`complete` with the SWRL rules,
-`pruned` without them, `skeletal` without the prose either). Those 36 files are generated too.
+`pruned` without them, `skeletal` without the prose either). Those 54 files are generated too.
 
 ## Queries
 

@@ -65,8 +65,10 @@ No term, no axiom, no rule and no shape changes.
 - The prefix `[OntoGSN]` of 25 definitions does not change, and its scope note does not change.
 - Shapes 1.3.1: the `dc:description` of each shapes file names "the OntoGSN-Main ontology". The
   titles of the shapes files do not change.
-- The 36 separated serializations have the titles "OntoGSN-Main" and "OntoGSN-Main — " with the
-  name of the section.
+- The separated serializations have the titles "OntoGSN-Main" and "OntoGSN-Main — " with the
+  name of the section. Each one now also exists in RDF/XML, so the folder has 54 files. It had 36.
+- Each of the six shapes files also exists in RDF/XML and in JSON-LD.
+  `development/dev_tools/build_full.py` generates these 12 files from the Turtle files.
 - `gsnaug:augmentedOntoGSNVersion` and `gsnalign:alignedOntoGSNVersion` have the value `1.4.1`.
   The IRIs of the two properties do not change.
 - The statement records `st-0051` and `st-0052` of the design record state the new title and the
@@ -173,6 +175,12 @@ and no rule changes.
 - The version IRI `https://w3id.org/OntoGSN/augmentation/0.8.0` redirects to the file at the git
   tag `augmentation-v0.8.0`. The rule for this redirect is not registered at w3id.org yet.
 - The shapes do not change. They take the number 0.8.0 with the Augmentation.
+- `augmentation/serializations/` is new. It holds the Augmentation alone, and the Augmentation
+  together with OntoGSN-Main as one file, at the scopes complete, pruned and skeletal, each in
+  Turtle, RDF/XML and JSON-LD. It also holds the shapes of OntoGSN-Main and of the Augmentation
+  as one file in the three formats, and the shapes of the Augmentation in RDF/XML and JSON-LD.
+  `development/dev_tools/build_augmentation.py` generates the 23 files, and `check_all.py`
+  checks that they are current. `ontogsn-augmentation.ttl` and the shapes do not change.
 - The Augmentation is written against ontology 1.4.1, and its texts name the ontology
   OntoGSN-Main. The label of `gsnaug:augmentedOntoGSNVersion` is "augmented OntoGSN-Main version".
 - The component has the name OntoGSN-Augmentation, with a hyphen. The title, the description and

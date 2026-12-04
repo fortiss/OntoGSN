@@ -13,6 +13,7 @@ domain or range.
 | :--- | :--- |
 | `ontogsn-augmentation.ttl` | the vocabulary. 8 classes, 38 properties, 3 issue types, 16 SWRL rules |
 | `shapes/ontogsn-augmentation-shapes.ttl` | 26 SHACL shapes |
+| `serializations/` | the vocabulary alone, and together with OntoGSN-Main as one file: complete, pruned and skeletal, each in Turtle, RDF/XML and JSON-LD. Also the shapes of the two as one file, and the shapes of the Augmentation in RDF/XML and JSON-LD. Generated. [`serializations/README.md`](serializations/README.md) describes the files |
 | `HOW-TO.md` | the manual: how to use the vocabulary on a case, for what the vocabulary does not enforce |
 | `rules/*.rq` | a SPARQL twin of each SWRL rule, runnable without a reasoner |
 | `derivations/*.rq` | four SPARQL updates with no SWRL form: the terms that a mechanism reads and writes, and the current report of an artefact. [`derivations/README.md`](derivations/README.md) describes each one |
