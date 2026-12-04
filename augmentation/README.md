@@ -43,6 +43,8 @@ An `InstantiationDataReference` names the `Mechanism` that turns its data into e
 
 A SHACL shape, a SWRL rule or a SPARQL query that carries out a mechanism is a separate node. It names the mechanism with `implements`, and it can be a blank node. The mechanism keeps its IRI, so that an artefact and a report in another file can name it.
 
+**A mechanism says what it depends on.** `readsTerm` and `writesTerm` name the domain classes and properties that a mechanism reads and asserts. With them, "if this term changes, which claims are affected" is a query (`RQ-AUG-term_impact`), not a code search. A shape, a rule or a query that `implements` a mechanism holds its terms in the graph, and the derivations of the group `mechanism_terms` read them off that node. A mechanism that is code carries its text in `script`. A person can read it, but no tool here derives terms from it. A mechanism that is neither, for example an interview, can list its terms by hand or carry only its provenance. `RQ-AUG-inspectable_mechanisms` reports which of these states each piece of evidence rests on. The vocabulary requires none of this. A case made only of opaque mechanisms is visibly weaker than one made of inspectable ones.
+
 Every link names what sits at its far end:
 
 | Class | Reached by | Is |

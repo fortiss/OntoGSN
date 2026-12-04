@@ -20,8 +20,8 @@ release, and the website pages that show the output of a report.
 With --online, the script also asks two hosts, as the last step of a release (see the
 checklist in development/README.md, "Releases"). It asks Zenodo for the newest version of the
 record of the framework, and it compares that version with the version of the framework in
-docs/assets/versions/ontogsn-versions.ttl, if the release moves the major or the minor number
-of a component. It asks the two remotes of this clone, origin and upstream, for their branch
+docs/assets/versions/ontogsn-versions.ttl, if the release moves the major number of a
+component. It asks the two remotes of this clone, origin and upstream, for their branch
 main and their tags, and it compares them. check_all.py and the pre-commit hook do not pass
 --online, because a check of each commit must not depend on a network or on a release.
 
@@ -191,10 +191,17 @@ def check_ontology(report):
     report.same("dc:title", first(r'dc:title\s+"([^"]+)"', header), MAIN_NAME, ONTOLOGY)
     report.holds((MAIN_NAME + " (Version ") in header,
                  "{}: terms:bibliographicCitation does not name {}".format(ONTOLOGY, MAIN_NAME))
+    # A citation names the component, and then the framework with its calendar version,
+    # because the Zenodo record holds the framework.
+    framework = framework_version()
+    for path, text in ((ONTOLOGY, header), (AUGMENTATION, read(AUGMENTATION))):
+        report.same("the version of the framework in terms:bibliographicCitation",
+                    first(r'terms:bibliographicCitation\s+"[^"]*In OntoGSN \(Version ([^)]+)\)', text),
+                    framework, path)
     report.same("owl:versionIRI", first(r"owl:versionIRI\s+<([^>]+)>", header),
                 "https://w3id.org/OntoGSN/ontology/" + version, ONTOLOGY)
     report.same("the version in terms:bibliographicCitation",
-                first(r'terms:bibliographicCitation\s+"[^"]*\(Version ([^)]+)\)', header),
+                first(r'terms:bibliographicCitation\s+"[^"]*?\(Version ([^)]+)\)', header),
                 version, ONTOLOGY)
     prior = first(r"owl:priorVersion\s+<([^>]+)>", header)
     report.holds(prior is not None and not prior.endswith("/" + version),
@@ -205,7 +212,9 @@ def check_ontology(report):
                      ONTOLOGY, modified, issued))
 
     cff = read(CITATION)
-    report.same("version", first(r'^version:\s*"?([^"\n]+)"?', cff, re.M), version, CITATION)
+    # CITATION.cff cites the framework, so it has the name and the version of the framework
+    report.same("title", first(r'^title:\s*"?([^"\n]+)"?', cff, re.M), "OntoGSN", CITATION)
+    report.same("version", first(r'^version:\s*"?([^"\n]+)"?', cff, re.M), framework, CITATION)
     report.same("date-released", first(r'^date-released:\s*"?([^"\n]+)"?', cff, re.M),
                 issued, CITATION)
 
@@ -216,7 +225,7 @@ def check_ontology(report):
                 first(r"Written against \*\*OntoGSN-Main ([^*]+)\*\*", read(AUGMENTATION_README)),
                 version, AUGMENTATION_README)
     report.same("the version in the citation",
-                first(r"OntoGSN-Main \(Version ([^)]+)\)", read(FRONT_PAGE)), version, FRONT_PAGE)
+                first(r"OntoGSN \(Version ([^)]+)\)", read(FRONT_PAGE)), framework, FRONT_PAGE)
     report.holds(re.search(r"\|\s*Ontology\s*\|\s*\[" + re.escape(version) + r"\]",
                            read(RELEASES_PAGE)) is not None,
                  "{}: no row for ontology {}".format(RELEASES_PAGE, version))
@@ -388,6 +397,12 @@ def check_rule_counts(report):
     return rules
 
 
+def framework_version():
+    """The newest version of the framework in the version graph, or None."""
+    releases = framework_releases()
+    return releases[0][0] if releases else None
+
+
 def framework_releases():
     """[(version of the framework, {name in the CHANGELOG: version of the component})], newest
     first, from the version graph."""
@@ -417,7 +432,9 @@ def highest_part(release, before):
 
 
 def check_zenodo(report):
-    """A release of the framework that moves a major or a minor number has a Zenodo copy."""
+    """A release of the framework that moves the major number of a component has a Zenodo
+    copy. One copy is an exception to the rule: the one of the release that the paper states,
+    which a person adds when the paper is submitted."""
     releases = framework_releases()
     report.holds(bool(releases), VERSION_GRAPH + ": no version of the framework")
     if not releases:
@@ -436,11 +453,11 @@ def check_zenodo(report):
         return
     archived = (record.get("metadata") or {}).get("version")
     where = "the newest version of the Zenodo record {}".format(ZENODO_RECORD)
-    if part in ("major", "minor"):
+    if part == "major":
         # the copy of the framework has the version of the framework
         report.same("the version", archived, newest[0], where)
     else:
-        report.notes.append("{} is {}. OntoGSN {} moves patch numbers only, so it needs no copy"
+        report.notes.append("{} is {}. OntoGSN {} moves no major number, so it needs no copy"
                             .format(where, archived, newest[0]))
 
 

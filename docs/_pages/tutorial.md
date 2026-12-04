@@ -20,7 +20,7 @@ You need Python 3 and a copy of the [OntoGSN repository](https://github.com/fort
 ```sh
 git clone https://github.com/fortiss/OntoGSN.git
 cd OntoGSN
-pip install rdflib pyshacl
+pip install rdflib pyshacl pyoxigraph
 ```
 
 The ontology is in `ontology/serializations/ontogsn.ttl`. Its permanent IRI is `https://w3id.org/OntoGSN/ontology`. The front page also has RDF/XML, JSON-LD, and one file for each section of the standard.

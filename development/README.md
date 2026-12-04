@@ -53,8 +53,11 @@ kind of change decides the tags of a release:
 | A change around an unchanged ontology version, before the framework had a version | header metadata, shapes, design record | `v1.3.0+1` |
 
 The Zenodo record 17808330 holds the framework. A release in which a component moves its major
-or minor number gets a new version of that record, with the version of the framework as its
-version. A release that moves patch numbers only gets no copy.
+number gets a new version of that record, with the version of the framework as its version. A
+release that moves minor or patch numbers only gets no copy. One copy is an exception: the
+release that the paper states gets a copy when the paper is submitted. A citation names the
+component, and then the framework with its calendar version, for example "OntoGSN-Main
+(Version 1.4.1) [Ontology]. In OntoGSN (Version 2026.12.0)". `CITATION.cff` cites the framework.
 
 The tag `augmentation-v{x.y.z}` goes on the same commit as the tag of that release. It is
 the target of the Augmentation's `owl:versionIRI`, `https://w3id.org/OntoGSN/augmentation/{x.y.z}`.
@@ -66,8 +69,8 @@ needs no tag and no CHANGELOG entry. If something outside this repository must p
 exact state, create a tag with a build suffix. Examples are the paper, a replication package and
 an evaluation run that records the tool versions. Do not move an existing tag to a later commit.
 
-The DOI `10.5281/zenodo.17808330` resolves to the newest Zenodo copy. After a release of
-patches only, that copy is older than this repository. The git tag is then the archive of that
+The DOI `10.5281/zenodo.17808330` resolves to the newest Zenodo copy. After a release that
+moves no major number, that copy is older than this repository. The git tag is then the archive of that
 release. Until ontology 1.3.0, the record held the ontology, with the version of the ontology.
 
 The repository has two remotes. The work is in `fortiss/OntoGSN`, the remote `origin`.
@@ -89,7 +92,7 @@ Do the steps in this order. A step with a check is done when the check passes.
 | 6 | Merge the pull request of the reports workflow, which assesses the published files | `reports.py --check` |
 | 7 | If the release has a new IRI, open the pull request for its rule at w3id.org. The section "The w3id redirects" gives the form | The IRI answers 200 |
 | 8 | Push `main` and the tags to `upstream` | `release_check.py --online` |
-| 9 | If a component moved its major or minor number, add a new version to the Zenodo record 17808330 from the tag `ontogsn-{year.month.counter}`, with the version of the framework | `release_check.py --online` |
+| 9 | If a component moved its major number, add a new version to the Zenodo record 17808330 from the tag `ontogsn-{year.month.counter}`, with the version of the framework | `release_check.py --online` |
 
 `release_check.py --online` is the last step. It asks Zenodo for the newest version of the
 record and compares it with the version of the framework. It also compares the branch `main`

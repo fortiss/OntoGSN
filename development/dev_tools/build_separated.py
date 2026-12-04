@@ -227,7 +227,7 @@ def header(graph, module, value, suffix, scope, version):
     out = {(iri, RDF.type, OWL.Ontology),
            (iri, OWL.versionInfo, Literal(version)),
            (iri, DC.source, Literal(str(ONTOLOGY)))}
-    title = "OntoGSN-Main" if module == "0_full" else f"OntoGSN-Main — {value}"
+    title = "OntoGSN-Main" if module == "0_full" else f"OntoGSN-Main: {value}"
     out.add((iri, DC.title, Literal(title, lang="en")))
     carries = {"complete": "Includes the SWRL rules and every annotation.",
                "pruned": "Excludes the SWRL rules and the inferred-only properties; the term annotations are kept.",

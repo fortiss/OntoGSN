@@ -52,12 +52,13 @@ framework: OntoGSN-Main with its shapes, the Augmentation, the alignments and th
 No term, no axiom, no rule and no shape changes.
 
 - The header of `ontogsn.ttl`: `dc:title` is "OntoGSN-Main", `dc:description` starts with
-  "OntoGSN-Main is an ontology", and `terms:bibliographicCitation` names OntoGSN-Main 1.4.1.
+  "OntoGSN-Main is an ontology", and `terms:bibliographicCitation` names OntoGSN-Main 1.4.1,
+  and then the framework, "In OntoGSN (Version 2026.12.0)".
   `owl:priorVersion` names 1.4.0.
 - The prefix `[OntoGSN]` of 25 definitions does not change, and its scope note does not change.
 - Shapes 1.3.1: the `dc:description` of each shapes file names "the OntoGSN-Main ontology". The
   titles of the shapes files do not change.
-- The separated serializations have the titles "OntoGSN-Main" and "OntoGSN-Main — " with the
+- The separated serializations have the titles "OntoGSN-Main" and "OntoGSN-Main: " with the
   name of the section. Each one now also exists in RDF/XML, so the folder has 54 files. It had 36.
 - Each of the six shapes files also exists in RDF/XML and in JSON-LD.
   `development/dev_tools/build_full.py` generates these 12 files from the Turtle files.
@@ -138,7 +139,7 @@ No term is renamed or removed.
 - Each file is written against ontology 1.4.1, and its texts name the ontology OntoGSN-Main. The
   label of `gsnalign:alignedOntoGSNVersion` is "aligned OntoGSN-Main version".
 - The component has the name OntoGSN-Alignments, which is the title of `ontogsn-align.ttl`. The
-  title of each of the four files is that name with the model, for example "OntoGSN-Alignments —
+  title of each of the four files is that name with the model, for example "OntoGSN-Alignments:
   AIF".
 
 ## Augmentation 0.8.0 (2026-12-01)
@@ -176,7 +177,8 @@ and no rule changes.
 - The Augmentation is written against ontology 1.4.1, and its texts name the ontology
   OntoGSN-Main. The label of `gsnaug:augmentedOntoGSNVersion` is "augmented OntoGSN-Main version".
 - The component has the name OntoGSN-Augmentation, with a hyphen. The title, the description and
-  the citation of the header use it, and so does the title of the shapes file.
+  the citation of the header use it, and so does the title of the shapes file. The citation
+  names the framework after the component, "In OntoGSN (Version 2026.12.0)".
 - The record of the Augmentation gives the reasons in `dd-0121` to `dd-0124`. `dd-0122`
   supersedes `dd-0061`.
 - Four statement records of the record named terms that an earlier release renamed or removed:

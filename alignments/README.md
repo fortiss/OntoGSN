@@ -123,7 +123,8 @@ a parent goal and whatever supports it. Each other model gives the step a thing 
 The ARGO alignment mints the bridge class `gsnalign:InferenceStep` for this step. The same
 class is the counterpart of the RA-node of AIF and of the argument of AMO. This version states
 that for ARGO only. Decision `dd-0068` records why. An axiom for AIF or AMO needs the bridge
-class in a file that the alignments share. Each file is independent at this version.
+class in a file that the alignments share. Each file is independent, so no such file exists,
+and this section is the only place that states the two counterparts.
 
 ## The alignment with ARGO
 
