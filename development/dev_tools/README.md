@@ -64,8 +64,8 @@ a commit touching no derived artefact costs about a quarter of a second.
 
 `git commit --no-verify` bypasses it.
 
-This is a build system, not a library. `nl.py` hardcodes 41 OntoGSN terms; `build_separated.py`
-and `build_full.py` encode OntoGSN's section structure. None of it transfers to another
+This is a build system, not a library. `nl.py` hardcodes 41 OntoGSN-Main terms; `build_separated.py`
+and `build_full.py` encode OntoGSN-Main's section structure. None of it transfers to another
 ontology without rewriting, which is why it lives here rather than in a repository of its
 own — and why the design record, whose `gsndesign:structuralKey` values these scripts
 produce and re-derive, would become unverifiable if they were separated from it.
@@ -129,7 +129,7 @@ coverage_check.py  the design record vs the statements of the GSN standard: how 
                    cite a passage, vs a recorded baseline
 registry.py        the registries of the queries and rules vs the files and the ID standard
 align_check.py     the alignment files vs the catalog, and each term that a mapping names vs
-                   OntoGSN, the Augmentation and the local copy of the aligned model
+                   OntoGSN-Main, the Augmentation and the local copy of the aligned model
 ontology/example/run_rules.py   apply ontology/queries/rules/ to a case until nothing more is derived (user-facing, so it lives in ontology/example/)
 shacl_check.py     the fixtures vs ontology/shapes/, before and after the rules run
 augmentation_check.py  the Augmentation vs its fixture: its files parse, its rules reach a
@@ -290,7 +290,7 @@ The ID has three parts, joined by hyphens: `<KIND>-<SCOPE>-<slug>`. For example,
 
 | Scope | The query needs | Folder of a read or a write | Folder of a rule |
 | :--- | :--- | :--- | :--- |
-| `GSN` | OntoGSN alone. It names no `gsnaug:` term. | `ontology/queries/` | `ontology/queries/rules/` |
+| `GSN` | OntoGSN-Main alone. It names no `gsnaug:` term. | `ontology/queries/` | `ontology/queries/rules/` |
 | `AUG` | The Augmentation. It names at least one `gsnaug:` term. | `augmentation/queries/` | `augmentation/rules/`, or `augmentation/derivations/` for a derivation |
 
 A term of a standard vocabulary that OntoGSN uses, for example `schema:`, `dcterms:`, `prov:`
@@ -397,9 +397,9 @@ the malformed banner, where the expectation is *consistent*, and whole, where it
 wrong on purpose too. One of its issues supersedes itself, and `gsnaug:supersedes` is
 irreflexive.
 
-**The Augmentation is checked together with OntoGSN.** It extends OntoGSN and is not used
-without it. `reasoner_check.py` adds it to OntoGSN for three graphs: the TBox, its example
-case, and its violations. `oops_check.py` scans OntoGSN and the Augmentation as one graph,
+**The Augmentation is checked together with OntoGSN-Main.** It extends OntoGSN-Main and is not used
+without it. `reasoner_check.py` adds it to OntoGSN-Main for three graphs: the TBox, its example
+case, and its violations. `oops_check.py` scans OntoGSN-Main and the Augmentation as one graph,
 with the Augmentation's import of PROV-O. OOPS! loads PROV-O, so that baseline also holds
 the pitfalls of PROV-O's own terms, for example the critical P19 on `prov:hadActivity`.
 
@@ -451,7 +451,7 @@ The report counts the violations of each graph in four ways.
 | :--- | :--- |
 | By violation kind | The class name of the violation in the OWL API, for example `UseOfReservedVocabularyForClassIRI` |
 | By entity | The class or the property that the violation names |
-| By ontology | The ontology that holds the axiom: OntoGSN or the Augmentation |
+| By ontology | The ontology that holds the axiom: OntoGSN-Main or the Augmentation |
 | By cause | One of the three causes in the next table |
 
 | Cause | Meaning |
@@ -464,7 +464,7 @@ Four things are worth knowing before reading the output.
 
 | Topic | What to know |
 | :--- | :--- |
-| The Augmentation | The check loads it together with OntoGSN, which it imports. Its graph therefore holds the violations of OntoGSN too. |
+| The Augmentation | The check loads it together with OntoGSN-Main, which it imports. Its graph therefore holds the violations of OntoGSN-Main too. |
 | The totals | The checker counts each occurrence. A rule that names `rdf:object` two times gives two violations. |
 | The SWRL rules | The checker does not report a rule as such. It reports a rule only when the rule names a term that breaks the profile. |
 | The Java part | `java/ProfileCheck.java` calls the OWL API. Java runs it from the source, so there is no compile step. |

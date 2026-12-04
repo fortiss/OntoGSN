@@ -1,10 +1,10 @@
-# OntoGSN Augmentation
+# OntoGSN-Augmentation
 
 Terms for linking a GSN assurance case to the things GSN deliberately does not model: the people
 and roles behind an element, the tool that produced a piece of evidence and where it is kept, the
 review issues raised against the case, and the regulatory requirement a claim answers to.
 
-Written against **OntoGSN 1.4.0**. Nothing in this repository imports it, and it restates no `gsn:`
+Written against **OntoGSN-Main 1.4.1**. Nothing in this repository imports it, and it restates no `gsn:`
 domain or range.
 
 [count]: <> (augmentation_classes augmentation_properties augmentation_issue_types augmentation_rules augmentation_shapes)
@@ -98,7 +98,7 @@ An auditor asking for a context to be better expressed is making a remark about 
 contextual element, not a claim about the argument, and it must not move a truth value. The issue is
 still recorded and still queryable.
 
-Where a rule does fire, OntoGSN's own dialectic rules take over: **`RL-GSN-defeater_declaration`** types anything that
+Where a rule does fire, OntoGSN-Main's own dialectic rules take over: **`RL-GSN-defeater_declaration`** types anything that
 `gsn:challenges` as a `gsn:Defeater`, and **`RL-GSN-challenge_doubt`** derives `gsn:inDoubt` from a true goal that
 challenges. Only `gsn:defeated` has to be asserted here, because **`RL-GSN-challenge_defeat`** derives it from a *valid
 `gsn:Solution`* and an issue is an ask rather than evidence.
@@ -218,7 +218,7 @@ Two more terms are reused as they are, and not minted:
 | Term | Use |
 | :--- | :--- |
 | `prov:wasRevisionOf` | From a revised GSN element to its earlier version, for example a goal with new words. `gsnaug:replaces` is for artefacts only. |
-| `schema:url` | On an artefact, the place where its file is found, such as a path. `gsnaug:storedIn` names the system that keeps it. The term stays an annotation property, as OntoGSN declares it. |
+| `schema:url` | On an artefact, the place where its file is found, such as a path. `gsnaug:storedIn` names the system that keeps it. The term stays an annotation property, as OntoGSN-Main declares it. |
 
 ## No top-level context subclasses
 
@@ -248,7 +248,7 @@ A case that marks its top-level contexts in a diagram loses nothing: the context
 
 ## Versioning
 
-`gsnaug:augmentedOntoGSNVersion "1.4.0"` scopes the whole file, and two things in it would not hold
+`gsnaug:augmentedOntoGSNVersion "1.4.1"` scopes the whole file, and two things in it would not hold
 before that release: `gsnaug:instantiatedFrom` assumes an `InstantiationDataReference` may carry
 `gsn:refersTo`, and the groups `revise_issue_challenges` and `resolve_issue_defeats` assume `gsn:challenges` reaches the class of target the rule matches.
 Re-check this directory whenever that string moves.

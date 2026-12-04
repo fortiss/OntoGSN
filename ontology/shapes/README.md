@@ -1,6 +1,6 @@
 # OntoGSN SHACL Shapes
 
-SHACL shapes for validating assurance-case *data* expressed with the [OntoGSN ontology](../serializations/ontogsn.ttl). They are derived from that file: class axioms, `rdfs:domain`/`rdfs:range`, `owl:oneOf` enumerations, property characteristics and the general class axioms.
+SHACL shapes for validating assurance-case *data* expressed with the [OntoGSN-Main ontology](../serializations/ontogsn.ttl). They are derived from that file: class axioms, `rdfs:domain`/`rdfs:range`, `owl:oneOf` enumerations, property characteristics and the general class axioms.
 
 Every shape carries `gsn:coreOrExtension`, exactly as the ontology terms do, so the graph can be sliced back into its GSN Community Standard v3 sections at any time.
 

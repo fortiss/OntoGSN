@@ -2,13 +2,13 @@
 
 Each file in this folder is one SPARQL query that answers one competency question of a
 compliance process. [`../registry.csv`](../registry.csv) gives the question of each file, the
-role that asks it, and the IDs that its ID replaced. The questions that OntoGSN alone can answer
+role that asks it, and the IDs that its ID replaced. The questions that OntoGSN-Main alone can answer
 have their queries in [`ontology/queries/`](../../ontology/queries/README.md), among them seven
 questions of the same process.
 
 ## How to run a query
 
-Load the OntoGSN ontology, the Augmentation and your case into one graph. Then run the file
+Load the OntoGSN-Main ontology, the Augmentation and your case into one graph. Then run the file
 in any SPARQL engine. Every query is a read, so it changes nothing.
 
 Some queries read what a rule derives, for example `gsn:defeated`. Run the rules of the core

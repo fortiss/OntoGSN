@@ -60,7 +60,7 @@ run, so --verify never records a result that nobody saw. With --fix --verify, on
 prepares a commit after a change to the ontology or to a query.
 
 The alignment check, align_check.py, gates. It asks whether each alignment file loads, and
-whether each term that a mapping names is declared: in OntoGSN, in the Augmentation, or in
+whether each term that a mapping names is declared: in OntoGSN-Main, in the Augmentation, or in
 the local copy of the aligned model.
 
 The coverage check, coverage_check.py, measures how the design record covers the GSN

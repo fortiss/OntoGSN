@@ -12,7 +12,7 @@
 - **Evaluation** (OOPS! and FOOPS!): https://fortiss.github.io/OntoGSN/evaluation/
 
 ## Introduction
-This repository contains the OntoGSN ontology for managing and extending GSN assurance cases *semantically*. It also contains the SHACL shapes, the SPARQL queries and rules, an augmentation, an alignment, the design record, and the code for the website.
+This repository contains OntoGSN, a framework for the semantic augmentation (i.e., management and extension in machine-readable ways) of GSN assurance cases. It contains the ontology OntoGSN-Main, the SHACL shapes, the SPARQL queries and rules, an augmentation, an alignment, the design record, and the code for the website.
 
 The advantages of adding semantics - and the support of Semantic Web technologies - to assurance cases include: 1) storing and querying graph data in a structure made for that purpose; 2) representing the domain or world in human-readable visualizable format; 3) integrating references to data, documents or code easily and in the same store; 4) automating rules and verification of quality with logic-based reasoners; 5) providing the basis for more advanced methods and extensions (e.g., GraphRAG); 6) making use of a vibrant community and (mostly) free and open-source tools.
 

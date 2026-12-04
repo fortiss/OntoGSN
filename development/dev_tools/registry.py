@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """The registries of the stored queries and rules, and the test that keeps them in step with the files.
 
-    ontology/queries/registry.csv   the queries and rules of OntoGSN, scope GSN
+    ontology/queries/registry.csv   the queries and rules of OntoGSN-Main, scope GSN
     augmentation/registry.csv       the queries, rules and derivations of the Augmentation, scope AUG
 
 The file name of a query or a rule is its ID, <KIND>-<SCOPE>-<slug>. The section "Stored

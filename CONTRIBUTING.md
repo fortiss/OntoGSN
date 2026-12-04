@@ -8,7 +8,7 @@ We welcome the following contributions, ordered by priority:
 1. Case-based augmentations and extensions of OntoGSN;
 2. Non-normative augmentations and extensions from the GSN community papers;
 3. Alignments with external ontologies and other assurance case standards;
-4. Improvements or comments with respect to the interpretation of the GSN standard (v3) in OntoGSN. 
+4. Improvements or comments with respect to the interpretation of the GSN standard (v3) in OntoGSN-Main. 
 
 Any modifications to the URLs (e.g., W3ID permalink), the website (`./docs`), existing design-record information (`./development/design`) or the auto-generated files (e.g., `.jsonld`, `.rdf`) in underived ways, will be rejected.
 
@@ -22,11 +22,11 @@ Note: The pre-commit hook ensures that any change is also propagated to the deri
 
 ## Augmenting the ontology
 
-If you wish to add an augmentation to OntoGSN, please create a separate ontology under `./augmentations`. Make sure that the ontology imports OntoGSN and links to it.
+If you wish to add an augmentation to OntoGSN, please create a separate ontology under `./augmentations`. Make sure that the ontology imports OntoGSN-Main and links to it.
 
 ## Adding or changing an axiom
 
-The `ontology/serializations/ontogsn.ttl` is the core file containing the axioms. Every axiom in the ontology has a design decision recorded against it: which passage of the GSN Community Standard v3 it came from, and why it is interpreted in such a way in OntoGSN. Before making a change to any axiom, please review its design decision. 
+The `ontology/serializations/ontogsn.ttl` is the core file containing the axioms. Every axiom in the ontology has a design decision recorded against it: which passage of the GSN Community Standard v3 it came from, and why it is interpreted in such a way in OntoGSN-Main. Before making a change to any axiom, please review its design decision. 
 
 If you are adding an axiom, add the reasoning using `python development/dev_tools/prov_add.py --write`. If you are modifying an existing axiom, add your comment to the design decision. If you are *removing* an axiom, retire its decision rather than deleting it.
 

@@ -10,11 +10,11 @@
 Two subjects are scanned, each against its own baseline:
 
     ontogsn        ontology/serializations/ontogsn.rdf       testdata/oops_baseline.txt
-    augmentation   OntoGSN and the Augmentation, merged      testdata/oops_baseline_augmentation.txt
+    augmentation   OntoGSN-Main and the Augmentation, merged      testdata/oops_baseline_augmentation.txt
 
-The Augmentation is not a standalone ontology: it imports OntoGSN and extends it. It is
-therefore scanned together with OntoGSN, as one graph with one ontology node, the node of
-the Augmentation. Its import of OntoGSN is removed, because OntoGSN is in the graph. Its
+The Augmentation is not a standalone ontology: it imports OntoGSN-Main and extends it. It is
+therefore scanned together with OntoGSN-Main, as one graph with one ontology node, the node of
+the Augmentation. Its import of OntoGSN-Main is removed, because OntoGSN-Main is in the graph. Its
 import of PROV-O stays, so OOPS! loads PROV-O as a user of the Augmentation does. The
 pitfalls of PROV-O's own axioms are therefore in that baseline too.
 
@@ -27,9 +27,9 @@ Why a baseline rather than "no pitfalls": several findings are correct and are n
 be fixed. The useful question is not "are there findings?" but "did the findings change?",
 which is what a recorded baseline answers. Each line of the baseline has a reason:
 
-    P34  the SWRL vocabulary, which Protege writes untyped and which is not OntoGSN's to declare
+    P34  the SWRL vocabulary, which Protege writes untyped and which is not OntoGSN-Main's to declare
     P11  two schema.org properties. A domain on another vocabulary's term is worse than the pitfall
-    P08  the same two schema.org properties. OntoGSN's own terms all carry a definition
+    P08  the same two schema.org properties. OntoGSN-Main's own terms all carry a definition
     P13  no named inverses, a design decision: dd-1086 in development/design/
     P24  self-reference in the restrictions on Goal, Module and Relationship, a design
          decision: dd-1087
@@ -44,7 +44,7 @@ The baseline of the Augmentation holds these too, and more:
     P30  also prov:End with gsn:Goal, and prov:Organization with gsnaug:System, false matches
     P11, P08  also dcterms:isPartOf and dcterms:requires, for the same reason as above
     P13  also the object properties of the Augmentation and of PROV-O
-    P10  gone, because PROV-O declares disjoint classes. OntoGSN's own classes still have none
+    P10  gone, because PROV-O declares disjoint classes. OntoGSN-Main's own classes still have none
 
 P06 (cycles in the class hierarchy) is missing because OOPS! fails on it with a
 ConcurrentModificationException and reports it as not evaluated. This script therefore runs
@@ -136,16 +136,16 @@ def retyped(text, iri, source):
 
 
 def normalised_ontology():
-    """The committed RDF/XML of OntoGSN, with its ontology node retyped."""
+    """The committed RDF/XML of OntoGSN-Main, with its ontology node retyped."""
     with open(ONTOLOGY_RDF, encoding="utf-8") as fh:
         return retyped(fh.read(), ONTOLOGY_IRI, os.path.basename(ONTOLOGY_RDF))
 
 
 def augmentation_graph():
-    """OntoGSN and the Augmentation as one graph, with the Augmentation's ontology node only.
+    """OntoGSN-Main and the Augmentation as one graph, with the Augmentation's ontology node only.
 
-    The statements about the OntoGSN ontology node are dropped, and so is the Augmentation's
-    import of OntoGSN, because OntoGSN is in the graph. The import of PROV-O stays.
+    The statements about the OntoGSN-Main ontology node are dropped, and so is the Augmentation's
+    import of OntoGSN-Main, because OntoGSN-Main is in the graph. The import of PROV-O stays.
     """
     from rdflib import Graph, OWL, URIRef
     graph = Graph()
@@ -158,7 +158,7 @@ def augmentation_graph():
 
 
 def augmentation_content():
-    """OntoGSN and the Augmentation as RDF/XML, the way OOPS! is given them."""
+    """OntoGSN-Main and the Augmentation as RDF/XML, the way OOPS! is given them."""
     text = augmentation_graph().serialize(format="xml")
     return retyped(text, AUGMENTATION_IRI, "the merged graph")
 

@@ -497,7 +497,7 @@ def main():
         "# edited. Re-run after adding a query or rebuilding a serialization.\n\n"
         "<https://w3id.org/OntoGSN/design/inventory> a owl:Ontology ;\n"
         "    owl:imports <https://w3id.org/OntoGSN/design> ;\n"
-        "    dc:title \"OntoGSN Design Record - requirements, questions, queries and builds\"@en ;\n"
+        "    dc:title \"OntoGSN-Design - requirements, questions, queries and builds\"@en ;\n"
         "    owl:versionInfo \"1.0.0\" .\n\n")
 
     if args.check:

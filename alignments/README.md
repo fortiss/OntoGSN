@@ -1,6 +1,6 @@
-# OntoGSN Alignments
+# OntoGSN-Alignments
 
-This folder holds mappings from OntoGSN to other models of argument. At present there are four.
+This folder holds mappings from OntoGSN-Main to other models of argument. At present there are four.
 
 | Model | What it is | Where it is published |
 | :--- | :--- | :--- |
@@ -11,14 +11,14 @@ This folder holds mappings from OntoGSN to other models of argument. At present 
 
 Each mapping is a nominal alignment. A nominal alignment states a correspondence between two
 models and changes neither. It records why each half of the correspondence holds or fails.
-It creates no individuals. The gain for OntoGSN is small, and that is known. The value is a
+It creates no individuals. The gain for OntoGSN-Main is small, and that is known. The value is a
 defensible answer to a question that is asked often, so that nobody repeats the analysis.
 
 [count]: <> (alignment_classes alignment_properties _ _ aif_mappings amo_mappings sacm_mappings sacm_names alignment_decisions alignment_passages alignment_rationales)
 
 | File | Role |
 | :--- | :--- |
-| `ontogsn-align.ttl` | Imports OntoGSN and the four files below. It states no correspondence. |
+| `ontogsn-align.ttl` | Imports OntoGSN-Main and the four files below. It states no correspondence. |
 | `ontogsn-align-argo.ttl` | The alignment with ARGO. Hand-written. 3 bridge classes, 8 bridge properties, 2 direct assertions, 4 documentation axioms. |
 | `ontogsn-align-aif.ttl` | The alignment with AIF. Hand-written. 10 SKOS mappings. |
 | `ontogsn-align-amo.ttl` | The alignment with AMO. Hand-written. 9 SKOS mappings. |
@@ -37,8 +37,8 @@ a word, and the defects found in the sources.
 
 | You want | Load | It imports |
 | :--- | :--- | :--- |
-| One alignment | Its file, for example `ontogsn-align-sacm.ttl` | OntoGSN. The ARGO file also imports ARGO, and with it BFO. The SACM file also imports the Augmentation |
-| All four alignments | `ontogsn-align.ttl` | OntoGSN and the four files |
+| One alignment | Its file, for example `ontogsn-align-sacm.ttl` | OntoGSN-Main. The ARGO file also imports ARGO, and with it BFO. The SACM file also imports the Augmentation |
+| All four alignments | `ontogsn-align.ttl` | OntoGSN-Main and the four files |
 
 To parse one file on its own, run this command in the root of the repository:
 
@@ -69,7 +69,7 @@ versions in its header.
 
 | File | Annotation | Value |
 | :--- | :--- | :--- |
-| All five | `gsnalign:alignedOntoGSNVersion` | `1.4.0` |
+| All five | `gsnalign:alignedOntoGSNVersion` | `1.4.1` |
 | ARGO | `gsnalign:alignedARGOVersion` | `ArgO v.4 development release; git 59dd512f58cf, 2025-12-03` |
 | AIF | `gsnalign:alignedAIFVersion` | `AIF ontology version 1.0, Spring 2012; AIF.owl as served by arg-tech.org on 2026-12-01` |
 | AMO | `gsnalign:alignedAMOVersion` | `AMO 1.0.2, 2026-10-05; git af62a6848ace, 2026-11-02` |
@@ -88,9 +88,9 @@ the version of the alignment as a whole.
 | `ontogsn-align-sacm.ttl` | 0.1.0 |
 
 ARGO is a development release,
-AMO had two releases in the autumn of 2026, and OntoGSN changes with each release. Each can move
+AMO had two releases in the autumn of 2026, and OntoGSN-Main changes with each release. Each can move
 a term under these graphs without warning. If one of the strings changes, review that alignment
-again. `development/dev_tools/release_check.py` compares the OntoGSN version and the
+again. `development/dev_tools/release_check.py` compares the OntoGSN-Main version and the
 Augmentation version of each file with the current versions, and it prints a note on a
 difference.
 
@@ -149,7 +149,7 @@ The record and this section use seven terms from the ARGO side. This table defin
 
 [count]: <> (_ _ ontology_classes ontology_object_properties ontology_datatype_properties)
 
-ARGO has 16 classes, 22 object properties, no datatype properties and no rules. OntoGSN has 20
+ARGO has 16 classes, 22 object properties, no datatype properties and no rules. OntoGSN-Main has 20
 classes, 16 object properties, 25 datatype properties and 61 SWRL rules. The missing datatype
 properties are the shortest statement of the gap. ARGO stores no truth values and no flags as
 data.
@@ -163,7 +163,7 @@ gsn:supportedBy rdfs:subPropertyOf argo:isSupportedBy .
 gsn:challenges  rdfs:subPropertyOf argo:opposes .
 ```
 
-The alignment graph asserts them. The file `ontology/serializations/ontogsn.ttl` never does. OntoGSN is
+The alignment graph asserts them. The file `ontology/serializations/ontogsn.ttl` never does. OntoGSN-Main is
 a faithful rendering of the GSN Community Standard v3 and is the source of truth for it. A
 claim about ARGO is not a claim that the standard makes. There is a second reason. A consumer
 that uses only GSN never loads BFO and CCO, because nothing in the repository imports this
@@ -253,7 +253,7 @@ The three other alignments have no derivation rules, because they mint no indivi
 Each pair below looks like a mapping and is not one. The record holds the rejected pairs that
 produced a decision. These four did not, because they tempt a reader and not a reasoner.
 
-| OntoGSN | ARGO | Why it fails |
+| OntoGSN-Main | ARGO | Why it fails |
 | :--- | :--- | :--- |
 | `gsn:Strategy` | `argo:actofinferring` | Continuant against occurrent, disjoint under BFO. A strategy has an identifier, a statement and decorators. An act of inferring is a process. This is the mapping most readers reach for first. Use `gsnalign:describedByStrategy` |
 | `gsn:statement` (a datatype property) | `argo:statement` (a class) | Identical label, unrelated. One is an `xsd:string`. The other is an ICE |
@@ -321,7 +321,7 @@ In this table and the tables below, "close", "broad" and "related" stand for
 `skos:closeMatch`, `skos:broadMatch` and `skos:relatedMatch`. A broad match means that the term
 of the other model is the broader one.
 
-| OntoGSN | Match | AIF | What differs |
+| OntoGSN-Main | Match | AIF | What differs |
 | :--- | :--- | :--- | :--- |
 | `gsn:Goal` | close | `aif:I-node` | An I-node also holds the statement of an assumption or of a justification. `gsn:Goal` also holds the uninstantiated goals of a pattern, which AIF files under its forms |
 | `gsn:Strategy` | close | `aif:RA-node` | AIF requires this node between two connected I-nodes. GSN lets a goal support a goal with no strategy |
@@ -347,7 +347,7 @@ can therefore direct a challenge at a step of reasoning.
 | `gsn:Argument`, `gsn:Module`, `gsn:AssuranceCase`, `gsn:Artefact`, `gsn:View` | AIF has classes for nodes and for forms. An argument is a set of nodes and has no individual | `dd-0073` |
 | `aif:PA-node` | GSN has no relation of preference between elements | `dd-0074` |
 | The terms of the Augmentation | AIF declares the nodes of its dialogue extension and a property for the author of a node, and it defines none of them. It does not model artefacts or mechanisms | `dd-0075` |
-| Any OWL axiom | A subclass axiom brings the disjointness of I-nodes and S-nodes into OntoGSN, which declares no disjointness | `dd-0069` |
+| Any OWL axiom | A subclass axiom brings the disjointness of I-nodes and S-nodes into OntoGSN-Main, which declares no disjointness | `dd-0069` |
 
 ### Notes on the source
 
@@ -371,7 +371,7 @@ each component class by its role: a thing is a claim if it is the claim of some 
 
 ### What maps
 
-| OntoGSN | Match | AMO | What differs |
+| OntoGSN-Main | Match | AMO | What differs |
 | :--- | :--- | :--- | :--- |
 | `gsn:Goal` | close | `amo:Claim` | A goal that nothing supports is the claim of no argument. A goal that supports a goal is also evidence |
 | `gsn:Solution` | close | `amo:Evidence` | A solution refers to an evidence item and states no fact. A goal that supports a goal is also evidence |
@@ -414,7 +414,7 @@ and the relationships that the author asserts between them. An artifact package 
 evidence: the artifacts, the activities and techniques that produced them, and the participants.
 
 This alignment covers the Augmentation too, because the artifact package of SACM models what
-the Augmentation adds to OntoGSN.
+the Augmentation adds to OntoGSN-Main.
 
 ### Names for the elements of SACM
 
@@ -437,7 +437,7 @@ file is not an OWL rendering of SACM.
 
 ### What maps: elements and packages
 
-| OntoGSN | Match | SACM | What differs |
+| OntoGSN-Main | Match | SACM | What differs |
 | :--- | :--- | :--- | :--- |
 | `gsn:AssuranceCase` | close | `AssuranceCasePackage` | A package can contain other packages and terminology |
 | `gsn:Argument`, `gsn:Module` | close | `ArgumentPackage` | SACM has one class. A package of elements is an argument, and a package of packages is a module |
@@ -447,16 +447,16 @@ file is not an OWL rendering of SACM.
 | `gsn:Assumption` | broad, related | `Claim`, `assumed` | An assumption is a claim with the declaration `assumed` |
 | `gsn:Justification` | broad, related | `Claim`, `axiomatic` | A justification is a claim with the declaration `axiomatic` |
 | `gsn:Strategy` | close | `ArgumentReasoning` | Reasoning is attached to a relationship. A strategy is a node on the path |
-| `gsn:ArtefactReference` | close | `ArtifactReference` | OntoGSN files each context under the reference. SACM does not |
+| `gsn:ArtefactReference` | close | `ArtifactReference` | OntoGSN-Main files each context under the reference. SACM does not |
 | `gsn:Solution` | broad | `ArtifactReference` | An artifact reference also cites context |
 | `gsn:Context` | broad | `ArgumentAsset` | A context that refers is an artifact reference. A context that explains is an axiomatic claim |
 | `gsn:Artefact` | close | `Artifact` | |
 
 ### What maps: relationships, content and state
 
-| OntoGSN | Match | SACM | What differs |
+| OntoGSN-Main | Match | SACM | What differs |
 | :--- | :--- | :--- | :--- |
-| `gsn:Relationship` | close | `AssertedRelationship` | A SACM relationship has one or more sources. An OntoGSN relationship is one link |
+| `gsn:Relationship` | close | `AssertedRelationship` | A SACM relationship has one or more sources. An OntoGSN-Main relationship is one link |
 | `gsn:supportedBy` | related | `AssertedInference`, `AssertedEvidence` | Inference for the support by a goal, and evidence for the support by a solution. Source and target are reversed |
 | `gsn:inContextOf` | close | `AssertedContext` | Source and target are reversed |
 | `gsn:challenges` | related | `isCounter` | SACM marks a relationship as counter and has no class for a challenge |
@@ -502,12 +502,12 @@ Augmentation. Their SACM counterpart is the `Participant`.
 | `gsn:Pattern`, `gsn:Template`, `gsn:Catalogue`, `gsn:optional`, `gsn:multiple`, `gsn:choice` | SACM has no class for a pattern. It marks an element as abstract | `dd-0082` |
 | `gsn:top`, `gsn:View`, `gsn:InstantiationDataReference` | SACM does not mark a top claim, and it defines no view | `dd-0083` |
 | `gsnaug:Issue`, `gsnaug:Response`, `gsnaug:Requirement`, `gsnaug:Role`, `gsnaug:System` | The review of a case is outside SACM. A requirement and a system appear in the text of claims | `dd-0084` |
-| The terminology package of SACM | OntoGSN links an element to a concept with RDF. It does not model terms and expressions | `dd-0085` |
+| The terminology package of SACM | OntoGSN-Main links an element to a concept with RDF. It does not model terms and expressions | `dd-0085` |
 | Any OWL axiom | SACM publishes no ontology. A subclass axiom needs an OWL rendering of SACM | `dd-0080` |
 
 ### Same word, different thing
 
-| Word | In OntoGSN | In SACM |
+| Word | In OntoGSN-Main | In SACM |
 | :--- | :--- | :--- |
 | Element | A node of the argument, such as a goal or a solution | `ArgumentationElement` covers the nodes and the relationships |
 | Artefact | `gsn:Artefact` is a thing outside the argument that a reference points at | `ArtifactElement` is the base class of the elements of an argument, of an artifact package and of the terminology. A claim is one |
@@ -517,7 +517,7 @@ Augmentation. Their SACM counterpart is the `Participant`.
 
 | Finding | Detail |
 | :--- | :--- |
-| The mapping documents describe earlier versions | The SCSC mapping is for version 2 of the GSN standard and for SACM 2.1. OntoGSN renders version 3, and the names point into SACM 2.3. The dialectic extension of version 3 has no SCSC mapping |
+| The mapping documents describe earlier versions | The SCSC mapping is for version 2 of the GSN standard and for SACM 2.1. OntoGSN-Main renders version 3, and the names point into SACM 2.3. The dialectic extension of version 3 has no SCSC mapping |
 | One class has two names | Clause 12.14 of the specification calls the class `ArtifactAssetRelationship` and gives it the superclass `ArtifactAsset`. The metamodel file calls it `ArtifactAssertedRelationship` and gives it no superclass. The name `gsnsacm:ArtifactAssetRelationship` follows the clause |
 | Two more differences between the clauses and the file | `Event` has the attribute `occurece` in the file and `date` in clause 12.9. `Resource` has the attribute `location` in clause 12.10 and no attribute in the file. Neither class is mapped |
 

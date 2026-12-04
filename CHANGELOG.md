@@ -15,14 +15,19 @@ the kind of change decides which part of a number moves. The section "Which numb
 `development/README.md` gives the protocol. The first line under the heading of each such entry
 states the part, for example `Version part: minor.`
 
+The name OntoGSN stands for the framework: all components of this repository together. Since
+ontology 1.4.1, the ontology of the GSN Community Standard has the name OntoGSN-Main. The other
+components have the names OntoGSN-Augmentation, OntoGSN-Alignments and OntoGSN-Design. The entries
+of earlier releases keep the names that they had.
+
 Each component of the repository has its own version number. Two components can have the same
 number, for example ontology 1.3.0 and design record 1.3.0, and that does not make them one
 release. These are the current versions:
 
 | Component | Version | File |
 | :--- | :--- | :--- |
-| Ontology | 1.4.0 | `ontology/serializations/ontogsn.ttl` |
-| SHACL shapes | 1.3.0 | `ontology/shapes/ontogsn-shapes_0_full.ttl` |
+| Ontology | 1.4.1 | `ontology/serializations/ontogsn.ttl` |
+| SHACL shapes | 1.3.1 | `ontology/shapes/ontogsn-shapes_0_full.ttl` |
 | Augmentation, and its shapes | 0.8.0 | `augmentation/ontogsn-augmentation.ttl` |
 | Alignment | 0.2.0 | `alignments/ontogsn-align.ttl` |
 | Design record | 1.6.0 | `development/design/ontogsn-design.ttl` |
@@ -32,6 +37,7 @@ against an ontology version, so both are listed together.
 
 | Ontology | Date | Shapes | Breaking |
 | :--- | :--- | :--- | :--- |
+| 1.4.1 | 2026-12-03 | 1.3.1 | no |
 | 1.4.0 | 2026-11-19 | 1.3.0 | yes — for reasoners |
 | 1.3.1 | 2026-11-17 | 1.2.0 | yes — for reasoners |
 | 1.3.0 | 2026-11-05 | 1.1.0, 1.1.1 | yes — for reasoners |
@@ -44,6 +50,27 @@ Versions 1.0 and 1.1 predate this repository; no artefact of either survives her
 The ontology as published is described in the paper (arXiv:2506.11023).
 
 ---
+
+## Ontology 1.4.1 — 2026-12-03 — shapes 1.3.1
+
+Version part: patch. Shapes: patch.
+
+**Not breaking.** The ontology has the name OntoGSN-Main. The name OntoGSN now stands for the
+framework: OntoGSN-Main with its shapes, the Augmentation, the alignments and the design record.
+No term, no axiom, no rule and no shape changes.
+
+- The header of `ontogsn.ttl`: `dc:title` is "OntoGSN-Main", `dc:description` starts with
+  "OntoGSN-Main is an ontology", and `terms:bibliographicCitation` names OntoGSN-Main 1.4.1.
+  `owl:priorVersion` names 1.4.0.
+- The prefix `[OntoGSN]` of 25 definitions does not change, and its scope note does not change.
+- Shapes 1.3.1: the `dc:description` of each shapes file names "the OntoGSN-Main ontology". The
+  titles of the shapes files do not change.
+- The 36 separated serializations have the titles "OntoGSN-Main" and "OntoGSN-Main — " with the
+  name of the section.
+- `gsnaug:augmentedOntoGSNVersion` and `gsnalign:alignedOntoGSNVersion` have the value `1.4.1`.
+  The IRIs of the two properties do not change.
+- The statement records `st-0051` and `st-0052` of the design record state the new title and the
+  new description.
 
 ## Design record 1.6.0 (2026-12-01)
 
@@ -71,6 +98,10 @@ the passages of the record that quote it.
   passage `src-0042`, the glossary entry "Top Goal". They had no passage and no flag.
 - Decisions `dd-1142` to `dd-1144` give the reasons. The ontology, the shapes, the Augmentation
   and the alignment do not change.
+- The texts of the three records name the ontology OntoGSN-Main, as ontology 1.4.1 does. The
+  release nodes of the record are `gsndesign:ontology-1.4.1` and `gsndesign:shapes-1.3.1`.
+- The record has the name OntoGSN-Design. The titles of its files start with that name, for
+  example "OntoGSN-Design - the decisions".
 
 ## Alignment 0.2.0 (2026-12-01)
 
@@ -78,7 +109,7 @@ Version part: minor.
 
 **Breaking for a tool that reads `ontogsn-align.ttl` alone.** The alignment is now one file for
 each aligned model, and three models are new. `alignments/ontogsn-align.ttl` keeps the ontology
-IRI `https://w3id.org/OntoGSN/alignment` and imports OntoGSN and the four files. It states no correspondence
+IRI `https://w3id.org/OntoGSN/alignment` and imports OntoGSN-Main and the four files. It states no correspondence
 itself. A tool that does not follow `owl:imports`, such as `rdflib`, must parse the four files.
 No term is renamed or removed.
 
@@ -110,6 +141,11 @@ No term is renamed or removed.
   counts the mappings. `graffoo_check.py` reads the ARGO file.
 - The record of the alignment gives the reasons in `dd-0028` to `dd-0085`. 39 of these decisions
   have a statement, and 19 are decisions to represent nothing.
+- Each file is written against ontology 1.4.1, and its texts name the ontology OntoGSN-Main. The
+  label of `gsnalign:alignedOntoGSNVersion` is "aligned OntoGSN-Main version".
+- The component has the name OntoGSN-Alignments, which is the title of `ontogsn-align.ttl`. The
+  title of each of the four files is that name with the model, for example "OntoGSN-Alignments —
+  AIF".
 
 ## Augmentation 0.8.0 (2026-12-01)
 
@@ -128,8 +164,8 @@ and no rule changes.
   The OWL 2 DL profile checker no longer reports `sh:conforms` as undeclared in the eight rules
   that read a report. OOPS! now reports `sh:conforms` under P11, because the term has no domain
   and no range here.
-- With OntoGSN, the Augmentation has 94 violations of the OWL 2 DL profile. It had 102. Of the
-  94, 63 are in OntoGSN, and 31 are terms of PROV-O, which the check does not load. No violation
+- With OntoGSN-Main, the Augmentation has 94 violations of the OWL 2 DL profile. It had 102. Of the
+  94, 63 are in OntoGSN-Main, and 31 are terms of PROV-O, which the check does not load. No violation
   is the Augmentation's own.
 - The header has a version IRI and a prior version, a citation, the DOI of the OntoGSN deposit
   that holds the Augmentation, the dates issued and modified, a status and a logo. The licence,
@@ -137,6 +173,10 @@ and no rule changes.
 - The version IRI `https://w3id.org/OntoGSN/augmentation/0.8.0` redirects to the file at the git
   tag `augmentation-v0.8.0`. The rule for this redirect is not registered at w3id.org yet.
 - The shapes do not change. They take the number 0.8.0 with the Augmentation.
+- The Augmentation is written against ontology 1.4.1, and its texts name the ontology
+  OntoGSN-Main. The label of `gsnaug:augmentedOntoGSNVersion` is "augmented OntoGSN-Main version".
+- The component has the name OntoGSN-Augmentation, with a hyphen. The title, the description and
+  the citation of the header use it, and so does the title of the shapes file.
 - The record of the Augmentation gives the reasons in `dd-0121` to `dd-0124`. `dd-0122`
   supersedes `dd-0061`.
 - Four statement records of the record named terms that an earlier release renamed or removed:

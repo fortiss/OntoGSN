@@ -30,6 +30,8 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 ONTOLOGY = "ontology/serializations/ontogsn.ttl"
+# the name of the ontology of the GSN standard; "OntoGSN" alone is the framework
+MAIN_NAME = "OntoGSN-Main"
 SHAPES_FULL = "ontology/shapes/ontogsn-shapes_0_full.ttl"
 SHAPES = sorted("ontology/shapes/" + name for name in (
     "ontogsn-shapes_0_full.ttl", "ontogsn-shapes_1_core.ttl", "ontogsn-shapes_2_pattern.ttl",
@@ -75,7 +77,7 @@ RULE_COUNT_PATTERNS = (r"\b(\d+)\s+SWRL rules\b", r"\bof (\d+) rules fired\b",
 # difference here is a note.
 LAGGING_PAGES = (
     ("docs/evaluation/index.md", r"\|\s*(\d+\.\d+(?:\.\d+)?)\s*\|\s*(?:OOPS!|FOOPS!)"),
-    ("docs/_pages/tutorial.md", r"comes from OntoGSN (\d+\.\d+(?:\.\d+)?)"),
+    ("docs/_pages/tutorial.md", r"comes from OntoGSN-Main (\d+\.\d+(?:\.\d+)?)"),
 )
 
 # the component rows of the CHANGELOG that have a "## <name> <version>" heading
@@ -159,6 +161,11 @@ def check_ontology(report):
     if version is None:
         return None, None
 
+    # The ontology has the name OntoGSN-Main. OntoGSN is the name of the framework, as the
+    # section "Names" of development/README.md states.
+    report.same("dc:title", first(r'dc:title\s+"([^"]+)"', header), MAIN_NAME, ONTOLOGY)
+    report.holds((MAIN_NAME + " (Version ") in header,
+                 "{}: terms:bibliographicCitation does not name {}".format(ONTOLOGY, MAIN_NAME))
     report.same("owl:versionIRI", first(r"owl:versionIRI\s+<([^>]+)>", header),
                 "https://w3id.org/OntoGSN/ontology/" + version, ONTOLOGY)
     report.same("the version in terms:bibliographicCitation",
@@ -180,11 +187,11 @@ def check_ontology(report):
     report.same("gsnaug:augmentedOntoGSNVersion",
                 first(r'gsnaug:augmentedOntoGSNVersion\s+"([^"]+)"', read(AUGMENTATION)),
                 version, AUGMENTATION)
-    report.same('"Written against OntoGSN"',
-                first(r"Written against \*\*OntoGSN ([^*]+)\*\*", read(AUGMENTATION_README)),
+    report.same('"Written against OntoGSN-Main"',
+                first(r"Written against \*\*OntoGSN-Main ([^*]+)\*\*", read(AUGMENTATION_README)),
                 version, AUGMENTATION_README)
     report.same("the version in the citation",
-                first(r"OntoGSN \(Version ([^)]+)\)", read(FRONT_PAGE)), version, FRONT_PAGE)
+                first(r"OntoGSN-Main \(Version ([^)]+)\)", read(FRONT_PAGE)), version, FRONT_PAGE)
     report.holds(re.search(r"\|\s*Ontology\s*\|\s*\[" + re.escape(version) + r"\]",
                            read(RELEASES_PAGE)) is not None,
                  "{}: no row for ontology {}".format(RELEASES_PAGE, version))

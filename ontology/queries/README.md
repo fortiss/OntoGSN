@@ -12,7 +12,7 @@ with no reasoner attached.
 ## File names
 
 The name of each file is the ID of its query: `<KIND>-<SCOPE>-<slug>.rq`. `RQ` is a read, `WQ`
-is a write, and `RL` is a rule. `GSN` says that the query needs OntoGSN alone, and `AUG` that it
+is a write, and `RL` is a rule. `GSN` says that the query needs OntoGSN-Main alone, and `AUG` that it
 needs the [Augmentation](../../augmentation/). The slug says what the query does, for example
 `RQ-GSN-goal_support_tree`. To add a query, follow
 [`development/dev_tools/README.md`](../../development/dev_tools/README.md#the-id-of-a-query-or-a-rule).
@@ -78,7 +78,7 @@ reasons for the choices in a query are in the design record, see
 | `RQ-GSN-support_cycles` | Circular arguments | none | A reasoner reports only that the whole case is inconsistent. This query names the elements on the cycle. |
 | `RQ-GSN-pattern_instantiations` | Which pattern is instantiated where, and is it documented | none | The standard asks a pattern to state its intent, its applicability and its consequences. The query reports which of them are missing. |
 | `RQ-GSN-uninstantiated_elements` | Placeholders never filled in | none | A finished case has no row. |
-| `RQ-GSN-stale_evidence` | Artefacts older than a cutoff, and the claims on them | `?cutoff`: every artefact older than this date | OntoGSN has no date property. The query reads `dcterms:created`. If your case dates an artefact with another property, change the property in the query. |
+| `RQ-GSN-stale_evidence` | Artefacts older than a cutoff, and the claims on them | `?cutoff`: every artefact older than this date | OntoGSN-Main has no date property. The query reads `dcterms:created`. If your case dates an artefact with another property, change the property in the query. |
 | `RQ-GSN-relationship_decorators` | Optional / multiple / choice / cardinality | none | The decorators say how to instantiate a pattern. They are often lost when a person copies a pattern into a case by hand. |
 | `RQ-GSN-undeveloped_claims_for_system` | Which low-level claims need development for each system? | `?system`: the name of the system, as a context states it | The query walks up the support chain to the context that names the system. It does not need a run of rule `RL-GSN-context_inheritance`. |
 | `RQ-GSN-controls_ready_for_review` | Which controls are ready for review? | none | Ready means that the control is developed and has an artefact. `RQ-GSN-validated_elements` says whether it passed. `RQ-GSN-undeveloped_elements` and `RQ-GSN-goals_without_support` say what is still missing. |

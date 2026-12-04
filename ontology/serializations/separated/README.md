@@ -1,4 +1,4 @@
-# OntoGSN Serialization Files
+# OntoGSN-Main Serialization Files
 
 The ontology cut along two axes: which section of the GSN Community Standard a term
 belongs to, and how much of the ontology is carried with it.

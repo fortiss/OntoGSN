@@ -1,4 +1,4 @@
-# OntoGSN Augmentation: how to
+# OntoGSN-Augmentation: how to
 
 Each heading names a task. Read the heading as "How to ...". The vocabulary enforces what
 `shapes/ontogsn-augmentation-shapes.ttl` checks. This manual covers what it does not enforce.

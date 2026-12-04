@@ -28,9 +28,9 @@ OUT = os.path.join(PROV_DIR, "Design Documentation.xlsx")
 # and merging them would collide. The label goes into the sheet's first column, so a reader
 # filtering on it sees one vocabulary at a time.
 RECORDS = [
-    ("OntoGSN", DATA),
-    ("OntoGSN augmentation", os.path.join(PROV_DIR, "ontogsn-augmentation-design.ttl")),
-    ("OntoGSN alignment", os.path.join(PROV_DIR, "ontogsn-align-design.ttl")),
+    ("OntoGSN-Main", DATA),
+    ("OntoGSN-Augmentation", os.path.join(PROV_DIR, "ontogsn-augmentation-design.ttl")),
+    ("OntoGSN-Alignments", os.path.join(PROV_DIR, "ontogsn-align-design.ttl")),
 ]
 
 P = Namespace("https://w3id.org/OntoGSN/design#")
@@ -76,7 +76,7 @@ def label(graph, node):
     return "" if node is None else str(graph.value(node, SKOS.prefLabel) or "")
 
 
-def rows_from(graph, which="OntoGSN"):
+def rows_from(graph, which="OntoGSN-Main"):
     """-> (live rows, archived rows), each a dict keyed by workbook column."""
     live, archived = [], []
     # a retired decision is typed only as the subclass, and this graph is not reasoned over

@@ -12,6 +12,28 @@ it to use the ontology, the shapes, the queries, the alignments or the augmentat
 The build scripts that generate derived files stay next to the files they generate:
 `development/dev_tools/build.py`, `development/dev_tools/build_separated.py` and `development/dev_tools/build_full.py`.
 
+## Names
+
+OntoGSN is the name of the framework: all components of this repository together. A component
+has a name of its own, with a hyphen after OntoGSN. Use the name of the component when a text
+means one component only. A text can also say "the Augmentation", "the alignments" or "the design
+record" after it gave the name.
+
+| Name | What it is | Where |
+| :--- | :--- | :--- |
+| OntoGSN | The framework. It has a version of its own, for example 2026.12.0. | The repository |
+| OntoGSN-Main | The ontology of the GSN Community Standard, with its SHACL shapes, queries and rules. | `ontology/` |
+| OntoGSN-Augmentation | The terms that link a case to its evidence, people, issues and system. | `augmentation/` |
+| OntoGSN-Alignments | The mappings from OntoGSN-Main to other models of argument. | `alignments/` |
+| OntoGSN-Design | Why each axiom, shape, rule and query exists. | `development/design/` |
+
+Until ontology 1.4.0, the name OntoGSN also stood for the ontology. Three kinds of text keep that
+use: the CHANGELOG entries of earlier releases, the prefix `[OntoGSN]` of a definition that is
+not the wording of the standard, and the IRIs of the two properties
+`gsnaug:augmentedOntoGSNVersion` and `gsnalign:alignedOntoGSNVersion`.
+`development/dev_tools/release_check.py` makes sure that the header of the ontology has the title
+OntoGSN-Main. `docs/assets/versions/ontogsn-versions.ttl` states the components and their versions.
+
 ## Releases
 
 The version of the ontology is `owl:versionInfo` in `ontology/serializations/ontogsn.ttl`. The

@@ -24,7 +24,7 @@ the record holds together:
     5. a decision and its statement record point at each other
     6. the file of each release node exists, and the recorded checksum of a node that has
        the current version of its file is the checksum of that file
-    7. each term of OntoGSN, of the Augmentation or of the alignment that a current
+    7. each term of OntoGSN-Main, of the Augmentation or of the alignment that a current
        statement record names is declared in the file that owns its namespace
 
 A rationale, a passage or a statement record that nothing points at is a note, not a

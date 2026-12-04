@@ -143,7 +143,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      # WIDOCO reads the import of OntoGSN from the file of this checkout, as reports.py explains.
+      # WIDOCO reads the import of OntoGSN-Main from the file of this checkout, as reports.py explains.
       - name: document the Augmentation
         id: report
         run: python development/dev_tools/reports.py widoco-augmentation --fetch $FORCE
@@ -174,8 +174,8 @@ jobs:
           path: ~/.m2/repository
           key: oops-maven-${{ hashFiles('development/dev_tools/reports.py') }}
           restore-keys: oops-maven-
-      # The Augmentation is scanned together with OntoGSN, as reports.py explains.
-      - name: scan OntoGSN with the Augmentation for pitfalls
+      # The Augmentation is scanned together with OntoGSN-Main, as reports.py explains.
+      - name: scan OntoGSN-Main with the Augmentation for pitfalls
         id: report
         run: python development/dev_tools/reports.py oops-augmentation --fetch $FORCE
       - uses: actions/upload-artifact@v7

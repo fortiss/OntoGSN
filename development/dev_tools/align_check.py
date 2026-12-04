@@ -8,18 +8,18 @@
 
 The alignment is one file for each aligned model, and alignments/ontogsn-align.ttl imports
 them. release_check.py compares their versions, and doc_counts.py counts their mappings.
-Neither asks whether a mapping still names a term that exists. A term of OntoGSN that is
+Neither asks whether a mapping still names a term that exists. A term of OntoGSN-Main that is
 renamed or removed leaves its mapping behind, and no other check sees it. This one does.
 
 Five things, in the order in which they can fail:
 
     1. each file parses and declares one ontology, with the IRI that the catalog names
     2. each import of ontogsn-align.ttl leads to a file of this repository
-    3. each term of OntoGSN, of the Augmentation and of the alignment itself is declared
+    3. each term of OntoGSN-Main, of the Augmentation and of the alignment itself is declared
        in the file that owns its namespace
     4. each term of an aligned model is declared in the local copy of that model, where
        this repository holds one
-    5. each SKOS mapping has its subject in OntoGSN or the Augmentation and its object in
+    5. each SKOS mapping has its subject in OntoGSN-Main or the Augmentation and its object in
        the aligned model of its file, and no pair of terms has two mapping properties
 
 Step 4 covers ARGO and AMO, whose files are vendored in alignments/vendor/, and SACM,
@@ -200,8 +200,8 @@ def main():
                 findings.append("{}: does not import {}".format(ROOT, path))
         counted.append("{} imports of {}".format(len(imports), ROOT))
 
-    # 3. the terms of OntoGSN, of the Augmentation and of the alignment are declared
-    owners = [(GSN, "OntoGSN", declared(load(ONTOLOGY))),
+    # 3. the terms of OntoGSN-Main, of the Augmentation and of the alignment are declared
+    owners = [(GSN, "OntoGSN-Main", declared(load(ONTOLOGY))),
               (GSNAUG, "the Augmentation", declared(load(AUGMENTATION)))]
     bridge = set()
     for graph in graphs.values():
@@ -263,7 +263,7 @@ def main():
                 notes.append("alignments/ontogsn-align-sacm.ttl: no mapping leads to {}".format(
                     short(iri)))
 
-    # 5. each mapping goes from OntoGSN or the Augmentation to the model of its file
+    # 5. each mapping goes from OntoGSN-Main or the Augmentation to the model of its file
     total = 0
     for path, model in sorted(MODELS.items()):
         if path not in graphs:
@@ -275,7 +275,7 @@ def main():
                 pairs.setdefault((str(s), str(o)), []).append(short(str(prop)))
                 if not str(s).startswith((GSN, GSNAUG, GSNALIGN)):
                     findings.append("{}: the subject of the mapping {} {} {} is not a term of "
-                                    "OntoGSN, of the Augmentation or of the alignment".format(
+                                    "OntoGSN-Main, of the Augmentation or of the alignment".format(
                                         path, short(str(s)), short(str(prop)), short(str(o))))
                 if not str(o).startswith(model["namespaces"]):
                     findings.append("{}: the object of the mapping {} {} {} is not a term of "

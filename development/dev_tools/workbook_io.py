@@ -8,7 +8,7 @@ of truth, and the sheet is now generated from that graph, keeping the same colum
 reader who knew the old file still recognises this one.
 
 Two columns were renamed when the augmentation and the alignment joined the sheet. Only
-the OntoGSN rows rest on the GSN Community Standard; the other two rest on an industrial
+the OntoGSN-Main rows rest on the GSN Community Standard; the other two rest on an industrial
 process model, on PROV-O and SHACL, and on ARGO. "Item in GSN Community Standard" became
 "Item in source" and "Page(s)" became "Page(s) / locator", which is what those records
 carry instead of a page.

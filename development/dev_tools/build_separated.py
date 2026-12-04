@@ -140,7 +140,7 @@ def assign(graph):
             continue                              # replaced by a per-section header
         if isinstance(subject, URIRef) and not str(subject).startswith(str(GSN)):
             # imported vocabulary (rdf:, xsd:, dc:, skos:, schema: ...). It is not
-            # OntoGSN's to place in a section; add_support() declares what is used.
+            # OntoGSN-Main's to place in a section; add_support() declares what is used.
             continue
         if isinstance(subject, URIRef) and (subject, RDF.type, SWRL.Variable) in graph:
             continue                              # travels with the rules that use it
@@ -226,14 +226,14 @@ def header(graph, module, value, suffix, scope, version):
     out = {(iri, RDF.type, OWL.Ontology),
            (iri, OWL.versionInfo, Literal(version)),
            (iri, DC.source, Literal(str(ONTOLOGY)))}
-    title = "OntoGSN" if module == "0_full" else f"OntoGSN — {value}"
+    title = "OntoGSN-Main" if module == "0_full" else f"OntoGSN-Main — {value}"
     out.add((iri, DC.title, Literal(title, lang="en")))
     carries = {"complete": "Includes the SWRL rules and every annotation.",
                "pruned": "Excludes the SWRL rules and the inferred-only properties; the term annotations are kept.",
                "skeletal": "Declarations and logical axioms only - no rules, no prose."}
     out.add((iri, DC.description, Literal(
         f"The {scope} "
-        f"{'ontology' if module == '0_full' else value + ' section'} of OntoGSN. "
+        f"{'ontology' if module == '0_full' else value + ' section'} of OntoGSN-Main. "
         f"Generated from ontogsn.ttl by development/dev_tools/build_separated.py. "
         f"{carries[scope]}", lang="en")))
     if module != "0_full":

@@ -11,7 +11,7 @@
     widoco-augmentation  WIDOCO   docs/augmentation/                   augmentation/ontogsn-augmentation.ttl
     oops                 OOPS!    docs/evaluation/oops/                ontology/serializations/ontogsn.rdf
     foops                FOOPS!   docs/evaluation/foops/               https://w3id.org/OntoGSN/ontology
-    oops-augmentation    OOPS!    docs/evaluation/augmentation/oops/   OntoGSN and the Augmentation, merged
+    oops-augmentation    OOPS!    docs/evaluation/augmentation/oops/   OntoGSN-Main and the Augmentation, merged
     foops-augmentation   FOOPS!   docs/evaluation/augmentation/foops/  https://w3id.org/OntoGSN/augmentation
 
 .github/workflows/reports.yml runs this when the ontology changes on main, and proposes the
@@ -38,9 +38,9 @@ page index-en.html, and a copy is saved as index.html so that /documentation/ se
 
 WIDOCO documents the Augmentation from augmentation/ontogsn-augmentation.ttl, on a page of
 its own in docs/augmentation/. The page holds the terms that the Augmentation declares, and
-not the terms of OntoGSN, which it imports. The import resolves to the file of OntoGSN in
+not the terms of OntoGSN-Main, which it imports. The import resolves to the file of OntoGSN-Main in
 this repository (-import), so the page is made from this commit and not from main. The
-folder is not inside docs/documentation/, because the report of OntoGSN replaces that folder
+folder is not inside docs/documentation/, because the report of OntoGSN-Main replaces that folder
 as a whole. WIDOCO also asks the IRI of the prior version for a changelog. While that IRI
 does not resolve, the page has no changelog section.
 
@@ -54,7 +54,7 @@ row does not read as a pass. The checker of P06 stops in this way, and oops_chec
 P06 as a local query instead. The footnote gives the result of that query.
 
 The Augmentation is not a standalone ontology. OOPS! therefore scans it together with
-OntoGSN, as the graph that oops_check.augmentation_content() builds: one ontology node, the
+OntoGSN-Main, as the graph that oops_check.augmentation_content() builds: one ontology node, the
 Augmentation's, and its import of PROV-O, which OOPS! follows. FOOPS! assesses the
 Augmentation as it is published at its own IRI, because the FAIR checks are about that
 publication: its metadata, its IRI and its licence.
@@ -390,11 +390,11 @@ def tool_of(report):
 
 
 def about(record):
-    """What a report is about, in words: OntoGSN 1.4.0, or the Augmentation 0.7.0 on it."""
+    """What a report is about, in words: OntoGSN-Main 1.4.0, or the Augmentation 0.7.0 on it."""
     if "augmentation_version" in record:
-        return (f"the OntoGSN Augmentation {record['augmentation_version']}, on OntoGSN "
+        return (f"OntoGSN-Augmentation {record['augmentation_version']}, on OntoGSN-Main "
                 f"{record['ontology_version']}")
-    return f"OntoGSN {record['ontology_version']}"
+    return f"OntoGSN-Main {record['ontology_version']}"
 
 
 def widoco_inputs(report):
@@ -675,14 +675,14 @@ def oops_page(report, result, record):
 
 
 def oops_scope(report):
-    """For the Augmentation, what the scan covers. Nothing for OntoGSN."""
+    """For the Augmentation, what the scan covers. Nothing for OntoGSN-Main."""
     if REPORTS[report][1] != "augmentation":
         return ""
-    return ("<p>The Augmentation extends OntoGSN and is not used without it. OOPS! therefore "
+    return ("<p>The Augmentation extends OntoGSN-Main and is not used without it. OOPS! therefore "
             "scans the two as one graph. The graph keeps the Augmentation's import of PROV-O, "
             "which OOPS! loads, so the table also lists the pitfalls of PROV-O's own terms. "
-            f'The <a href="{e("../../oops/")}">scan of OntoGSN</a> lists the pitfalls of '
-            "OntoGSN alone.</p>\n")
+            f'The <a href="{e("../../oops/")}">scan of OntoGSN-Main</a> lists the pitfalls of '
+            "OntoGSN-Main alone.</p>\n")
 
 
 def make_oops(tools_dir, report):
@@ -765,9 +765,9 @@ def foops_page(report, data, record):
     version = e(record["ontology_version"])
     source = subject_of(report)
     if REPORTS[report][1] == "augmentation":
-        name = f"the OntoGSN Augmentation {e(record['augmentation_version'])}"
+        name = f"OntoGSN-Augmentation {e(record['augmentation_version'])}"
     else:
-        name = f"OntoGSN {version}"
+        name = f"OntoGSN-Main {version}"
     if record["input"] == source["iri"]:
         subject = (f'{name} as published at <a href="{source["iri"]}">'
                    f"{source['iri']}</a>")

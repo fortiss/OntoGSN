@@ -27,11 +27,11 @@ is not merely bad practice - it is an OWL contradiction, and a reasoner is right
 it. "Consistent" is the wrong expectation for that graph; "inconsistent, for this reason,
 and nothing else changed" is the right one.
 
-The Augmentation is not a standalone ontology. It extends OntoGSN, so its three graphs hold
-OntoGSN too. augmentation/testdata/example_violations.ttl is wrong on purpose, one node for
+The Augmentation is not a standalone ontology. It extends OntoGSN-Main, so its three graphs hold
+OntoGSN-Main too. augmentation/testdata/example_violations.ttl is wrong on purpose, one node for
 each SHACL shape. One of its issues supersedes itself, and gsnaug:supersedes is irreflexive,
 so the reasoner rejects that graph for the same kind of reason. The import of PROV-O is not
-followed (--ignore-imports), as for OntoGSN.
+followed (--ignore-imports), as for OntoGSN-Main.
 
 The well-formed graph is the same file cut at the banner announcing the malformed section,
 so the split follows the fixture rather than a line number that would rot.

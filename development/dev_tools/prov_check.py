@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Does the design record still agree with what OntoGSN actually says?
+"""Does the design record still agree with what OntoGSN-Main actually says?
 
     python development/dev_tools/prov_check.py              # report
     python development/dev_tools/prov_check.py --strict     # exit 1 on anything that needs a human

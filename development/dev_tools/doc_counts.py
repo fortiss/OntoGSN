@@ -25,7 +25,7 @@ block. The names bind to the whole numbers of that block, in order. A `_` skips 
 
     [count]: <> (_ _ ontology_classes)
 
-    ARGO has 16 classes and 22 object properties. OntoGSN has 20 classes.
+    ARGO has 16 classes and 22 object properties. OntoGSN-Main has 20 classes.
 
 A whole number is a run of digits that is not part of a version, a date, an identifier or
 a file name, so `1.3.1`, `2026-11-12`, `S17` and `v001` are not counted. A block with fewer

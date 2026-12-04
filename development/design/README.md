@@ -1,4 +1,4 @@
-# OntoGSN Design Record
+# OntoGSN-Design
 
 The record of **why** OntoGSN says what it says: which passage of the GSN Community
 Standard v3 each axiom came from, what was decided, the reasoning, and what the axiom said
