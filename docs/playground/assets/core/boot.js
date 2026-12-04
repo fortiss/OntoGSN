@@ -1,8 +1,27 @@
-import queries from "@core/queries.js";
 import panes from "@core/panes.js";
+import { initLayout } from "@core/layout.js";
+
+// Without the store, no pane works and the page stays empty. Show the reason on the page.
+function showBootError(err) {
+  const el = document.createElement("p");
+  el.className = "boot-error";
+  el.setAttribute("role", "alert");
+  el.textContent =
+    `The page did not start: ${err?.message || String(err)}\nThe browser console has the details.`;
+
+  const shell = document.getElementById("shell");
+  if (shell) shell.before(el);
+  else document.body.prepend(el);
+}
 
 async function boot() {
+  // The layout needs no store. The divider and the full size also work when the store fails.
+  initLayout();
+
   try {
+    // The store module loads Oxigraph from the network. With a dynamic import,
+    // a failed download reaches the catch block below.
+    const { default: queries } = await import("@core/queries.js");
     await queries.init();
 
     panes.setContext({ queries });
@@ -27,6 +46,7 @@ async function boot() {
     panes.initRightTabs();
   } catch (e) {
     console.error("[boot] failed:", e);
+    showBootError(e);
   }
 }
 

@@ -119,11 +119,24 @@ export function createCarScene(config, { root = document } = {}) {
 
   const scene = new THREE.Scene();
 
-  const aspect = container.clientWidth / container.clientHeight;
-  const d = 2.3;
-  const camera = new THREE.OrthographicCamera(
-    -d * aspect, d * aspect, d, -d, 0.1, 100
-  );
+  // The camera shows at least VIEW_H up and down, and at least VIEW_W left and right.
+  // The whole car then stays in view in a wide pane and in a narrow pane.
+  const VIEW_H = 2.3;
+  const VIEW_W = 3.1;
+
+  const camera = new THREE.OrthographicCamera(-VIEW_W, VIEW_W, VIEW_H, -VIEW_H, 0.1, 100);
+
+  function setCameraRange(width, height) {
+    const aspect = width / height;
+    const half = Math.max(VIEW_H, VIEW_W / aspect);
+
+    camera.left = -half * aspect;
+    camera.right = half * aspect;
+    camera.top = half;
+    camera.bottom = -half;
+    camera.updateProjectionMatrix();
+  }
+
   camera.position.set(6, 6, 6);
   camera.lookAt(0, 1, 0);
 
@@ -232,12 +245,13 @@ export function createCarScene(config, { root = document } = {}) {
   controls.update();
 
   // ---------- EVENTS ----------
-  function onWindowResize() {
+  // The scene has the size of its container. A pane that is not on the page has no size.
+  function onResize() {
     const width = container.clientWidth;
     const height = container.clientHeight;
-    camera.left = -d * (width / height);
-    camera.right = d * (width / height);
-    camera.updateProjectionMatrix();
+    if (!width || !height) return;
+
+    setCameraRange(width, height);
     renderer.setSize(width, height);
     render();
   }
@@ -288,8 +302,11 @@ export function createCarScene(config, { root = document } = {}) {
     renderer.render(scene, camera);
   }
 
-  onWindowResize();
-  window.addEventListener("resize", onWindowResize);
+  onResize();
+
+  // The size changes with the window, with the divider, and with the full size of a slot.
+  const resizeObserver = new ResizeObserver(onResize);
+  resizeObserver.observe(container);
   renderer.domElement.addEventListener("pointerdown", onPointerDown);
   controls.addEventListener("change", render);
   render();
@@ -353,7 +370,7 @@ export function createCarScene(config, { root = document } = {}) {
   }
 
   function destroy() {
-    window.removeEventListener("resize", onWindowResize);
+    resizeObserver.disconnect();
     renderer.domElement.removeEventListener("pointerdown", onPointerDown);
     controls.removeEventListener("change", render);
     controls.dispose();
@@ -383,7 +400,7 @@ export function createCarScene(config, { root = document } = {}) {
     setLuggageVisible,
     setRoofLoadVisible,
 
-    fit: onWindowResize,
+    fit: onResize,
     destroy
   };
 }

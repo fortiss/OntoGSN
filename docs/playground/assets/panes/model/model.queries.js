@@ -9,6 +9,7 @@ const LUGGAGE_OFF_QUERY = new URL("../../data/queries/update_luggage_off.sparql"
 
 let overloadedQueryTextPromise = null;
 let carLoadWeightQueryTextPromise = null;
+let overloadStateQueryTextPromise = null;
 
 export async function setLoadActive(name, active) {
   if (!app?.store) return; // safety guard
@@ -38,6 +39,13 @@ export function ensureModelQueriesCached() {
       { cache: "force-cache" }
     );
   }
+  // The state query of the overload rule, the same file that graph.html names.
+  if (!overloadStateQueryTextPromise) {
+    overloadStateQueryTextPromise = fetchText(
+      new URL("../../data/queries/read_defeater_overloadedCar.sparql", import.meta.url),
+      { cache: "force-cache" }
+    );
+  }
 }
 
 export function getOverloadedQueryTextPromise() {
@@ -48,4 +56,9 @@ export function getOverloadedQueryTextPromise() {
 export function getCarLoadWeightQueryTextPromise() {
   ensureModelQueriesCached();
   return carLoadWeightQueryTextPromise;
+}
+
+export function getOverloadStateQueryTextPromise() {
+  ensureModelQueriesCached();
+  return overloadStateQueryTextPromise;
 }

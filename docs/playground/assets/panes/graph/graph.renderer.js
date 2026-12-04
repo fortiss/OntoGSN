@@ -24,8 +24,6 @@ import {
 
 export async function visualizeSPO(rows, {
   mount = ".gsn-host",
-  width = null,
-  height = 520,
   supportedBy = [],
   contextOf = [],
   challenges = [],
@@ -48,19 +46,9 @@ export async function visualizeSPO(rows, {
   requireChild(rootEl, ".gsn-graph-rules");
   requireChild(rootEl, ".gsn-graph-hud");
 
-  // Ensure positioning context for absolute overlay UI
   rootEl.classList.add("gsn-graph-pane");
-  if (getComputedStyle(rootEl).position === "static") {
-    rootEl.style.position = "relative";
-  }
 
-  const rect = rootEl.getBoundingClientRect();
-  const pixelWidth = width ?? Math.max(300, rect.width || 800);
-
-  const { svgNode, svg, viewport, defs, layers } = initSvg(rootEl, {
-    width: pixelWidth,
-    height,
-  });
+  const { svgNode, svg, viewport, defs, layers } = initSvg(rootEl);
 
   const markerIds = createMarkers(defs, {
     arrow: uid("arrow-"),
@@ -74,6 +62,10 @@ export async function visualizeSPO(rows, {
     contextOf,
     challenges,
   });
+
+  // Tell the user when the query gave no element to draw.
+  const emptyEl = rootEl.querySelector(".gsn-empty");
+  if (emptyEl) emptyEl.hidden = scene.nodes.length > 0;
 
   renderTreeLinks(layers.links, scene.treeLinks, markerIds.arrow);
   renderExtraLinks(layers.extraLinks, scene.extraLinks, markerIds.arrow);
@@ -141,7 +133,11 @@ export async function visualizeSPO(rows, {
     });
   });
 
-  const { fit, reset } = attachZoom(svg, viewport, svgNode, { height });
+  // The key and the modules lie over the bottom of the canvas. The fit keeps the graph above them.
+  const footEl = rootEl.querySelector(".gsn-canvas-foot");
+  const { fit, reset } = attachZoom(svg, viewport, svgNode, {
+    bottomInset: () => (footEl ? footEl.offsetHeight : 0),
+  });
 
   const collectionsCtl = createCollectionsController({
     layer: layers.collections,
@@ -167,6 +163,8 @@ export async function visualizeSPO(rows, {
   }
 
   function destroy() {
+    // A zoom transition must not run on an SVG that left the page.
+    svg.interrupt();
     rootEl.replaceChildren();
   }
 

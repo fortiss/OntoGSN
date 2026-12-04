@@ -549,7 +549,7 @@ with `ontology/serializations/ontogsn.ttl` of this branch.
 | File in `docs/playground/` | Who changes it |
 | :--- | :--- |
 | A copied file | Nobody here. Change the Workbench, then sync again. |
-| `index.html`, `assets/core/boot.js` | You. They are the Playground versions of two Workbench files, without the excluded panes. The script does not overwrite them. It tells you when the Workbench file changed. After you bring the change over, run the sync with `--reviewed`. |
+| `index.html`, `assets/core/boot.js`, `assets/data/welcome.md` | You. They are the Playground versions of three Workbench files. The first two do not have the excluded panes, and the welcome text names the Playground. The script does not overwrite them. It tells you when the Workbench file changed. After you bring the change over, run the sync with `--reviewed`. |
 | `README.md` | You |
 | `VENDOR.json` | The script. It records the commit and a checksum of each copied file. |
 

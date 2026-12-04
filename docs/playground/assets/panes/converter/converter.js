@@ -169,9 +169,16 @@ function xmlToAsceTurtle(xmlText, options = {}) {
 
 // --- high-level conversion for a single XML file --------------------------
 
+// The base IRI takes the name of the source file (kettle.axml gives .../kettle#),
+// so the nodes of two converted files do not share IRIs.
+function baseIriForFile(file) {
+  const stem = String(file?.name || "").replace(/\.[^.]+$/, "");
+  return stem ? `https://example.org/${encodeURIComponent(stem)}#` : null;
+}
+
 async function convertXmlFile(file, { baseIri } = {}) {
   const xmlText = await readFileText(file);
-  return xmlToAsceTurtle(xmlText, { baseIri });
+  return xmlToAsceTurtle(xmlText, { baseIri: baseIri || baseIriForFile(file) });
 }
 
 // --- module state / lifecycle ---------------------------------------------
@@ -183,7 +190,7 @@ let _convertBtn = null;
 let _downloadBtn = null;
 let _logEl = null;
 
-let _baseIri = "https://example.org/kettle#";
+let _baseIri = null; // set by payload.baseIri. If not set, the file name decides.
 let _lastConvertedTtl = null;
 
 let _onConvert = null;
@@ -205,7 +212,7 @@ export async function mount({ root, payload }) {
   _root = root;
 
   // optional: allow caller to override baseIri
-  _baseIri = String(payload?.baseIri || _baseIri);
+  _baseIri = payload?.baseIri ? String(payload.baseIri) : null;
 
   await mountTemplate(root, {
     templateUrl: HTML,

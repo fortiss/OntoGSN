@@ -19,6 +19,7 @@ script and its check.
 | File | Difference |
 | :--- | :--- |
 | `index.html`, `assets/core/boot.js` | Playground versions. They do not have the Terminal, Audio, Video and Image panes, and the page has a link back to the website. |
+| `assets/data/welcome.md` | Playground version. It names the Playground, and the text of the Workbench names the Workbench. |
 | `assets/data/ontologies/ontogsn.ttl` | A copy of `ontology/serializations/ontogsn.ttl` of this repository |
 | `assets/data/queries/*.sparql` | Without comments. The queries of the Workbench hold the comments. |
 | `README.md`, `VENDOR.json` | Not in the Workbench |

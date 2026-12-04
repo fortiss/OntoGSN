@@ -1,210 +1,498 @@
 /* =========================================================
    Theme (light/dark) — global tokens
    Toggle via: <html data-theme="dark"> ... </html>
+   The colors follow the OntoGSN website.
    ========================================================= */
 
 :root {
-  --bg: #ffffff;
-  --fg: #111111;
+  --bg: #fbf7f0;
+  --fg: #2f3e4c;
+  --muted-fg: #5b6975;
 
   --panel-bg: #ffffff;
-  --panel-alt-bg: #fafafa;
+  --panel-alt-bg: #fbf7f0;
 
-  --muted-bg: #f6f6f6;
+  --muted-bg: #f5f1ea;
 
-  --border: #dddddd;
-  --border-strong: #cccccc;
+  --border: #e7e3dd;
+  --border-strong: #cfcbc4;
 
-  --hover-bg: #f8f8f8;
+  --hover-bg: rgba(47, 62, 76, 0.06);
 
-  --shadow: rgba(0, 0, 0, 0.08);
+  --shadow: rgba(47, 62, 76, 0.10);
 
   --overlay-bg: rgba(255, 255, 255, 0.72);
 
-  --spinner-track: #cccccc;
-  --spinner-head: #333333;
+  --spinner-track: #cfcbc4;
+  --spinner-head: #406b9c;
 
-  --code-bg: #f7f7f7;
+  --code-bg: #f5f1ea;
 
-  --link: #0b62d6;
+  --link: #406b9c;
+
+  --accent: #406b9c;
+  --accent-strong: #33567d;
+  --accent-soft: #e5eef5;
+
+  --tooltip-bg: #2f3e4c;
+  --tooltip-fg: #fbf7f0;
+  --tooltip-border: #2f3e4c;
+
+  --font-body: -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: Monaco, Consolas, "Lucida Console", monospace;
+
+  accent-color: var(--accent);
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0e0f11;
-  --fg: #e8e8e8;
+  --bg: #171d24;
+  --fg: #dce3ea;
+  --muted-fg: #a1a8af;
 
-  --panel-bg: #111216;
-  --panel-alt-bg: #16171c;
+  --panel-bg: #20262d;
+  --panel-alt-bg: #171d24;
 
-  --muted-bg: #15161a;
+  --muted-bg: #1b2129;
 
-  --border: #2b2c32;
-  --border-strong: #3a3b44;
+  --border: #33383e;
+  --border-strong: #4a5057;
 
-  --hover-bg: #1c1d23;
+  --hover-bg: rgba(220, 227, 234, 0.07);
 
   --shadow: rgba(0, 0, 0, 0.35);
 
-  --overlay-bg: rgba(0, 0, 0, 0.35);
+  --overlay-bg: rgba(23, 29, 36, 0.6);
 
-  --spinner-track: #444444;
-  --spinner-head: #eaeaea;
+  --spinner-track: #4a5057;
+  --spinner-head: #8fbce6;
 
-  --code-bg: #111216;
+  --code-bg: #11161b;
 
-  --link: #8ab4f8;
+  --link: #8fbce6;
+
+  --accent: #8fbce6;
+  --accent-strong: #b1d0ee;
+  --accent-soft: #2d3a48;
+
+  --tooltip-bg: #0f1419;
+  --tooltip-fg: #dce3ea;
+  --tooltip-border: #4a5057;
 }
 
 /* =========================================================
    Base / Typography
    ========================================================= */
 
+/* The page has the height of the window. Each pane scrolls inside its slot. */
 body {
-  font: 14px/1.45 system-ui, sans-serif;
-  margin: 20px;
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+
+  font: 14px/1.5 var(--font-body);
 
   background: var(--bg);
   color: var(--fg);
-}
-
-h1 {
-  font-size: 20px;
-  margin: 0 0 8px;
 }
 
 a {
   color: var(--link);
 }
 
-/* =========================================================
-   Controls (buttons / tabs / toolbars)
-   ========================================================= */
-
-.left-view {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
+/* A rule with "display" in a pane must not show an element that has the hidden attribute. */
+[hidden] {
+  display: none !important;
 }
 
-.btns {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.75rem;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-button,
-.tab {
-  padding: 0.45rem 0.8rem;
+/* Message of boot.js when the page cannot start */
+.boot-error {
+  flex: 0 0 auto;
+  margin: 12px 12px 0;
+  padding: 0.6rem 0.8rem;
   border: 1px solid var(--border-strong);
   border-radius: 0.5rem;
 
+  background: var(--muted-bg);
+  color: var(--fg);
+
+  white-space: pre-wrap;
+}
+
+/* =========================================================
+   Controls (buttons / fields / icons)
+   ========================================================= */
+
+button {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+
   background: var(--panel-bg);
   color: var(--fg);
+  font: inherit;
 
   cursor: pointer;
 }
 
-button:hover,
-.tab:hover {
+button:hover {
   background: var(--hover-bg);
 }
 
-.tab.active {
-  background: var(--panel-alt-bg);
-  font-weight: 600;
-}
-
-button:disabled,
-.tab:disabled {
+button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* =========================================================
-   Top bars: left/right groups
-   ========================================================= */
+/* :where() adds no specificity, so each rule of a pane wins against this one. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]), select, textarea) {
+  box-sizing: border-box;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
 
-#leftButtons,
-#rightButtons {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  flex: 0 0 auto;
+  background: var(--panel-bg);
+  color: var(--fg);
+  font: inherit;
 }
 
-#rightButtons {
+.icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+
+  background: transparent;
+  color: var(--muted-fg);
+}
+
+.icon-btn:hover {
+  color: var(--fg);
+}
+
+/* =========================================================
+   Application bar
+   ========================================================= */
+
+.app-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 10px 0 16px;
+
+  background: var(--panel-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-logo {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+/* The logo is dark on a transparent background. */
+html[data-theme="dark"] .app-logo {
+  background: var(--fg);
+}
+
+.app-bar h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.app-name-part {
+  font-weight: 400;
+  color: var(--muted-fg);
+}
+
+.app-bar .icon-btn {
   margin-left: auto;
 }
 
+/* The theme button shows the theme that a click selects. */
+.icon-sun,
+html[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+html[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
 /* =========================================================
-   Layout (split + panes)
+   Layout (shell, slots, divider)
+   core/layout.js sets --split and the attribute data-max.
    ========================================================= */
 
-.split {
+.shell {
+  --split: 0.5;       /* share of the left slot, from 0 to 1 */
+  --slot-min: 320px;
+  --divider: 12px;
+
+  flex: 1 1 auto;
+  min-height: 360px;
+  box-sizing: border-box;
+  padding: 12px;
+
   display: flex;
-  gap: 12px;
-  align-items: stretch;
 }
 
-/* Two fixed halves in the main split */
-#leftPane,
-#rightPane {
-  flex: 0 0 50%;
-  max-width: 50%;
+.slot {
+  box-sizing: border-box;
+  min-width: var(--slot-min);
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px var(--shadow);
+}
+
+.slot[data-slot="left"] {
+  flex: 0 1 calc((100% - var(--divider)) * var(--split));
+}
+
+.slot[data-slot="right"] {
+  flex: 1 1 0;
+}
+
+.shell-divider {
+  flex: 0 0 var(--divider);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.shell-divider-grip {
+  width: 4px;
+  height: 36px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.shell-divider:hover .shell-divider-grip,
+.shell-divider:focus-visible .shell-divider-grip,
+.shell.is-resizing .shell-divider-grip {
+  background: var(--accent);
+}
+
+.shell-divider:focus-visible {
+  outline-offset: -2px;
+}
+
+/* During a drag, the panes do not select text and do not react to the pointer. */
+.shell.is-resizing {
+  user-select: none;
+}
+
+.shell.is-resizing .slot {
+  pointer-events: none;
+}
+
+/* Full size: one slot takes the shell, and the other slot leaves the page. */
+.shell[data-max="left"] > [data-slot="right"],
+.shell[data-max="right"] > [data-slot="left"],
+.shell[data-max] > .shell-divider {
+  display: none;
+}
+
+.shell[data-max] > .slot {
+  flex: 1 1 auto;
+}
+
+/* Narrow window: the slots stand one above the other, and the divider moves up and down. */
+@media (max-width: 900px) {
+  .shell {
+    flex-direction: column;
+    min-height: calc(2 * var(--slot-min) + var(--divider) + 24px);
+  }
+
+  .shell[data-max] {
+    min-height: 360px;
+  }
+
+  .slot {
+    min-width: 0;
+    min-height: var(--slot-min);
+  }
+
+  .shell-divider {
+    cursor: row-resize;
+  }
+
+  .shell-divider-grip {
+    width: 36px;
+    height: 4px;
+  }
+}
+
+/* =========================================================
+   Tab strip (one for each slot)
+   ========================================================= */
+
+.slot-strip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+
+  background: var(--panel-alt-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+/* The tabs go to a second row when the slot is too narrow for one row. */
+.tabs {
+  flex: 1 1 auto;
   min-width: 0;
-
-  position: relative; /* overlay positioning context */
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 6px;
 }
 
-/* unused (for now) */
-.layout {
-  display: grid;
-  grid-template-columns: 360px 1fr;
-  gap: 16px;
+.tabs .tab {
+  flex: 0 0 auto;
+  height: 39px;
+  padding: 0 11px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+
+  background: transparent;
+  color: var(--muted-fg);
+  font-size: 13px;
+  white-space: nowrap;
 }
 
-.left {
-  min-width: 280px;
+.tabs .tab:hover {
+  background: var(--hover-bg);
+  color: var(--fg);
 }
 
-.right {
-  min-width: 0;
+.tabs .tab.active {
+  border-bottom-color: var(--accent);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.tabs .tab:focus-visible,
+.slot-max:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A tab that shows an icon only, at the end of its row */
+.tabs .tab-icon {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.tabs .tab-icon .icon,
+.slot-max .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Full-size button at the end of the strip */
+.slot-max {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 39px;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+
+  background: transparent;
+  color: var(--muted-fg);
+}
+
+.slot-max:hover {
+  color: var(--fg);
+}
+
+.slot-max[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.slot-max .icon-restore,
+.slot-max[aria-pressed="true"] .icon-expand {
+  display: none;
+}
+
+.slot-max[aria-pressed="true"] .icon-restore {
+  display: inline;
 }
 
 /* =========================================================
    Panes visibility + sizing
    ========================================================= */
 
-.panes {
-  position: relative;
-}
-
-.pane[hidden] {
-  display: none;
-}
-
-#leftPane {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  height: 520px;
-  overflow-x: hidden;
-}
-
+#leftPane,
 #rightPane {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+
   display: flex;
   flex-direction: column;
+
+  position: relative; /* overlay positioning context */
+}
+
+.left-view {
+  flex: 1 1 auto;
   min-height: 0;
-  height: 520px;
+  padding: 16px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 #rightPane .right-view {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
+
+  overflow: auto;
 }
 
 /* =========================================================
@@ -218,41 +506,6 @@ body[aria-busy="true"] {
 body[aria-busy="true"] [data-query] {
   opacity: 0.6;
   pointer-events: none;
-}
-
-/* =========================================================
-   Output footer (#out)
-   ========================================================= */
-
-#out {
-  margin-top: 10px;
-
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
-    "Liberation Mono", monospace;
-
-  background: var(--muted-bg);
-  color: var(--fg);
-  border: 1px solid var(--border);
-
-  padding: 8px;
-  border-radius: 8px;
-  min-height: 1.2rem;
-  white-space: pre-wrap;
-}
-
-/* =========================================================
-   Tabs (left pane inner tabs)
-   ========================================================= */
-
-.left-tabs {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.left-tabs .tab.active {
-  font-weight: 600;
-  text-decoration: underline;
 }
 
 /* =========================================================
@@ -275,10 +528,6 @@ body[aria-busy="true"] [data-query] {
   pointer-events: none;
 }
 
-.pane-loading[hidden] {
-  display: none !important;
-}
-
 .pane-loading-inner {
   display: flex;
   align-items: center;
@@ -286,7 +535,7 @@ body[aria-busy="true"] [data-query] {
 
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
 
   background: var(--panel-bg);
   box-shadow: 0 4px 14px var(--shadow);
@@ -310,77 +559,4 @@ body[aria-busy="true"] [data-query] {
   to {
     transform: rotate(360deg);
   }
-}
-
-/* =========================================================
-   Dropdown tabs (left/right)
-   ========================================================= */
-
-.tab-dropdown {
-  position: relative;
-  display: inline-flex;
-}
-
-.dropdown-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  user-select: none;
-}
-
-.tab-dropdown.open .dropdown-trigger {
-  background: var(--panel-alt-bg);
-  font-weight: 600;
-}
-
-.dropdown-caret {
-  opacity: 0.8;
-  font-size: 12px;
-  line-height: 1;
-}
-
-.dropdown-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-
-  min-width: 190px;
-  max-height: min(60vh, 360px);
-  overflow: auto;
-
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-
-  background: var(--panel-bg);
-  box-shadow: 0 10px 24px var(--shadow);
-
-  z-index: 2000;
-}
-
-#rightButtons .dropdown-menu {
-  left: auto;
-  right: 0;
-}
-
-.dropdown-menu .dropdown-item {
-  display: block;
-  width: 100%;
-  text-align: left;
-
-  /* override the "tab button" look inside menu */
-  border: 0;
-  background: transparent;
-  border-radius: 8px;
-
-  padding: 0.45rem 0.6rem;
-}
-
-.dropdown-menu .dropdown-item:hover {
-  background: var(--hover-bg);
-}
-
-.dropdown-menu .dropdown-item.active {
-  background: var(--panel-alt-bg);
-  font-weight: 600;
 }

@@ -11,7 +11,8 @@ import {
   ensureModelQueriesCached,
   setLoadActive,
   getOverloadedQueryTextPromise,
-  getCarLoadWeightQueryTextPromise
+  getCarLoadWeightQueryTextPromise,
+  getOverloadStateQueryTextPromise
 } from "./model.queries.js";
 
 const HTML = new URL("./model.html", import.meta.url);
@@ -20,12 +21,13 @@ const CSS  = new URL("./model.css",  import.meta.url);
 let offOverload = null;
 let overloadEventListener = null;
 let currentSceneCtl = null;
+let syncFromStore = null;
 
 // ---------------------------------------------------------------------------
 // Main render
 // ---------------------------------------------------------------------------
 
-export async function renderModelView({ mount = null, height = 520 } = {}) {
+export async function renderModelView({ mount = null } = {}) {
   const host =
     mount ??
     panes.getRightPane?.("model") ??
@@ -41,9 +43,6 @@ export async function renderModelView({ mount = null, height = 520 } = {}) {
 
   await mountTemplate(rootEl, { templateUrl: HTML, cssUrl: CSS });
   ensureModelQueriesCached();
-
-  const wrapper = rootEl.querySelector("#scene-wrapper");
-  if (wrapper) wrapper.style.height = `${height}px`;
 
   const overloadWarningEl = rootEl.querySelector("#overload-warning");
   const loadCurrentEl     = rootEl.querySelector("#load-current");
@@ -73,7 +72,7 @@ export async function renderModelView({ mount = null, height = 520 } = {}) {
   const boxToggle     = rootEl.querySelector("#toggle-roof-box");
   const luggageToggle = rootEl.querySelector("#toggle-roof-luggage");
 
-  // The pane is mounted again on each visit. The store holds which loads are active.
+  // The store holds which loads are active.
   function readActiveLoads() {
     const active = new Set();
     if (!app?.store) return active;
@@ -91,32 +90,16 @@ export async function renderModelView({ mount = null, height = 520 } = {}) {
     return active;
   }
 
-  // The overload rule is on when its challenge is in the store.
-  function overloadChallengeExists() {
+  // The overload rule is on when its state query returns a row, as in the graph pane.
+  async function overloadRuleIsOn() {
     if (!app?.store) return false;
     try {
-      return !!app.store.query(`ASK { <${EX}car_D1_2> ?p ?o }`);
+      const queryText = await getOverloadStateQueryTextPromise();
+      return Array.from(app.store.query(queryText)).length > 0;
     } catch (err) {
-      console.error("Failed to read the overload challenge:", err);
+      console.error("Failed to read the state of the overload rule:", err);
       return false;
     }
-  }
-
-  const activeLoads = readActiveLoads();
-  if (boxToggle) boxToggle.checked = activeLoads.has("roofBox");
-  if (luggageToggle) luggageToggle.checked = activeLoads.has("roofLuggage");
-
-  const overloadCheckbox = document.querySelector(
-    'input[type="checkbox"][data-queries*="propagate_overloadedCar.sparql"]'
-  );
-
-  function syncOverloadFromRoofToggles() {
-    if (!overloadCheckbox) return;
-    const shouldBeChecked = !!(boxToggle?.checked && luggageToggle?.checked);
-    if (overloadCheckbox.checked === shouldBeChecked) return;
-
-    overloadCheckbox.checked = shouldBeChecked;
-    overloadCheckbox.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
   function updateLoadInfo(current, max) {
@@ -151,29 +134,24 @@ export async function renderModelView({ mount = null, height = 520 } = {}) {
     }
   }
 
-  await refreshLoadInfo();
-
   if (sceneCtl && boxToggle && typeof sceneCtl.setBoxVisible === "function") {
-    sceneCtl.setBoxVisible(boxToggle.checked);
     boxToggle.addEventListener("change", async () => {
       sceneCtl.setBoxVisible(boxToggle.checked);
-      syncOverloadFromRoofToggles();
       await setLoadActive("Box", boxToggle.checked);
       await refreshLoadInfo();
     });
   }
 
   if (sceneCtl && luggageToggle && typeof sceneCtl.setLuggageVisible === "function") {
-    sceneCtl.setLuggageVisible(luggageToggle.checked);
     luggageToggle.addEventListener("change", async () => {
       sceneCtl.setLuggageVisible(luggageToggle.checked);
-      syncOverloadFromRoofToggles();
       await setLoadActive("Luggage", luggageToggle.checked);
       await refreshLoadInfo();
     });
   }
 
-  // --- Overload propagation → color car parts + sync UI ------------------
+  // --- Overload propagation → color car parts ----------------------------
+  // The roof toggles follow the store, not the rule. syncFromStore() sets them.
 
   overloadEventListener = async (ev) => {
     const active = !!ev.detail?.active;
@@ -181,14 +159,6 @@ export async function renderModelView({ mount = null, height = 520 } = {}) {
 
     if (overloadWarningEl) {
       overloadWarningEl.style.display = active ? "block" : "none";
-    }
-
-    // Sync roof toggles from rule state
-    if (boxToggle && luggageToggle) {
-      boxToggle.checked = active;
-      luggageToggle.checked = active;
-      sceneCtl.setBoxVisible?.(active);
-      sceneCtl.setLuggageVisible?.(active);
     }
 
     if (!active) {
@@ -217,58 +187,59 @@ export async function renderModelView({ mount = null, height = 520 } = {}) {
   offOverload?.();
   offOverload = bus?.on?.("car:overloadChanged", overloadEventListener) ?? null;
 
-  // Initial sync
-  if (overloadCheckbox?.checked || overloadChallengeExists()) {
-    overloadEventListener({ detail: { active: true } });
-  }
+  // --- State from the store ----------------------------------------------
+
+  // The scene stays between visits. The store holds which loads are active and
+  // if the overload rule is on, so the pane reads both in mount() and in resume().
+  syncFromStore = async () => {
+    const activeLoads = readActiveLoads();
+    if (boxToggle) boxToggle.checked = activeLoads.has("roofBox");
+    if (luggageToggle) luggageToggle.checked = activeLoads.has("roofLuggage");
+    sceneCtl.setBoxVisible?.(!!boxToggle?.checked);
+    sceneCtl.setLuggageVisible?.(!!luggageToggle?.checked);
+
+    if (await overloadRuleIsOn()) {
+      await overloadEventListener({ detail: { active: true } });
+      return;
+    }
+
+    if (overloadWarningEl) overloadWarningEl.style.display = "none";
+    sceneCtl.setOverloadedPartsByIri?.([]);
+    await refreshLoadInfo();
+  };
+
+  await syncFromStore();
 }
 
 // ---------------------------------------------------------------------------
 // PaneManager lifecycle (lazy-load safe)
 // ---------------------------------------------------------------------------
 
-let _offRightTab = null;
 let _mountedRoot = null;
-let _suspended = false;
 
-function onRightTab(ev) {
-  if (_suspended) return;
-  const d = ev?.detail || {};
-  if (d.view !== "model") return;
-
-  const height = d.height ?? 520;
-
-  renderModelView({ mount: _mountedRoot, height }).catch((err) =>
-    console.warn("[model] right:tab render failed:", err)
-  );
-}
-
+// The scene is built one time, in mount(). resume() reads the state from the
+// store again, because an update can arrive while the pane is hidden.
 export async function mount({ root } = {}) {
   _mountedRoot = root ?? resolveEl("#model-root", { required: true, name: "Model pane root" });
 
-  if (!_offRightTab) {
-    _offRightTab = bus.on("right:tab", onRightTab);
-  }
-
-  await renderModelView({ mount: _mountedRoot, height: 520 });
+  await renderModelView({ mount: _mountedRoot });
   return () => unmount();
 }
 
 export async function resume() {
-  _suspended = false;
+  try {
+    await syncFromStore?.();
+  } catch (err) {
+    console.warn("[model] state read failed:", err);
+  }
   try { currentSceneCtl?.fit?.(); } catch {}
 }
 
 export async function suspend() {
-  _suspended = true;
+  // nothing to stop
 }
 
 export async function unmount() {
-  _suspended = true;
-
-  try { _offRightTab?.(); } catch {}
-  _offRightTab = null;
-
   try { currentSceneCtl?.destroy?.(); } catch {}
   currentSceneCtl = null;
 
@@ -276,5 +247,6 @@ export async function unmount() {
   offOverload = null;
 
   overloadEventListener = null;
+  syncFromStore = null;
   _mountedRoot = null;
 }

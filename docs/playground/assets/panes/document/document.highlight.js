@@ -9,8 +9,12 @@ export function clearDocHighlights(root = docRoot) {
   if (!root) return;
 
   root.querySelectorAll('mark[data-doc-hit-gen="1"]').forEach((m) => {
+    const parent = m.parentNode;
     const t = document.createTextNode(m.textContent || "");
     m.replaceWith(t);
+
+    // Join the text pieces again, so that a later search finds text across the old mark.
+    parent?.normalize();
   });
 
   root.querySelectorAll(".doc-hit").forEach((el) => {

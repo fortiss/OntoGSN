@@ -1,0 +1,16 @@
+PREFIX dl: <https://example.org/ontogsn/doclink#>
+
+SELECT DISTINCT ?iri WHERE {
+  ?m a dl:NodeToDocMapping ;
+     dl:node ?iri .
+  {
+    ?m dl:key ?key .
+    FILTER(STR(?key) = {{KEY}})
+  }
+  UNION
+  {
+    ?m dl:tag ?tag .
+    FILTER(STR(?tag) = {{TAG}})
+  }
+}
+LIMIT 10

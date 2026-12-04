@@ -1,12 +1,23 @@
 import app from "@core/queries.js";
 import { bus } from "@core/events.js";
-import { mountTemplate, fetchRepoText, resolveEl, applyTemplate, safeInvoke } from "@core/utils.js";
+import { BASES } from "@rdf/config.js";
+import {
+  mountTemplate,
+  fetchRepoText,
+  resolveEl,
+  applyTemplate,
+  safeInvoke,
+  sparqlIri,
+  turtleEscapeLiteral
+} from "@core/utils.js";
 
 // module-relative URLs (works on localhost + GH Pages)
 const HTML = new URL("./editor.html", import.meta.url);
 const CSS  = new URL("./editor.css",  import.meta.url);
 
 // ---- Config: which write actions are offered in the editor ----
+// A field goes into the template as the text of a string literal.
+// A field with kind "localName" goes in as a full IRI, in the namespace of BASES.car.
 const ACTIONS = [
   {
     id: "create-gsn-element",
@@ -14,7 +25,7 @@ const ACTIONS = [
     templatePath: "data/queries/create_gsn_element.sparql",
     fields: [
       { name: "ID",        label: "Identifier (e.g. G1.1)", placeholder: "G1.1" },
-      { name: "IRI",       label: "Local name (e.g. car_G1_1)", placeholder: "car_G1_1" },
+      { name: "IRI",       label: "Local name (e.g. car_G1_1)", placeholder: "car_G1_1", kind: "localName" },
       { name: "LABEL",     label: "Label", placeholder: "Goal label..." },
       { name: "STATEMENT", label: "Statement", placeholder: "Description..." }
     ]
@@ -83,6 +94,15 @@ async function getTemplate(action) {
 
   _templateCache.set(action.id, txt);
   return txt;
+}
+
+// Make the input of one field safe for its place in the query template.
+function templateValue(field, raw) {
+  if (field.kind === "localName") {
+    if (!raw) throw new Error(`${field.label}: enter a value.`);
+    return sparqlIri(BASES.car + raw);
+  }
+  return turtleEscapeLiteral(raw);
 }
 
 function renderFields(fieldsContainer, action) {
@@ -155,32 +175,28 @@ export async function mount({ root }) {
   _onRun = async () => {
     const action = getCurrentAction(actionSelect);
 
-    const values = {};
-    for (const f of action.fields) {
-      const input = fieldsContainer.querySelector(`input[name="${f.name}"]`);
-      values[f.name] = (input?.value ?? "").trim();
-    }
-
     const selectedType = (typeSelect.value ?? "").trim();
     if (!selectedType) {
       alert("Please choose a GSN element type.");
       return;
     }
-    values.TYPE = selectedType;
 
     try {
       runBtn.disabled = true;
+
+      const values = { TYPE: selectedType };
+      for (const f of action.fields) {
+        const input = fieldsContainer.querySelector(`input[name="${f.name}"]`);
+        values[f.name] = templateValue(f, (input?.value ?? "").trim());
+      }
 
       const tmpl = await getTemplate(action);
       const finalQuery = applyTemplate(tmpl, values);
 
       previewEl.textContent = finalQuery;
 
-      // execute update/insert (no table output)
-      await app.runInline(finalQuery, null, { noTable: true });
-
-      // optional: let other panes know store changed
-      safeInvoke(bus, "emit", "store:changed", { source: "editor", action: action.id });
+      // Run the update. The query facade emits store:changed, and the other panes refresh.
+      await app.runText(finalQuery, { source: action.templatePath });
     } catch (e) {
       console.error("[editor] run failed:", e);
       previewEl.textContent = `ERROR:\n${e?.message || String(e)}\n\n---\n\n${previewEl.textContent || ""}`;

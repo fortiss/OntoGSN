@@ -21,12 +21,10 @@ function createLayers(viewport) {
   };
 }
 
-export function initSvg(rootEl, { width, height }) {
+// The style sheet gives the SVG the size of its element.
+export function initSvg(rootEl) {
   const svgNode = requireChild(rootEl, ".gsn-svg");
   const viewportNode = requireChild(rootEl, ".gsn-viewport");
-
-  svgNode.setAttribute("width", String(width));
-  svgNode.setAttribute("height", String(height));
 
   const svg = d3.select(svgNode);
   const viewport = d3.select(viewportNode);
@@ -329,7 +327,8 @@ export function highlightByIds({ nodeG, ctxG, defG, svg, ids, klass }) {
   }
 }
 
-export function attachZoom(svg, viewport, svgNode, { height }) {
+// bottomInset gives the height at the bottom of the SVG that the fit leaves free.
+export function attachZoom(svg, viewport, svgNode, { bottomInset = () => 0 } = {}) {
   const zoom = d3.zoom()
     .scaleExtent([0.25, 3])
     .on("zoom", (ev) => {
@@ -353,18 +352,14 @@ export function attachZoom(svg, viewport, svgNode, { height }) {
     const bbox = viewportNode.getBBox();
     if (!bbox.width || !bbox.height) return;
 
-    const vb = svgNode.viewBox?.baseVal;
-    const vw =
-      svgNode.clientWidth ||
-      (vb?.width || 0) ||
-      Number(svgNode.getAttribute("width")) ||
-      800;
+    // A pane that is not on the page has no size. The next fit comes when it shows again.
+    const vw = svgNode.clientWidth;
+    let vh = svgNode.clientHeight;
+    if (!vw || !vh) return;
 
-    const vh =
-      svgNode.clientHeight ||
-      (vb?.height || 0) ||
-      Number(svgNode.getAttribute("height")) ||
-      height;
+    // Leave the inset free, unless the rest is too low for a graph.
+    const inset = bottomInset();
+    if (vh - inset > pad * 4) vh -= inset;
 
     const sx = (vw - pad * 2) / bbox.width;
     const sy = (vh - pad * 2) / bbox.height;

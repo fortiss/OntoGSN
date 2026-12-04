@@ -11,6 +11,7 @@ import {
 
 import { renderMarkdown, decorateDocRanges } from "./document.render.js";
 import {
+  currentDocPath,
   nextDocReq,
   isLatestDocReq,
   setCurrentDocPath
@@ -161,9 +162,15 @@ function renderDocInto(rootEl, mdText, docPath) {
   flushPendingHighlight();
 }
 
+// True when the pane already shows this document. A second load is then not necessary,
+// and it would remove the highlights and the scroll position.
+function isDocShown(rootEl, pathLiteral) {
+  if (!currentDocPath || !rootEl.querySelector(".doc-view")) return false;
+  return resolveDocUrl(pathLiteral) === resolveDocUrl(currentDocPath);
+}
+
 export async function runDocQueryInto(rootEl, queryPath, varHint) {
   const reqId = nextDocReq();
-  rootEl.innerHTML = "<p>Loading…</p>";
 
   await app.init();
 
@@ -187,11 +194,15 @@ export async function runDocQueryInto(rootEl, queryPath, varHint) {
   const val = (cell && typeof cell === "object" && "value" in cell) ? cell.value : cell;
   if (!val) throw new Error(`Doc query returned no usable value for ${chosenKey}`);
 
-  const md = await fetchDoc(val);
-  if (!isLatestDocReq(reqId)) return;
+  if (!isDocShown(rootEl, val)) {
+    rootEl.innerHTML = "<p>Loading…</p>";
 
-  renderDocInto(rootEl, md, val);
-  setCurrentDocPath(val);
+    const md = await fetchDoc(val);
+    if (!isLatestDocReq(reqId)) return;
+
+    renderDocInto(rootEl, md, val);
+    setCurrentDocPath(val);
+  }
 
   emitCompat(bus, "doc:loaded", {
     path: val,
@@ -203,13 +214,16 @@ export async function runDocQueryInto(rootEl, queryPath, varHint) {
 
 export async function openDocPathInto(rootEl, pathLiteral) {
   const reqId = nextDocReq();
-  rootEl.innerHTML = "<p>Loading…</p>";
 
-  const md = await fetchDoc(pathLiteral);
-  if (!isLatestDocReq(reqId)) return;
+  if (!isDocShown(rootEl, pathLiteral)) {
+    rootEl.innerHTML = "<p>Loading…</p>";
 
-  renderDocInto(rootEl, md, pathLiteral);
-  setCurrentDocPath(pathLiteral);
+    const md = await fetchDoc(pathLiteral);
+    if (!isLatestDocReq(reqId)) return;
+
+    renderDocInto(rootEl, md, pathLiteral);
+    setCurrentDocPath(pathLiteral);
+  }
 
   emitCompat(bus, "doc:loaded", {
     path: pathLiteral,

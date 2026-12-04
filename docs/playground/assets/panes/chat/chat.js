@@ -47,12 +47,19 @@ async function ensureStore() {
   return app.store;
 }
 
-// Naive keyword extraction (keep 3–5 useful tokens)
+// The keywords of the question, 5 at most. A word of 2 characters stays if it holds
+// a digit, such as the identifier G1. A dot stays between two characters, as in G1.2.
+// The words with a digit come first, so the limit does not remove an identifier.
 function keywords(q) {
-  return Array.from(new Set(
-    q.toLowerCase().split(/[^a-z0-9_:\-]+/i)
-      .filter(w => w.length > 2 && w !== "the" && w !== "and")
-  )).slice(0, 5);
+  const hasDigit = (w) => /\d/.test(w);
+  const words = String(q ?? "").toLowerCase()
+    .match(/[a-z0-9_:\-]+(?:\.[a-z0-9_:\-]+)*/g) ?? [];
+
+  const kept = Array.from(new Set(words)).filter(w =>
+    (w.length > 2 || (w.length === 2 && hasDigit(w))) && w !== "the" && w !== "and"
+  );
+
+  return [...kept.filter(hasDigit), ...kept.filter(w => !hasDigit(w))].slice(0, 5);
 }
 
 function escapeRegexLiteral(s) {
@@ -134,9 +141,6 @@ function appendMsg(root, role, html) {
 
   const el = document.createElement("div");
   el.className = role === "user" ? "msg user" : "msg bot";
-
-  el.style.cssText =
-    "margin:.25rem 0;padding:.35rem .5rem;border-radius:.5rem;background:#f7f7f7;";
 
   el.innerHTML = html;
   log.appendChild(el);

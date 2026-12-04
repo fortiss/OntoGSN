@@ -336,6 +336,13 @@ function renderList(listEl, emptyEl, statsEl, items, state, filterText, {
     statsEl.textContent = leafTotal
       ? `${leafDone} / ${leafTotal} leaves done • ${fullDone} / ${visible.length} nodes complete`
       : `0 / 0 leaves done`;
+
+    // The bar stands next to the text in the template, and it shows the same numbers.
+    const barEl = statsEl.parentElement?.querySelector("progress");
+    if (barEl) {
+      barEl.max = leafTotal || 1;
+      barEl.value = leafDone;
+    }
   }
 
   if (!listEl) return;
@@ -564,6 +571,12 @@ export async function mount({ root, bus }) {
   _clearEl?.addEventListener("click", onClearClick);
   _searchEl?.addEventListener("input", onSearchInput);
 
+  // An update query of another pane changed the store. A hidden checklist waits for resume().
+  const offStoreChanged = safeInvoke(_bus, "on", "store:changed", () => {
+    if (!_root || _root.hidden) return;
+    _refresh?.();
+  });
+
   // initial load (important because left:tab happens *before* mount in PaneManager)
   await _refresh();
 
@@ -571,6 +584,7 @@ export async function mount({ root, bus }) {
     try { _refreshEl?.removeEventListener("click", onRefreshClick); } catch {}
     try { _clearEl?.removeEventListener("click", onClearClick); } catch {}
     try { _searchEl?.removeEventListener("input", onSearchInput); } catch {}
+    try { offStoreChanged?.(); } catch {}
 
     _root = null;
     _listEl = _emptyEl = _statsEl = null;

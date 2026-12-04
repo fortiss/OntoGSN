@@ -1,13 +1,14 @@
 /* settings.css — small aesthetic improvements (CSS-only) */
 
+/* The page colors come from core/app.css. */
 .cfg-panel{
-  --cfg-border: #e6e8eb;
-  --cfg-border2:#d8dadd;
-  --cfg-soft:   #f7f8fa;
-  --cfg-soft2:  #fbfbfc;
-  --cfg-accent: #186e78;
+  --cfg-border: var(--border);
+  --cfg-border2:var(--border-strong);
+  --cfg-soft:   var(--muted-bg);
+  --cfg-soft2:  var(--panel-alt-bg);
+  --cfg-accent: var(--accent);
+  --cfg-card:   var(--panel-bg);
 
-  padding: 10px 12px 14px;
   line-height: 1.45;
 }
 
@@ -57,7 +58,7 @@
 }
 
 .cfg-panel .cfg-btn:hover{
-  background: #fff;
+  background: var(--cfg-card);
 }
 
 .cfg-panel .cfg-btn:active{
@@ -83,7 +84,7 @@
 .cfg-status:empty{ display: none; }
 
 .cfg-status[data-kind="ok"]{
-  border-color: rgba(24,110,120,.35);
+  border-color: var(--cfg-accent);
 }
 
 .cfg-status[data-kind="err"]{
@@ -97,7 +98,7 @@
   border: 1px solid var(--cfg-border);
   border-radius: .9rem;
   padding: .55rem .7rem;
-  background: #fff;
+  background: var(--cfg-card);
   box-shadow: 0 1px 0 rgba(0,0,0,.02);
 }
 
@@ -148,12 +149,12 @@
   padding: .46rem .55rem;
   border: 1px solid var(--cfg-border2);
   border-radius: .7rem;
-  background: #fff;
+  background: var(--cfg-card);
   font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
 .cfg-input:focus{
-  outline: 2px solid rgba(24,110,120,.25);
+  outline: 2px solid var(--accent-soft);
   outline-offset: 1px;
   border-color: var(--cfg-accent);
 }
@@ -168,7 +169,7 @@
   border: 1px solid var(--cfg-border);
   border-radius: .9rem;
   overflow: auto;
-  background: #fff;
+  background: var(--cfg-card);
 }
 
 .cfg-table{
@@ -223,67 +224,25 @@
   padding: .7rem;
   border: 1px solid var(--cfg-border2);
   border-radius: .9rem;
-  background: #fff;
+  background: var(--cfg-card);
   font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
 .cfg-error{ color: #c44; }
 
-html[data-theme="dark"] .cfg-panel{
-  --cfg-border:  #2b2c32;
-  --cfg-border2: #3a3b44;
-  --cfg-soft:    #15161a;
-  --cfg-soft2:   #111216;
-  --cfg-accent:  #8ab4f8;
-}
+/* --- Dark theme: the surfaces that need more than the variables --- */
 
 html[data-theme="dark"] .cfg-panel .cfg-btn{
-  background: var(--cfg-soft2);
-  border-color: var(--cfg-border);
   box-shadow: none;
 }
 
-html[data-theme="dark"] .cfg-panel .cfg-btn:hover{
-  background: #1c1d23;
-}
-
-/* “Card” surfaces */
-html[data-theme="dark"] .cfg-section,
-html[data-theme="dark"] .cfg-tablewrap{
-  background: #111216;
-  border-color: var(--cfg-border);
-}
-
-/* Inputs */
 html[data-theme="dark"] .cfg-input,
 html[data-theme="dark"] .cfg-textarea{
-  background: #0e0f11;
+  background: var(--code-bg);
   color: var(--fg);
-  border-color: var(--cfg-border2);
-}
-
-/* Status block */
-html[data-theme="dark"] .cfg-status{
-  background: #111216;
-  border-color: var(--cfg-border);
 }
 
 html[data-theme="dark"] .cfg-status[data-kind="err"]{
   background: rgba(198,40,40,0.14);
   border-color: rgba(198,40,40,0.55);
-}
-
-/* Code-ish inline blocks */
-html[data-theme="dark"] .cfg-subtitle code{
-  background: #15161a;
-  border-color: var(--cfg-border);
-}
-
-/* Table header + stripes */
-html[data-theme="dark"] .cfg-table thead th{
-  background: #16171c;
-}
-
-html[data-theme="dark"] .cfg-table tbody tr:nth-child(2n){
-  background: #15161a;
 }

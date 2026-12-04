@@ -1,5 +1,6 @@
 import { initStore } from "@rdf/store.js";
 import { createQueryService } from "@rdf/queryService.js";
+import { bus } from "@core/events.js";
 
 class QueriesApp {
   constructor() {
@@ -12,7 +13,10 @@ class QueriesApp {
     if (this._initPromise) return this._initPromise;
     this._initPromise = (async () => {
       this.store = await initStore();
-      this.qs = createQueryService(this.store);
+      this.qs = createQueryService(this.store, {
+        // One place tells the panes that the data changed.
+        onUpdate: ({ source }) => bus.emit("store:changed", { source }),
+      });
     })();
     return this._initPromise;
   }

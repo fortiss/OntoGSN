@@ -4,9 +4,11 @@ PREFIX gsn:   <https://w3id.org/OntoGSN/ontology#>
 
 SELECT DISTINCT ?s ?label ?id ?statement
 WHERE {
+  ?s rdfs:label|schema:identifier|gsn:statement ?text .
   OPTIONAL { ?s rdfs:label ?label }
   OPTIONAL { ?s schema:identifier ?id }
   OPTIONAL { ?s gsn:statement ?statement }
   FILTER(__RX__)
 }
+ORDER BY DESC(BOUND(?statement)) ?id
 LIMIT 30

@@ -58,12 +58,15 @@ export function sparqlIri(iri) {
   return `<${s}>`;
 }
 
-const _repoTextCache = new Map(); // key: path -> text
+const _repoTextCache = new Map(); // key: resolved URL -> text
 
-export async function fetchRepoTextCached(path, fetchOpts) {
-  if (_repoTextCache.has(path)) return _repoTextCache.get(path);
-  const txt = await fetchRepoText(path, fetchOpts);
-  _repoTextCache.set(path, txt);
+// Fetch a repository file one time for each page load, then answer from memory.
+// The fetch parameters apply to that first request only.
+export async function fetchRepoTextCached(path, { from = import.meta.url, upLevels = 2, ...opts } = {}) {
+  const key = repoHref(path, { from, upLevels });
+  if (_repoTextCache.has(key)) return _repoTextCache.get(key);
+  const txt = await fetchText(key, opts);
+  _repoTextCache.set(key, txt);
   return txt;
 }
 
@@ -277,8 +280,10 @@ export function turtleEscapeLiteral(str) {
     .replace(/\t/g, "\\t");
 }
 
+// For a """long""" literal. A line break can stay, but a backslash and a quote cannot:
+// a backslash starts an escape, and a quote at the end runs into the closing quotes.
 export function turtleEscapeMultilineLiteral(str) {
-  return String(str).replace(/"""/g, '\\"""');
+  return String(str).replace(/(["\\])/g, "\\$1");
 }
 
 export function applyTemplate(template, values) {

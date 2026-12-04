@@ -40,6 +40,9 @@ class GraphApp {
     this._busyCount = 0;
 
     this._activeModuleIri = null;
+    this._drawnIds = new Set();   // the elements of the graph on the page
+    this._viewReady = null;       // the drawing of a module that is in progress
+    this._renderQueue = null;     // the renders, one after the other
 
     this.renderOpts = {
       ...DEFAULT_GRAPH_RENDER_OPTS,
@@ -78,6 +81,9 @@ class GraphApp {
       this.rootEl?.removeEventListener("change", this._onDocChange);
       this._onDocChange = null;
     }
+
+    this._resizeObserver?.disconnect();
+    this._resizeObserver = null;
 
     try {
       this.graphCtl?.destroy?.();
@@ -134,7 +140,15 @@ class GraphApp {
     }
 
     const rows = result.rows || [];
-    if (!rows.length) return;
+    if (!rows.length) {
+      // An empty result has no columns to show its kind, so the query path decides.
+      // A graph query with no rows draws the pane with a message in place of the graph.
+      const q = this.paths?.q ?? {};
+      if (result.source === q.visualize || result.source === q.visualizeByMod) {
+        await this._renderGraph(rows);
+      }
+      return;
+    }
 
     const r0 = rows[0];
     const hasS = Object.prototype.hasOwnProperty.call(r0, "s");
@@ -179,7 +193,14 @@ class GraphApp {
     // Otherwise intentionally ignored (graph-only controller)
   }
 
-  async _renderGraph(rows) {
+  // Two renders use the same element, so one render waits for the render before it.
+  _renderGraph(rows) {
+    const render = () => this._renderGraphNow(rows);
+    this._renderQueue = (this._renderQueue ?? Promise.resolve()).then(render, render);
+    return this._renderQueue;
+  }
+
+  async _renderGraphNow(rows) {
     const seq = ++this._renderSeq;
     const host = this.rootEl;
     if (!host) return;
@@ -187,7 +208,9 @@ class GraphApp {
     // The template is mounted again on each render. Keep what the user selected.
     const checked = [...host.querySelectorAll('input[type="checkbox"]')].map((el) => el.checked);
 
-    this.panes.clearRightPane?.();
+    try {
+      this.graphCtl?.destroy?.();
+    } catch {}
     this.graphCtl = null;
     host.innerHTML = "";
 
@@ -206,9 +229,16 @@ class GraphApp {
 
     this.graphCtl = newCtl;
 
+    this._drawnIds = new Set();
+    for (const r of rows) {
+      this._drawnIds.add(String(r.s));
+      this._drawnIds.add(String(r.o));
+    }
+
     host.querySelectorAll('input[type="checkbox"]').forEach((el, i) => {
       if (i < checked.length) el.checked = checked[i];
     });
+    this._syncKeyToggle();
 
     this.graphCtl?.fit?.();
     this._applyVisibility();
@@ -224,7 +254,7 @@ class GraphApp {
   }
 
   // The pane is mounted again on each visit, but the store keeps what a rule wrote.
-  // A checkbox with data-state-query is on when that query returns a row.
+  // A checkbox with data-state-query is on when that query returns a row, and off when not.
   async _syncRulesFromStore(seq) {
     const host = this.rootEl;
     if (!host || !this.qs) return;
@@ -232,17 +262,13 @@ class GraphApp {
     const boxes = host.querySelectorAll('input[type="checkbox"][data-state-query]');
 
     for (const el of boxes) {
-      if (el.checked) continue;
-
       try {
-        const state = await this.qs.runPath(el.getAttribute("data-state-query"), {
-          cache: "no-store",
-          bust: true,
-        });
+        const on = await this._ruleIsOn(el);
         if (seq !== this._renderSeq) return;
-        if (!(state.rows ?? []).length) continue;
+        if (el.checked === on) continue;
 
-        el.checked = true;
+        el.checked = on;
+        if (!on) continue;
 
         // Show the marks of the rule again. The update queries already ran.
         const cls = el.getAttribute("data-class") || "overlay";
@@ -260,6 +286,15 @@ class GraphApp {
         console.warn("[GraphApp] rule state query failed:", err);
       }
     }
+  }
+
+  // A rule with no data-state-query is on after its queries ran.
+  async _ruleIsOn(el) {
+    const path = el.getAttribute("data-state-query");
+    if (!path) return true;
+
+    const state = await this.qs.runPath(path, { cache: "no-store", bust: true });
+    return (state.rows ?? []).length > 0;
   }
 
   async _buildModulesBar(activeModuleIri = null) {
@@ -338,6 +373,28 @@ class GraphApp {
     await this.runInline(q, null, { source: this.paths.q.visualizeByMod });
   }
 
+  // Opens the graph of one module. If the data has no such module, it opens the whole graph.
+  showModule(iri) {
+    this._viewReady = (async () => {
+      await this._renderModule(iri);
+      if (!this._drawnIds.size) await this.run(this.paths.q.visualize);
+    })();
+    return this._viewReady;
+  }
+
+  // A highlight can name an element that is not in the module on the page.
+  // The whole graph then replaces the module, and the render applies the highlight.
+  async _showAllIfMissing(ids) {
+    try {
+      await this._viewReady;
+    } catch {}
+
+    if (!this._activeModuleIri) return;
+    if (ids.every((id) => this._drawnIds.has(String(id)))) return;
+
+    await this.run(this.paths.q.visualize);
+  }
+
   // Draw the current view again, after an update query changed the data.
   async _rerender() {
     if (this._activeModuleIri) {
@@ -361,6 +418,16 @@ class GraphApp {
     root.classList.toggle("hide-def", !showDef);
 
     this.graphCtl?.fit?.();
+  }
+
+  // The root keeps the class between two renders, and each render mounts a new button.
+  _syncKeyToggle() {
+    const btn = this.rootEl?.querySelector('[data-act="toggle-key"]');
+    if (!btn) return;
+
+    const collapsed = this.rootEl.classList.contains("gsn-key-collapsed");
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.title = collapsed ? "Show the legend" : "Hide the legend";
   }
 
   _reapplyOverlays() {
@@ -426,6 +493,10 @@ class GraphApp {
         if (this.graphCtl) {
           this._reapplyOverlays();
         }
+
+        this._showAllIfMissing(ids).catch((err) =>
+          console.warn("[GraphApp] highlight outside the module failed:", err)
+        );
       })
     );
 
@@ -436,6 +507,15 @@ class GraphApp {
         this._reapplyOverlays();
       })
     );
+
+    // An update query changed the store, from this pane or from another one.
+    this._unsubs.push(
+      this.bus.on("store:changed", () => {
+        this._rerender().catch((err) =>
+          console.warn("[GraphApp] render after an update failed:", err)
+        );
+      })
+    );
   }
 
   _attachUI() {
@@ -444,10 +524,12 @@ class GraphApp {
       if (!target) return;
 
       const act = target.closest("[data-act]");
-      if (act?.dataset?.act === "toggle-overlay") {
-        const collapsed = this.rootEl.classList.toggle("gsn-overlay-collapsed");
-        act.setAttribute("aria-expanded", String(!collapsed));
-        act.title = collapsed ? "Show legend & rules" : "Hide legend & rules";
+      if (act?.dataset?.act === "toggle-key") {
+        this.rootEl.classList.toggle("gsn-key-collapsed");
+        this._syncKeyToggle();
+
+        // The key changed its height, and the fit keeps the graph above it.
+        this.graphCtl?.fit?.();
         return;
       }
 
@@ -482,23 +564,30 @@ class GraphApp {
 
       const deletePath = el.getAttribute("data-delete-query");
       const eventName = el.getAttribute("data-event");
-      const isOverloadRule = paths.some((p) => p.includes("propagate_overloadedCar.sparql"));
 
+      // An update query in these lists emits store:changed, and the graph draws again.
       if (el.checked) {
         void (async () => {
-          let updated = false;
           for (const path of paths) {
-            const res = await this.run(path, cls);
-            if (res?.kind === "update") updated = true;
+            await this.run(path, cls);
           }
-          if (updated) await this._rerender();
 
-          if (isOverloadRule) {
-            emitCompat(this.bus, "car:overloadChanged", { active: true });
+          // An update can insert nothing. The state query then shows that the rule is off.
+          let active = true;
+          try {
+            active = await this._ruleIsOn(el);
+          } catch (err) {
+            console.warn("[GraphApp] rule state query failed:", err);
+          }
+
+          if (!active) {
+            el.checked = false;
+            this.overlays.set(cls, new Set());
+            this._reapplyOverlays();
           }
 
           if (eventName) {
-            emitCompat(this.bus, eventName, { active: true });
+            emitCompat(this.bus, eventName, { active });
           }
         })();
       } else {
@@ -510,14 +599,8 @@ class GraphApp {
           this.overlays.set(cls, new Set());
           this._reapplyOverlays();
 
-          if (deletePath) await this._rerender();
-
           if (cls === "collection") {
             this.graphCtl?.clearCollections?.();
-          }
-
-          if (isOverloadRule) {
-            emitCompat(this.bus, "car:overloadChanged", { active: false });
           }
 
           if (eventName) {
@@ -529,6 +612,11 @@ class GraphApp {
 
     this.rootEl.addEventListener("click", this._onDocClick);
     this.rootEl.addEventListener("change", this._onDocChange);
+
+    // The SVG follows the size of the pane. Fit the graph again when that size changes:
+    // a window resize, a move of the divider, or the full size of a slot.
+    this._resizeObserver = new ResizeObserver(() => this.graphCtl?.fit?.());
+    this._resizeObserver.observe(this.rootEl);
   }
 
   _beginBusy() {

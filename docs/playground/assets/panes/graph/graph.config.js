@@ -17,7 +17,6 @@ export const LAYOUT = {
 };
 
 export const DEFAULT_GRAPH_RENDER_OPTS = {
-  height: 520,
   label: (x) => x,
 
   supportedBy: [

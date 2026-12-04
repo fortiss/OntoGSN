@@ -1,19 +1,29 @@
+const RX_COMMENT = /^#[^\r\n]*/;
+const RX_PREFIX  = /^PREFIX\s+[^\s:<]*:\s*<[^>]*>/i;
+const RX_BASE    = /^BASE\s*<[^>]*>/i;
+
+// The first word after the comments and the PREFIX and BASE declarations.
+// A declaration and the operation can be on one line.
 export function getFirstKeyword(queryText) {
-  const lines = String(queryText).split(/\r?\n/);
-  for (const line of lines) {
-    const t = line.trim();
-    if (!t) continue;                 // skip empty
-    if (t.startsWith("#")) continue;  // skip comments
-    if (/^(PREFIX|BASE)\b/i.test(t)) continue; // skip PREFIX/BASE
-    return t.split(/\s+/)[0].toUpperCase();
+  let rest = String(queryText ?? "");
+
+  for (;;) {
+    rest = rest.trimStart();
+    const skip = RX_COMMENT.exec(rest) ?? RX_PREFIX.exec(rest) ?? RX_BASE.exec(rest);
+    if (!skip) break;
+    rest = rest.slice(skip[0].length);
   }
-  return "";
+
+  return (/^[A-Za-z]+/.exec(rest)?.[0] ?? "").toUpperCase();
 }
 
+// The words that start a SPARQL update operation.
+const UPDATE_KEYWORDS = new Set([
+  "INSERT", "DELETE", "WITH", "LOAD", "CREATE", "DROP", "CLEAR", "COPY", "MOVE", "ADD",
+]);
+
 export function isUpdateQuery(queryText) {
-  const kw = getFirstKeyword(queryText);
-  // basic set of SPARQL UPDATE operations
-  return ["INSERT", "DELETE", "LOAD", "CREATE", "DROP", "CLEAR", "COPY", "MOVE", "ADD"].includes(kw);
+  return UPDATE_KEYWORDS.has(getFirstKeyword(queryText));
 }
 
 export function termToDisplay(t) {

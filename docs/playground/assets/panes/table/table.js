@@ -76,11 +76,13 @@ class TableApp {
     this._wired = false;
     this._renderSeq = 0;
 
-    this._offLeftTab = null;
-    this._offRightTab = null;
+    // The query that the table shows, so that refresh() can run it again.
+    this._current = { queryPath: DEFAULT_TABLE_QUERY, label: "default query" };
+
+    this._offStoreChanged = null;
   }
 
-  async init({ root } = {}) {
+  async init({ root, queryPath = null } = {}) {
     // Root = element passed by PaneManager
     this.rootEl =
       root
@@ -111,8 +113,9 @@ class TableApp {
 
     this._wired = true;
 
-    // Default query on mount
-    await this.run(DEFAULT_TABLE_QUERY, { label: "default query" });
+    // Query of the tab button on mount, or the default query
+    if (queryPath) await this.run(queryPath, { label: queryPath });
+    else await this.run(DEFAULT_TABLE_QUERY, { label: "default query" });
   }
 
   destroy() {
@@ -121,11 +124,8 @@ class TableApp {
     this._ac = null;
 
     // Remove bus listeners
-    try { this._offLeftTab?.(); } catch {}
-    this._offLeftTab = null;
-
-    try { this._offRightTab?.(); } catch {}
-    this._offRightTab = null;
+    try { this._offStoreChanged?.(); } catch {}
+    this._offStoreChanged = null;
 
     this._wired = false;
     this.rootEl = null;
@@ -136,6 +136,8 @@ class TableApp {
     const seq = ++this._renderSeq;
 
     if (!this.contentEl) return;
+
+    this._current = { queryPath, label };
 
     try {
       await ensureStore();
@@ -182,27 +184,18 @@ class TableApp {
     }, { signal });
   }
 
+  // Run the query that the table shows one more time.
+  refresh() {
+    return this.run(this._current.queryPath, { label: this._current.label });
+  }
+
   _wireBus() {
-    // Optional: support "left:tab" / "right:tab" navigation patterns
-    // (safe even if those events never fire)
     if (!this.bus?.on) return;
 
-    // If you use left:tab to open the table view and optionally pass a query
-    this._offLeftTab = this.bus.on("left:tab", (ev) => {
-      const d = ev?.detail || {};
-      if (d.view !== "table") return;
-
-      const q = d.query || DEFAULT_TABLE_QUERY;
-      this.run(q, { label: q });
-    });
-
-    // Some apps reuse right:tab for all panes; handle it too, harmlessly
-    this._offRightTab = this.bus.on("right:tab", (ev) => {
-      const d = ev?.detail || {};
-      if (d.view !== "table") return;
-
-      const q = d.query || DEFAULT_TABLE_QUERY;
-      this.run(q, { label: q });
+    // An update query changed the store. A hidden table waits for resume().
+    this._offStoreChanged = this.bus.on("store:changed", () => {
+      if (!this.rootEl || this.rootEl.hidden) return;
+      this.refresh();
     });
   }
 }
@@ -213,15 +206,16 @@ class TableApp {
 
 let _app = null;
 
-async function ensureApp(root) {
+async function ensureApp(root, queryPath = null) {
   if (_app) return _app;
   _app = new TableApp({ panes, bus });
-  await _app.init({ root });
+  await _app.init({ root, queryPath });
   return _app;
 }
 
-export async function mount({ root } = {}) {
-  await ensureApp(root);
+// A tab button can name a query in data-query. It arrives here as payload.query.
+export async function mount({ root, payload } = {}) {
+  await ensureApp(root, payload?.query);
 
   // cleanup function for PaneManager
   return () => {
@@ -230,8 +224,10 @@ export async function mount({ root } = {}) {
   };
 }
 
-export async function resume() {
-  // no-op (table doesn't need refit), but kept for consistency
+export async function resume({ payload } = {}) {
+  // The store can change while the table is hidden. Run the query again on each visit.
+  if (payload?.query) await _app?.run(payload.query, { label: payload.query });
+  else await _app?.refresh();
 }
 
 export async function suspend() {

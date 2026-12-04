@@ -37,7 +37,7 @@ export const PATHS = {
     visualizeByMod : "./assets/data/queries/visualize_graph_by_module.sparql",
 
     bridge_nodeToDoc : "./assets/data/queries/read_graphToDoc.sparql",
-    bridge_docToGraph: "./assets/data/queries/bridge_doc_hit_to_graph.sparql",
+    bridge_docToGraph: "./assets/data/queries/read_docToGraph.sparql",
     read_docLinkIndex: "./assets/data/queries/read_docLinkIndex.sparql",
   },
 };

@@ -5,25 +5,30 @@ table.sparql {
 
 table.sparql th,
 table.sparql td {
-  border: 1px solid var(--border);
-  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  padding: 7px 10px;
   text-align: left;
   vertical-align: top;
 }
 
+/* The head stays at the top of the pane while the rows scroll. */
 table.sparql thead th {
   position: sticky;
   top: 0;
   z-index: 1;
+  border-bottom-color: var(--border-strong);
   background: var(--panel-alt-bg);
+  font-weight: 600;
 }
 
+/* A sticky element stops at the padding of the pane. The pane has no padding at the top,
+   so the head of the table reaches the top edge. The controls hold that space. */
 #results {
   flex: 1 1 auto;
   min-height: 0;
+  padding-top: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  max-height: 520px;
 }
 
 #results table.sparql {
@@ -41,6 +46,7 @@ table.sparql thead th {
   display: flex;
   gap: .5rem;
   flex-wrap: wrap;
+  padding-top: 16px;
   margin-bottom: .75rem;
 }
 
@@ -48,7 +54,7 @@ table.sparql thead th {
   border: 1px solid var(--border);
   background: var(--panel-bg);
   color: var(--fg);
-  border-radius: .5rem;
+  border-radius: 6px;
   padding: .75rem;
 }
 

@@ -39,112 +39,134 @@
       sessionStorage.clear();
     });
   </script>
-  <h1>OntoGSN Playground</h1>
-  <p><a href="../">Back to the OntoGSN website</a></p>
+  <header class="app-bar">
+    <img class="app-logo" src="./assets/images/favicon.png" alt="" width="28" height="28" />
+    <h1>OntoGSN <span class="app-name-part">Playground</span></h1>
+    <a href="../">Back to the OntoGSN website</a>
 
-  <div class="split">
-    <div id="leftButtons" class="btns" data-tab-group="left-main">
-      <button id="btn-theme" class="tab" data-tab-ignore="1" title="Toggle dark mode">🌓</button>
+    <button id="btn-theme" class="icon-btn" type="button" title="Switch between the light theme and the dark theme"
+      aria-label="Switch between the light theme and the dark theme">
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path>
+      </svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </svg>
+    </button>
+  </header>
 
-      <div class="tab-dropdown" data-dropdown>
-        <button type="button" class="dropdown-trigger" data-dropdown-trigger aria-haspopup="menu" aria-expanded="false">
-          <span class="dropdown-label" data-dropdown-label>Welcome</span>
-          <span class="dropdown-caret" aria-hidden="true">▾</span>
-        </button>
-
-        <div class="dropdown-menu" data-dropdown-menu role="menu" hidden>
-          <button id="tab-settings" class="tab dropdown-item" role="menuitem" data-pane="settings-root">
-            Settings
-          </button>
-
-          <button id="tab-welcome" class="tab dropdown-item active" role="menuitem" data-pane="doc-root"
+  <main id="shell" class="shell">
+    <section class="slot" data-slot="left" aria-label="Left pane">
+      <div class="slot-strip">
+        <div id="leftButtons" class="tabs" data-tab-group="left-main" role="tablist" aria-label="Views of the left pane">
+          <button id="tab-welcome" class="tab active" type="button" role="tab" data-pane="doc-root"
             data-doc-query="data/queries/read_welcomeDoc.sparql" data-doc-var="doc">
             Welcome
           </button>
 
-          <button id="tab-table" class="tab dropdown-item" role="menuitem" data-pane="results">
+          <button id="tab-table" class="tab" type="button" role="tab" data-pane="results">
             Table
           </button>
 
-          <button id="tab-checklist" class="tab dropdown-item" role="menuitem" data-pane="checklist-root">
+          <button id="tab-checklist" class="tab" type="button" role="tab" data-pane="checklist-root">
             Checklist
           </button>
 
-          <button id="tab-editor" class="tab dropdown-item" role="menuitem" data-pane="editor-root">
+          <button id="tab-editor" class="tab" type="button" role="tab" data-pane="editor-root">
             Editor
           </button>
 
-          <button id="tab-doc" class="tab dropdown-item" role="menuitem" data-pane="doc-root"
+          <button id="tab-doc" class="tab" type="button" role="tab" data-pane="doc-root"
             data-doc-query="data/queries/read_document.sparql" data-doc-var="doc">
             Document
           </button>
 
-          <button id="tab-code" class="tab dropdown-item" role="menuitem" data-pane="code-root">
+          <button id="tab-code" class="tab" type="button" role="tab" data-pane="code-root">
             Code
           </button>
-          <button id="tab-converter" class="tab dropdown-item" role="menuitem" data-pane="converter-root">
+
+          <button id="tab-converter" class="tab" type="button" role="tab" data-pane="converter-root">
             Converter
           </button>
 
-          <button id="tab-chat" class="tab dropdown-item" role="menuitem" data-pane="chat-root">
+          <button id="tab-chat" class="tab" type="button" role="tab" data-pane="chat-root">
             Chat
           </button>
+
+          <button id="tab-settings" class="tab tab-icon" type="button" role="tab" data-pane="settings-root"
+            data-label="Settings" title="Settings" aria-label="Settings">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path>
+              <circle cx="16" cy="7" r="2"></circle>
+              <circle cx="8" cy="17" r="2"></circle>
+            </svg>
+          </button>
         </div>
+
+        <button class="slot-max" type="button" data-layout-max="left" aria-pressed="false"
+          title="Show the left pane at full size" aria-label="Show the left pane at full size">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path class="icon-expand" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path>
+            <path class="icon-restore" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"></path>
+          </svg>
+        </button>
       </div>
+
+      <div id="leftPane" class="pane pane-left">
+        <div id="results" class="left-view" hidden></div>
+        <div id="editor-root" class="left-view" hidden></div>
+        <div id="doc-root" class="left-view" hidden></div>
+        <div id="checklist-root" class="left-view" hidden></div>
+        <div id="converter-root" class="left-view" hidden></div>
+        <div id="code-root" class="left-view" hidden></div>
+        <div id="chat-root" class="left-view" hidden></div>
+        <div id="settings-root" class="left-view" hidden></div>
+      </div>
+    </section>
+
+    <div id="shellDivider" class="shell-divider" role="separator" tabindex="0" aria-orientation="vertical"
+      aria-label="Divider between the two panes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
+      title="Drag to change the size of the panes. Double-click to make them equal.">
+      <span class="shell-divider-grip" aria-hidden="true"></span>
     </div>
 
-
-    <div id="rightButtons" class="btns" data-tab-group="right-main">
-      <div class="tab-dropdown" data-dropdown>
-        <button type="button" class="dropdown-trigger" data-dropdown-trigger aria-haspopup="menu" aria-expanded="false">
-          <span class="dropdown-label" data-dropdown-label>Tree</span>
-          <span class="dropdown-caret" aria-hidden="true">▾</span>
-        </button>
-
-        <div class="dropdown-menu" data-dropdown-menu role="menu" hidden>
-          <button id="btn-tree-view" class="tab dropdown-item active" role="menuitem" data-view="graph"
-            data-pane="graph-root" data-query="./assets/data/queries/visualize_graph.sparql" data-no-table="1">
+    <section class="slot" data-slot="right" aria-label="Right pane">
+      <div class="slot-strip">
+        <div id="rightButtons" class="tabs" data-tab-group="right-main" role="tablist" aria-label="Views of the right pane">
+          <button id="btn-tree-view" class="tab active" type="button" role="tab" data-view="graph"
+            data-pane="graph-root" data-query="./assets/data/queries/visualize_graph.sparql" data-no-table="1"
+            data-module="https://w3id.org/OntoGSN/cases/ACT-FAST-robust-llm#M1">
             Tree
           </button>
 
-          <button id="btn-layers-view" class="tab dropdown-item" role="menuitem" data-view="layers"
+          <button id="btn-layers-view" class="tab" type="button" role="tab" data-view="layers"
             data-pane="layers-root" data-no-table="1">
             Layer
           </button>
 
-          <button id="btn-model-view" class="tab dropdown-item" role="menuitem" data-view="model" data-pane="model-root"
+          <button id="btn-model-view" class="tab" type="button" role="tab" data-view="model" data-pane="model-root"
             data-query="./assets/data/queries/read_carLoadWeight.sparql" data-no-table="1">
             Model
-          </button>        </div>
+          </button>
+        </div>
+
+        <button class="slot-max" type="button" data-layout-max="right" aria-pressed="false"
+          title="Show the right pane at full size" aria-label="Show the right pane at full size">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path class="icon-expand" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path>
+            <path class="icon-restore" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"></path>
+          </svg>
+        </button>
       </div>
-    </div>
 
-  </div>
-
-  <div class="split">
-    <div id="leftPane" class="pane pane-left">
-      <div id="results" class="left-view" hidden></div>
-      <div id="editor-root" class="left-view" hidden></div>
-      <div id="doc-root" class="left-view" hidden></div>
-      <div id="checklist-root" class="left-view" hidden></div>
-      <div id="converter-root" class="left-view" hidden></div>
-      <div id="code-root" class="left-view" hidden></div>
-      <div id="chat-root" class="left-view" hidden></div>
-      <div id="settings-root" class="left-view" hidden></div>
-    </div>
-    <div id="rightPane" class="pane pane-right">
-      <div id="graph-root" class="right-view gsn-host"></div>
-      <div id="layers-root" class="right-view" hidden></div>
-      <div id="model-root" class="right-view" hidden></div>
-    </div>
-  </div>
-
-  <pre id="out"></pre>
-
-  <div class="split">
-    <div id="leftRules" class="btns"></div>
-    <div id="rightModules" class="btns"></div>
-  </div>
+      <div id="rightPane" class="pane pane-right">
+        <div id="graph-root" class="right-view gsn-host"></div>
+        <div id="layers-root" class="right-view" hidden></div>
+        <div id="model-root" class="right-view" hidden></div>
+      </div>
+    </section>
+  </main>
 
   <script src="./assets/vendor/n3.min.js"></script>
   <script src="./assets/vendor/highlight.min.js"></script>

@@ -67,9 +67,12 @@ EXCLUDE = (
 )
 
 # Playground file -> Workbench file that it is a version of.
+# index.html and boot.js do not have the excluded panes. welcome.md names the Playground,
+# and the text of the Workbench names the Workbench.
 OWNED = {
     "index.html": "index.html",
     "assets/core/boot.js": "assets/core/boot.js",
+    "assets/data/welcome.md": "assets/data/welcome.md",
 }
 
 LOCAL = ("README.md", MANIFEST)

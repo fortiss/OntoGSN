@@ -9,7 +9,7 @@ const BRIDGE_CSS = new URL("./bridgeGraphDocument.css", import.meta.url);
 const CFG = {
   // You can add these to rdf/config.js PATHS.q.*, or keep these defaults.
   qNodeToDoc: PATHS?.q?.bridge_nodeToDoc || "/assets/data/queries/bridge_node_to_doc.sparql",
-  qDocToGraph: PATHS?.q?.bridge_docToGraph || "/assets/data/queries/bridge_doc_hit_to_graph.sparql",
+  qDocToGraph: PATHS?.q?.bridge_docToGraph || "/assets/data/queries/read_docToGraph.sparql",
   qDocLinkIndex: PATHS?.q?.read_docLinkIndex || "/assets/data/queries/read_docLinkIndex.sparql",
 
   // UX
@@ -150,9 +150,10 @@ async function emitDocHighlightAfterOpen(path, highlightPayload) {
   emitCompat(bus, "doc:open", { path });
 }
 
-function showGraphTab() {
-  if (!CFG.autoShowGraph) return;
-  panes?.activateRightTab?.("btn-tree-view");
+// Resolves after the graph pane is mounted, so that the pane hears the next event.
+async function showGraphTab() {
+  if (!CFG.autoShowGraph) return null;
+  return panes?.activateRightTab?.("btn-tree-view");
 }
 
 function pushMap(map, k, v) {
@@ -345,7 +346,7 @@ async function onDocHitDblClick(ev) {
 
   if (!ids.length) return;
 
-  showGraphTab();
+  await showGraphTab();
   emitCompat(bus, "graph:highlight", { ids, cls: CFG.graphCls, replace: true });
 }
 
@@ -380,6 +381,3 @@ export async function initBridgeGraphDocument() {
 
   console.log("[bridge] graph<->doc bridge wired");
 }
-
-// Auto-init on import
-initBridgeGraphDocument().catch(err => console.error("[bridge] init failed", err));

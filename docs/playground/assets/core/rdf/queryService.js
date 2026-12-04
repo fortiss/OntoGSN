@@ -13,9 +13,11 @@ import { isUpdateQuery, bindingsToRows } from "@rdf/sparql.js";
 /**
  * Create a small SPARQL service around an existing Oxigraph Store.
  * No DOM, no panes, no graph.
+ * `onUpdate(result)` runs after each update query, so the caller can tell others.
  */
 export function createQueryService(store, {
   defaultFetch = { cache: "no-store", bust: true },
+  onUpdate = null,
 } = {}) {
   if (!store) throw new Error("createQueryService(store): store is required");
 
@@ -32,12 +34,14 @@ export function createQueryService(store, {
     if (isUpdateQuery(queryText)) {
       // Oxigraph update is sync today, but keep `await` for safety/future.
       await store.update(queryText);
-      return /** @type {QueryResult} */ ({
+      const result = /** @type {QueryResult} */ ({
         kind: "update",
         source,
         queryText,
         elapsedMs: now() - t0,
       });
+      onUpdate?.(result);
+      return result;
     }
 
     const iter = store.query(queryText);

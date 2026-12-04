@@ -3,7 +3,7 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX case: <https://w3id.org/OntoGSN/cases/ACT-FAST-robust-llm#>
 PREFIX ex:   <https://example.org/car-demo#>
 
-SELECT DISTINCT ?s ?p ?o ?type
+SELECT DISTINCT ?s ?p ?o ?typeS ?typeO
 WHERE {
     BIND(<{{MODULE_IRI}}> AS ?mod)
     ?mod gsn:contains+ ?s .
@@ -12,4 +12,4 @@ WHERE {
     OPTIONAL { ?o a ?typeO . }
     FILTER(?p IN (gsn:supportedBy, gsn:inContextOf, gsn:challenges))
 }
-ORDER BY ?s ?p ?o ?type
+ORDER BY ?s ?p ?o

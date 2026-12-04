@@ -1,16 +1,17 @@
 PREFIX schema: <http://schema.org/>
 PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?entity ?s ?p ?o
+SELECT DISTINCT ?entity ?s ?p ?o
 WHERE {
-  BIND(__TAG__ AS ?tag)
-
   {
+    VALUES ?tag { __TAG__ }
     ?entity schema:identifier ?id .
     FILTER(LCASE(STR(?id)) = LCASE(STR(?tag)) || CONTAINS(LCASE(STR(?id)), LCASE(STR(?tag))))
   }
   UNION
   {
+    VALUES ?tag { __TAG__ }
+    ?entity a ?class .
     FILTER(
       STRENDS(STR(?entity), CONCAT("#", STR(?tag))) ||
       STRENDS(STR(?entity), CONCAT("/", STR(?tag)))
@@ -18,6 +19,7 @@ WHERE {
   }
   UNION
   {
+    VALUES ?tag { __TAG__ }
     ?entity schema:name ?name .
     FILTER(LCASE(STR(?name)) = LCASE(STR(?tag)))
   }
