@@ -22,7 +22,16 @@
               {%- if link.children %}
               <ul class="og-submenu" aria-label="{{ link.title }}">
                 {%- for child in link.children %}
-                <li><a href="{{ child.url | relative_url }}">{{ child.title }}</a></li>
+                <li{% if child.children %} class="og-has-submenu"{% endif %}>
+                  <a href="{{ child.url | relative_url }}">{{ child.title }}</a>
+                  {%- if child.children %}
+                  <ul class="og-submenu" aria-label="{{ child.title }}">
+                    {%- for grandchild in child.children %}
+                    <li><a href="{{ grandchild.url | relative_url }}">{{ grandchild.title }}</a></li>
+                    {%- endfor %}
+                  </ul>
+                  {%- endif %}
+                </li>
                 {%- endfor %}
               </ul>
               {%- endif %}

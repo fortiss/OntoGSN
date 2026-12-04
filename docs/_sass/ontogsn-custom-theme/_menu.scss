@@ -68,6 +68,38 @@
   }
 }
 
+/* A submenu of a submenu opens beside its row, towards the start of the line,
+   because the first submenu ends where the parent link ends. */
+.greedy-nav .visible-links .og-submenu .og-submenu {
+  /* the padding and the border of the box, so that the first rows are level */
+  top: -6px;
+  inset-inline-end: 100%;
+  margin-top: 0;
+  margin-inline-end: 0.5em;
+
+  /* covers the gap between the row and the box beside it */
+  &::before {
+    inset-inline: 100% auto;
+    top: 0;
+    bottom: 0;
+    width: 0.75em;
+    height: auto;
+  }
+}
+
+/* a mark on a row that opens a box beside it */
+.greedy-nav .visible-links .og-submenu .og-has-submenu > a::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 0.4em;
+  width: 0.4em;
+  height: 0.4em;
+  border: solid currentColor;
+  border-width: 0 0 1.5px 1.5px;
+  transform: translateY(-50%) rotate(45deg);
+}
+
 /* the pointer is on the parent, or the keyboard focus is in it */
 .greedy-nav .visible-links .og-has-submenu:hover > .og-submenu,
 .greedy-nav .visible-links .og-has-submenu:focus-within > .og-submenu {
@@ -81,5 +113,14 @@
   a {
     padding-inline-start: 40px;
     font-size: 0.875em;
+  }
+
+  .og-submenu {
+    border-top: none;
+
+    a {
+      padding-inline-start: 60px;
+      font-size: 1em;
+    }
   }
 }

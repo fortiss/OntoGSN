@@ -5,9 +5,9 @@ permalink: /
 author_profile: false
 
 hero:
-  lead: "The GSN Community Standard as an OWL 2 ontology, with the rules, shapes and queries that keep an assurance case in a graph store."
-  image: /assets/images/ontogsn-figure.webp
-  image_alt: "An ontology graph on the left, linked by dashed lines to an assurance case tree on the right"
+  lead: "The GSN Community Standard v3 as an OWL 2 framework for managing assurance cases in a graph store, with patterns that connect a case to domain knowledge."
+  image: /assets/images/ontogsn-figure.svg
+  image_alt: "An ontology graph on the left, linked by dashed lines to an assurance case in the Goal Structuring Notation on the right"
   actions:
     - label: "Read the documentation"
       url: /documentation/
@@ -19,119 +19,164 @@ hero:
 <section id="get" class="og-section">
   <dl class="og-resources">
     <dt>Serializations</dt>
-    <dd class="og-badges">
-      <a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/ontogsn.ttl" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Format-TTL-blue.svg" alt="TTL"></a>
-      <a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/ontogsn.rdf" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Format-RDF/XML-blue.svg" alt="RDF/XML"></a>
-      <a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/ontogsn.jsonld" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Format-JSON_LD-blue.svg" alt="JSON-LD"></a>
-      <button type="button" class="og-badge-toggle" aria-expanded="false" aria-controls="og-matrix">
-        <img src="https://img.shields.io/badge/Format-By_section-blue.svg" alt="By section"><i class="fas fa-chevron-down" aria-hidden="true"></i>
-      </button>
+    <dd class="og-iris">
+      <span class="og-iri"><span class="og-iri__label">Main IRI</span> <a href="https://w3id.org/OntoGSN/ontology" target="_blank" rel="noopener" title="Always serves the current version of OntoGSN-Main"><code>https://w3id.org/OntoGSN/ontology</code></a></span>
+      <span class="og-iri"><span class="og-iri__label">Augmentation IRI</span> <a href="https://w3id.org/OntoGSN/augmentation" target="_blank" rel="noopener" title="Always serves the current version of OntoGSN-Augmentation"><code>https://w3id.org/OntoGSN/augmentation</code></a></span>
     </dd>
 
-    <dd id="og-matrix" class="og-matrix" hidden>
+    <dd class="og-matrix">
       <table>
+        <colgroup>
+          <col class="og-matrix__name">
+          <col span="12">
+        </colgroup>
         <thead>
           <tr>
-            <th scope="col" rowspan="2">Section of the standard</th>
-            <th scope="colgroup" colspan="2">Complete</th>
-            <th scope="colgroup" colspan="2">Pruned</th>
-            <th scope="colgroup" colspan="2">Skeletal</th>
+            <th scope="col" rowspan="2">Component or section</th>
+            <th scope="colgroup" colspan="3"><span class="og-tip og-tip--start" tabindex="0">Complete<span class="og-tip__text" role="tooltip">Complete carries the OWL axioms, the prose in annotations, the SWRL rules and the publication metadata.</span></span></th>
+            <th scope="colgroup" colspan="3"><span class="og-tip og-tip--center" tabindex="0">Pruned<span class="og-tip__text" role="tooltip">Pruned carries the OWL axioms and the prose in annotations. It drops the SWRL rules, the properties that only the rules derive, and the publication metadata.</span></span></th>
+            <th scope="colgroup" colspan="3"><span class="og-tip og-tip--center" tabindex="0">Skeletal<span class="og-tip__text" role="tooltip">Skeletal carries the OWL axioms only. It drops the prose in annotations, the SWRL rules, the properties that only the rules derive, and the publication metadata.</span></span></th>
+            <th scope="colgroup" colspan="3"><span class="og-tip og-tip--end" tabindex="0">SHACL<span class="og-tip__text" role="tooltip">SHACL shapes validate the data of an assurance case. Each file holds the shapes of its row. The file of Everything holds the shapes of Main and of the Augmentation.</span></span></th>
           </tr>
           <tr>
-            <th scope="col">Turtle</th><th scope="col">JSON-LD</th>
-            <th scope="col">Turtle</th><th scope="col">JSON-LD</th>
-            <th scope="col">Turtle</th><th scope="col">JSON-LD</th>
+            <th scope="col">TTL</th><th scope="col">RDF/XML</th><th scope="col">JSON-LD</th>
+            <th scope="col">TTL</th><th scope="col">RDF/XML</th><th scope="col">JSON-LD</th>
+            <th scope="col">TTL</th><th scope="col">RDF/XML</th><th scope="col">JSON-LD</th>
+            <th scope="col">TTL</th><th scope="col">RDF/XML</th><th scope="col">JSON-LD</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row">Everything</th>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_0_full.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_0_full.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_0_full.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_0_full.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_0_full.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_0_full.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
+            <th scope="row">Main (Core + Extensions)</th>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/ontogsn.ttl" target="_blank" rel="noopener" aria-label="Main (Core + Extensions), complete, Turtle" title="Main (Core + Extensions), complete, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/ontogsn.rdf" target="_blank" rel="noopener" aria-label="Main (Core + Extensions), complete, RDF/XML" title="Main (Core + Extensions), complete, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/ontogsn.jsonld" target="_blank" rel="noopener" aria-label="Main (Core + Extensions), complete, JSON-LD" title="Main (Core + Extensions), complete, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_0_full.ttl" target="_blank" rel="noopener" aria-label="Main (Core + Extensions), pruned, Turtle" title="Main (Core + Extensions), pruned, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_0_full.rdf" target="_blank" rel="noopener" aria-label="Main (Core + Extensions), pruned, RDF/XML" title="Main (Core + Extensions), pruned, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_0_full.jsonld" target="_blank" rel="noopener" aria-label="Main (Core + Extensions), pruned, JSON-LD" title="Main (Core + Extensions), pruned, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_0_full.ttl" target="_blank" rel="noopener" aria-label="Main (Core + Extensions), skeletal, Turtle" title="Main (Core + Extensions), skeletal, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_0_full.rdf" target="_blank" rel="noopener" aria-label="Main (Core + Extensions), skeletal, RDF/XML" title="Main (Core + Extensions), skeletal, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_0_full.jsonld" target="_blank" rel="noopener" aria-label="Main (Core + Extensions), skeletal, JSON-LD" title="Main (Core + Extensions), skeletal, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_0_full.ttl" target="_blank" rel="noopener" aria-label="Main (Core + Extensions), SHACL shapes, Turtle" title="Main (Core + Extensions), SHACL shapes, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_0_full.rdf" target="_blank" rel="noopener" aria-label="Main (Core + Extensions), SHACL shapes, RDF/XML" title="Main (Core + Extensions), SHACL shapes, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_0_full.jsonld" target="_blank" rel="noopener" aria-label="Main (Core + Extensions), SHACL shapes, JSON-LD" title="Main (Core + Extensions), SHACL shapes, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
           </tr>
           <tr>
             <th scope="row">Core GSN</th>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_1_core.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_1_core.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_1_core.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_1_core.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_1_core.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_1_core.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_1_core.ttl" target="_blank" rel="noopener" aria-label="Core GSN, complete, Turtle" title="Core GSN, complete, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_1_core.rdf" target="_blank" rel="noopener" aria-label="Core GSN, complete, RDF/XML" title="Core GSN, complete, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_1_core.jsonld" target="_blank" rel="noopener" aria-label="Core GSN, complete, JSON-LD" title="Core GSN, complete, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_1_core.ttl" target="_blank" rel="noopener" aria-label="Core GSN, pruned, Turtle" title="Core GSN, pruned, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_1_core.rdf" target="_blank" rel="noopener" aria-label="Core GSN, pruned, RDF/XML" title="Core GSN, pruned, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_1_core.jsonld" target="_blank" rel="noopener" aria-label="Core GSN, pruned, JSON-LD" title="Core GSN, pruned, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_1_core.ttl" target="_blank" rel="noopener" aria-label="Core GSN, skeletal, Turtle" title="Core GSN, skeletal, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_1_core.rdf" target="_blank" rel="noopener" aria-label="Core GSN, skeletal, RDF/XML" title="Core GSN, skeletal, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_1_core.jsonld" target="_blank" rel="noopener" aria-label="Core GSN, skeletal, JSON-LD" title="Core GSN, skeletal, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_1_core.ttl" target="_blank" rel="noopener" aria-label="Core GSN, SHACL shapes, Turtle" title="Core GSN, SHACL shapes, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_1_core.rdf" target="_blank" rel="noopener" aria-label="Core GSN, SHACL shapes, RDF/XML" title="Core GSN, SHACL shapes, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_1_core.jsonld" target="_blank" rel="noopener" aria-label="Core GSN, SHACL shapes, JSON-LD" title="Core GSN, SHACL shapes, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
           </tr>
           <tr>
             <th scope="row">Argument Pattern Extension</th>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_2_pattern.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_2_pattern.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_2_pattern.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_2_pattern.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_2_pattern.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_2_pattern.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_2_pattern.ttl" target="_blank" rel="noopener" aria-label="Argument Pattern Extension, complete, Turtle" title="Argument Pattern Extension, complete, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_2_pattern.rdf" target="_blank" rel="noopener" aria-label="Argument Pattern Extension, complete, RDF/XML" title="Argument Pattern Extension, complete, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_2_pattern.jsonld" target="_blank" rel="noopener" aria-label="Argument Pattern Extension, complete, JSON-LD" title="Argument Pattern Extension, complete, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_2_pattern.ttl" target="_blank" rel="noopener" aria-label="Argument Pattern Extension, pruned, Turtle" title="Argument Pattern Extension, pruned, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_2_pattern.rdf" target="_blank" rel="noopener" aria-label="Argument Pattern Extension, pruned, RDF/XML" title="Argument Pattern Extension, pruned, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_2_pattern.jsonld" target="_blank" rel="noopener" aria-label="Argument Pattern Extension, pruned, JSON-LD" title="Argument Pattern Extension, pruned, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_2_pattern.ttl" target="_blank" rel="noopener" aria-label="Argument Pattern Extension, skeletal, Turtle" title="Argument Pattern Extension, skeletal, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_2_pattern.rdf" target="_blank" rel="noopener" aria-label="Argument Pattern Extension, skeletal, RDF/XML" title="Argument Pattern Extension, skeletal, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_2_pattern.jsonld" target="_blank" rel="noopener" aria-label="Argument Pattern Extension, skeletal, JSON-LD" title="Argument Pattern Extension, skeletal, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_2_pattern.ttl" target="_blank" rel="noopener" aria-label="Argument Pattern Extension, SHACL shapes, Turtle" title="Argument Pattern Extension, SHACL shapes, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_2_pattern.rdf" target="_blank" rel="noopener" aria-label="Argument Pattern Extension, SHACL shapes, RDF/XML" title="Argument Pattern Extension, SHACL shapes, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_2_pattern.jsonld" target="_blank" rel="noopener" aria-label="Argument Pattern Extension, SHACL shapes, JSON-LD" title="Argument Pattern Extension, SHACL shapes, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
           </tr>
           <tr>
             <th scope="row">Modular Extension</th>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_3_modular.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_3_modular.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_3_modular.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_3_modular.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_3_modular.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_3_modular.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_3_modular.ttl" target="_blank" rel="noopener" aria-label="Modular Extension, complete, Turtle" title="Modular Extension, complete, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_3_modular.rdf" target="_blank" rel="noopener" aria-label="Modular Extension, complete, RDF/XML" title="Modular Extension, complete, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_3_modular.jsonld" target="_blank" rel="noopener" aria-label="Modular Extension, complete, JSON-LD" title="Modular Extension, complete, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_3_modular.ttl" target="_blank" rel="noopener" aria-label="Modular Extension, pruned, Turtle" title="Modular Extension, pruned, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_3_modular.rdf" target="_blank" rel="noopener" aria-label="Modular Extension, pruned, RDF/XML" title="Modular Extension, pruned, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_3_modular.jsonld" target="_blank" rel="noopener" aria-label="Modular Extension, pruned, JSON-LD" title="Modular Extension, pruned, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_3_modular.ttl" target="_blank" rel="noopener" aria-label="Modular Extension, skeletal, Turtle" title="Modular Extension, skeletal, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_3_modular.rdf" target="_blank" rel="noopener" aria-label="Modular Extension, skeletal, RDF/XML" title="Modular Extension, skeletal, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_3_modular.jsonld" target="_blank" rel="noopener" aria-label="Modular Extension, skeletal, JSON-LD" title="Modular Extension, skeletal, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_3_modular.ttl" target="_blank" rel="noopener" aria-label="Modular Extension, SHACL shapes, Turtle" title="Modular Extension, SHACL shapes, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_3_modular.rdf" target="_blank" rel="noopener" aria-label="Modular Extension, SHACL shapes, RDF/XML" title="Modular Extension, SHACL shapes, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_3_modular.jsonld" target="_blank" rel="noopener" aria-label="Modular Extension, SHACL shapes, JSON-LD" title="Modular Extension, SHACL shapes, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
           </tr>
           <tr>
             <th scope="row">Confidence Argument Extension</th>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_4_confidence.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_4_confidence.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_4_confidence.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_4_confidence.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_4_confidence.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_4_confidence.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_4_confidence.ttl" target="_blank" rel="noopener" aria-label="Confidence Argument Extension, complete, Turtle" title="Confidence Argument Extension, complete, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_4_confidence.rdf" target="_blank" rel="noopener" aria-label="Confidence Argument Extension, complete, RDF/XML" title="Confidence Argument Extension, complete, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_4_confidence.jsonld" target="_blank" rel="noopener" aria-label="Confidence Argument Extension, complete, JSON-LD" title="Confidence Argument Extension, complete, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_4_confidence.ttl" target="_blank" rel="noopener" aria-label="Confidence Argument Extension, pruned, Turtle" title="Confidence Argument Extension, pruned, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_4_confidence.rdf" target="_blank" rel="noopener" aria-label="Confidence Argument Extension, pruned, RDF/XML" title="Confidence Argument Extension, pruned, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_4_confidence.jsonld" target="_blank" rel="noopener" aria-label="Confidence Argument Extension, pruned, JSON-LD" title="Confidence Argument Extension, pruned, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_4_confidence.ttl" target="_blank" rel="noopener" aria-label="Confidence Argument Extension, skeletal, Turtle" title="Confidence Argument Extension, skeletal, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_4_confidence.rdf" target="_blank" rel="noopener" aria-label="Confidence Argument Extension, skeletal, RDF/XML" title="Confidence Argument Extension, skeletal, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_4_confidence.jsonld" target="_blank" rel="noopener" aria-label="Confidence Argument Extension, skeletal, JSON-LD" title="Confidence Argument Extension, skeletal, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_4_confidence.ttl" target="_blank" rel="noopener" aria-label="Confidence Argument Extension, SHACL shapes, Turtle" title="Confidence Argument Extension, SHACL shapes, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_4_confidence.rdf" target="_blank" rel="noopener" aria-label="Confidence Argument Extension, SHACL shapes, RDF/XML" title="Confidence Argument Extension, SHACL shapes, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_4_confidence.jsonld" target="_blank" rel="noopener" aria-label="Confidence Argument Extension, SHACL shapes, JSON-LD" title="Confidence Argument Extension, SHACL shapes, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
           </tr>
           <tr>
             <th scope="row">Dialectic Extension</th>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_5_dialectic.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_5_dialectic.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_5_dialectic.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_5_dialectic.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_5_dialectic.ttl" target="_blank" rel="noopener">TTL</a></td>
-            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_5_dialectic.jsonld" target="_blank" rel="noopener">JSON-LD</a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_5_dialectic.ttl" target="_blank" rel="noopener" aria-label="Dialectic Extension, complete, Turtle" title="Dialectic Extension, complete, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_5_dialectic.rdf" target="_blank" rel="noopener" aria-label="Dialectic Extension, complete, RDF/XML" title="Dialectic Extension, complete, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-complete_5_dialectic.jsonld" target="_blank" rel="noopener" aria-label="Dialectic Extension, complete, JSON-LD" title="Dialectic Extension, complete, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_5_dialectic.ttl" target="_blank" rel="noopener" aria-label="Dialectic Extension, pruned, Turtle" title="Dialectic Extension, pruned, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_5_dialectic.rdf" target="_blank" rel="noopener" aria-label="Dialectic Extension, pruned, RDF/XML" title="Dialectic Extension, pruned, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-pruned_5_dialectic.jsonld" target="_blank" rel="noopener" aria-label="Dialectic Extension, pruned, JSON-LD" title="Dialectic Extension, pruned, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_5_dialectic.ttl" target="_blank" rel="noopener" aria-label="Dialectic Extension, skeletal, Turtle" title="Dialectic Extension, skeletal, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_5_dialectic.rdf" target="_blank" rel="noopener" aria-label="Dialectic Extension, skeletal, RDF/XML" title="Dialectic Extension, skeletal, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/separated/ontogsn-skeletal_5_dialectic.jsonld" target="_blank" rel="noopener" aria-label="Dialectic Extension, skeletal, JSON-LD" title="Dialectic Extension, skeletal, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_5_dialectic.ttl" target="_blank" rel="noopener" aria-label="Dialectic Extension, SHACL shapes, Turtle" title="Dialectic Extension, SHACL shapes, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_5_dialectic.rdf" target="_blank" rel="noopener" aria-label="Dialectic Extension, SHACL shapes, RDF/XML" title="Dialectic Extension, SHACL shapes, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_5_dialectic.jsonld" target="_blank" rel="noopener" aria-label="Dialectic Extension, SHACL shapes, JSON-LD" title="Dialectic Extension, SHACL shapes, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+          </tr>
+          <tr class="og-matrix__part">
+            <th scope="row"><span class="og-tip og-tip--start" tabindex="0">Augmentation<span class="og-tip__text" role="tooltip">The terms of the Augmentation only. Each file imports Main and does not hold its terms.</span></span></th>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-complete.ttl" target="_blank" rel="noopener" aria-label="Augmentation, complete, Turtle" title="Augmentation, complete, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-complete.rdf" target="_blank" rel="noopener" aria-label="Augmentation, complete, RDF/XML" title="Augmentation, complete, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-complete.jsonld" target="_blank" rel="noopener" aria-label="Augmentation, complete, JSON-LD" title="Augmentation, complete, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-pruned.ttl" target="_blank" rel="noopener" aria-label="Augmentation, pruned, Turtle" title="Augmentation, pruned, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-pruned.rdf" target="_blank" rel="noopener" aria-label="Augmentation, pruned, RDF/XML" title="Augmentation, pruned, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-pruned.jsonld" target="_blank" rel="noopener" aria-label="Augmentation, pruned, JSON-LD" title="Augmentation, pruned, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-skeletal.ttl" target="_blank" rel="noopener" aria-label="Augmentation, skeletal, Turtle" title="Augmentation, skeletal, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-skeletal.rdf" target="_blank" rel="noopener" aria-label="Augmentation, skeletal, RDF/XML" title="Augmentation, skeletal, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-skeletal.jsonld" target="_blank" rel="noopener" aria-label="Augmentation, skeletal, JSON-LD" title="Augmentation, skeletal, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/shapes/ontogsn-augmentation-shapes.ttl" target="_blank" rel="noopener" aria-label="Augmentation, SHACL shapes, Turtle" title="Augmentation, SHACL shapes, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-shapes.rdf" target="_blank" rel="noopener" aria-label="Augmentation, SHACL shapes, RDF/XML" title="Augmentation, SHACL shapes, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-shapes.jsonld" target="_blank" rel="noopener" aria-label="Augmentation, SHACL shapes, JSON-LD" title="Augmentation, SHACL shapes, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="og-tip og-tip--start" tabindex="0">Everything<span class="og-tip__text" role="tooltip">Main and the Augmentation together, as one file.</span></span></th>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-with-main-complete.ttl" target="_blank" rel="noopener" aria-label="Everything, complete, Turtle" title="Everything, complete, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-with-main-complete.rdf" target="_blank" rel="noopener" aria-label="Everything, complete, RDF/XML" title="Everything, complete, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-with-main-complete.jsonld" target="_blank" rel="noopener" aria-label="Everything, complete, JSON-LD" title="Everything, complete, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-with-main-pruned.ttl" target="_blank" rel="noopener" aria-label="Everything, pruned, Turtle" title="Everything, pruned, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-with-main-pruned.rdf" target="_blank" rel="noopener" aria-label="Everything, pruned, RDF/XML" title="Everything, pruned, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-with-main-pruned.jsonld" target="_blank" rel="noopener" aria-label="Everything, pruned, JSON-LD" title="Everything, pruned, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-with-main-skeletal.ttl" target="_blank" rel="noopener" aria-label="Everything, skeletal, Turtle" title="Everything, skeletal, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-with-main-skeletal.rdf" target="_blank" rel="noopener" aria-label="Everything, skeletal, RDF/XML" title="Everything, skeletal, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-with-main-skeletal.jsonld" target="_blank" rel="noopener" aria-label="Everything, skeletal, JSON-LD" title="Everything, skeletal, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-with-main-shapes.ttl" target="_blank" rel="noopener" aria-label="Everything, SHACL shapes, Turtle" title="Everything, SHACL shapes, Turtle"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-with-main-shapes.rdf" target="_blank" rel="noopener" aria-label="Everything, SHACL shapes, RDF/XML" title="Everything, SHACL shapes, RDF/XML"><i class="fas fa-download" aria-hidden="true"></i></a></td>
+            <td><a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/serializations/ontogsn-augmentation-with-main-shapes.jsonld" target="_blank" rel="noopener" aria-label="Everything, SHACL shapes, JSON-LD" title="Everything, SHACL shapes, JSON-LD"><i class="fas fa-download" aria-hidden="true"></i></a></td>
           </tr>
         </tbody>
       </table>
-      <small>Complete carries everything. Pruned drops the SWRL rules and the publication metadata. Skeletal also drops the prose. <a href="https://github.com/fortiss/OntoGSN/tree/main/ontology/serializations/separated" target="_blank" rel="noopener">Details</a>.</small>
-    </dd>
-
-    <dt>Permanent IRI</dt>
-    <dd>
-      <a href="https://w3id.org/OntoGSN/ontology" target="_blank" rel="noopener"><code>https://w3id.org/OntoGSN/ontology</code></a>
-      <small>always serves the current version</small>
-    </dd>
-
-    <dt>SHACL shapes</dt>
-    <dd class="og-badges">
-      <a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/shapes/ontogsn-shapes_0_full.ttl" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Format-SHACL-blue.svg" alt="SHACL shapes"></a>
-      <small>validate assurance-case data</small>
-    </dd>
-
-    <dt>Augmentation</dt>
-    <dd class="og-badges">
-      <a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/ontogsn-augmentation.ttl" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Format-TTL-blue.svg" alt="TTL"></a>
-      <a href="https://raw.githubusercontent.com/fortiss/OntoGSN/main/augmentation/shapes/ontogsn-augmentation-shapes.ttl" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/Format-SHACL-blue.svg" alt="SHACL shapes"></a>
-      <small>links a case to its evidence, people, issues and system. <a href="{{ '/augmentation/' | relative_url }}">Documentation</a>. <a href="https://github.com/fortiss/OntoGSN/tree/main/augmentation" target="_blank" rel="noopener">Details</a>.</small>
-    </dd>
-    <dd>
-      <a href="https://w3id.org/OntoGSN/augmentation" target="_blank" rel="noopener"><code>https://w3id.org/OntoGSN/augmentation</code></a>
-      <small>always serves the current version of the Augmentation</small>
+      <small>Details: <a href="https://github.com/fortiss/OntoGSN/tree/main/ontology/serializations/separated" target="_blank" rel="noopener">the files of OntoGSN-Main</a>, <a href="https://github.com/fortiss/OntoGSN/tree/main/augmentation/serializations" target="_blank" rel="noopener">the files of the Augmentation</a>, <a href="https://github.com/fortiss/OntoGSN/tree/main/ontology/shapes" target="_blank" rel="noopener">the shapes</a>.</small>
     </dd>
   </dl>
-
-  <p class="og-statement">OntoGSN is an ontology for enabling users to manage (i.e., create, maintain, align, evaluate, explain and display) GSN assurance cases semantically.</p>
 </section>
 
 <section id="benefits" class="og-section">
   <h2>What it gives you</h2>
+
+  <p class="og-statement">OntoGSN is a framework for the <span class="og-tip og-tip--center" tabindex="0">semantic augmentation<span class="og-tip__text" role="tooltip">i.e., management and extension in machine-readable ways</span></span> of GSN assurance cases.</p>
 
   <ul class="og-cards">
     <li>
@@ -191,7 +236,7 @@ hero:
 <section id="about" class="og-section">
   <h2>Grounded in the standard</h2>
 
-  <p>Every term is sourced from the GSN Community Standard v3, across its five sections: core GSN and the argument pattern, modular, confidence and dialectic extensions.
+  <p>OntoGSN-Main closely follows the GSN Community Standard v3, across its five sections: core GSN and the argument pattern, modular, confidence and dialectic extensions.
      A <a href="https://github.com/fortiss/OntoGSN/tree/main/development/design" target="_blank" rel="noopener">design record</a> traces each axiom to the passage of the standard behind it, and records the reasoning.</p>
 
   <p>The ontology acts as a "translator" (i.e., middleware) between a system and its assurance case, and as a validator for the rules of the standard.
@@ -210,7 +255,7 @@ hero:
 
   <p>To cite the ontology itself, for example a version that you use, cite the release:</p>
   <div class="og-cite">
-    <p>Bueno Momčilović, T. (2026). OntoGSN (Version 1.4.0) [Ontology]. <a href="https://doi.org/10.5281/zenodo.17808330" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.17808330</a></p>
+    <p>Bueno Momčilović, T. (2026). OntoGSN-Main (Version 1.4.1) [Ontology]. <a href="https://doi.org/10.5281/zenodo.17808330" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.17808330</a></p>
   </div>
 
   <dl class="og-resources">
@@ -245,14 +290,3 @@ hero:
 
   <p>This work was partially supported by financial and other means by the following research projects: DUCA (EU grant agreement 101086308), DiProLeA (German Federal Ministry of Education and Research, grant 02J19B120 ff), ROBIN at the Bavarian Research Institute for Digital Transformation, ∞ COMPASS (#49 project at Software Center, Sweden), as well as our industrial partners in the FinComp project.</p>
 </section>
-
-<script>
-  document.querySelectorAll('.og-badge-toggle').forEach(function (button) {
-    var panel = document.getElementById(button.getAttribute('aria-controls'));
-    button.addEventListener('click', function () {
-      var open = button.getAttribute('aria-expanded') === 'true';
-      button.setAttribute('aria-expanded', open ? 'false' : 'true');
-      panel.hidden = open;
-    });
-  });
-</script>

@@ -220,7 +220,7 @@ $og-surface: #fff !default; // background of chips and cards
    ========================================================================== */
 
 .og-statement {
-  margin: 2em 0 0.5em;
+  margin: 1em 0 1.5em;
   padding-inline-start: 1em;
   border-inline-start: 4px solid $og-navy;
   font-size: $type-size-4;
@@ -307,75 +307,58 @@ $og-surface: #fff !default; // background of chips and cards
 }
 
 /*
-   Badges (shields.io) and the by-section matrix
+   The IRIs and the table of the serializations
    ========================================================================== */
 
-.og-badges {
+// the permanent IRIs, next to each other above the table
+.og-iris {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35em;
-
-  a,
-  img {
-    display: inline-block;
-    vertical-align: middle;
-  }
-
-  img {
-    height: 20px;
-  }
-
-  small {
-    margin-inline-start: 0.25em;
-  }
+  align-items: baseline;
+  gap: 0.4em 2em;
 }
 
-.og-badge-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35em;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: $og-navy;
-  font: inherit;
-  line-height: 0;
-  cursor: pointer;
-
-  img {
-    display: block;
-  }
-
-  i {
-    font-size: 0.7em;
-    -webkit-transition: $global-transition;
-    transition: $global-transition;
-  }
-
-  &[aria-expanded="true"] i {
-    transform: rotate(180deg);
-  }
+.og-iri__label {
+  margin-inline-end: 0.35em;
+  font-size: 0.9em;
+  font-weight: bold;
+  color: $og-ink;
 }
 
 .og-matrix {
+  // A column is never narrower than its text. A section that is too narrow for the 13
+  // columns scrolls sideways.
   overflow-x: auto;
 
-  @include breakpoint($medium) {
-    grid-column: 2;
+  // below the heading, from the left edge, and not in the column beside the heading
+  grid-column: 1 / -1;
+
+  @include breakpoint($x-large) {
+    overflow: visible;
   }
 
+  // The table has the width of the section, or its own least width if that is more. The
+  // layout is the automatic one, which reads the widths from the text, so that the least
+  // width is right for each font. The first column takes the width of its longest name,
+  // and the 12 format columns share the rest in equal parts.
   table {
-    width: auto;
+    display: table;
+    table-layout: auto;
+    width: 100%;
     margin: 0.25em 0;
     font-size: 0.9em;
     border-collapse: collapse;
   }
 
+  .og-matrix__name {
+    width: 1%;
+  }
+
+  // one height for each cell, so that the rows are equal
   th,
   td {
-    padding: 0.35em 0.75em;
+    height: 2.4em;
+    padding: 0 0.6em;
     border: 1px solid $border-color;
     text-align: center;
     white-space: nowrap;
@@ -392,18 +375,103 @@ $og-surface: #fff !default; // background of chips and cards
     background: $og-cream;
   }
 
+  // Each heading of a format also holds the two longest headings with no height, so that
+  // the 12 format columns have one least width and the text of a heading always fits.
+  thead tr:nth-child(2) th {
+    padding: 0 0.5em;
+
+    &::before,
+    &::after {
+      display: block;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
+
+    &::before {
+      content: "RDF/XML";
+    }
+
+    &::after {
+      content: "JSON-LD";
+    }
+  }
+
+  // a cell holds one link, which is a download icon. The column says the format.
   td a {
-    font-weight: bold;
+    display: block;
     text-decoration: none;
     color: $og-navy;
 
-    &:hover {
-      text-decoration: underline;
+    &:hover,
+    &:focus {
+      color: $og-navy-dark;
     }
+  }
+
+  // a stronger line before the first format of each group of three
+  thead tr:first-child th + th,
+  thead tr:nth-child(2) th:nth-child(3n + 1),
+  tbody td:nth-of-type(3n + 1) {
+    border-inline-start: 2px solid $og-sky;
   }
 
   small {
     display: block;
     margin: 0 0 0.25em;
+  }
+
+  // the first row of another component, below the sections of OntoGSN-Main
+  tbody tr.og-matrix__part > * {
+    border-top: 3px double $og-ink;
+  }
+}
+
+/*
+   A term with an explanation that shows on hover and on keyboard focus
+   ========================================================================== */
+
+.og-tip {
+  position: relative;
+  border-bottom: 1px dotted currentColor;
+  cursor: help;
+
+  &__text {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 0.5em);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(24em, 80vw);
+    padding: 0.5em 0.75em;
+    border-radius: $border-radius;
+    background: $og-ink;
+    color: $og-cream;
+    // in rem, so that the text has one size in the table and in the statement
+    font-size: 0.75rem;
+    font-weight: normal;
+    line-height: 1.4;
+    text-align: start;
+    white-space: normal;
+    // not only invisible: a hidden box with a size gives its container scrollbars
+    display: none;
+    pointer-events: none;
+  }
+
+  &--start &__text {
+    left: 0;
+    transform: none;
+  }
+
+  &--end &__text {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+
+  &:hover &__text,
+  &:focus &__text {
+    display: block;
   }
 }

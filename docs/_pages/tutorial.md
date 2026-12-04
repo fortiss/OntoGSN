@@ -8,7 +8,7 @@ toc_label: "Steps"
 toc_sticky: true
 ---
 
-This tutorial builds a small assurance case for a kettle. You apply the rules of the GSN Community Standard to the case, validate the case, and ask questions about it. The output on this page comes from OntoGSN 1.4.0.
+This tutorial builds a small assurance case for a kettle. You apply the rules of the GSN Community Standard to the case, validate the case, and ask questions about it. The output on this page comes from OntoGSN-Main 1.4.1.
 
 You need Python 3 and a copy of the [OntoGSN repository](https://github.com/fortiss/OntoGSN). Run the commands from the root folder of the repository.
 
@@ -148,7 +148,7 @@ A warning is not a violation. To accept the warnings, add `--allow-warnings`. A 
 
 ## 5. Ask questions
 
-The folder `ontology/queries/` has 50 stored SPARQL queries. Each query answers one question about a case. The questions are in the [query catalogue](https://github.com/fortiss/OntoGSN/blob/main/ontology/queries/README.md). Parameters are in a `VALUES` block near the top of the query.
+The folder `ontology/queries/` has {{ site.data.counts.queries }} stored SPARQL queries. Each query answers one question about a case. The questions are in the [query catalogue](https://github.com/fortiss/OntoGSN/blob/main/ontology/queries/README.md). Parameters are in a `VALUES` block near the top of the query.
 
 Save this script as `query.py`:
 
@@ -198,7 +198,7 @@ The [Playground]({{ '/playground/' | relative_url }}) shows this with a car and 
 
 ## How the ontology is built
 
-Every term of OntoGSN comes from the [GSN Community Standard v3](https://scsc.uk/gsn?page=gsn%202standard) (SCSC-141C). The download of the standard needs an SCSC login. The ontology covers the five sections of the standard: core GSN, and the argument pattern, modular, confidence and dialectic extensions.
+OntoGSN-Main closely follows the [GSN Community Standard v3](https://scsc.uk/gsn?page=gsn%202standard) (SCSC-141C). The download of the standard needs an SCSC login. The ontology covers the five sections of the standard: core GSN, and the argument pattern, modular, confidence and dialectic extensions.
 
 The work had two parts, done in many cycles:
 
