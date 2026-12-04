@@ -97,6 +97,8 @@ the passages of the record that quote it.
   release nodes of the record are `gsndesign:ontology-1.4.1` and `gsndesign:shapes-1.3.1`.
 - The record has the name OntoGSN-Design. The titles of its files start with that name, for
   example "OntoGSN-Design - the decisions".
+- Decision `dd-1145` states the names of the framework and of its components, and gives the
+  reason.
 
 ## Alignment 0.2.0 (2026-12-04)
 
@@ -179,8 +181,8 @@ and no rule changes.
 - The component has the name OntoGSN-Augmentation, with a hyphen. The title, the description and
   the citation of the header use it, and so does the title of the shapes file. The citation
   names the framework after the component, "In OntoGSN (Version 2026.12.0)".
-- The record of the Augmentation gives the reasons in `dd-0121` to `dd-0124`. `dd-0122`
-  supersedes `dd-0061`.
+- The record of the Augmentation gives the reasons in `dd-0121` to `dd-0125`. `dd-0122`
+  supersedes `dd-0061`. `dd-0125` is the decision on the generated files.
 - Four statement records of the record named terms that an earlier release renamed or removed:
   `gsnaug:Answer`, `gsnaug:answers` and `gsnaug:StorageSystem`. `st-0037`, `st-0051` and `st-0071`
   now state the vocabulary as it is. `dd-0060` is retired, and `dd-0079` supersedes it.

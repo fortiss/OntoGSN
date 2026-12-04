@@ -9,7 +9,7 @@ at the time. PROV-O is the backbone; `gsndesign:` adds only the terms PROV-O has
 | File | Role |
 | :--- | :--- |
 | `ontogsn-design.ttl` | the vocabulary. Hand-written. |
-| `ontogsn-design-data.ttl` | the record — 974 decisions, 297 passages, 267 rationales, 923 statements. **Source of truth**, edited by hand. |
+| `ontogsn-design-data.ttl` | the record — 975 decisions, 297 passages, 268 rationales, 923 statements. **Source of truth**, edited by hand. |
 | `ontogsn-design-coverage.ttl` | the statements of the standard that the record is measured against, each with its kind and the passages that quote it. **Source of truth**, edited by hand. See [Coverage of the standard](#coverage-of-the-standard). |
 | `ontogsn-design-inventory.ttl` | requirements, competency questions, stored queries, build chains. **Generated**, rebuilt by `development/dev_tools/prov_inventory.py`. |
 | `Design Documentation.xlsx` | a human-readable view of the record. **Generated**, never read back. |
@@ -110,7 +110,7 @@ README of its folder, and the reason for a choice is a decision here.
 
 `gsndesign:DesignDecision ⊑ prov:Activity`, not `prov:Entity`. It `prov:used` the passages it
 rested on and `prov:generated` the statement it produced — so a decision to represent
-**nothing** is still well-formed: it simply generated nothing. 123 of the 974 decisions are
+**nothing** is still well-formed: it simply generated nothing. 124 of the 975 decisions are
 of that kind, and PROV-O has no notion of an entity that deliberately does not exist.
 
 That also makes the decision the natural home for the rationale, because the decision *is*
