@@ -82,7 +82,7 @@
     <owl:AnnotationProperty rdf:about="https://w3id.org/OntoGSN/augmentation#implements">
         <rdfs:label xml:lang="en">implements</rdfs:label>
         <skos:definition xml:lang="en">The mechanism that this shape, rule, query or other definition carries out.</skos:definition>
-        <skos:note xml:lang="en">The definition is a separate node from the mechanism, and it can be a blank node. A SWRL rule is one, because Protege reads a rule that has an IRI of its own with an empty body and head from Turtle. The mechanism keeps its IRI, so that an artefact and a report in another file can name it. On a SWRL rule, the link is an annotation of the rule, as its label is.</skos:note>
+        <skos:note xml:lang="en">The definition is a separate node from the mechanism, and it can be a blank node. On a SWRL rule, the link is an annotation of the rule, as its label is.</skos:note>
         <rdfs:range rdf:resource="https://w3id.org/OntoGSN/augmentation#Mechanism"/>
     </owl:AnnotationProperty>
     
@@ -106,7 +106,6 @@
     <owl:ObjectProperty rdf:about="http://purl.org/dc/terms/isPartOf">
         <rdfs:isDefinedBy rdf:resource="http://purl.org/dc/terms/"/>
         <rdfs:label xml:lang="en">is part of</rdfs:label>
-        <skos:note xml:lang="en">Reused as the superproperty of gsnaug:partOf. Declared here so that an OWL tool sees a property; no domain, range or other axiom is stated on it, because the term is not this vocabulary&apos;s to constrain.</skos:note>
     </owl:ObjectProperty>
     
 
@@ -117,7 +116,6 @@
     <owl:ObjectProperty rdf:about="http://purl.org/dc/terms/requires">
         <rdfs:isDefinedBy rdf:resource="http://purl.org/dc/terms/"/>
         <rdfs:label xml:lang="en">requires</rdfs:label>
-        <skos:note xml:lang="en">Reused on a gsnaug:Mechanism for what it needs in order to run. Declared here so that an OWL tool sees a property; no domain, range or other axiom is stated on it, because the term is not this vocabulary&apos;s to constrain. gsnaugsh:MechanismRequirementShape checks the use on a mechanism.</skos:note>
     </owl:ObjectProperty>
     
 
@@ -138,7 +136,7 @@
         <rdfs:range rdf:resource="https://w3id.org/OntoGSN/augmentation#System"/>
         <rdfs:label xml:lang="en">assures</rdfs:label>
         <skos:definition xml:lang="en">What the case is meant to assure.</skos:definition>
-        <skos:note xml:lang="en">Shortcut or complementary element to the top-level context. GSN recommends having the top-level context with the system, but does not require it, so a conforming case may omit it.</skos:note>
+        <skos:note xml:lang="en">Shortcut or complementary element to the top-level context.</skos:note>
     </owl:ObjectProperty>
     
 
@@ -266,7 +264,6 @@
         <rdfs:range rdf:resource="http://www.w3.org/ns/prov#Agent"/>
         <rdfs:label xml:lang="en">held by</rdfs:label>
         <skos:definition xml:lang="en">The agent the issue rests with: whoever has to answer it now.</skos:definition>
-        <skos:note xml:lang="en">One issue per relay hop, chained with gsnaug:supersedes, rather than one issue whose holder is overwritten. An overwritten holder leaves no trace of the hops, and the number of escalations is a count of them.</skos:note>
     </owl:ObjectProperty>
     
 
@@ -472,7 +469,6 @@
         <rdfs:range rdf:resource="https://w3id.org/OntoGSN/augmentation#Requirement"/>
         <rdfs:label xml:lang="en">required by</rdfs:label>
         <skos:definition xml:lang="en">The requirement, regulatory statement or obligation that this element answers to.</skos:definition>
-        <skos:note xml:lang="en">Close in intent to dcterms:conformsTo, and kept separate because conformance is a claim about an artefact meeting a standard, while this records where a claim in the argument came from.</skos:note>
     </owl:ObjectProperty>
     
 
@@ -591,7 +587,6 @@
         <rdfs:comment xml:lang="en">True if the validation did not produce any validation results, and false otherwise.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://www.w3.org/ns/shacl#"/>
         <rdfs:label xml:lang="en">conforms</rdfs:label>
-        <skos:note xml:lang="en">Reused in the rules of the groups truth_from_report and validity_from_report, which read it on a sh:ValidationReport. Declared here as a data property, with no domain, range or other axiom.</skos:note>
     </owl:DatatypeProperty>
     
 
@@ -735,7 +730,6 @@
         <rdfs:comment xml:lang="en">The class of SHACL validation reports.</rdfs:comment>
         <rdfs:isDefinedBy rdf:resource="http://www.w3.org/ns/shacl#"/>
         <rdfs:label xml:lang="en">validation report</rdfs:label>
-        <skos:note xml:lang="en">Reused as the range of gsnaug:currentReport. Declared here so that an OWL tool sees a class; no axiom is stated on it, because the term is not this vocabulary&apos;s to constrain.</skos:note>
     </owl:Class>
     
 
@@ -902,7 +896,7 @@
     <rdf:Description rdf:about="http://schema.org/url">
         <rdfs:isDefinedBy rdf:resource="http://schema.org/"/>
         <rdfs:label xml:lang="en">url</rdfs:label>
-        <skos:note xml:lang="en">Reused on a gsn:Artefact for the place where its file is found, such as a path or a URL. gsnaug:storedIn names the system, and schema:url the place in it. OntoGSN-Main declares the term an annotation property for its own header, and the same IRI cannot also be a data property in OWL 2 DL, so it stays an annotation property here, with no domain or range.</skos:note>
+        <skos:note xml:lang="en">Reused on a gsn:Artefact for the place where its file is found, such as a path or a URL. gsnaug:storedIn names the system, and schema:url the place in it.</skos:note>
     </rdf:Description>
     <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#augmentedOntoGSNVersion">
         <rdfs:comment xml:lang="en">The version of OntoGSN-Main this augmentation was written against.</rdfs:comment>

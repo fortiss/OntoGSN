@@ -75,6 +75,12 @@ No term, no axiom and no rule changes. One annotation and one shape are new.
   The IRIs of the two properties do not change.
 - The statement records `st-0051` and `st-0052` of the design record state the new title and the
   new description.
+- The reasons that annotations held are now in the design record only. The `skos:note` of
+  `gsn:inModule` keeps the two sentences that say how to use the property. Of the 12 shape
+  comments that gave a reason, 10 are removed, and the comments of `gsnsh:DefeaterShape` and
+  `gsnsh:SuccessfulChallengeCastsDoubtShape` keep the sentences that say how to use the shape.
+  The record already held the reason of each, except two sentences on the top goal, which are
+  now in `why-0213`. No shape changes what it reports.
 
 ## Design record 2.0.0 (2026-12-04)
 
@@ -125,7 +131,12 @@ passage holds them only where they differ from its statements.
   is to be represented in a later version, and until then it is the one normative statement with
   no decision.
 - Decisions `dd-1142` to `dd-1144` and `dd-1146` give the reasons for the list, the status and
-  the link. The Augmentation and the alignment do not change.
+  the link.
+- The record holds the reasons that annotations of OntoGSN-Main and its shapes held before. 13
+  statement records state the shorter annotation, `why-0212` no longer points at a comment, and
+  `why-0213` takes the two sentences that the record did not hold. The records of the
+  Augmentation and of the alignment have 9 new rationales for the same reason: `why-0083` to
+  `why-0086` of the Augmentation, and `why-0079` to `why-0083` of the alignment.
 - The texts of the three records name the ontology OntoGSN-Main, as ontology 1.4.1 does. The
   release nodes of the record are `gsndesign:ontology-1.4.1` and `gsndesign:shapes-1.4.0`.
 - The record has the name OntoGSN-Design. The titles of its files start with that name, for
@@ -158,15 +169,20 @@ No term is renamed or removed.
 - Each file records the versions that it was written against. The new annotation properties are
   `gsnalign:alignedAIFVersion`, `gsnalign:alignedAMOVersion`, `gsnalign:alignedSACMVersion` and
   `gsnalign:alignedAugmentationVersion`.
-- In the ARGO file, two notes now describe ontology 1.4.0: a challenge can target a
-  relationship, and a module can be the subject of a support link. No axiom changes.
+- In the ARGO file, the notes on `gsn:challenges` and `gsn:supportedBy` describe ontology 1.4.0:
+  a challenge can target a relationship, and a module can be the subject of a support link. No
+  axiom changes. Both notes then moved to the record of the alignment.
+- The reasons that notes held are now in the record of the alignment only. The 16 `skos:note`
+  values of the ARGO file that gave a reason are removed, and the 2 notes that say how to use
+  the file stay. The record held the reason of 11 of them. The other 5 are the new rationales
+  `why-0079` to `why-0083`.
 - `alignments/vendor/amo.ttl` is a copy of AMO 1.0.2, which its license CC BY 4.0 allows.
   `align_check.py` looks up the terms of ARGO and of AMO in the two copies. AIF states no
   license and is not copied.
 - `alignments/catalog-v001.xml` maps the IRIs of the four files to the local files. No redirect
   is registered for these IRIs at w3id.org yet.
 - Each file has its own version. `ontogsn-align.ttl` is 0.2.0. The ARGO file is 0.1.2, a patch
-  for the two notes, and the three new files start at 0.1.0.
+  for its notes, and the three new files start at 0.1.0.
 - `release_check.py` compares the version of each file with the design record. `doc_counts.py`
   counts the mappings. `graffoo_check.py` reads the ARGO file.
 - The record of the alignment gives the reasons in `dd-0028` to `dd-0085`. 39 of these decisions
@@ -202,13 +218,18 @@ and no rule changes.
   the publisher and the source are IRIs.
 - The version IRI `https://w3id.org/OntoGSN/augmentation/0.8.0` redirects to the file at the git
   tag `augmentation-v0.8.0`. The rule for this redirect is not registered at w3id.org yet.
-- The shapes do not change. They take the number 0.8.0 with the Augmentation.
+- The shapes take the number 0.8.0 with the Augmentation. No shape changes what it reports.
+- The reasons that annotations held are now in the record of the Augmentation only. Of the 35
+  `skos:note` values, 6 are removed, and 3 keep the sentences that say how to use the term. 18
+  of the 22 `rdfs:comment` values of the shapes are removed. The record held the reason of 17
+  of the 27 values. The other 10 are in the new rationales `why-0083` to `why-0086`.
 - `augmentation/serializations/` is new. It holds the Augmentation alone, and the Augmentation
   together with OntoGSN-Main as one file, at the scopes complete, pruned and skeletal, each in
   Turtle, RDF/XML and JSON-LD. It also holds the shapes of OntoGSN-Main and of the Augmentation
   as one file in the three formats, and the shapes of the Augmentation in RDF/XML and JSON-LD.
   `development/dev_tools/build_augmentation.py` generates the 23 files, and `check_all.py`
-  checks that they are current. `ontogsn-augmentation.ttl` and the shapes do not change.
+  checks that they are current. The generation does not change `ontogsn-augmentation.ttl` or the
+  shapes.
 - The Augmentation is written against ontology 1.4.1, and its texts name the ontology
   OntoGSN-Main. The label of `gsnaug:augmentedOntoGSNVersion` is "augmented OntoGSN-Main version".
 - The component has the name OntoGSN-Augmentation, with a hyphen. The title, the description and

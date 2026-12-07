@@ -128,7 +128,6 @@ gsnaugsh:IssueShape rdf:type sh:NodeShape ;
 ###  gsnaug:Issue - an issue resolved without a response
 gsnaugsh:IssueClosureShape rdf:type sh:NodeShape ;
     rdfs:label "Issue closure shape"@en ;
-    rdfs:comment "Only gsnaug:issueOutcome closes an issue. \"resolved\" means the raiser accepted a response, so an issue marked resolved with no response on record is either missing the response or marked wrongly. A warning, because the first is the common case. The other three outcomes end an issue without a response, and a response beside one of them is not an error: it is what the raiser declined."@en ;
     sh:targetClass gsnaug:Issue ;
     sh:sparql [
         sh:message "This issue is marked resolved, but no response to it is on record."@en ;
@@ -146,7 +145,6 @@ gsnaugsh:IssueClosureShape rdf:type sh:NodeShape ;
 ###  gsnaug:Issue - an issue may not supersede itself
 gsnaugsh:IssueSupersessionShape rdf:type sh:NodeShape ;
     rdfs:label "Issue self-supersession shape"@en ;
-    rdfs:comment "gsnaug:supersedes is declared owl:IrreflexiveProperty, which makes a self-superseding issue an OWL inconsistency rather than a reported problem. A reasoner is not always in the loop, so it is also checked here."@en ;
     sh:targetClass gsnaug:Issue ;
     sh:sparql [
         sh:message "An issue cannot supersede itself."@en ;
@@ -255,7 +253,6 @@ gsnaugsh:ArtefactShape rdf:type sh:NodeShape ;
 ###  gsnaug:ArtefactPart - a part belongs to an artefact, and only a part is part of one
 gsnaugsh:ArtefactPartShape rdf:type sh:NodeShape ;
     rdfs:label "Artefact part shape"@en ;
-    rdfs:comment "Targeted at whatever carries gsnaug:partOf rather than at gsnaug:ArtefactPart, so that a subject the vocabulary would merely retype is reported instead."@en ;
     sh:targetSubjectsOf gsnaug:partOf ;
     sh:class gsnaug:ArtefactPart ;
     sh:message "Only a gsnaug:ArtefactPart is part of an artefact. A whole artefact inside another is a second artefact, not a part."@en ;
@@ -271,7 +268,6 @@ gsnaugsh:ArtefactPartShape rdf:type sh:NodeShape ;
 ###  gsn:Solution - the provenance belongs on the artefact, not on the reference to it
 gsnaugsh:SolutionProvenanceShape rdf:type sh:NodeShape ;
     rdfs:label "Solution provenance placement shape"@en ;
-    rdfs:comment "A solution is the GSN element that references an artefact; the storage location, the generating tool and the script that checks it are facts about the file. Hanging them on the solution splits the same fact across two nodes, and every query in this vocabulary reads them from the artefact."@en ;
     sh:targetClass gsn:Solution ;
     sh:property [
         sh:path [ sh:alternativePath ( gsnaug:storedIn
@@ -298,7 +294,6 @@ gsnaugsh:SolutionProvenanceShape rdf:type sh:NodeShape ;
 ###  Whether a mechanism runs without a person is a single boolean
 gsnaugsh:MechanismAutomationShape rdf:type sh:NodeShape ;
     rdfs:label "Mechanism automation shape"@en ;
-    rdfs:comment "Targeted at whatever carries the property rather than at gsnaug:Mechanism, so that a value on the wrong kind of node is still checked for shape. False is an assessment that the mechanism is manual; absent means none has been made."@en ;
     sh:targetSubjectsOf gsnaug:automated ;
     sh:property [
         sh:path gsnaug:automated ;
@@ -312,7 +307,6 @@ gsnaugsh:MechanismAutomationShape rdf:type sh:NodeShape ;
 ###  What a mechanism reads and writes, and the script it is
 gsnaugsh:MechanismInterfaceShape rdf:type sh:NodeShape ;
     rdfs:label "Mechanism interface shape"@en ;
-    rdfs:comment "Targeted at whatever carries the three properties, so that a subject which is not a mechanism is reported rather than retyped. A term is an IRI. A term that no loaded ontology declares is a warning, not a violation: either the domain ontology is not loaded, or it withdrew the term and the mechanism now rests on nothing, and the two cannot be told apart here."@en ;
     sh:targetSubjectsOf gsnaug:readsTerm , gsnaug:writesTerm , gsnaug:script ;
     sh:class gsnaug:Mechanism ;
     sh:message "Only a gsnaug:Mechanism reads a term, writes a term or carries a script."@en ;
@@ -348,7 +342,6 @@ gsnaugsh:MechanismInterfaceShape rdf:type sh:NodeShape ;
 ###  What a mechanism needs in order to run is a resource, not a literal
 gsnaugsh:MechanismRequirementShape rdf:type sh:NodeShape ;
     rdfs:label "Mechanism requirement shape"@en ;
-    rdfs:comment "Targeted at gsnaug:Mechanism and not at every subject of dcterms:requires, which other vocabularies use on other things. What the far end is - an interpreter, a package, a container image, a credential - belongs to a domain ontology; that it is a node and not a string does not."@en ;
     sh:targetClass gsnaug:Mechanism ;
     sh:property [
         sh:path terms:requires ;
@@ -361,7 +354,6 @@ gsnaugsh:MechanismRequirementShape rdf:type sh:NodeShape ;
 ###  gsnaug:decides - a check decides truth, validity or both
 gsnaugsh:MechanismDecisionShape rdf:type sh:NodeShape ;
     rdfs:label "Mechanism decision shape"@en ;
-    rdfs:comment "Targeted at whatever carries gsnaug:decides, so that a subject which is not a mechanism is reported rather than retyped. Both values on one mechanism are allowed."@en ;
     sh:targetSubjectsOf gsnaug:decides ;
     sh:class gsnaug:Mechanism ;
     sh:message "Only a gsnaug:Mechanism decides the outcome of a check."@en ;
@@ -377,7 +369,6 @@ gsnaugsh:MechanismDecisionShape rdf:type sh:NodeShape ;
 ###  A mechanism that checks evidence says what its checks decide
 gsnaugsh:CheckingMechanismShape rdf:type sh:NodeShape ;
     rdfs:label "Checking mechanism shape"@en ;
-    rdfs:comment "Targeted at whatever an artefact or a part of one is checkable with. Without gsnaug:decides, the rules of the group truth_from_report and of the group validity_from_report read none of its reports."@en ;
     sh:targetObjectsOf gsnaug:checkableWith ;
     sh:property [
         sh:path gsnaug:decides ;
@@ -390,7 +381,6 @@ gsnaugsh:CheckingMechanismShape rdf:type sh:NodeShape ;
 ###  gsnaug:implements - what a definition carries out is a mechanism
 gsnaugsh:MechanismDefinitionShape rdf:type sh:NodeShape ;
     rdfs:label "Mechanism definition shape"@en ;
-    rdfs:comment "Targeted at whatever carries gsnaug:implements: a SHACL shape, a SWRL rule, a SPARQL query or a definition in any other form. The form is not restricted, and the definition can be a blank node."@en ;
     sh:targetSubjectsOf gsnaug:implements ;
     sh:property [
         sh:path gsnaug:implements ;
@@ -424,7 +414,6 @@ gsnaugsh:MechanismSelfDefinitionShape rdf:type sh:NodeShape ;
 ###  Whatever is owned or reviewed is an artefact or an element, and the owner or reviewer is a named agent
 gsnaugsh:AccountabilityShape rdf:type sh:NodeShape ;
     rdfs:label "Accountability shape"@en ;
-    rdfs:comment "Targeted at whatever carries the property rather than at the two classes, so that a subject the vocabulary would merely retype is reported instead. The owner must be named, not a blank node: accountability that cannot be cited is not accountability."@en ;
     sh:targetSubjectsOf gsnaug:ownedBy , gsnaug:reviewedBy ;
     sh:or ( [ sh:class gsn:Artefact ] [ sh:class gsn:GSNElement ] ) ;
     sh:message "Only an artefact or a GSN element is owned or reviewed."@en ;
@@ -449,7 +438,6 @@ gsnaugsh:AccountabilityShape rdf:type sh:NodeShape ;
 ###  The agent who reviews an element or artefact is not the agent who owns it
 gsnaugsh:IndependenceShape rdf:type sh:NodeShape ;
     rdfs:label "Independence shape"@en ;
-    rdfs:comment "A warning, not a violation: an owner reading their own draft is a legitimate state of a case under construction, and what the shape reports is that the review on record is not an independent one."@en ;
     sh:targetSubjectsOf gsnaug:reviewedBy ;
     sh:property [
         sh:path gsnaug:reviewedBy ;
@@ -462,7 +450,6 @@ gsnaugsh:IndependenceShape rdf:type sh:NodeShape ;
 ###  Whoever holds a role is an agent, and what is held is a role
 gsnaugsh:AgentShape rdf:type sh:NodeShape ;
     rdfs:label "Agent shape"@en ;
-    rdfs:comment "Targeted at whatever carries the property rather than at prov:Agent, so that a subject the vocabulary would merely retype is reported instead."@en ;
     sh:targetSubjectsOf gsnaug:hasRole ;
     sh:class prov:Agent ;
     sh:message "Only an agent holds a role."@en ;
@@ -519,7 +506,6 @@ gsnaugsh:ElementLinkShape rdf:type sh:NodeShape ;
 ###  gsn:InstantiationDataReference - the mechanism that turns the data into elements
 gsnaugsh:InstantiationMechanismShape rdf:type sh:NodeShape ;
     rdfs:label "Instantiation mechanism shape"@en ;
-    rdfs:comment "Targeted at whatever carries either property rather than at gsn:InstantiationDataReference, so that a goal or a solution that carries one is reported rather than retyped."@en ;
     sh:targetSubjectsOf gsnaug:instantiableWith , gsnaug:instantiatedWith ;
     sh:class gsn:InstantiationDataReference ;
     sh:message "Only a gsn:InstantiationDataReference is instantiable or instantiated with a mechanism. An element names the part of the data it came from with gsnaug:instantiatedFrom."@en ;
@@ -542,7 +528,6 @@ gsnaugsh:InstantiationMechanismShape rdf:type sh:NodeShape ;
 ###  gsn:AssuranceCase - the rounds a case has been through
 gsnaugsh:AuditCoverageShape rdf:type sh:NodeShape ;
     rdfs:label "Audit coverage shape"@en ;
-    rdfs:comment "Targeted at whatever carries gsnaug:coveredIn, so that a subject which is not a case is reported rather than retyped. Several values are expected: a case under review for three years carries three."@en ;
     sh:targetSubjectsOf gsnaug:coveredIn ;
     sh:class gsn:AssuranceCase ;
     sh:message "Only an assurance case is covered in an audit cycle. A single ask is scoped with gsnaug:raisedIn."@en ;
@@ -558,7 +543,6 @@ gsnaugsh:AuditCoverageShape rdf:type sh:NodeShape ;
 ###  gsnaug:linksTo - the near end is GSN, the far end is anything
 gsnaugsh:LinkShape rdf:type sh:NodeShape ;
     rdfs:label "Link shape"@en ;
-    rdfs:comment "The range is owl:Thing on purpose, so only the domain is checked: the link starts from something in a case."@en ;
     sh:targetSubjectsOf gsnaug:linksTo ;
     sh:or ( [ sh:class gsn:Argument ]
             [ sh:class gsn:Artefact ]
@@ -577,7 +561,6 @@ gsnaugsh:LinkShape rdf:type sh:NodeShape ;
 ###  A report the rules read carries a timestamp
 gsnaugsh:ReportTimestampShape rdf:type sh:NodeShape ;
     rdfs:label "Report timestamp shape"@en ;
-    rdfs:comment "The rules of the group truth_from_report read the newest report from a mechanism over a target, ordered by prov:generatedAtTime. A report without one is never retired and retires nothing, so a second run of the same check leaves two reports that both count. A warning, not a violation: the report still proves what it proves, and a case with one report per check never meets the problem."@en ;
     sh:targetClass sh:ValidationReport ;
     sh:property [
         sh:path prov:generatedAtTime ;
@@ -623,7 +606,6 @@ gsnaugsh:ReportConflictShape rdf:type sh:NodeShape ;
 ###  A struck report names the activity that struck it
 gsnaugsh:ReportInvalidationShape rdf:type sh:NodeShape ;
     rdfs:label "Report invalidation shape"@en ;
-    rdfs:comment "A report with prov:invalidatedAtTime or prov:wasInvalidatedBy is struck: the rules of the group truth_from_report skip it, and it retires nothing. Striking is a hand step on a derived status, so the hand is on record: the activity that struck the report, and through prov:wasAssociatedWith the agent. A warning, not a violation: the strike holds either way, and what is reported is that nobody is named for it."@en ;
     sh:targetClass sh:ValidationReport ;
     sh:or ( [ sh:property [ sh:path prov:invalidatedAtTime ; sh:name "invalidated at time" ; sh:maxCount 0 ] ]
             [ sh:property [ sh:path prov:wasInvalidatedBy ; sh:name "was invalidated by" ; sh:minCount 1 ; sh:class prov:Activity ] ] ) ;

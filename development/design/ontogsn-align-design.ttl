@@ -97,7 +97,7 @@ gsnaligndesign:alignment-argo-0.1.2
     owl:versionInfo "0.1.2" ;
     gsndesign:path "alignments/ontogsn-align-argo.ttl" ;
     gsndesign:declaresNamespace "https://w3id.org/OntoGSN/alignment#" ;
-    gsndesign:fileChecksum "02cceb94b92e1490cf8db52c3b1a7e9ee035d80aefed813ec845be5b42a89a02" ;
+    gsndesign:fileChecksum "3ffbb0461befbdc1add29db43c33976e5494e2dfe7dd9b68ca60ebbf816d900b" ;
     prov:generatedAtTime "2026-12-01T11:53:47Z"^^xsd:dateTime .
 
 gsnaligndesign:alignment-aif-0.1.0
@@ -1387,6 +1387,21 @@ gsnaligndesign:why-0077 a gsndesign:Rationale ; gsndesign:rationaleText
 gsnaligndesign:why-0078 a gsndesign:Rationale ; gsndesign:rationaleText
     "SACM models the terms and the expressions that the text of a case uses. OntoGSN-Main keeps the text of an element as one string and links the element to concepts of other ontologies with RDF. The two approaches serve the same purpose with different means, so no class of the terminology package is mapped. The one mapping is from gsnaug:linksTo to the external reference of a term."@en .
 
+gsnaligndesign:why-0079 a gsndesign:Rationale ; gsndesign:rationaleText
+    "The mapping is lossy, but not false. gsn:supportedBy also covers the links to and from a gsn:Module, which are edges of the modular decomposition and not links of evidence. GSN separates the two with gsn:relationshipType, and ARGO cannot. Because argo:isSupportedBy is undefined, the conflation asserts nothing that is untrue."@en .
+
+gsnaligndesign:why-0080 a gsndesign:Rationale ; gsndesign:rationaleText
+    "The paper of ARGO describes opposes as a relation between sentence contents across arguments. The OWL file of ARGO declares no domain and no range for it, so a GSN challenge, from an element to an element or to a relationship, is within its letter. The finer relations of ARGO, contradicts and undermines, can be derived from the class of the challenged element, so they are not asserted here."@en .
+
+gsnaligndesign:why-0081 a gsndesign:Rationale ; gsndesign:rationaleText
+    "gsnalign:forTopGoal has the reason of gsnalign:forGoal. Its range is any gsn:Goal, and not only a goal with gsn:top true, because the status of a top goal is a boolean decorator and not a class."@en .
+
+gsnaligndesign:why-0082 a gsndesign:Rationale ; gsndesign:rationaleText
+    "gsnalign:stepOf carries the mereology of the complex argument of ARGO with no further assertion: a complex argument is anything that has a simple argument as a proper part."@en .
+
+gsnaligndesign:why-0083 a gsndesign:Rationale ; gsndesign:rationaleText
+    "Only goals are premises. gsn:Solution has no mapping in this version, so a step that only evidence supports has no premise. The requirement of ARGO is existential, so this is not an inconsistency. But an ARGO query for the premises of a case returns claims and never evidence."@en .
+
 
 #################################################################
 #    Decisions that produced an axiom
@@ -1427,7 +1442,7 @@ gsnaligndesign:dd-0003
     gsndesign:formalism gsndesign:OWL ;
     gsndesign:naturalLanguage "GSN's support relation is a sub-property of ARGO's."@en ;
     prov:used gsnaligndesign:src-0001 , gsnaligndesign:src-0003 ;
-    gsndesign:hasRationale gsnaligndesign:why-0002 , gsnaligndesign:why-0003 ;
+    gsndesign:hasRationale gsnaligndesign:why-0002 , gsnaligndesign:why-0003 , gsnaligndesign:why-0079 ;
     prov:generated gsnaligndesign:st-0003 .
 
 gsnaligndesign:st-0003
@@ -1444,7 +1459,7 @@ gsnaligndesign:dd-0004
     gsndesign:formalism gsndesign:OWL ;
     gsndesign:naturalLanguage "GSN's challenge relation is a sub-property of ARGO's opposition relation."@en ;
     prov:used gsnaligndesign:src-0002 , gsnaligndesign:src-0003 ;
-    gsndesign:hasRationale gsnaligndesign:why-0002 , gsnaligndesign:why-0003 ;
+    gsndesign:hasRationale gsnaligndesign:why-0002 , gsnaligndesign:why-0003 , gsnaligndesign:why-0080 ;
     prov:generated gsnaligndesign:st-0004 .
 
 gsnaligndesign:st-0004
@@ -1606,7 +1621,7 @@ gsnaligndesign:dd-0014
     gsndesign:formalism gsndesign:OWL ;
     gsndesign:naturalLanguage "A step's premises are asserted through a sub-property of ARGO's."@en ;
     prov:used gsnaligndesign:src-0011 ;
-    gsndesign:hasRationale gsnaligndesign:why-0009 ;
+    gsndesign:hasRationale gsnaligndesign:why-0009 , gsnaligndesign:why-0083 ;
     prov:generated gsnaligndesign:st-0014 .
 
 gsnaligndesign:st-0014
@@ -1621,7 +1636,7 @@ gsnaligndesign:dd-0015
     gsndesign:formalism gsndesign:OWL ;
     gsndesign:naturalLanguage "A step is a proper part of the case argument it belongs to."@en ;
     prov:used gsnaligndesign:src-0006 ;
-    gsndesign:hasRationale gsnaligndesign:why-0010 ;
+    gsndesign:hasRationale gsnaligndesign:why-0010 , gsnaligndesign:why-0082 ;
     prov:generated gsnaligndesign:st-0015 .
 
 gsnaligndesign:st-0015
@@ -1668,7 +1683,7 @@ gsnaligndesign:dd-0018
     gsndesign:formalism gsndesign:OWL ;
     gsndesign:naturalLanguage "Each minted individual keeps a functional link back to the goal it was minted from."@en ;
     gsndesign:noSourceRecorded true ;
-    gsndesign:hasRationale gsnaligndesign:why-0013 ;
+    gsndesign:hasRationale gsnaligndesign:why-0013 , gsnaligndesign:why-0081 ;
     prov:generated gsnaligndesign:st-0018 .
 
 gsnaligndesign:st-0018

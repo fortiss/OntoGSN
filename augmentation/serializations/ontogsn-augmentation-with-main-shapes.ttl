@@ -16,7 +16,6 @@
 
 gsnaugsh:AccountabilityShape a sh:NodeShape ;
     rdfs:label "Accountability shape"@en ;
-    rdfs:comment "Targeted at whatever carries the property rather than at the two classes, so that a subject the vocabulary would merely retype is reported instead. The owner must be named, not a blank node: accountability that cannot be cited is not accountability."@en ;
     sh:message "Only an artefact or a GSN element is owned or reviewed."@en ;
     sh:or ( [ sh:class gsn:Artefact ] [ sh:class gsn:GSNElement ] ) ;
     sh:property [ sh:class prov:Agent ;
@@ -37,7 +36,6 @@ gsnaugsh:AccountabilityShape a sh:NodeShape ;
 
 gsnaugsh:AgentShape a sh:NodeShape ;
     rdfs:label "Agent shape"@en ;
-    rdfs:comment "Targeted at whatever carries the property rather than at prov:Agent, so that a subject the vocabulary would merely retype is reported instead."@en ;
     sh:class prov:Agent ;
     sh:message "Only an agent holds a role."@en ;
     sh:property [ sh:class gsnaug:Role ;
@@ -51,7 +49,6 @@ gsnaugsh:AgentShape a sh:NodeShape ;
 
 gsnaugsh:ArtefactPartShape a sh:NodeShape ;
     rdfs:label "Artefact part shape"@en ;
-    rdfs:comment "Targeted at whatever carries gsnaug:partOf rather than at gsnaug:ArtefactPart, so that a subject the vocabulary would merely retype is reported instead."@en ;
     sh:class gsnaug:ArtefactPart ;
     sh:message "Only a gsnaug:ArtefactPart is part of an artefact. A whole artefact inside another is a second artefact, not a part."@en ;
     sh:property [ sh:class gsn:Artefact ;
@@ -129,7 +126,6 @@ gsnaugsh:AssuranceScopeShape a sh:NodeShape ;
 
 gsnaugsh:AuditCoverageShape a sh:NodeShape ;
     rdfs:label "Audit coverage shape"@en ;
-    rdfs:comment "Targeted at whatever carries gsnaug:coveredIn, so that a subject which is not a case is reported rather than retyped. Several values are expected: a case under review for three years carries three."@en ;
     sh:class gsn:AssuranceCase ;
     sh:message "Only an assurance case is covered in an audit cycle. A single ask is scoped with gsnaug:raisedIn."@en ;
     sh:property [ sh:class gsnaug:AuditCycle ;
@@ -142,7 +138,6 @@ gsnaugsh:AuditCoverageShape a sh:NodeShape ;
 
 gsnaugsh:CheckingMechanismShape a sh:NodeShape ;
     rdfs:label "Checking mechanism shape"@en ;
-    rdfs:comment "Targeted at whatever an artefact or a part of one is checkable with. Without gsnaug:decides, the rules of the group truth_from_report and of the group validity_from_report read none of its reports."@en ;
     sh:property [ sh:message "A mechanism that checks evidence decides nothing until it names \"truth\", \"validity\" or both with gsnaug:decides. The rules read none of its reports."@en ;
             sh:minCount 1 ;
             sh:name "decides" ;
@@ -188,7 +183,6 @@ gsnaugsh:ElementLinkShape a sh:NodeShape ;
 
 gsnaugsh:IndependenceShape a sh:NodeShape ;
     rdfs:label "Independence shape"@en ;
-    rdfs:comment "A warning, not a violation: an owner reading their own draft is a legitimate state of a case under construction, and what the shape reports is that the review on record is not an independent one."@en ;
     sh:property [ sh:disjoint gsnaug:ownedBy ;
             sh:message "The reviewer of an element or artefact is also its owner, so the review is not independent."@en ;
             sh:name "reviewed by" ;
@@ -198,7 +192,6 @@ gsnaugsh:IndependenceShape a sh:NodeShape ;
 
 gsnaugsh:InstantiationMechanismShape a sh:NodeShape ;
     rdfs:label "Instantiation mechanism shape"@en ;
-    rdfs:comment "Targeted at whatever carries either property rather than at gsn:InstantiationDataReference, so that a goal or a solution that carries one is reported rather than retyped."@en ;
     sh:class gsn:InstantiationDataReference ;
     sh:message "Only a gsn:InstantiationDataReference is instantiable or instantiated with a mechanism. An element names the part of the data it came from with gsnaug:instantiatedFrom."@en ;
     sh:property [ sh:class gsnaug:Mechanism ;
@@ -217,7 +210,6 @@ gsnaugsh:InstantiationMechanismShape a sh:NodeShape ;
 
 gsnaugsh:IssueClosureShape a sh:NodeShape ;
     rdfs:label "Issue closure shape"@en ;
-    rdfs:comment "Only gsnaug:issueOutcome closes an issue. \"resolved\" means the raiser accepted a response, so an issue marked resolved with no response on record is either missing the response or marked wrongly. A warning, because the first is the common case. The other three outcomes end an issue without a response, and a response beside one of them is not an error: it is what the raiser declined."@en ;
     sh:severity sh:Warning ;
     sh:sparql [ sh:message "This issue is marked resolved, but no response to it is on record."@en ;
             sh:prefixes <https://w3id.org/OntoGSN/augmentation/shapes> ;
@@ -284,7 +276,6 @@ gsnaugsh:IssueShape a sh:NodeShape ;
 
 gsnaugsh:IssueSupersessionShape a sh:NodeShape ;
     rdfs:label "Issue self-supersession shape"@en ;
-    rdfs:comment "gsnaug:supersedes is declared owl:IrreflexiveProperty, which makes a self-superseding issue an OWL inconsistency rather than a reported problem. A reasoner is not always in the loop, so it is also checked here."@en ;
     sh:severity sh:Violation ;
     sh:sparql [ sh:message "An issue cannot supersede itself."@en ;
             sh:prefixes <https://w3id.org/OntoGSN/augmentation/shapes> ;
@@ -295,7 +286,6 @@ gsnaugsh:IssueSupersessionShape a sh:NodeShape ;
 
 gsnaugsh:LinkShape a sh:NodeShape ;
     rdfs:label "Link shape"@en ;
-    rdfs:comment "The range is owl:Thing on purpose, so only the domain is checked: the link starts from something in a case."@en ;
     sh:message "A custom link starts from an argument, an artefact, an assurance case, a GSN element, a pattern or a reified relationship."@en ;
     sh:or ( [ sh:class gsn:Argument ] [ sh:class gsn:Artefact ] [ sh:class gsn:AssuranceCase ] [ sh:class gsn:GSNElement ] [ sh:class gsn:Pattern ] [ sh:class gsn:Relationship ] ) ;
     sh:severity sh:Violation ;
@@ -303,7 +293,6 @@ gsnaugsh:LinkShape a sh:NodeShape ;
 
 gsnaugsh:MechanismAutomationShape a sh:NodeShape ;
     rdfs:label "Mechanism automation shape"@en ;
-    rdfs:comment "Targeted at whatever carries the property rather than at gsnaug:Mechanism, so that a value on the wrong kind of node is still checked for shape. False is an assessment that the mechanism is manual; absent means none has been made."@en ;
     sh:property [ sh:datatype xsd:boolean ;
             sh:maxCount 1 ;
             sh:message "Whether a mechanism is automated is a single boolean."@en ;
@@ -314,7 +303,6 @@ gsnaugsh:MechanismAutomationShape a sh:NodeShape ;
 
 gsnaugsh:MechanismDecisionShape a sh:NodeShape ;
     rdfs:label "Mechanism decision shape"@en ;
-    rdfs:comment "Targeted at whatever carries gsnaug:decides, so that a subject which is not a mechanism is reported rather than retyped. Both values on one mechanism are allowed."@en ;
     sh:class gsnaug:Mechanism ;
     sh:message "Only a gsnaug:Mechanism decides the outcome of a check."@en ;
     sh:property [ sh:in ( "truth" "validity" ) ;
@@ -327,7 +315,6 @@ gsnaugsh:MechanismDecisionShape a sh:NodeShape ;
 
 gsnaugsh:MechanismDefinitionShape a sh:NodeShape ;
     rdfs:label "Mechanism definition shape"@en ;
-    rdfs:comment "Targeted at whatever carries gsnaug:implements: a SHACL shape, a SWRL rule, a SPARQL query or a definition in any other form. The form is not restricted, and the definition can be a blank node."@en ;
     sh:property [ sh:class gsnaug:Mechanism ;
             sh:message "A definition implements a gsnaug:Mechanism."@en ;
             sh:name "implements" ;
@@ -337,7 +324,6 @@ gsnaugsh:MechanismDefinitionShape a sh:NodeShape ;
 
 gsnaugsh:MechanismInterfaceShape a sh:NodeShape ;
     rdfs:label "Mechanism interface shape"@en ;
-    rdfs:comment "Targeted at whatever carries the three properties, so that a subject which is not a mechanism is reported rather than retyped. A term is an IRI. A term that no loaded ontology declares is a warning, not a violation: either the domain ontology is not loaded, or it withdrew the term and the mechanism now rests on nothing, and the two cannot be told apart here."@en ;
     sh:class gsnaug:Mechanism ;
     sh:message "Only a gsnaug:Mechanism reads a term, writes a term or carries a script."@en ;
     sh:property [ sh:message "A term a mechanism reads or writes is an IRI: a class or a property, not a literal and not a blank node."@en ;
@@ -363,7 +349,6 @@ gsnaugsh:MechanismInterfaceShape a sh:NodeShape ;
 
 gsnaugsh:MechanismRequirementShape a sh:NodeShape ;
     rdfs:label "Mechanism requirement shape"@en ;
-    rdfs:comment "Targeted at gsnaug:Mechanism and not at every subject of dcterms:requires, which other vocabularies use on other things. What the far end is - an interpreter, a package, a container image, a credential - belongs to a domain ontology; that it is a node and not a string does not."@en ;
     sh:property [ sh:message "What a mechanism requires in order to run is a resource, not a literal."@en ;
             sh:name "requires" ;
             sh:nodeKind sh:BlankNodeOrIRI ;
@@ -409,7 +394,6 @@ gsnaugsh:ReportConflictShape a sh:NodeShape ;
 
 gsnaugsh:ReportInvalidationShape a sh:NodeShape ;
     rdfs:label "Report invalidation shape"@en ;
-    rdfs:comment "A report with prov:invalidatedAtTime or prov:wasInvalidatedBy is struck: the rules of the group truth_from_report skip it, and it retires nothing. Striking is a hand step on a derived status, so the hand is on record: the activity that struck the report, and through prov:wasAssociatedWith the agent. A warning, not a violation: the strike holds either way, and what is reported is that nobody is named for it."@en ;
     sh:message "A struck report names the activity that struck it in prov:wasInvalidatedBy, and that activity is a prov:Activity."@en ;
     sh:or ( [ sh:property [ sh:maxCount 0 ;
                         sh:name "invalidated at time" ;
@@ -422,7 +406,6 @@ gsnaugsh:ReportInvalidationShape a sh:NodeShape ;
 
 gsnaugsh:ReportTimestampShape a sh:NodeShape ;
     rdfs:label "Report timestamp shape"@en ;
-    rdfs:comment "The rules of the group truth_from_report read the newest report from a mechanism over a target, ordered by prov:generatedAtTime. A report without one is never retired and retires nothing, so a second run of the same check leaves two reports that both count. A warning, not a violation: the report still proves what it proves, and a case with one report per check never meets the problem."@en ;
     sh:property [ sh:datatype xsd:dateTime ;
             sh:maxCount 1 ;
             sh:message "A validation report carries exactly one prov:generatedAtTime, so that a later report from the same mechanism over the same target can retire it."@en ;
@@ -445,7 +428,6 @@ gsnaugsh:ResponseShape a sh:NodeShape ;
 
 gsnaugsh:SolutionProvenanceShape a sh:NodeShape ;
     rdfs:label "Solution provenance placement shape"@en ;
-    rdfs:comment "A solution is the GSN element that references an artefact; the storage location, the generating tool and the script that checks it are facts about the file. Hanging them on the solution splits the same fact across two nodes, and every query in this vocabulary reads them from the artefact."@en ;
     sh:property [ sh:maxCount 0 ;
             sh:message "Evidence provenance belongs on the artefact, not on the solution that references it. Move this to the gsn:Artefact reached by gsn:refersTo."@en ;
             sh:name "evidence provenance" ;
@@ -466,8 +448,7 @@ gsnaugsh:SolutionProvenanceShape a sh:NodeShape ;
 
 gsnsh:ArgumentContentShape a sh:NodeShape ;
     rdfs:label "Argument content shape"@en ;
-    rdfs:comment "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en,
-        "This axiom is asserted on gsn:Argument but annotated as part of the Confidence Argument Extension."@en ;
+    rdfs:comment "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
     sh:message "An argument must either contain at least one artefact reference together with at least one goal, or carry a statement; the argument may be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
     sh:or ( [ sh:property [ sh:name "contains" ;
                         sh:path gsn:contains ;
@@ -575,7 +556,6 @@ gsnsh:AssuranceCaseShape a sh:NodeShape ;
 
 gsnsh:AssuranceClaimPointHasArgumentShape a sh:NodeShape ;
     rdfs:label "Assurance claim point carries a confidence argument"@en ;
-    rdfs:comment "Derived from the SWRL rule Confidence Relation Creation (RL-GSN-confidence_relation_creation) and from the class axioms on gsn:RelationshipWithConfidence: marking an assurance claim point is what associates a confidence argument with an assertion in a risk argument."@en ;
     sh:message "An element marked as an assurance claim point should be associated with a confidence argument."@en ;
     sh:or ( [ sh:not [ sh:property [ sh:hasValue true ;
                                 sh:name "assurance claim point" ;
@@ -695,7 +675,6 @@ gsnsh:ChallengeCycleShape a sh:NodeShape ;
 
 gsnsh:ChallengesIrreflexiveShape a sh:NodeShape ;
     rdfs:label "gsn:challenges is irreflexive"@en ;
-    rdfs:comment "GSN convention rather than an explicit OWL axiom: the link between the part of the argument that is being challenged (target) and the dialectic element (source) must be self-evident, so an element cannot challenge itself."@en ;
     sh:severity sh:Warning ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} challenges itself; the challenged part of the argument and the element raising the challenge must be different."@en ;
@@ -776,7 +755,6 @@ gsnsh:ConsistentWithSymmetricShape a sh:NodeShape ;
 
 gsnsh:ContainsPropertyShape a sh:NodeShape ;
     rdfs:label "gsn:contains — domain"@en ;
-    rdfs:comment "The class-level owl:allValuesFrom axioms on gsn:contains are each narrower than its declared rdfs:range, and narrower in different directions: gsn:Argument contains only a GSN element or a pattern, gsn:AssuranceCase only an argument or an artefact, gsn:Catalogue only a pattern. What a container may hold therefore depends on the container, and is validated per containing class rather than by one global range shape."@en ;
     sh:message "Only an argument, an assurance case, a module, a pattern or a catalogue may contain other elements."@en ;
     sh:or ( [ sh:class gsn:Argument ] [ sh:class gsn:AssuranceCase ] [ sh:class gsn:Module ] [ sh:class gsn:Pattern ] [ sh:class gsn:Catalogue ] ) ;
     sh:severity sh:Violation ;
@@ -810,7 +788,6 @@ gsnsh:ContractPropertyShape a sh:NodeShape ;
 
 gsnsh:DefeatedElementIsNotTrueShape a sh:NodeShape ;
     rdfs:label "A defeated element is not true"@en ;
-    rdfs:comment "A defeated element has been successfully challenged, so it cannot simultaneously be asserted as true."@en ;
     sh:message "An element that has been defeated cannot also be marked as true."@en ;
     sh:or ( [ sh:not [ sh:property [ sh:hasValue true ;
                                 sh:name "defeated" ;
@@ -838,7 +815,7 @@ gsnsh:DefeatedPropertyShape a sh:NodeShape ;
 
 gsnsh:DefeaterShape a sh:NodeShape ;
     rdfs:label "Defeater shape"@en ;
-    rdfs:comment "The source of challenge being applied; can be directed at any part of an argument. Membership of gsn:Defeater is only meant to be inferred, not asserted — this shape checks that any asserted membership at least agrees with the equivalent class ( gsn:Goal or gsn:Solution )."@en ;
+    rdfs:comment "The source of challenge being applied; can be directed at any part of an argument."@en ;
     sh:message "Only a goal or a solution can be a defeater. Membership of this class is meant to be inferred by the reasoner, not stated by hand."@en ;
     sh:or ( [ sh:class gsn:Goal ] [ sh:class gsn:Solution ] ) ;
     sh:property [ sh:description "A challenge must be levied against the appropriate aspect of the goal structure."@en ;
@@ -870,7 +847,6 @@ gsnsh:DepictsRangePropertyShape a sh:NodeShape ;
 
 gsnsh:FinalArgumentIsDevelopedShape a sh:NodeShape ;
     rdfs:label "A final argument is developed"@en ;
-    rdfs:comment "An argument that is marked as final is the delivered version, in which each claim is supported, ultimately by reference to evidence. So a goal or a strategy of a final argument has support, and it is not marked as undeveloped."@en ;
     sh:severity sh:Warning ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} is in a final argument, and it is undeveloped or nothing supports it."@en ;
@@ -1546,7 +1522,7 @@ gsnsh:SubstitutedByRangePropertyShape a sh:NodeShape ;
 
 gsnsh:SuccessfulChallengeCastsDoubtShape a sh:NodeShape ;
     rdfs:label "A successful challenge casts doubt on its target"@en ;
-    rdfs:comment "Complements, rather than replaces, the SWRL rules of the Dialectic Extension: if the claim presented in the challenging goal is true then this is sufficient to establish that the claim in the challenged element is in doubt. Run the reasoner if the assertion is expected to be inferred."@en ;
+    rdfs:comment "Complements, rather than replaces, the SWRL rules of the Dialectic Extension. Run the reasoner if the assertion is expected to be inferred."@en ;
     sh:severity sh:Info ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} is true and challenges {?value}, which has not been marked as in doubt."@en ;
@@ -1564,7 +1540,6 @@ gsnsh:SuccessfulChallengeCastsDoubtShape a sh:NodeShape ;
 
 gsnsh:SupportCycleShape a sh:NodeShape ;
     rdfs:label "The support structure is acyclic"@en ;
-    rdfs:comment "Not an explicit OWL axiom, but implied by GSN: a goal structure is a directed acyclic graph rooted in one or more top goals."@en ;
     sh:severity sh:Violation ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} takes part in a support cycle; a goal structure must not contain loops."@en ;
@@ -1646,7 +1621,6 @@ gsnsh:ToBeSupportedByContractPropertyShape a sh:NodeShape ;
 
 gsnsh:TopGoalHasNoParentShape a sh:NodeShape ;
     rdfs:label "Top goal has no supported parent goal in scope"@en ;
-    rdfs:comment "From the general class axiom: ( Goal and not (inverse gsn:supportedBy some (Goal or Strategy)) and not (gsn:challenges some Thing) ) SubClassOf ( gsn:top value true ). A strategy counts as a parent: a goal reached through a strategy is not the pinnacle claim, and reading the axiom over goals alone made every strategy-parented goal a top goal. A parent in another module does not count: the top goal is the pinnacle claim of an argument, not of the whole store, so an away goal supported from elsewhere remains the top goal of its own module. That scoping is a condition on three individuals and cannot be written as an OWL class expression, which is why the axiom holds in one direction only and this shape carries the other."@en ;
     sh:severity sh:Violation ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} is marked as a top goal, but {?value} supports it from within its own module, or it challenges part of the argument; the top goal presents the pinnacle claim of its argument."@en ;
@@ -1722,7 +1696,6 @@ gsnsh:TruePropertyShape a sh:NodeShape ;
 
 gsnsh:UndevelopedHasNoSupportShape a sh:NodeShape ;
     rdfs:label "An undeveloped element is not supported"@en ;
-    rdfs:comment "GSN convention rather than an explicit OWL axiom: the undeveloped decorator indicates that a line of argument has NOT been developed, so the element should carry no gsn:supportedBy links."@en ;
     sh:message "An element marked as undeveloped indicates that a line of argument has not been developed, and so should not yet be supported by anything."@en ;
     sh:or ( [ sh:not [ sh:property [ sh:hasValue true ;
                                 sh:name "undeveloped" ;
@@ -1762,7 +1735,6 @@ gsnsh:UninstantiatedPropertyShape a sh:NodeShape ;
 
 gsnsh:UnparentedGoalIsTopShape a sh:NodeShape ;
     rdfs:label "Goal without a parent goal in scope is a top goal"@en ;
-    rdfs:comment "The converse direction of the general class axiom: a gsn:Goal that no gsn:Goal or gsn:Strategy of its own module supports, and that challenges nothing, is a top goal and should be asserted as such. A goal that challenges something is excluded because it is the root of a dialectic structure rather than the claim the author is asserting."@en ;
     sh:severity sh:Warning ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} is supported by nothing within its own module and challenges nothing, so it is a top goal and should be marked as one."@en ;

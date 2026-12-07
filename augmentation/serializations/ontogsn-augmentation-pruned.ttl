@@ -13,19 +13,17 @@
 
 terms:requires a owl:ObjectProperty ;
     rdfs:label "requires"@en ;
-    rdfs:isDefinedBy terms: ;
-    skos:note "Reused on a gsnaug:Mechanism for what it needs in order to run. Declared here so that an OWL tool sees a property; no domain, range or other axiom is stated on it, because the term is not this vocabulary's to constrain. gsnaugsh:MechanismRequirementShape checks the use on a mechanism."@en .
+    rdfs:isDefinedBy terms: .
 
 schema:url a owl:AnnotationProperty ;
     rdfs:label "url"@en ;
     rdfs:isDefinedBy schema: ;
-    skos:note "Reused on a gsn:Artefact for the place where its file is found, such as a path or a URL. gsnaug:storedIn names the system, and schema:url the place in it. OntoGSN-Main declares the term an annotation property for its own header, and the same IRI cannot also be a data property in OWL 2 DL, so it stays an annotation property here, with no domain or range."@en .
+    skos:note "Reused on a gsn:Artefact for the place where its file is found, such as a path or a URL. gsnaug:storedIn names the system, and schema:url the place in it."@en .
 
 sh:conforms a owl:DatatypeProperty ;
     rdfs:label "conforms"@en ;
     rdfs:comment "True if the validation did not produce any validation results, and false otherwise."@en ;
-    rdfs:isDefinedBy sh: ;
-    skos:note "Reused in the rules of the groups truth_from_report and validity_from_report, which read it on a sh:ValidationReport. Declared here as a data property, with no domain, range or other axiom."@en .
+    rdfs:isDefinedBy sh: .
 
 <https://w3id.org/OntoGSN/augmentation> a owl:Ontology ;
     dc:description "The pruned OntoGSN-Augmentation 0.8.0. The file imports OntoGSN-Main 1.4.1 and does not hold its terms. Generated from ontogsn-augmentation.ttl by development/dev_tools/build_augmentation.py. Excludes the SWRL rules, the inferred-only properties and the publication metadata; the term annotations are kept."@en ;
@@ -42,7 +40,7 @@ gsnaug:assures a owl:ObjectProperty ;
             owl:unionOf ( gsn:Argument gsn:AssuranceCase gsn:Goal ) ] ;
     rdfs:range gsnaug:System ;
     skos:definition "What the case is meant to assure."@en ;
-    skos:note "Shortcut or complementary element to the top-level context. GSN recommends having the top-level context with the system, but does not require it, so a conforming case may omit it."@en .
+    skos:note "Shortcut or complementary element to the top-level context."@en .
 
 gsnaug:augmentedOntoGSNVersion a owl:AnnotationProperty ;
     rdfs:label "augmented OntoGSN-Main version"@en ;
@@ -128,14 +126,13 @@ gsnaug:heldBy a owl:ObjectProperty ;
     rdfs:label "held by"@en ;
     rdfs:domain gsnaug:Issue ;
     rdfs:range prov:Agent ;
-    skos:definition "The agent the issue rests with: whoever has to answer it now."@en ;
-    skos:note "One issue per relay hop, chained with gsnaug:supersedes, rather than one issue whose holder is overwritten. An overwritten holder leaves no trace of the hops, and the number of escalations is a count of them."@en .
+    skos:definition "The agent the issue rests with: whoever has to answer it now."@en .
 
 gsnaug:implements a owl:AnnotationProperty ;
     rdfs:label "implements"@en ;
     rdfs:range gsnaug:Mechanism ;
     skos:definition "The mechanism that this shape, rule, query or other definition carries out."@en ;
-    skos:note "The definition is a separate node from the mechanism, and it can be a blank node. A SWRL rule is one, because Protege reads a rule that has an IRI of its own with an empty body and head from Turtle. The mechanism keeps its IRI, so that an artefact and a report in another file can name it. On a SWRL rule, the link is an annotation of the rule, as its label is."@en .
+    skos:note "The definition is a separate node from the mechanism, and it can be a blank node. On a SWRL rule, the link is an annotation of the rule, as its label is."@en .
 
 gsnaug:instantiableWith a owl:ObjectProperty ;
     rdfs:label "instantiable with"@en ;
@@ -237,8 +234,7 @@ gsnaug:requiredBy a owl:ObjectProperty ;
     rdfs:label "required by"@en ;
     rdfs:domain gsn:GSNElement ;
     rdfs:range gsnaug:Requirement ;
-    skos:definition "The requirement, regulatory statement or obligation that this element answers to."@en ;
-    skos:note "Close in intent to dcterms:conformsTo, and kept separate because conformance is a claim about an artefact meeting a standard, while this records where a claim in the argument came from."@en .
+    skos:definition "The requirement, regulatory statement or obligation that this element answers to."@en .
 
 gsnaug:respondsTo a owl:ObjectProperty ;
     rdfs:label "responds to"@en ;
@@ -304,14 +300,12 @@ gsnaug:writesTerm a owl:ObjectProperty ;
 
 terms:isPartOf a owl:ObjectProperty ;
     rdfs:label "is part of"@en ;
-    rdfs:isDefinedBy terms: ;
-    skos:note "Reused as the superproperty of gsnaug:partOf. Declared here so that an OWL tool sees a property; no domain, range or other axiom is stated on it, because the term is not this vocabulary's to constrain."@en .
+    rdfs:isDefinedBy terms: .
 
 sh:ValidationReport a owl:Class ;
     rdfs:label "validation report"@en ;
     rdfs:comment "The class of SHACL validation reports."@en ;
-    rdfs:isDefinedBy sh: ;
-    skos:note "Reused as the range of gsnaug:currentReport. Declared here so that an OWL tool sees a class; no axiom is stated on it, because the term is not this vocabulary's to constrain."@en .
+    rdfs:isDefinedBy sh: .
 
 gsnaug:Requirement a owl:Class ;
     rdfs:label "Requirement"@en ;

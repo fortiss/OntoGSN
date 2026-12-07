@@ -35,7 +35,7 @@
 ###  gsn:Defeater
 gsnsh:DefeaterShape rdf:type sh:NodeShape ;
     rdfs:label "Defeater shape"@en ;
-    rdfs:comment "The source of challenge being applied; can be directed at any part of an argument. Membership of gsn:Defeater is only meant to be inferred, not asserted — this shape checks that any asserted membership at least agrees with the equivalent class ( gsn:Goal or gsn:Solution )."@en ;
+    rdfs:comment "The source of challenge being applied; can be directed at any part of an argument."@en ;
     sh:targetClass gsn:Defeater ;
     gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:or ( [ sh:class gsn:Goal ] [ sh:class gsn:Solution ] ) ;
@@ -75,7 +75,6 @@ gsnsh:ChallengesRangePropertyShape rdf:type sh:NodeShape ;
 
 gsnsh:ChallengesIrreflexiveShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:challenges is irreflexive"@en ;
-    rdfs:comment "GSN convention rather than an explicit OWL axiom: the link between the part of the argument that is being challenged (target) and the dialectic element (source) must be self-evident, so an element cannot challenge itself."@en ;
     sh:targetSubjectsOf gsn:challenges ;
     gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:severity sh:Warning ;
@@ -138,7 +137,6 @@ gsnsh:InDoubtPropertyShape rdf:type sh:NodeShape ;
 
 gsnsh:DefeatedElementIsNotTrueShape rdf:type sh:NodeShape ;
     rdfs:label "A defeated element is not true"@en ;
-    rdfs:comment "A defeated element has been successfully challenged, so it cannot simultaneously be asserted as true."@en ;
     sh:targetSubjectsOf gsn:defeated ;
     gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:or (
@@ -150,7 +148,7 @@ gsnsh:DefeatedElementIsNotTrueShape rdf:type sh:NodeShape ;
 
 gsnsh:SuccessfulChallengeCastsDoubtShape rdf:type sh:NodeShape ;
     rdfs:label "A successful challenge casts doubt on its target"@en ;
-    rdfs:comment "Complements, rather than replaces, the SWRL rules of the Dialectic Extension: if the claim presented in the challenging goal is true then this is sufficient to establish that the claim in the challenged element is in doubt. Run the reasoner if the assertion is expected to be inferred."@en ;
+    rdfs:comment "Complements, rather than replaces, the SWRL rules of the Dialectic Extension. Run the reasoner if the assertion is expected to be inferred."@en ;
     sh:targetSubjectsOf gsn:challenges ;
     gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:severity sh:Info ;

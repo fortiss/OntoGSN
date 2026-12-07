@@ -23,7 +23,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#AccountabilityShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Targeted at whatever carries the property rather than at the two classes, so that a subject the vocabulary would merely retype is reported instead. The owner must be named, not a blank node: accountability that cannot be cited is not accountability.</rdfs:comment>
     <rdfs:label xml:lang="en">Accountability shape</rdfs:label>
     <sh:message xml:lang="en">Only an artefact or a GSN element is owned or reviewed.</sh:message>
     <sh:or rdf:nodeID="genid0470" />
@@ -35,7 +34,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#AgentShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Targeted at whatever carries the property rather than at prov:Agent, so that a subject the vocabulary would merely retype is reported instead.</rdfs:comment>
     <rdfs:label xml:lang="en">Agent shape</rdfs:label>
     <sh:class rdf:resource="http://www.w3.org/ns/prov#Agent" />
     <sh:message xml:lang="en">Only an agent holds a role.</sh:message>
@@ -45,7 +43,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#ArtefactPartShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Targeted at whatever carries gsnaug:partOf rather than at gsnaug:ArtefactPart, so that a subject the vocabulary would merely retype is reported instead.</rdfs:comment>
     <rdfs:label xml:lang="en">Artefact part shape</rdfs:label>
     <sh:class rdf:resource="https://w3id.org/OntoGSN/augmentation#ArtefactPart" />
     <sh:message xml:lang="en">Only a gsnaug:ArtefactPart is part of an artefact. A whole artefact inside another is a second artefact, not a part.</sh:message>
@@ -80,7 +77,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#AuditCoverageShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Targeted at whatever carries gsnaug:coveredIn, so that a subject which is not a case is reported rather than retyped. Several values are expected: a case under review for three years carries three.</rdfs:comment>
     <rdfs:label xml:lang="en">Audit coverage shape</rdfs:label>
     <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#AssuranceCase" />
     <sh:message xml:lang="en">Only an assurance case is covered in an audit cycle. A single ask is scoped with gsnaug:raisedIn.</sh:message>
@@ -90,7 +86,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#CheckingMechanismShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Targeted at whatever an artefact or a part of one is checkable with. Without gsnaug:decides, the rules of the group truth_from_report and of the group validity_from_report read none of its reports.</rdfs:comment>
     <rdfs:label xml:lang="en">Checking mechanism shape</rdfs:label>
     <sh:property rdf:nodeID="genid0492" />
     <sh:targetObjectsOf rdf:resource="https://w3id.org/OntoGSN/augmentation#checkableWith" />
@@ -113,14 +108,12 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#IndependenceShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">A warning, not a violation: an owner reading their own draft is a legitimate state of a case under construction, and what the shape reports is that the review on record is not an independent one.</rdfs:comment>
     <rdfs:label xml:lang="en">Independence shape</rdfs:label>
     <sh:property rdf:nodeID="genid0300" />
     <sh:targetSubjectsOf rdf:resource="https://w3id.org/OntoGSN/augmentation#reviewedBy" />
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#InstantiationMechanismShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Targeted at whatever carries either property rather than at gsn:InstantiationDataReference, so that a goal or a solution that carries one is reported rather than retyped.</rdfs:comment>
     <rdfs:label xml:lang="en">Instantiation mechanism shape</rdfs:label>
     <sh:class rdf:resource="https://w3id.org/OntoGSN/ontology#InstantiationDataReference" />
     <sh:message xml:lang="en">Only a gsn:InstantiationDataReference is instantiable or instantiated with a mechanism. An element names the part of the data it came from with gsnaug:instantiatedFrom.</sh:message>
@@ -132,7 +125,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#IssueClosureShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Only gsnaug:issueOutcome closes an issue. "resolved" means the raiser accepted a response, so an issue marked resolved with no response on record is either missing the response or marked wrongly. A warning, because the first is the common case. The other three outcomes end an issue without a response, and a response beside one of them is not an error: it is what the raiser declined.</rdfs:comment>
     <rdfs:label xml:lang="en">Issue closure shape</rdfs:label>
     <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Warning" />
     <sh:sparql rdf:nodeID="genid0443" />
@@ -152,7 +144,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#IssueSupersessionShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">gsnaug:supersedes is declared owl:IrreflexiveProperty, which makes a self-superseding issue an OWL inconsistency rather than a reported problem. A reasoner is not always in the loop, so it is also checked here.</rdfs:comment>
     <rdfs:label xml:lang="en">Issue self-supersession shape</rdfs:label>
     <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Violation" />
     <sh:sparql rdf:nodeID="genid0508" />
@@ -160,7 +151,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#LinkShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">The range is owl:Thing on purpose, so only the domain is checked: the link starts from something in a case.</rdfs:comment>
     <rdfs:label xml:lang="en">Link shape</rdfs:label>
     <sh:message xml:lang="en">A custom link starts from an argument, an artefact, an assurance case, a GSN element, a pattern or a reified relationship.</sh:message>
     <sh:or rdf:nodeID="genid0391" />
@@ -169,14 +159,12 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#MechanismAutomationShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Targeted at whatever carries the property rather than at gsnaug:Mechanism, so that a value on the wrong kind of node is still checked for shape. False is an assessment that the mechanism is manual; absent means none has been made.</rdfs:comment>
     <rdfs:label xml:lang="en">Mechanism automation shape</rdfs:label>
     <sh:property rdf:nodeID="genid0101" />
     <sh:targetSubjectsOf rdf:resource="https://w3id.org/OntoGSN/augmentation#automated" />
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#MechanismDecisionShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Targeted at whatever carries gsnaug:decides, so that a subject which is not a mechanism is reported rather than retyped. Both values on one mechanism are allowed.</rdfs:comment>
     <rdfs:label xml:lang="en">Mechanism decision shape</rdfs:label>
     <sh:class rdf:resource="https://w3id.org/OntoGSN/augmentation#Mechanism" />
     <sh:message xml:lang="en">Only a gsnaug:Mechanism decides the outcome of a check.</sh:message>
@@ -186,14 +174,12 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#MechanismDefinitionShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Targeted at whatever carries gsnaug:implements: a SHACL shape, a SWRL rule, a SPARQL query or a definition in any other form. The form is not restricted, and the definition can be a blank node.</rdfs:comment>
     <rdfs:label xml:lang="en">Mechanism definition shape</rdfs:label>
     <sh:property rdf:nodeID="genid0079" />
     <sh:targetSubjectsOf rdf:resource="https://w3id.org/OntoGSN/augmentation#implements" />
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#MechanismInterfaceShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Targeted at whatever carries the three properties, so that a subject which is not a mechanism is reported rather than retyped. A term is an IRI. A term that no loaded ontology declares is a warning, not a violation: either the domain ontology is not loaded, or it withdrew the term and the mechanism now rests on nothing, and the two cannot be told apart here.</rdfs:comment>
     <rdfs:label xml:lang="en">Mechanism interface shape</rdfs:label>
     <sh:class rdf:resource="https://w3id.org/OntoGSN/augmentation#Mechanism" />
     <sh:message xml:lang="en">Only a gsnaug:Mechanism reads a term, writes a term or carries a script.</sh:message>
@@ -207,7 +193,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#MechanismRequirementShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Targeted at gsnaug:Mechanism and not at every subject of dcterms:requires, which other vocabularies use on other things. What the far end is - an interpreter, a package, a container image, a credential - belongs to a domain ontology; that it is a node and not a string does not.</rdfs:comment>
     <rdfs:label xml:lang="en">Mechanism requirement shape</rdfs:label>
     <sh:property rdf:nodeID="genid0197" />
     <sh:targetClass rdf:resource="https://w3id.org/OntoGSN/augmentation#Mechanism" />
@@ -231,7 +216,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#ReportInvalidationShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">A report with prov:invalidatedAtTime or prov:wasInvalidatedBy is struck: the rules of the group truth_from_report skip it, and it retires nothing. Striking is a hand step on a derived status, so the hand is on record: the activity that struck the report, and through prov:wasAssociatedWith the agent. A warning, not a violation: the strike holds either way, and what is reported is that nobody is named for it.</rdfs:comment>
     <rdfs:label xml:lang="en">Report invalidation shape</rdfs:label>
     <sh:message xml:lang="en">A struck report names the activity that struck it in prov:wasInvalidatedBy, and that activity is a prov:Activity.</sh:message>
     <sh:or rdf:nodeID="genid0062" />
@@ -240,7 +224,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#ReportTimestampShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">The rules of the group truth_from_report read the newest report from a mechanism over a target, ordered by prov:generatedAtTime. A report without one is never retired and retires nothing, so a second run of the same check leaves two reports that both count. A warning, not a violation: the report still proves what it proves, and a case with one report per check never meets the problem.</rdfs:comment>
     <rdfs:label xml:lang="en">Report timestamp shape</rdfs:label>
     <sh:property rdf:nodeID="genid0507" />
     <sh:targetClass rdf:resource="http://www.w3.org/ns/shacl#ValidationReport" />
@@ -253,7 +236,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation/shapes#SolutionProvenanceShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">A solution is the GSN element that references an artefact; the storage location, the generating tool and the script that checks it are facts about the file. Hanging them on the solution splits the same fact across two nodes, and every query in this vocabulary reads them from the artefact.</rdfs:comment>
     <rdfs:label xml:lang="en">Solution provenance placement shape</rdfs:label>
     <sh:property rdf:nodeID="genid0184" />
     <sh:targetClass rdf:resource="https://w3id.org/OntoGSN/ontology#Solution" />
@@ -273,7 +255,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#ArgumentContentShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
     <rdfs:comment xml:lang="en">The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module.</rdfs:comment>
-    <rdfs:comment xml:lang="en">This axiom is asserted on gsn:Argument but annotated as part of the Confidence Argument Extension.</rdfs:comment>
     <rdfs:label xml:lang="en">Argument content shape</rdfs:label>
     <sh:message xml:lang="en">An argument must either contain at least one artefact reference together with at least one goal, or carry a statement; the argument may be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module.</sh:message>
     <sh:or rdf:nodeID="genid0454" />
@@ -342,7 +323,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#AssuranceClaimPointHasArgumentShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Derived from the SWRL rule Confidence Relation Creation (RL-GSN-confidence_relation_creation) and from the class axioms on gsn:RelationshipWithConfidence: marking an assurance claim point is what associates a confidence argument with an assertion in a risk argument.</rdfs:comment>
     <rdfs:label xml:lang="en">Assurance claim point carries a confidence argument</rdfs:label>
     <sh:message xml:lang="en">An element marked as an assurance claim point should be associated with a confidence argument.</sh:message>
     <sh:or rdf:nodeID="genid0361" />
@@ -422,7 +402,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#ChallengesIrreflexiveShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">GSN convention rather than an explicit OWL axiom: the link between the part of the argument that is being challenged (target) and the dialectic element (source) must be self-evident, so an element cannot challenge itself.</rdfs:comment>
     <rdfs:label xml:lang="en">gsn:challenges is irreflexive</rdfs:label>
     <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Warning" />
     <sh:sparql rdf:nodeID="genid0269" />
@@ -487,7 +466,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#ContainsPropertyShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">The class-level owl:allValuesFrom axioms on gsn:contains are each narrower than its declared rdfs:range, and narrower in different directions: gsn:Argument contains only a GSN element or a pattern, gsn:AssuranceCase only an argument or an artefact, gsn:Catalogue only a pattern. What a container may hold therefore depends on the container, and is validated per containing class rather than by one global range shape.</rdfs:comment>
     <rdfs:label xml:lang="en">gsn:contains — domain</rdfs:label>
     <sh:message xml:lang="en">Only an argument, an assurance case, a module, a pattern or a catalogue may contain other elements.</sh:message>
     <sh:or rdf:nodeID="genid0520" />
@@ -514,7 +492,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#DefeatedElementIsNotTrueShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">A defeated element has been successfully challenged, so it cannot simultaneously be asserted as true.</rdfs:comment>
     <rdfs:label xml:lang="en">A defeated element is not true</rdfs:label>
     <sh:message xml:lang="en">An element that has been defeated cannot also be marked as true.</sh:message>
     <sh:or rdf:nodeID="genid0041" />
@@ -536,7 +513,7 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#DefeaterShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">The source of challenge being applied; can be directed at any part of an argument. Membership of gsn:Defeater is only meant to be inferred, not asserted — this shape checks that any asserted membership at least agrees with the equivalent class ( gsn:Goal or gsn:Solution ).</rdfs:comment>
+    <rdfs:comment xml:lang="en">The source of challenge being applied; can be directed at any part of an argument.</rdfs:comment>
     <rdfs:label xml:lang="en">Defeater shape</rdfs:label>
     <sh:message xml:lang="en">Only a goal or a solution can be a defeater. Membership of this class is meant to be inferred by the reasoner, not stated by hand.</sh:message>
     <sh:or rdf:nodeID="genid0114" />
@@ -566,7 +543,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#FinalArgumentIsDevelopedShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">An argument that is marked as final is the delivered version, in which each claim is supported, ultimately by reference to evidence. So a goal or a strategy of a final argument has support, and it is not marked as undeveloped.</rdfs:comment>
     <rdfs:label xml:lang="en">A final argument is developed</rdfs:label>
     <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Warning" />
     <sh:sparql rdf:nodeID="genid0057" />
@@ -957,7 +933,7 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#SuccessfulChallengeCastsDoubtShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Complements, rather than replaces, the SWRL rules of the Dialectic Extension: if the claim presented in the challenging goal is true then this is sufficient to establish that the claim in the challenged element is in doubt. Run the reasoner if the assertion is expected to be inferred.</rdfs:comment>
+    <rdfs:comment xml:lang="en">Complements, rather than replaces, the SWRL rules of the Dialectic Extension. Run the reasoner if the assertion is expected to be inferred.</rdfs:comment>
     <rdfs:label xml:lang="en">A successful challenge casts doubt on its target</rdfs:label>
     <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Info" />
     <sh:sparql rdf:nodeID="genid0372" />
@@ -966,7 +942,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#SupportCycleShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">Not an explicit OWL axiom, but implied by GSN: a goal structure is a directed acyclic graph rooted in one or more top goals.</rdfs:comment>
     <rdfs:label xml:lang="en">The support structure is acyclic</rdfs:label>
     <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Violation" />
     <sh:sparql rdf:nodeID="genid0369" />
@@ -1022,7 +997,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#TopGoalHasNoParentShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">From the general class axiom: ( Goal and not (inverse gsn:supportedBy some (Goal or Strategy)) and not (gsn:challenges some Thing) ) SubClassOf ( gsn:top value true ). A strategy counts as a parent: a goal reached through a strategy is not the pinnacle claim, and reading the axiom over goals alone made every strategy-parented goal a top goal. A parent in another module does not count: the top goal is the pinnacle claim of an argument, not of the whole store, so an away goal supported from elsewhere remains the top goal of its own module. That scoping is a condition on three individuals and cannot be written as an OWL class expression, which is why the axiom holds in one direction only and this shape carries the other.</rdfs:comment>
     <rdfs:label xml:lang="en">Top goal has no supported parent goal in scope</rdfs:label>
     <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Violation" />
     <sh:sparql rdf:nodeID="genid0181" />
@@ -1059,7 +1033,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#UndevelopedHasNoSupportShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">GSN convention rather than an explicit OWL axiom: the undeveloped decorator indicates that a line of argument has NOT been developed, so the element should carry no gsn:supportedBy links.</rdfs:comment>
     <rdfs:label xml:lang="en">An undeveloped element is not supported</rdfs:label>
     <sh:message xml:lang="en">An element marked as undeveloped indicates that a line of argument has not been developed, and so should not yet be supported by anything.</sh:message>
     <sh:or rdf:nodeID="genid0178" />
@@ -1089,7 +1062,6 @@ stating and wide enough that a node outside it is almost certainly a mistake.</d
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/shapes#UnparentedGoalIsTopShape">
     <rdf:type rdf:resource="http://www.w3.org/ns/shacl#NodeShape" />
-    <rdfs:comment xml:lang="en">The converse direction of the general class axiom: a gsn:Goal that no gsn:Goal or gsn:Strategy of its own module supports, and that challenges nothing, is a top goal and should be asserted as such. A goal that challenges something is excluded because it is the root of a dialectic structure rather than the claim the author is asserting.</rdfs:comment>
     <rdfs:label xml:lang="en">Goal without a parent goal in scope is a top goal</rdfs:label>
     <sh:severity rdf:resource="http://www.w3.org/ns/shacl#Warning" />
     <sh:sparql rdf:nodeID="genid0445" />

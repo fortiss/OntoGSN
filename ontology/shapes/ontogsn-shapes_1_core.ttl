@@ -205,7 +205,6 @@ gsnsh:GoalInScopeOfContextShape rdf:type sh:NodeShape ;
 
 gsnsh:FinalArgumentIsDevelopedShape rdf:type sh:NodeShape ;
     rdfs:label "A final argument is developed"@en ;
-    rdfs:comment "An argument that is marked as final is the delivered version, in which each claim is supported, ultimately by reference to evidence. So a goal or a strategy of a final argument has support, and it is not marked as undeveloped."@en ;
     sh:targetClass gsn:Goal , gsn:Strategy ;
     gsn:coreOrExtension "Core GSN"@en ;
     sh:severity sh:Warning ;
@@ -366,7 +365,6 @@ gsnsh:StrategyShape rdf:type sh:NodeShape ;
 ###  gsn:contains
 gsnsh:ContainsPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:contains — domain"@en ;
-    rdfs:comment "The class-level owl:allValuesFrom axioms on gsn:contains are each narrower than its declared rdfs:range, and narrower in different directions: gsn:Argument contains only a GSN element or a pattern, gsn:AssuranceCase only an argument or an artefact, gsn:Catalogue only a pattern. What a container may hold therefore depends on the container, and is validated per containing class rather than by one global range shape."@en ;
     sh:targetSubjectsOf gsn:contains ;
     gsn:coreOrExtension "Core GSN"@en ;
     sh:or ( [ sh:class gsn:Argument ]
@@ -574,7 +572,6 @@ gsnsh:UndevelopedPropertyShape rdf:type sh:NodeShape ;
 
 gsnsh:UndevelopedHasNoSupportShape rdf:type sh:NodeShape ;
     rdfs:label "An undeveloped element is not supported"@en ;
-    rdfs:comment "GSN convention rather than an explicit OWL axiom: the undeveloped decorator indicates that a line of argument has NOT been developed, so the element should carry no gsn:supportedBy links."@en ;
     sh:targetSubjectsOf gsn:undeveloped ;
     gsn:coreOrExtension "Core GSN"@en ;
     sh:or (
@@ -620,7 +617,6 @@ gsnsh:IdentifierPropertyShape rdf:type sh:NodeShape ;
 ###  Goal and not (inverse supportedBy some Goal) and not (challenges some Thing) SubClassOf top value true
 gsnsh:TopGoalHasNoParentShape rdf:type sh:NodeShape ;
     rdfs:label "Top goal has no supported parent goal in scope"@en ;
-    rdfs:comment "From the general class axiom: ( Goal and not (inverse gsn:supportedBy some (Goal or Strategy)) and not (gsn:challenges some Thing) ) SubClassOf ( gsn:top value true ). A strategy counts as a parent: a goal reached through a strategy is not the pinnacle claim, and reading the axiom over goals alone made every strategy-parented goal a top goal. A parent in another module does not count: the top goal is the pinnacle claim of an argument, not of the whole store, so an away goal supported from elsewhere remains the top goal of its own module. That scoping is a condition on three individuals and cannot be written as an OWL class expression, which is why the axiom holds in one direction only and this shape carries the other."@en ;
     sh:targetClass gsn:Goal ;
     gsn:coreOrExtension "Core GSN"@en ;
     sh:severity sh:Violation ;
@@ -649,7 +645,6 @@ gsnsh:TopGoalHasNoParentShape rdf:type sh:NodeShape ;
 
 gsnsh:UnparentedGoalIsTopShape rdf:type sh:NodeShape ;
     rdfs:label "Goal without a parent goal in scope is a top goal"@en ;
-    rdfs:comment "The converse direction of the general class axiom: a gsn:Goal that no gsn:Goal or gsn:Strategy of its own module supports, and that challenges nothing, is a top goal and should be asserted as such. A goal that challenges something is excluded because it is the root of a dialectic structure rather than the claim the author is asserting."@en ;
     sh:targetClass gsn:Goal ;
     gsn:coreOrExtension "Core GSN"@en ;
     sh:severity sh:Warning ;
@@ -745,7 +740,6 @@ gsnsh:InContextOfIrreflexiveShape rdf:type sh:NodeShape ;
 
 gsnsh:SupportCycleShape rdf:type sh:NodeShape ;
     rdfs:label "The support structure is acyclic"@en ;
-    rdfs:comment "Not an explicit OWL axiom, but implied by GSN: a goal structure is a directed acyclic graph rooted in one or more top goals."@en ;
     sh:targetClass gsn:GSNElement ;
     gsn:coreOrExtension "Core GSN"@en ;
     sh:severity sh:Violation ;

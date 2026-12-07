@@ -99,7 +99,7 @@ The three pieces of information a result carries are deliberately kept in separa
 
 The IRIs are deliberately **not** repeated inside `sh:message`. Every SHACL engine already reports them (pySHACL's `human` format prints `Focus Node` / `Result Path` / `Source Shape` next to the message), so duplicating them into prose only creates a copy that can drift out of step with `sh:path`.
 
-Why a constraint exists — which OWL axiom it came from, whether it is a tightening or a widening — is recorded in `rdfs:comment` on the shape, where a maintainer reading the shapes file will find it, rather than in the error text an author sees.
+Why a constraint exists, for example which OWL axiom it came from, or whether it is a tightening or a widening, is in the design record, as the rationale of the decision on the shape (`development/design/`). It is not in the error text that an author sees. Since shapes 1.4.0, an `rdfs:comment` on a shape quotes the standard or says how to use the shape, and it gives no reason.
 
 All messages carry `@en`, so translations can be added as extra `sh:message` values without restructuring anything.
 
@@ -107,7 +107,7 @@ All messages carry `@en`, so translations can be added as extra `sh:message` val
 
 **Not covered.** The 61 SWRL rules in the ontology are *inference* rules: they derive new facts (validity, doubt, defeat, propagation of `gsn:true`) rather than reject data. They are left to a rule engine. Run the reasoner first, then validate — the two are complementary, and a couple of `sh:Info` shapes flag where a reasoner would have filled a gap.
 
-**Tightenings** — reasonable for data validation, but not stated in the ontology; each is marked with an `rdfs:comment` in place:
+**Tightenings** — reasonable for data validation, but not stated in the ontology. The design record gives the reason for each:
 
 * `sh:maxCount 1` on the boolean decorators (`gsn:top`, `gsn:true`, `gsn:valid`, `gsn:away`, `gsn:undeveloped`, …). OWL does not declare them functional, but an element cannot be both valid and invalid.
 * `gsn:statement` is split by severity: **at most one** is a Violation (the standard requires a single statement per element, and two competing statements is a defect), **at least one** is only a Warning (an element with no statement yet is unfinished, not incorrect — cases get validated while being authored). The "noun phrase + verb phrase" rule is documentation only: it lives in `sh:description`, where form generators and report tools surface it to the author, and is never enforced.
@@ -119,7 +119,7 @@ All messages carry `@en`, so translations can be added as extra `sh:message` val
 * Pattern identifiers must be unique within a `gsn:Catalogue`.
 * A `gsn:Pattern` should declare `gsn:intent` and `gsn:applicability` (Warning).
 
-**Widenings** — places where a declared domain or range is narrower than the class axioms that use the same property, so validating the declaration literally would reject legitimate GSN. Each is documented with an `rdfs:comment` on the shape:
+**Widenings** — places where a declared domain or range is narrower than the class axioms that use the same property, so validating the declaration literally would reject legitimate GSN. The design record gives the reason for each:
 
 * `gsn:contains` — `rdfs:domain` is `Argument ⊔ AssuranceCase ⊔ Module`, but `gsn:Catalogue` carries `contains only Pattern`; `gsn:Catalogue` was added to the domain shape. The `rdfs:range` (`Argument ⊔ Artefact ⊔ Module`) excludes both `gsn:GSNElement` (required by `gsn:Argument`) and `gsn:Pattern` (required by `gsn:Catalogue`), so **no global range shape is emitted for `gsn:contains`** — the range is validated per containing class instead.
 * `gsn:inContextOf` and `gsn:supportedBy` — `rdfs:domain` is `Goal ⊔ Strategy`, but `gsn:Module` carries `owl:allValuesFrom` restrictions on both properties; `gsn:Module` was added to the domain shapes.

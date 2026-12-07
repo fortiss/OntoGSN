@@ -71,7 +71,7 @@ gsnaugdesign:augmentation-0.8.0
     rdfs:label "OntoGSN-Augmentation 0.8.0"@en ;
     owl:versionInfo "0.8.0" ;
     gsndesign:path "augmentation/ontogsn-augmentation.ttl" ;
-    gsndesign:fileChecksum "2804fc6505032d0da9c5724938e49e61411a1c6fd073485587639e47680dcea8" .
+    gsndesign:fileChecksum "6952b6ed3e7046cd5a82330c7ab86579a3483079d6ab90fe223a58bcfd849533" .
 
 gsnaugdesign:augmentation-shapes-0.8.0
     a gsndesign:FormalGraph ;
@@ -79,7 +79,7 @@ gsnaugdesign:augmentation-shapes-0.8.0
     rdfs:label "OntoGSN-Augmentation SHACL shapes 0.8.0"@en ;
     owl:versionInfo "0.8.0" ;
     gsndesign:path "augmentation/shapes/ontogsn-augmentation-shapes.ttl" ;
-    gsndesign:fileChecksum "6053d4e03d60e6cc28e6be3a155eb5ca33111035983ab0492038a0683bd48cdd" .
+    gsndesign:fileChecksum "d7289e9c13230c60a48a63b003c7c489667fac034bb6fee3cdd2058b2ac092c9" .
 
 gsnaugdesign:augmentation-queries-0.8.0
     a gsndesign:FormalGraph ;
@@ -1521,12 +1521,16 @@ gsnaugdesign:st-0013
     gsndesign:aboutTerm gsnaug:assures ;
     gsndesign:mentionsTerm gsnaug:assuredBy , gsnaug:assures .
 
+gsnaugdesign:why-0083
+    a gsndesign:Rationale ;
+    gsndesign:rationaleText "GSN recommends a top-level context that names the system, but it does not require one, so a case that conforms to the standard can leave it out. gsnaug:assures is a shortcut for that context, or a complement to it."@en .
+
 gsnaugdesign:dd-0014
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:OWL ;
     gsndesign:naturalLanguage "A goal, as well as an argument or a case, can be the thing that assures a system."@en ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
-    gsndesign:hasRationale gsnaugdesign:why-0014 ;
+    gsndesign:hasRationale gsnaugdesign:why-0014 , gsnaugdesign:why-0083 ;
     prov:generated gsnaugdesign:st-0014 .
 
 gsnaugdesign:st-0014
@@ -2356,12 +2360,16 @@ gsnaugdesign:st-0061
     gsndesign:aboutTerm gsnaug:readsTerm ;
     gsndesign:mentionsTerm gsnaug:Mechanism , gsnaug:readsTerm , gsnaug:writesTerm .
 
+gsnaugdesign:why-0086
+    a gsndesign:Rationale ;
+    gsndesign:rationaleText "gsnaugsh:MechanismInterfaceShape targets whatever carries the three properties, so that a subject that is not a mechanism is reported and not retyped. A term is an IRI."@en .
+
 gsnaugdesign:dd-0062
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "A term is an IRI that some loaded ontology declares, a script is one string, and only a mechanism carries either."@en ;
     prov:used gsnaugdesign:src-0005 ;
-    gsndesign:hasRationale gsnaugdesign:why-0043 ;
+    gsndesign:hasRationale gsnaugdesign:why-0043 , gsnaugdesign:why-0086 ;
     prov:generated gsnaugdesign:st-0062 .
 
 gsnaugdesign:st-0062
@@ -2625,12 +2633,16 @@ gsnaugdesign:st-0077
     gsndesign:aboutTerm gsnaug:Response ;
     gsndesign:mentionsTerm gsnaug:Issue , gsnaug:Response , gsnaug:issueOutcome , gsnaug:respondsTo .
 
+gsnaugdesign:why-0084
+    a gsndesign:Rationale ;
+    gsndesign:rationaleText "gsnaugsh:AccountabilityShape, gsnaugsh:AgentShape, gsnaugsh:ArtefactPartShape, gsnaugsh:AuditCoverageShape and gsnaugsh:MechanismAutomationShape target whatever carries their property, and not the class of its domain or range. A subject that the vocabulary would only retype is then reported, and a value on the wrong kind of node is still checked. The owner must be named, and not a blank node: accountability that cannot be cited is not accountability. Several values of gsnaug:coveredIn are expected: a case under review for three years carries three. For gsnaug:automated, false is an assessment that the mechanism is manual, and no value means that nobody made the assessment. The range of gsnaug:linksTo is owl:Thing on purpose, so gsnaugsh:LinkShape checks only the domain: the link starts from something in a case."@en .
+
 gsnaugdesign:dd-0078
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "A response replies to exactly one issue, and an issue marked resolved with no response is a warning."@en ;
     prov:used gsnaugdesign:src-0009 ;
-    gsndesign:hasRationale gsnaugdesign:why-0052 ;
+    gsndesign:hasRationale gsnaugdesign:why-0052 , gsnaugdesign:why-0084 ;
     prov:generated gsnaugdesign:st-0078 .
 
 gsnaugdesign:st-0078
@@ -3000,12 +3012,16 @@ gsnaugdesign:st-0099
     gsndesign:aboutTerm gsn:valid ;
     gsndesign:mentionsTerm gsn:true , gsn:valid , gsnaug:decides , sh:ValidationReport .
 
+gsnaugdesign:why-0085
+    a gsndesign:Rationale ;
+    gsndesign:rationaleText "gsnaugsh:MechanismDecisionShape targets whatever carries gsnaug:decides, so that a subject that is not a mechanism is reported and not retyped. Both values on one mechanism are allowed. gsnaugsh:CheckingMechanismShape targets whatever an artefact, or a part of one, is checkable with."@en .
+
 gsnaugdesign:dd-0100
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "What a check decides is truth or validity, and a mechanism that checks evidence and decides nothing is a warning."@en ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
-    gsndesign:hasRationale gsnaugdesign:why-0060 ;
+    gsndesign:hasRationale gsnaugdesign:why-0060 , gsnaugdesign:why-0085 ;
     prov:generated gsnaugdesign:st-0100 .
 
 gsnaugdesign:st-0100

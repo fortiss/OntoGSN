@@ -49,7 +49,7 @@ _:genid1 <http://schema.org/name> "fortiss GmbH" ;
 :implements rdf:type owl:AnnotationProperty ;
             rdfs:label "implements"@en ;
             <http://www.w3.org/2004/02/skos/core#definition> "The mechanism that this shape, rule, query or other definition carries out."@en ;
-            <http://www.w3.org/2004/02/skos/core#note> "The definition is a separate node from the mechanism, and it can be a blank node. A SWRL rule is one, because Protege reads a rule that has an IRI of its own with an empty body and head from Turtle. The mechanism keeps its IRI, so that an artefact and a report in another file can name it. On a SWRL rule, the link is an annotation of the rule, as its label is."@en ;
+            <http://www.w3.org/2004/02/skos/core#note> "The definition is a separate node from the mechanism, and it can be a blank node. On a SWRL rule, the link is an annotation of the rule, as its label is."@en ;
             rdfs:range :Mechanism .
 
 
@@ -60,15 +60,13 @@ _:genid1 <http://schema.org/name> "fortiss GmbH" ;
 ###  http://purl.org/dc/terms/isPartOf
 <http://purl.org/dc/terms/isPartOf> rdf:type owl:ObjectProperty ;
                                     rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
-                                    rdfs:label "is part of"@en ;
-                                    <http://www.w3.org/2004/02/skos/core#note> "Reused as the superproperty of gsnaug:partOf. Declared here so that an OWL tool sees a property; no domain, range or other axiom is stated on it, because the term is not this vocabulary's to constrain."@en .
+                                    rdfs:label "is part of"@en .
 
 
 ###  http://purl.org/dc/terms/requires
 <http://purl.org/dc/terms/requires> rdf:type owl:ObjectProperty ;
                                     rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
-                                    rdfs:label "requires"@en ;
-                                    <http://www.w3.org/2004/02/skos/core#note> "Reused on a gsnaug:Mechanism for what it needs in order to run. Declared here so that an OWL tool sees a property; no domain, range or other axiom is stated on it, because the term is not this vocabulary's to constrain. gsnaugsh:MechanismRequirementShape checks the use on a mechanism."@en .
+                                    rdfs:label "requires"@en .
 
 
 ###  https://w3id.org/OntoGSN/augmentation#assures
@@ -82,7 +80,7 @@ _:genid1 <http://schema.org/name> "fortiss GmbH" ;
          rdfs:range :System ;
          rdfs:label "assures"@en ;
          <http://www.w3.org/2004/02/skos/core#definition> "What the case is meant to assure."@en ;
-         <http://www.w3.org/2004/02/skos/core#note> "Shortcut or complementary element to the top-level context. GSN recommends having the top-level context with the system, but does not require it, so a conforming case may omit it."@en .
+         <http://www.w3.org/2004/02/skos/core#note> "Shortcut or complementary element to the top-level context."@en .
 
 
 ###  https://w3id.org/OntoGSN/augmentation#checkableWith
@@ -169,8 +167,7 @@ _:genid1 <http://schema.org/name> "fortiss GmbH" ;
         rdfs:domain :Issue ;
         rdfs:range <http://www.w3.org/ns/prov#Agent> ;
         rdfs:label "held by"@en ;
-        <http://www.w3.org/2004/02/skos/core#definition> "The agent the issue rests with: whoever has to answer it now."@en ;
-        <http://www.w3.org/2004/02/skos/core#note> "One issue per relay hop, chained with gsnaug:supersedes, rather than one issue whose holder is overwritten. An overwritten holder leaves no trace of the hops, and the number of escalations is a count of them."@en .
+        <http://www.w3.org/2004/02/skos/core#definition> "The agent the issue rests with: whoever has to answer it now."@en .
 
 
 ###  https://w3id.org/OntoGSN/augmentation#instantiableWith
@@ -311,8 +308,7 @@ _:genid1 <http://schema.org/name> "fortiss GmbH" ;
             rdfs:domain <https://w3id.org/OntoGSN/ontology#GSNElement> ;
             rdfs:range :Requirement ;
             rdfs:label "required by"@en ;
-            <http://www.w3.org/2004/02/skos/core#definition> "The requirement, regulatory statement or obligation that this element answers to."@en ;
-            <http://www.w3.org/2004/02/skos/core#note> "Close in intent to dcterms:conformsTo, and kept separate because conformance is a claim about an artefact meeting a standard, while this records where a claim in the argument came from."@en .
+            <http://www.w3.org/2004/02/skos/core#definition> "The requirement, regulatory statement or obligation that this element answers to."@en .
 
 
 ###  https://w3id.org/OntoGSN/augmentation#respondsTo
@@ -387,8 +383,7 @@ _:genid1 <http://schema.org/name> "fortiss GmbH" ;
 <http://www.w3.org/ns/shacl#conforms> rdf:type owl:DatatypeProperty ;
                                       rdfs:comment "True if the validation did not produce any validation results, and false otherwise."@en ;
                                       rdfs:isDefinedBy <http://www.w3.org/ns/shacl#> ;
-                                      rdfs:label "conforms"@en ;
-                                      <http://www.w3.org/2004/02/skos/core#note> "Reused in the rules of the groups truth_from_report and validity_from_report, which read it on a sh:ValidationReport. Declared here as a data property, with no domain, range or other axiom."@en .
+                                      rdfs:label "conforms"@en .
 
 
 ###  https://w3id.org/OntoGSN/augmentation#automated
@@ -474,8 +469,7 @@ _:genid1 <http://schema.org/name> "fortiss GmbH" ;
 <http://www.w3.org/ns/shacl#ValidationReport> rdf:type owl:Class ;
                                               rdfs:comment "The class of SHACL validation reports."@en ;
                                               rdfs:isDefinedBy <http://www.w3.org/ns/shacl#> ;
-                                              rdfs:label "validation report"@en ;
-                                              <http://www.w3.org/2004/02/skos/core#note> "Reused as the range of gsnaug:currentReport. Declared here so that an OWL tool sees a class; no axiom is stated on it, because the term is not this vocabulary's to constrain."@en .
+                                              rdfs:label "validation report"@en .
 
 
 ###  https://w3id.org/OntoGSN/augmentation#ArtefactPart
@@ -577,7 +571,7 @@ _:genid1 <http://schema.org/name> "fortiss GmbH" ;
 
 <http://schema.org/url> rdfs:isDefinedBy <http://schema.org/> ;
                         rdfs:label "url"@en ;
-                        <http://www.w3.org/2004/02/skos/core#note> "Reused on a gsn:Artefact for the place where its file is found, such as a path or a URL. gsnaug:storedIn names the system, and schema:url the place in it. OntoGSN-Main declares the term an annotation property for its own header, and the same IRI cannot also be a data property in OWL 2 DL, so it stays an annotation property here, with no domain or range."@en .
+                        <http://www.w3.org/2004/02/skos/core#note> "Reused on a gsn:Artefact for the place where its file is found, such as a path or a URL. gsnaug:storedIn names the system, and schema:url the place in it."@en .
 
 
 :augmentedOntoGSNVersion rdfs:comment "The version of OntoGSN-Main this augmentation was written against."@en ;

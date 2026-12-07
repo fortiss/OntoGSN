@@ -39,7 +39,7 @@ gsndesign:ontology-1.4.1
     rdfs:label "OntoGSN-Main 1.4.1"@en ;
     owl:versionInfo "1.4.1" ;
     gsndesign:path "ontology/serializations/ontogsn.ttl" ;
-    gsndesign:fileChecksum "4e9b56b83ce88b8eefdee171aa53d61b68ae06f2d9c2826638109cff457a78b8" ;
+    gsndesign:fileChecksum "69d0353aeda93631481bf5d52c6b7dff39c4bfd017ba740922f904948f26b96c" ;
     prov:generatedAtTime "2026-12-03T21:00:00Z"^^xsd:dateTime .
 
 gsndesign:shapes-1.4.0
@@ -48,7 +48,7 @@ gsndesign:shapes-1.4.0
     rdfs:label "OntoGSN SHACL shapes 1.4.0"@en ;
     owl:versionInfo "1.4.0" ;
     gsndesign:path "ontology/shapes/ontogsn-shapes_0_full.ttl" ;
-    gsndesign:fileChecksum "f5e986d9d0a81c69cfc647a933879e77429767a1c11e64f9efa5235a472d69d7" ;
+    gsndesign:fileChecksum "a252de89447c37d610a77dd2716bc6a690264dac24bad3ec8262411103bf092b" ;
     prov:generatedAtTime "2026-12-03T21:00:00Z"^^xsd:dateTime .
 
 
@@ -3254,7 +3254,7 @@ gsndesign:why-0211
 
 gsndesign:why-0212
     a gsndesign:Rationale ;
-    gsndesign:rationaleText "There is still no global range shape for gsn:contains, and the comment records why. The owl:allValuesFrom axioms on the containers are each narrower than the declared range and narrower in different directions: an argument may hold a GSN element or a pattern but not an artefact, an assurance case may hold an argument or an artefact but neither a goal nor a pattern, and a catalogue may hold only patterns. What a container may hold is a fact about the container, so it is validated per containing class. The permitted subjects are unchanged from the earlier version of this shape; only the comment is, because the domain mismatch it used to describe was fixed in the ontology."@en .
+    gsndesign:rationaleText "There is still no global range shape for gsn:contains. The owl:allValuesFrom axioms on the containers are each narrower than the declared range and narrower in different directions: an argument may hold a GSN element or a pattern but not an artefact, an assurance case may hold an argument or an artefact but neither a goal nor a pattern, and a catalogue may hold only patterns. What a container may hold is a fact about the container, so it is validated per containing class. The permitted subjects are unchanged from the earlier version of this shape; only the comment is, because the domain mismatch it used to describe was fixed in the ontology."@en .
 
 gsndesign:why-0210
     a gsndesign:Rationale ;
@@ -20932,7 +20932,7 @@ gsndesign:dd-0835
     gsndesign:section gsndesign:sec-core ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "Validation shape “The support structure is acyclic”, applied to gsn:GSNElement."@en ;
-    gsndesign:nlWrittenFor "3d62457c" ;
+    gsndesign:nlWrittenFor "15ca8c36" ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsndesign:why-0172 ;
     prov:generated gsndesign:st-0835 .
@@ -20943,11 +20943,10 @@ gsndesign:st-0835
     gsndesign:inGraph gsndesign:shapes-1.4.0 ;
     gsndesign:statementText """gsnsh:SupportCycleShape gsn:coreOrExtension "Core GSN"@en ;
     rdf:type sh:NodeShape ;
-    rdfs:comment "Not an explicit OWL axiom, but implied by GSN: a goal structure is a directed acyclic graph rooted in one or more top goals."@en ;
     rdfs:label "The support structure is acyclic"@en ;
     sh:severity sh:Violation ;
     sh:targetClass gsn:GSNElement .""" ;
-    gsndesign:statementChecksum "3d62457c" ;
+    gsndesign:statementChecksum "15ca8c36" ;
     gsndesign:structuralKey "gsnsh:SupportCycleShape|node|" ;
     gsndesign:aboutTerm gsnsh:SupportCycleShape ;
     gsndesign:mentionsTerm gsn:GSNElement ,
@@ -22983,7 +22982,7 @@ gsndesign:dd-0911
     gsndesign:section gsndesign:sec-confidence ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "An argument must either contain at least one artefact reference together with at least one goal, or carry a statement; the argument may be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
-    gsndesign:nlWrittenFor "f53268f9" ;
+    gsndesign:nlWrittenFor "dae69053" ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsndesign:why-0184 ;
     prov:generated gsndesign:st-0911 .
@@ -22995,13 +22994,12 @@ gsndesign:st-0911
     gsndesign:statementText """gsnsh:ArgumentContentShape gsn:coreOrExtension "Confidence Argument Extension"@en ;
     rdf:type sh:NodeShape ;
     rdfs:comment "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
-    rdfs:comment "This axiom is asserted on gsn:Argument but annotated as part of the Confidence Argument Extension."@en ;
     rdfs:label "Argument content shape"@en ;
     sh:message "An argument must either contain at least one artefact reference together with at least one goal, or carry a statement; the argument may be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
     sh:or ( [ sh:property [ sh:name "contains" ; sh:path gsn:contains ; sh:qualifiedMinCount "1"^^xsd:integer ; sh:qualifiedValueShape [ sh:class gsn:ArtefactReference ] ] ; sh:property [ sh:name "contains" ; sh:path gsn:contains ; sh:qualifiedMinCount "1"^^xsd:integer ; sh:qualifiedValueShape [ sh:class gsn:Goal ] ] ] [ sh:property [ sh:datatype xsd:string ; sh:minCount "1"^^xsd:integer ; sh:name "statement" ; sh:path gsn:statement ] ] ) ;
     sh:severity sh:Warning ;
     sh:targetClass gsn:Argument .""" ;
-    gsndesign:statementChecksum "f53268f9" ;
+    gsndesign:statementChecksum "dae69053" ;
     gsndesign:structuralKey "gsnsh:ArgumentContentShape|node|" ;
     gsndesign:aboutTerm gsnsh:ArgumentContentShape ;
     gsndesign:mentionsTerm gsn:Argument ,
@@ -23339,7 +23337,7 @@ gsndesign:dd-0924
     gsndesign:section gsndesign:sec-confidence ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "An element marked as an assurance claim point should be associated with a confidence argument."@en ;
-    gsndesign:nlWrittenFor "21a8b305" ;
+    gsndesign:nlWrittenFor "7c7f41c2" ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsndesign:why-0186 ;
     prov:generated gsndesign:st-0924 .
@@ -23350,13 +23348,12 @@ gsndesign:st-0924
     gsndesign:inGraph gsndesign:shapes-1.4.0 ;
     gsndesign:statementText """gsnsh:AssuranceClaimPointHasArgumentShape gsn:coreOrExtension "Confidence Argument Extension"@en ;
     rdf:type sh:NodeShape ;
-    rdfs:comment "Derived from the SWRL rule Confidence Relation Creation (RL-GSN-confidence_relation_creation) and from the class axioms on gsn:RelationshipWithConfidence: marking an assurance claim point is what associates a confidence argument with an assertion in a risk argument."@en ;
     rdfs:label "Assurance claim point carries a confidence argument"@en ;
     sh:message "An element marked as an assurance claim point should be associated with a confidence argument."@en ;
     sh:or ( [ sh:not [ sh:property [ sh:hasValue "true"^^xsd:boolean ; sh:name "assurance claim point" ; sh:path gsn:assuranceClaimPoint ] ] ] [ sh:property [ sh:name "associated with" ; sh:path gsn:associatedWith ; sh:qualifiedMinCount "1"^^xsd:integer ; sh:qualifiedValueShape [ sh:class gsn:Argument ] ] ] ) ;
     sh:severity sh:Warning ;
     sh:targetSubjectsOf gsn:assuranceClaimPoint .""" ;
-    gsndesign:statementChecksum "21a8b305" ;
+    gsndesign:statementChecksum "7c7f41c2" ;
     gsndesign:structuralKey "gsnsh:AssuranceClaimPointHasArgumentShape|node|" ;
     gsndesign:aboutTerm gsnsh:AssuranceClaimPointHasArgumentShape ;
     gsndesign:mentionsTerm gsn:Argument ,
@@ -23373,7 +23370,7 @@ gsndesign:dd-0925
     gsndesign:section gsndesign:sec-dialectic ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "Only a goal or a solution can be a defeater. Membership of this class is meant to be inferred by the reasoner, not stated by hand."@en ;
-    gsndesign:nlWrittenFor "c4f92d8e" ;
+    gsndesign:nlWrittenFor "886f80be" ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsndesign:why-0187 ;
     prov:generated gsndesign:st-0925 .
@@ -23384,13 +23381,13 @@ gsndesign:st-0925
     gsndesign:inGraph gsndesign:shapes-1.4.0 ;
     gsndesign:statementText """gsnsh:DefeaterShape gsn:coreOrExtension "Dialectic Extension"@en ;
     rdf:type sh:NodeShape ;
-    rdfs:comment "The source of challenge being applied; can be directed at any part of an argument. Membership of gsn:Defeater is only meant to be inferred, not asserted — this shape checks that any asserted membership at least agrees with the equivalent class ( gsn:Goal or gsn:Solution )."@en ;
+    rdfs:comment "The source of challenge being applied; can be directed at any part of an argument."@en ;
     rdfs:label "Defeater shape"@en ;
     sh:message "Only a goal or a solution can be a defeater. Membership of this class is meant to be inferred by the reasoner, not stated by hand."@en ;
     sh:or ( [ sh:class gsn:Goal ] [ sh:class gsn:Solution ] ) ;
     sh:severity sh:Violation ;
     sh:targetClass gsn:Defeater .""" ;
-    gsndesign:statementChecksum "c4f92d8e" ;
+    gsndesign:statementChecksum "886f80be" ;
     gsndesign:structuralKey "gsnsh:DefeaterShape|node|" ;
     gsndesign:aboutTerm gsnsh:DefeaterShape ;
     gsndesign:mentionsTerm gsn:Defeater ,
@@ -23498,7 +23495,7 @@ gsndesign:dd-0929
     gsndesign:section gsndesign:sec-dialectic ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "Validation shape “gsn:challenges is irreflexive”, applied to gsn:challenges."@en ;
-    gsndesign:nlWrittenFor "f6450950" ;
+    gsndesign:nlWrittenFor "0ac1d1bf" ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsndesign:why-0190 ;
     prov:generated gsndesign:st-0929 .
@@ -23509,11 +23506,10 @@ gsndesign:st-0929
     gsndesign:inGraph gsndesign:shapes-1.4.0 ;
     gsndesign:statementText """gsnsh:ChallengesIrreflexiveShape gsn:coreOrExtension "Dialectic Extension"@en ;
     rdf:type sh:NodeShape ;
-    rdfs:comment "GSN convention rather than an explicit OWL axiom: the link between the part of the argument that is being challenged (target) and the dialectic element (source) must be self-evident, so an element cannot challenge itself."@en ;
     rdfs:label "gsn:challenges is irreflexive"@en ;
     sh:severity sh:Warning ;
     sh:targetSubjectsOf gsn:challenges .""" ;
-    gsndesign:statementChecksum "f6450950" ;
+    gsndesign:statementChecksum "0ac1d1bf" ;
     gsndesign:structuralKey "gsnsh:ChallengesIrreflexiveShape|node|" ;
     gsndesign:aboutTerm gsnsh:ChallengesIrreflexiveShape ;
     gsndesign:mentionsTerm gsn:challenges ,
@@ -23664,7 +23660,7 @@ gsndesign:dd-0935
     gsndesign:section gsndesign:sec-dialectic ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "An element that has been defeated cannot also be marked as true."@en ;
-    gsndesign:nlWrittenFor "df790e27" ;
+    gsndesign:nlWrittenFor "cf9f6542" ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsndesign:why-0193 ;
     prov:generated gsndesign:st-0935 .
@@ -23675,13 +23671,12 @@ gsndesign:st-0935
     gsndesign:inGraph gsndesign:shapes-1.4.0 ;
     gsndesign:statementText """gsnsh:DefeatedElementIsNotTrueShape gsn:coreOrExtension "Dialectic Extension"@en ;
     rdf:type sh:NodeShape ;
-    rdfs:comment "A defeated element has been successfully challenged, so it cannot simultaneously be asserted as true."@en ;
     rdfs:label "A defeated element is not true"@en ;
     sh:message "An element that has been defeated cannot also be marked as true."@en ;
     sh:or ( [ sh:not [ sh:property [ sh:hasValue "true"^^xsd:boolean ; sh:name "defeated" ; sh:path gsn:defeated ] ] ] [ sh:not [ sh:property [ sh:hasValue "true"^^xsd:boolean ; sh:name "true" ; sh:path gsn:true ] ] ] ) ;
     sh:severity sh:Violation ;
     sh:targetSubjectsOf gsn:defeated .""" ;
-    gsndesign:statementChecksum "df790e27" ;
+    gsndesign:statementChecksum "cf9f6542" ;
     gsndesign:structuralKey "gsnsh:DefeatedElementIsNotTrueShape|node|" ;
     gsndesign:aboutTerm gsnsh:DefeatedElementIsNotTrueShape ;
     gsndesign:mentionsTerm gsn:coreOrExtension ,
@@ -23696,7 +23691,7 @@ gsndesign:dd-0936
     gsndesign:section gsndesign:sec-dialectic ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "Validation shape “A successful challenge casts doubt on its target”, applied to gsn:challenges."@en ;
-    gsndesign:nlWrittenFor "f9b0bc47" ;
+    gsndesign:nlWrittenFor "0e4caf4d" ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsndesign:why-0194 ;
     prov:generated gsndesign:st-0936 .
@@ -23707,11 +23702,11 @@ gsndesign:st-0936
     gsndesign:inGraph gsndesign:shapes-1.4.0 ;
     gsndesign:statementText """gsnsh:SuccessfulChallengeCastsDoubtShape gsn:coreOrExtension "Dialectic Extension"@en ;
     rdf:type sh:NodeShape ;
-    rdfs:comment "Complements, rather than replaces, the SWRL rules of the Dialectic Extension: if the claim presented in the challenging goal is true then this is sufficient to establish that the claim in the challenged element is in doubt. Run the reasoner if the assertion is expected to be inferred."@en ;
+    rdfs:comment "Complements, rather than replaces, the SWRL rules of the Dialectic Extension. Run the reasoner if the assertion is expected to be inferred."@en ;
     rdfs:label "A successful challenge casts doubt on its target"@en ;
     sh:severity sh:Info ;
     sh:targetSubjectsOf gsn:challenges .""" ;
-    gsndesign:statementChecksum "f9b0bc47" ;
+    gsndesign:statementChecksum "0e4caf4d" ;
     gsndesign:structuralKey "gsnsh:SuccessfulChallengeCastsDoubtShape|node|" ;
     gsndesign:aboutTerm gsnsh:SuccessfulChallengeCastsDoubtShape ;
     gsndesign:mentionsTerm gsn:challenges ,
@@ -23913,8 +23908,8 @@ gsndesign:dd-0945
     gsndesign:part gsndesign:part-1 ;
     gsndesign:section gsndesign:sec-modular ;
     gsndesign:formalism gsndesign:OWL ;
-    gsndesign:naturalLanguage "Note on ‘in module’: “Inferred, never authored. A module contains arguments and other modules, so the module an element belongs to is always reached in two steps or more. This property names the result of that traversal so that the rules of the Modular Extension can state it in one atom. It is derived by the Module Membership and Nested Module Membership rules.”"@en ;
-    gsndesign:nlWrittenFor "4269c2bf" ;
+    gsndesign:naturalLanguage "Note on ‘in module’: “Inferred, never authored. It is derived by the Module Membership and Nested Module Membership rules.”"@en ;
+    gsndesign:nlWrittenFor "bb5d8a46" ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsndesign:why-0208 ;
     prov:generated gsndesign:st-0945 .
@@ -23923,9 +23918,9 @@ gsndesign:st-0945
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsndesign:dd-0945 ;
     gsndesign:inGraph gsndesign:ontology-1.4.1 ;
-    gsndesign:statementText "gsn:inModule skos:note \"Inferred, never authored. A module contains arguments and other modules, so the module an element belongs to is always reached in two steps or more. This property names the result of that traversal so that the rules of the Modular Extension can state it in one atom. It is derived by the Module Membership and Nested Module Membership rules.\"@en ." ;
-    gsndesign:statementChecksum "4269c2bf" ;
-    gsndesign:structuralKey "inModule|note|Inferred, never authored. A module contains arguments and other modules, so the module an element belongs to is always reached in two steps or more. This property names the result of that traversal so that the rules of the Modular Extension can state it in one atom. It is derived by the Module Membership and Nested Module Membership rules." ;
+    gsndesign:statementText "gsn:inModule skos:note \"Inferred, never authored. It is derived by the Module Membership and Nested Module Membership rules.\"@en ." ;
+    gsndesign:statementChecksum "bb5d8a46" ;
+    gsndesign:structuralKey "inModule|note|Inferred, never authored. It is derived by the Module Membership and Nested Module Membership rules." ;
     gsndesign:aboutTerm gsn:inModule ;
     gsndesign:mentionsTerm gsn:inModule .
 
@@ -24471,7 +24466,7 @@ gsndesign:dd-0967
     gsndesign:section gsndesign:sec-core ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "Only an argument, an assurance case, a module, a pattern or a catalogue may contain other elements."@en ;
-    gsndesign:nlWrittenFor "baf25c1d" ;
+    gsndesign:nlWrittenFor "b63725d5" ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsndesign:why-0212 ;
     prov:generated gsndesign:st-0967 .
@@ -24482,13 +24477,12 @@ gsndesign:st-0967
     gsndesign:inGraph gsndesign:shapes-1.4.0 ;
     gsndesign:statementText """gsnsh:ContainsPropertyShape gsn:coreOrExtension "Core GSN"@en ;
     rdf:type sh:NodeShape ;
-    rdfs:comment "The class-level owl:allValuesFrom axioms on gsn:contains are each narrower than its declared rdfs:range, and narrower in different directions: gsn:Argument contains only a GSN element or a pattern, gsn:AssuranceCase only an argument or an artefact, gsn:Catalogue only a pattern. What a container may hold therefore depends on the container, and is validated per containing class rather than by one global range shape."@en ;
     rdfs:label "gsn:contains — domain"@en ;
     sh:message "Only an argument, an assurance case, a module, a pattern or a catalogue may contain other elements."@en ;
     sh:or ( [ sh:class gsn:Argument ] [ sh:class gsn:AssuranceCase ] [ sh:class gsn:Module ] [ sh:class gsn:Pattern ] [ sh:class gsn:Catalogue ] ) ;
     sh:severity sh:Violation ;
     sh:targetSubjectsOf gsn:contains .""" ;
-    gsndesign:statementChecksum "baf25c1d" ;
+    gsndesign:statementChecksum "b63725d5" ;
     gsndesign:structuralKey "gsnsh:ContainsPropertyShape|node|" ;
     gsndesign:aboutTerm gsnsh:ContainsPropertyShape ;
     gsndesign:mentionsTerm gsn:Argument ,
@@ -24512,7 +24506,9 @@ gsndesign:why-0213
 
 A parent is discounted exactly when some module contains the parent and not the goal. Written as containment rather than gsn:inModule so that the constraint does not depend on rules RL-GSN-module_membership and RL-GSN-nested_module_membership having run. With no modules in the graph nothing is discounted, so a core-only case behaves exactly as it did before.
 
-A goal that challenges something is excluded as well. Nothing supports a defeater, precisely because it is levied against the argument rather than part of it, and the unscoped reading therefore made every challenge goal a top goal - which is not the claim the author is asserting."""@en .
+A goal that challenges something is excluded as well. Nothing supports a defeater, precisely because it is levied against the argument rather than part of it, and the unscoped reading therefore made every challenge goal a top goal - which is not the claim the author is asserting.
+
+A strategy counts as a parent: a goal reached through a strategy is not the pinnacle claim, and a reading of the axiom over goals alone made every goal under a strategy a top goal. gsnsh:TopGoalHasNoParentShape follows from the general class axiom ( Goal and not (inverse gsn:supportedBy some (Goal or Strategy)) and not (gsn:challenges some Thing) ) SubClassOf ( gsn:top value true )."""@en .
 
 gsndesign:dd-0968
     a gsndesign:DesignDecision ;
@@ -24521,7 +24517,7 @@ gsndesign:dd-0968
     gsndesign:section gsndesign:sec-core ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "A goal marked as a top goal must not be supported by a goal or strategy of its own module, and must not challenge any part of the argument."@en ;
-    gsndesign:nlWrittenFor "3b2a58ff" ;
+    gsndesign:nlWrittenFor "2f45b2bf" ;
     prov:used gsndesign:src-0042 ;
     gsndesign:hasRationale gsndesign:why-0213 ;
     prov:generated gsndesign:st-0968 .
@@ -24532,11 +24528,10 @@ gsndesign:st-0968
     gsndesign:inGraph gsndesign:shapes-1.4.0 ;
     gsndesign:statementText """gsnsh:TopGoalHasNoParentShape gsn:coreOrExtension "Core GSN"@en ;
     rdf:type sh:NodeShape ;
-    rdfs:comment "From the general class axiom: ( Goal and not (inverse gsn:supportedBy some (Goal or Strategy)) and not (gsn:challenges some Thing) ) SubClassOf ( gsn:top value true ). A strategy counts as a parent: a goal reached through a strategy is not the pinnacle claim, and reading the axiom over goals alone made every strategy-parented goal a top goal. A parent in another module does not count: the top goal is the pinnacle claim of an argument, not of the whole store, so an away goal supported from elsewhere remains the top goal of its own module. That scoping is a condition on three individuals and cannot be written as an OWL class expression, which is why the axiom holds in one direction only and this shape carries the other."@en ;
     rdfs:label "Top goal has no supported parent goal in scope"@en ;
     sh:severity sh:Violation ;
     sh:targetClass gsn:Goal .""" ;
-    gsndesign:statementChecksum "3b2a58ff" ;
+    gsndesign:statementChecksum "2f45b2bf" ;
     gsndesign:structuralKey "gsnsh:TopGoalHasNoParentShape|node|" ;
     gsndesign:aboutTerm gsnsh:TopGoalHasNoParentShape ;
     gsndesign:mentionsTerm gsn:Goal ,
@@ -24580,7 +24575,7 @@ gsndesign:dd-0970
     gsndesign:section gsndesign:sec-core ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "A goal that no goal or strategy of its own module supports, and that challenges nothing, is a top goal and should be marked as one."@en ;
-    gsndesign:nlWrittenFor "211c237c" ;
+    gsndesign:nlWrittenFor "83bf4855" ;
     prov:used gsndesign:src-0042 ;
     gsndesign:hasRationale gsndesign:why-0213 ;
     prov:generated gsndesign:st-0970 .
@@ -24591,11 +24586,10 @@ gsndesign:st-0970
     gsndesign:inGraph gsndesign:shapes-1.4.0 ;
     gsndesign:statementText """gsnsh:UnparentedGoalIsTopShape gsn:coreOrExtension "Core GSN"@en ;
     rdf:type sh:NodeShape ;
-    rdfs:comment "The converse direction of the general class axiom: a gsn:Goal that no gsn:Goal or gsn:Strategy of its own module supports, and that challenges nothing, is a top goal and should be asserted as such. A goal that challenges something is excluded because it is the root of a dialectic structure rather than the claim the author is asserting."@en ;
     rdfs:label "Goal without a parent goal in scope is a top goal"@en ;
     sh:severity sh:Warning ;
     sh:targetClass gsn:Goal .""" ;
-    gsndesign:statementChecksum "211c237c" ;
+    gsndesign:statementChecksum "83bf4855" ;
     gsndesign:structuralKey "gsnsh:UnparentedGoalIsTopShape|node|" ;
     gsndesign:aboutTerm gsnsh:UnparentedGoalIsTopShape ;
     gsndesign:mentionsTerm gsn:Goal ,
@@ -27708,7 +27702,7 @@ gsndesign:dd-1094
     gsndesign:section gsndesign:sec-core ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "An element marked as undeveloped indicates that a line of argument has not been developed, and so should not yet be supported by anything."@en ;
-    gsndesign:nlWrittenFor "b26fc4e3" ;
+    gsndesign:nlWrittenFor "7413cb39" ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsndesign:why-0176 ;
     prov:generated gsndesign:st-1094 .
@@ -27719,13 +27713,12 @@ gsndesign:st-1094
     gsndesign:inGraph gsndesign:shapes-1.4.0 ;
     gsndesign:statementText """gsnsh:UndevelopedHasNoSupportShape gsn:coreOrExtension "Core GSN"@en ;
     rdf:type sh:NodeShape ;
-    rdfs:comment "GSN convention rather than an explicit OWL axiom: the undeveloped decorator indicates that a line of argument has NOT been developed, so the element should carry no gsn:supportedBy links."@en ;
     rdfs:label "An undeveloped element is not supported"@en ;
     sh:message "An element marked as undeveloped indicates that a line of argument has not been developed, and so should not yet be supported by anything."@en ;
     sh:or ( [ sh:not [ sh:property [ sh:hasValue "true"^^xsd:boolean ; sh:name "undeveloped" ; sh:path gsn:undeveloped ] ] ] [ sh:property [ sh:maxCount "0"^^xsd:integer ; sh:name "supported by" ; sh:path gsn:supportedBy ] ] ) ;
     sh:severity sh:Warning ;
     sh:targetSubjectsOf gsn:undeveloped .""" ;
-    gsndesign:statementChecksum "b26fc4e3" ;
+    gsndesign:statementChecksum "7413cb39" ;
     gsndesign:structuralKey "gsnsh:UndevelopedHasNoSupportShape|node|" ;
     gsndesign:aboutTerm gsnsh:UndevelopedHasNoSupportShape ;
     gsndesign:mentionsTerm gsn:coreOrExtension ,
@@ -29105,7 +29098,7 @@ gsndesign:dd-1159
     gsndesign:section gsndesign:sec-core ;
     gsndesign:formalism gsndesign:SHACL ;
     gsndesign:naturalLanguage "A goal or a strategy of a final argument should have support, and it should not be undeveloped."@en ;
-    gsndesign:nlWrittenFor "5f5df5e6" ;
+    gsndesign:nlWrittenFor "d8d8ac95" ;
     prov:used gsndesign:src-0320 ;
     gsndesign:hasRationale gsndesign:why-0287 ;
     prov:generated gsndesign:st-1159 .
@@ -29116,12 +29109,11 @@ gsndesign:st-1159
     gsndesign:inGraph gsndesign:shapes-1.4.0 ;
     gsndesign:statementText """gsnsh:FinalArgumentIsDevelopedShape gsn:coreOrExtension "Core GSN"@en ;
     rdf:type sh:NodeShape ;
-    rdfs:comment "An argument that is marked as final is the delivered version, in which each claim is supported, ultimately by reference to evidence. So a goal or a strategy of a final argument has support, and it is not marked as undeveloped."@en ;
     rdfs:label "A final argument is developed"@en ;
     sh:severity sh:Warning ;
     sh:targetClass gsn:Goal ;
     sh:targetClass gsn:Strategy .""" ;
-    gsndesign:statementChecksum "5f5df5e6" ;
+    gsndesign:statementChecksum "d8d8ac95" ;
     gsndesign:structuralKey "gsnsh:FinalArgumentIsDevelopedShape|node|" ;
     gsndesign:aboutTerm gsnsh:FinalArgumentIsDevelopedShape ;
     gsndesign:mentionsTerm gsn:Goal ,

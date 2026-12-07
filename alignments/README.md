@@ -23,7 +23,7 @@ defensible answer to a question that is asked often, so that nobody repeats the 
 | `ontogsn-align-aif.ttl` | The alignment with AIF. Hand-written. 10 SKOS mappings. |
 | `ontogsn-align-amo.ttl` | The alignment with AMO. Hand-written. 9 SKOS mappings. |
 | `ontogsn-align-sacm.ttl` | The alignment with SACM. Hand-written. 45 SKOS mappings, and 29 names for elements of the SACM metamodel. |
-| `ontogsn-align-design.ttl` | The record, in `development/design/`. It says why each axiom exists and why the rejected correspondences are absent. 85 decisions, 126 cited passages, 78 rationales. |
+| `ontogsn-align-design.ttl` | The record, in `development/design/`. It says why each axiom exists and why the rejected correspondences are absent. 85 decisions, 126 cited passages, 83 rationales. |
 | `vendor/argo.ttl` | ARGO, byte for byte the same as upstream. Do not edit it. |
 | `vendor/amo.ttl` | AMO 1.0.2, byte for byte the same as upstream. Do not edit it. |
 | `catalog-v001.xml` | Maps the IRIs of the four alignment files, and the base IRI of ARGO, to local files. Tools built on the OWL API read it. |
