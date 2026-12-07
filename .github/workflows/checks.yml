@@ -41,7 +41,8 @@ jobs:
       # The profile, reasoner and OOPS! checks run here and nowhere else - they are kept out
       # of the pre-commit hook. None gates: each compares against a baseline that legitimately
       # contains findings, and each prints SKIPPED and passes when what it needs is missing -
-      # a JVM for the profile checker and the reasoner, a reachable oops.linkeddata.es for
-      # the scanner.
+      # a JVM for the profile checker and the reasoner, and the build of OOPS! for the
+      # scanner. This job does not build OOPS!, so the scanner prints SKIPPED here. The
+      # reports workflow builds it and runs the same scan for the website.
       - name: derived files current, queries verified, record consistent, ontology reasons
         run: python development/dev_tools/check_all.py --strict

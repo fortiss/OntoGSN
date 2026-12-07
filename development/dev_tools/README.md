@@ -153,7 +153,7 @@ reasoner_check.py  the ontology, the Augmentation, the fixtures and the ARGO ali
 profile_check.py   the ontology, and the ontology with the Augmentation, vs the OWL 2 DL profile
                    checker of the OWL API (needs a JVM)
 oops_check.py      the ontology, and the ontology with the Augmentation, vs the OOPS! pitfall
-                   scanner (needs the network, except for P06)
+                   scanner (needs a JVM and the build of OOPS!, except for P06)
 reports.py         regenerate the WIDOCO, OOPS! and FOOPS! reports the website publishes
 playground_sync.py copy the OntoGSN Workbench into docs/playground/, and make sure that the copy is current
 prov_check.py      the design record vs the ontology, the shapes and the queries
@@ -392,9 +392,9 @@ python development/dev_tools/oops_check.py --write-baseline
 
 | | `reasoner_check.py` | `oops_check.py` |
 | :--- | :--- | :--- |
-| Needs | a JVM on the `PATH`, and `owlready2`, which ships the Pellet it runs | `requests`, and `oops.linkeddata.es` to be up |
+| Needs | a JVM on the `PATH`, and `owlready2`, which ships the Pellet it runs | a JVM on the `PATH`, and the build of OOPS! that `reports.py oops --fetch` makes in the folder next to this repository |
 | Asks | is the ontology, alone and with the Augmentation, consistent, is any class unsatisfiable, does a real case still reason | does the pitfall scanner find anything new in the ontology, alone and with the Augmentation, and is a class its own superclass (P06, a local query, because OOPS! fails on P06) |
-| Costs | about eleven seconds | one round trip |
+| Costs | about eleven seconds | about one minute |
 | Baseline | `development/dev_tools/testdata/reasoner_baseline.txt` | `development/dev_tools/testdata/oops_baseline.txt` and `oops_baseline_augmentation.txt` |
 | When it cannot run | prints `SKIPPED`, exits 0 | prints `SKIPPED`, exits 0. The local P06 query runs first and still fails `--check` on a cycle |
 

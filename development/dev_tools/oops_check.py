@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Submit the ontology to the OOPS! pitfall scanner, and compare the result with a baseline.
+"""Run the OOPS! pitfall scanner on the ontology, and compare the result with a baseline.
 
     python development/dev_tools/oops_check.py                    # compare against the baselines
     python development/dev_tools/oops_check.py --write-baseline   # record the current results
@@ -18,10 +18,11 @@ the Augmentation. Its import of OntoGSN-Main is removed, because OntoGSN-Main is
 import of PROV-O stays, so OOPS! loads PROV-O as a user of the Augmentation does. The
 pitfalls of PROV-O's own axioms are therefore in that baseline too.
 
-OOPS! (oops.linkeddata.es) evaluates an ontology against a catalogue of modelling pitfalls.
-It was run by hand during development and the paper reports what it found; this runs the
-same scan over its REST interface so the report is a fact about the current version rather
-than a memory of an old one.
+OOPS! evaluates an ontology against a catalogue of modelling pitfalls. This script runs the
+open-source build of OOPS! on this computer, the build that reports.py clones, pins and
+builds for the reports of the website. The check and the published report therefore have
+one source of findings. The build gives finer codes than the web service: P08-A, P13-N,
+P13-S and P13-Y name the kind of a missing annotation and of a missing inverse.
 
 Why a baseline rather than "no pitfalls": several findings are correct and are not going to
 be fixed. The useful question is not "are there findings?" but "did the findings change?",
@@ -29,13 +30,13 @@ which is what a recorded baseline answers. Each line of the baseline has a reaso
 
     P34  the SWRL vocabulary, which Protege writes untyped and which is not OntoGSN-Main's to declare
     P11  two schema.org properties. A domain on another vocabulary's term is worse than the pitfall
-    P08  the same two schema.org properties. OntoGSN-Main's own terms all carry a definition
-    P13  no named inverses, a design decision: dd-1086 in development/design/
+    P08-A  the same two schema.org properties. OntoGSN-Main's own terms all carry a definition
+    P13-N  no named inverses, a design decision: dd-1086 in development/design/
     P24  self-reference in the restrictions on Goal, Module and Relationship, a design
          decision: dd-1087
     P30  rdf:Statement and gsn:Argument, a false match and a design decision: dd-1088
     P10  no disjoint classes. Open, no decision yet
-    SUGGESTION  gsn:relatedTo as symmetric. Open, no decision yet
+    P06  not evaluated by OOPS!, see below
 
 The baseline of the Augmentation holds these too, and more:
 
@@ -43,17 +44,17 @@ The baseline of the Augmentation holds these too, and more:
          does not change
     P30  also prov:End with gsn:Goal, and prov:Organization with gsnaug:System, false matches
     P11, P08  also dcterms:isPartOf and dcterms:requires, for the same reason as above
-    P13  also the object properties of the Augmentation and of PROV-O
+    P13-N, P13-S, P13-Y  also the object properties of the Augmentation and of PROV-O
     P10  gone, because PROV-O declares disjoint classes. OntoGSN-Main's own classes still have none
 
 P06 (cycles in the class hierarchy) is missing because OOPS! fails on it with a
-ConcurrentModificationException and reports it as not evaluated. This script therefore runs
-P06 itself, as one SPARQL query over the same file, before it asks the service. The query
-runs without the network, so a cycle fails --check even when OOPS! is down. The reasoner
+ConcurrentModificationException. The baseline has a line for a checker that stopped. This
+script therefore runs P06 itself, as one SPARQL query over the same file, before it runs
+OOPS!. The query needs no build, so a cycle fails --check even without OOPS!. The reasoner
 check does not catch a cycle, because a cycle only makes its classes equivalent and the
 ontology stays consistent. When OOPS! evaluates P06 again, the local query can go.
 
-Two things are deliberately normalised before submitting.
+One thing is deliberately normalised before the scan.
 
 The ontology node is rewritten as a typed <owl:Ontology> element. rdflib's RDF/XML writer
 emits it as an <rdf:Description> with an rdf:type child, which is the same graph and which
@@ -62,12 +63,12 @@ declared") and P38 ("no owl:Ontology tag") against an ontology that declares bot
 disappear once the element is typed. Fixing development/dev_tools/build.py instead would work
 equally well and would change a published artefact, so the normalisation lives here.
 
-The service is asked about content, not about a URI. w3id.org resolves to the copy on the
-main branch, which is not what a person is about to commit.
+OOPS! is given content, not a URI. w3id.org resolves to the copy on the main branch, which
+is not what a person is about to commit.
 
-The network is not a gate. A scan that cannot reach the service reports SKIPPED and exits 0:
-OOPS! being down is not a defect in the ontology, and it is the only check in this
-repository that depends on somebody else's server being up.
+The build is not a gate. Without the build of OOPS! or without a JVM, the scan reports
+SKIPPED and exits 0: a missing tool is not a defect in the ontology. To get the build, run
+python development/dev_tools/reports.py oops --fetch, which needs a JDK 17 and Maven.
 """
 import argparse
 import os
@@ -82,19 +83,13 @@ TESTDATA = os.path.join(REPO, "development", "dev_tools", "testdata")
 BASELINE = os.path.join(TESTDATA, "oops_baseline.txt")
 AUGMENTATION_BASELINE = os.path.join(TESTDATA, "oops_baseline_augmentation.txt")
 
-ENDPOINT = "https://oops.linkeddata.es/rest"
-TIMEOUT = 300
-
-OOPS_NS = "http://oops.linkeddata.es/def#"
 ONTOLOGY_IRI = "https://w3id.org/OntoGSN/ontology"
 AUGMENTATION_IRI = "https://w3id.org/OntoGSN/augmentation"
 OWL_ONTOLOGY = "http://www.w3.org/2002/07/owl#Ontology"
 
-LEVEL_ORDER = {"Critical": 0, "Important": 1, "Minor": 2}
-
 HEADER = """# Generated by development/dev_tools/oops_check.py. Do not edit by hand.
 #
-# What OOPS! (oops.linkeddata.es) reports about {subject}. Not expected to
+# What the local build of OOPS! reports about {subject}. Not expected to
 # be empty - several of these are correct and deliberate, and the script's docstring says
 # which. A new line here is a regression; a line that disappears is a fix, and both want
 # the baseline rewritten deliberately.
@@ -163,54 +158,55 @@ def augmentation_content():
     return retyped(text, AUGMENTATION_IRI, "the merged graph")
 
 
-def scan(content):
-    try:
-        import requests
-    except ImportError:
-        skip("requests is not installed - pip install -r development/dev_tools/requirements.txt")
-    envelope = ('<?xml version="1.0" encoding="UTF-8"?>\n<OOPSRequest>\n'
-                '  <OntologyURI></OntologyURI>\n'
-                f'  <OntologyContent><![CDATA[{content}]]></OntologyContent>\n'
-                '  <Pitfalls></Pitfalls>\n'
-                '  <OutputFormat>RDF/XML</OutputFormat>\n</OOPSRequest>')
-    try:
-        response = requests.post(ENDPOINT, data=envelope.encode("utf-8"),
-                                 headers={"Content-Type": "application/xml"},
-                                 timeout=TIMEOUT)
-    except Exception as error:
-        skip(f"could not reach {ENDPOINT} ({type(error).__name__})")
-    if response.status_code != 200:
-        skip(f"{ENDPOINT} answered HTTP {response.status_code}")
-    return response.text
+def scan(content, tools_dir):
+    """Run the local build of OOPS! on the content. -> (pitfalls, checkers that stopped).
+
+    reports.py owns the build: where the clone is, which commit is pinned, and how the output
+    of the command line is read. This function runs the same command line on the same
+    content, so the check and the published report cannot disagree.
+    """
+    import shutil
+    import tempfile
+    import reports
+    webapp = reports.oops_webapp(tools_dir)
+    if not os.path.isdir(os.path.join(webapp, "classes")):
+        skip(f"the build of OOPS! is not at {webapp} - "
+             "run: python development/dev_tools/reports.py oops --fetch")
+    java = shutil.which("java")
+    if not java:
+        skip("no java on the PATH - OOPS! needs a JDK 17 or newer")
+    classpath = os.pathsep.join([os.path.join(webapp, "classes"),
+                                 os.path.join(webapp, "lib", "*")])
+    with tempfile.TemporaryDirectory() as tmp:
+        with open(os.path.join(tmp, "ontogsn.rdf"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(content)
+        try:
+            log = reports.run([java] + reports.JAVA_OPTIONS
+                              + ["-cp", classpath, "es.upm.fi.oeg.oops.Cli",
+                                 "--input-file", "ontogsn.rdf"], cwd=tmp)
+        except reports.Failed as error:
+            skip(f"OOPS! did not run: {error}")
+        model = os.path.join(tmp, "tstOut.model.ttl")
+        if not os.path.isfile(model):
+            skip("OOPS! wrote no result file")
+        return reports.oops_pitfalls(model), reports.oops_crashes(log)
 
 
-def findings(rdf_text, verbose):
-    from rdflib import Graph, Namespace
-    oops = Namespace(OOPS_NS)
-    graph = Graph()
-    graph.parse(data=rdf_text, format="xml")
-
-    rows = []
-    subjects = set(graph.subjects(oops.hasCode, None)) | set(graph.subjects(oops.hasName, None))
-    for subject in subjects:
-        code = graph.value(subject, oops.hasCode)
-        name = graph.value(subject, oops.hasName)
-        level = str(graph.value(subject, oops.hasImportanceLevel) or "-")
-        elements = sorted(shorten(str(o)) for o in graph.objects(subject, oops.hasAffectedElement))
-        declared = graph.value(subject, oops.hasNumberAffectedElements)
-        count = int(str(declared)) if declared is not None else len(elements)
-        rows.append({"code": str(code) if code else str(name),
-                     "name": str(name) if name else "",
-                     "level": level, "count": count, "elements": elements})
-
-    rows.sort(key=lambda r: (LEVEL_ORDER.get(r["level"], 3), r["code"]))
-
+def findings(pitfalls, crashes, verbose):
+    """The lines of the baseline: one for each pitfall, and its elements if they are few."""
     lines = []
-    for row in rows:
-        lines.append(f'{row["code"]}  {row["level"]}  n={row["count"]}  {row["name"]}')
-        if row["elements"] and (verbose or len(row["elements"]) <= MANY):
-            for element in row["elements"]:
+    for pitfall in pitfalls:
+        level = pitfall["importance"].capitalize() or "-"
+        lines.append(f'{pitfall["code"]}  {level}  n={pitfall["cases"]}  {pitfall["title"]}')
+        # an element is a list: one term, or the members of a group that OOPS! describes
+        elements = sorted(" = ".join(shorten(iri) for iri in group)
+                          for group in pitfall["elements"])
+        if elements and (verbose or len(elements) <= MANY):
+            for element in elements:
                 lines.append(f'    {element}')
+    for crash in crashes:
+        lines.append(f'{crash["pitfall"] or crash["checker"]}  not evaluated by OOPS!  '
+                     f'{crash["error"] or "an error"}')
     return lines
 
 
@@ -262,6 +258,9 @@ def main():
                         help="list every affected element, not only the short lists")
     parser.add_argument("--subject", choices=list(SUBJECTS), action="append",
                         help="scan this subject only (default: all of them)")
+    parser.add_argument("--tools-dir", default=os.path.dirname(REPO), metavar="DIR",
+                        help="where the clone of OOPS! lives (default: the folder that holds "
+                             "this repository, as for reports.py)")
     args = parser.parse_args()
 
     # -v lists elements the baseline does not record, so the two cannot be combined
@@ -292,7 +291,7 @@ def scan_subject(name, args):
         print("P06 (local)  no cycles in the class hierarchy")
     print()
 
-    lines = findings(scan(content_of()), args.verbose)
+    lines = findings(*scan(content_of(), os.path.abspath(args.tools_dir)), args.verbose)
     print("\n".join(lines))
 
     relative = os.path.relpath(baseline, REPO)

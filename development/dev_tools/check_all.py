@@ -42,8 +42,8 @@ gate, and never runs in the hook.
 development/dev_tools/build.py, which re-serializes the whole ontology to two formats to compare
 them. That is fine in CI and far too slow for a pre-commit hook, so the hook checks only
 what the commit touches: editing a shape does not require re-verifying the RDF/XML. The
-reasoner and OOPS! checks never run in the hook at all - eleven seconds and a network round
-trip are not what a commit should cost - which is what "in_hook" below says.
+reasoner and OOPS! checks never run in the hook at all - eleven seconds and a run of a
+second JVM tool are not what a commit should cost - which is what "in_hook" below says.
 
 --fix runs five scripts before the checks: the four generators build.py,
 build_separated.py, build_full.py and build_augmentation.py, and doc_counts.py, which corrects the counts that the
@@ -276,11 +276,11 @@ CHECKS = [
      "triggers": ("ontology/serializations/ontogsn.ttl", "augmentation/ontogsn-augmentation.ttl",
                   "development/dev_tools/testdata/profile_baseline.txt",
                   "development/dev_tools/java/", "development/dev_tools/profile_check.py")},
-    # The two below reach outside Python: one wants a JVM, the other wants oops.linkeddata.es
-    # to be up. Both report SKIPPED and exit 0 when what they need is absent, and neither
-    # gates - an ontology is not broken because a machine has no Java or a service is down.
-    # Both stay out of the pre-commit hook: eleven seconds and a network round trip are not
-    # what a commit should cost.
+    # The two below reach outside Python: both want a JVM, and the second also wants the
+    # build of OOPS! that reports.py makes. Both report SKIPPED and exit 0 when what they
+    # need is absent, and neither gates - an ontology is not broken because a machine has no
+    # Java or no build. Both stay out of the pre-commit hook: eleven seconds, and one minute
+    # for OOPS!, are not what a commit should cost.
     {"name": "OWL-DL consistency (Pellet)",
      "command": ["development/dev_tools/reasoner_check.py", "--check"],
      "gating": False,
@@ -293,7 +293,8 @@ CHECKS = [
      "gating": False,
      "in_hook": False,
      "triggers": ("ontology/serializations/ontogsn.rdf", "ontology/serializations/ontogsn.ttl",
-                  "augmentation/ontogsn-augmentation.ttl", "development/dev_tools/oops_check.py")},
+                  "augmentation/ontogsn-augmentation.ttl", "development/dev_tools/oops_check.py",
+                  "development/dev_tools/reports.py")},
 ]
 
 
