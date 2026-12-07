@@ -147,3 +147,22 @@ A new version of the ontology is not such a case. The rule for `/ontology/{x.y.z
 to the file at the git tag `v{x.y.z}`, so the tag is the only step. In the same way, the rule
 for `/augmentation/{x.y.z}` redirects to the file at the git tag `augmentation-v{x.y.z}`. A tag with a build suffix,
 such as `v1.3.0+1`, has no IRI. A path without a rule answers 404.
+
+## Lessons
+
+These lessons come from the releases 1.2.2 to 1.4.1 and from the evaluations in the RSC audit
+hub. Each row says what went wrong and what to do the next time.
+
+| # | Lesson | What happened | What to do |
+| :--- | :--- | :--- | :--- |
+| 1 | Test each SWRL rule in real engines from the start. | In 1.2.2 each rule got an IRI, and after that Protégé read no rules from the Turtle and JSON-LD files. Nobody saw this until 1.3.0, where 18 rules stopped Drools. In 1.3.1, six module rules never matched, and the four confidence rules never stopped. In 1.4.0, `RL-GSN-goal_top_flag` had no second branch. `reasoner_check.py` tests consistency only. | Make sure that each rule derives its head from one minimal input case, in `check_all.py` and in CI, before the rule is merged. The RSC audit hub has such a check in `tools/reasoners/`. |
+| 2 | Decide which form of a rule is normative, and test the two forms against each other. | Only 10 of the 60 rule pairs were exact. Design records 1.4.0 and 1.5.0 exist mainly to list the differences. A log recorded under SPARQL failed under SWRL at entry 454. | Write both forms from one specification. On each change, run both forms on the same input and compare the output. |
+| 3 | Fix a rule here first, and let other projects copy only a tagged version. | The hub ran its evaluations on 1.3.0 with improved copies of some rules. Its copy of OntoGSN changed four times in eight days. | Do not keep a local patch of a rule while you measure. A patch goes into a release first. |
+| 4 | Freeze the names and the data model before the main measurement runs. | The query ID standard came on 2026-11-18, after the evaluations, so the result folders got new names. A change of the data model on the same day made every evaluation run again. | Set a date after which no rename and no model change happens until the runs are done. |
+| 5 | Choose the reasoner and the store with a short test before you build on them. | The first measurements used a Python matcher and rdflib. The matcher was removed two days later, and nobody can repeat those runs. The join order of rdflib cost minutes for each rule. | Compare the candidate engines on a small case first. Then measure. |
+| 6 | Write the version protocol before the first release, and never move a tag. | The protocol applies only from 1.4.0. `v1.3.1` moved twice and `v1.4.0` once. The header of 1.3.0 needed the tags `+1` and `+2`, so `/ontology/1.3.0` serves the file without the corrections. | Use a release branch. Create a tag only after `release_check.py` passes. A fix after the tag gets a new number. |
+| 7 | Let the release step make every derived file. | Five pull requests only made the website reports again. The P13 row of the Evaluation page was wrong after 1.3.1, because no script counted it. | Make the reports and each count that a document states a part of the checks of a release. |
+| 8 | Test the expected output of a rule, not only that the graph changed. | `query_check.py` passes a rule with `expect: insert` for any change. A `BIND` in a `UNION` made six rules invalidate the whole case, and no test found it. | Give each rule an expected number of changed triples, or a stored expected output. |
+| 9 | Make the key of a cache from its inputs. | A cache of the hub did not see a change of the data model. A run measured the input of two days before. | Put a hash of the input files into the key of the cache, or into each result folder. |
+| 10 | Record how to repeat a run while you run it. | The script of one trial was not kept, and two early runs cannot be repeated. | Each run writes its command, its commits and the hashes of its input into its folder. Keep each script that made a reported number. |
+| 11 | A published file with a new name breaks its permanent IRI. | A commit renamed the file of the design augmentations, and `/design/augmentations` now answers 404. `/design/inventory` never got a rule. | Make sure in the checks of a release that each IRI under `https://w3id.org/OntoGSN` answers. |
