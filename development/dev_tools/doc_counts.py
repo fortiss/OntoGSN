@@ -219,7 +219,13 @@ def coverage_counts():
         "normative_statements": found["normative"],
         "informative_statements": found["statements"] - found["normative"],
         "statements_represented": every["represented"],
+        "statements_represented_through": every["represented_through"],
+        "statements_represented_sum": every["represented_sum"],
         "statements_not_represented": every["not_represented"],
+        "statements_not_represented_through": every["not_represented_through"],
+        # the statements with gsndesign:restates, and those that take their status from it
+        "statements_restating": len(found["restating"]),
+        "statements_through": every["represented_through"] + every["not_represented_through"],
         "statements_decided": every["decided"],
         "statements_no_decision": every["no_decision"],
         "statements_annotation_only": every["forms"]["annotation only"],

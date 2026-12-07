@@ -244,12 +244,13 @@ that rule when you add or change a statement.
 | A decision gets a passage, loses one, or is retired | Run `coverage_check.py`. If the new numbers are right, run it with `--write-baseline`, and then run `doc_counts.py`. |
 | A new passage in the record | Add `gsndesign:quotedIn` to each statement that the passage quotes. If the passage quotes no statement of the scope, give it a `skos:scopeNote` in the coverage file. |
 | A statement of the list is wrong | Correct it by hand, by the rule. Never change an identifier. |
+| A statement repeats another statement of the standard | Add `gsndesign:restates` to it, with the statement that has the decision as the object. Do this only if the other statement says all that this statement says. |
 
 The check does not fail because a statement has no decision. It fails when the report differs
 from the baseline. It also fails, with or without `--check`, when the list breaks its rule: a
 statement without one kind, clause, page and position, a `gsndesign:quotedIn` to a passage that
-does not hold the text, an override without a note, or a passage with neither a statement nor a
-reason.
+does not hold the text, an override without a note, a `gsndesign:restates` to a statement with
+no decision of its own, or a passage with neither a statement nor a reason.
 
 The standard is not in this repository. With a copy of it, `--source` makes sure that the text
 of each statement is in the copy, in the order of the list and on the page that the list

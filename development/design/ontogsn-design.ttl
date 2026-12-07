@@ -26,7 +26,7 @@ deliberately NOT imported by either of them: doing so would drag roughly two tho
 individuals into the ABox of every reasoner run over an assurance case."""@en ;
     dc:source "The Assurance Case Working Group (ACWG). (2021 May). Goal Structuring Notation Community Standard Version 3. URL: http://scsc.uk/SCSC-141C"@en ;
     vann:preferredNamespacePrefix "gsndesign" ;
-    owl:versionInfo "1.6.0" ;
+    owl:versionInfo "2.0.0" ;
     rdfs:seeAlso <https://w3id.org/OntoGSN/ontology> , <https://w3id.org/OntoGSN/shapes> .
 
 
@@ -156,7 +156,7 @@ gsndesign:CoverageStatus rdf:type owl:Class ;
     rdfs:subClassOf skos:Concept ;
     rdfs:label "coverage status"@en ;
     skos:definition "What the design record did with a normative statement of the standard: it represented it, it decided to represent nothing, or it holds no decision."@en ;
-    skos:note "Derived from the decisions that use a passage of the statement, and not stored. development/dev_tools/coverage_check.py derives it. gsndesign:coverageOverride holds the status that a person set in place of the derived one."@en .
+    skos:note "Derived from the decisions that use a passage of the statement, and not stored. development/dev_tools/coverage_check.py derives it. gsndesign:coverageOverride holds the status that a person set in place of the derived one. A statement with no decision takes the status of the statement that it restates (gsndesign:restates)."@en .
 
 
 #################################################################
@@ -281,6 +281,15 @@ gsndesign:coverageOverride rdf:type owl:ObjectProperty , owl:FunctionalProperty 
     skos:definition "The coverage status that a person set for this statement, in place of the derived status."@en ;
     skos:scopeNote "Each statement with an override has a skos:note that says why."@en .
 
+###  https://w3id.org/OntoGSN/design#restates
+gsndesign:restates rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain gsndesign:StandardStatement ;
+    rdfs:range gsndesign:StandardStatement ;
+    rdfs:label "restates"@en ;
+    skos:definition "A statement of the standard that says all that this statement says, in another place of the standard."@en ;
+    skos:note "A statement with no decision that restates a statement with a decision takes the coverage status of that statement. The status is reported apart, as represented through another statement or as deliberately not represented through another statement."@en ;
+    skos:scopeNote "The other statement says the same thing, or the same thing and more. A statement that is only related to the other statement, or that says more than it, gets no link. Both statements are normative. The link does not chain: the other statement has a status of its own, from a decision or from an override."@en .
+
 
 #################################################################
 #    Datatype properties - the decision
@@ -351,8 +360,9 @@ gsndesign:quotedText rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( gsndesign:SourcePassage gsndesign:StandardStatement ) ] ;
     rdfs:range xsd:string ;
     rdfs:label "quoted text"@en ;
-    skos:definition "The passage or the statement, quoted verbatim from the standard."@en ;
-    skos:note "May concatenate several passages and a glossary entry, as the standard states one requirement in more than one place."@en .
+    skos:definition "The words of a statement of the standard, or of a passage whose words are not the sum of the statements that it quotes, quoted verbatim from the source."@en ;
+    skos:note "A statement of the standard always has it. A passage of the standard has it only where its words differ from its statements: a part of a sentence, a heading, or text outside the list of the statements. Otherwise the words of the passage are its statements, through gsndesign:quotedIn, in the order of the standard. A passage of another source always has it."@en ;
+    skos:scopeNote "Until design record 1.5.0, each passage held its words, and the words of a statement were held a second time."@en .
 
 ###  https://w3id.org/OntoGSN/design#clause
 gsndesign:clause rdf:type owl:DatatypeProperty ;

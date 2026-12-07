@@ -15,7 +15,7 @@
     dc:description "SHACL shapes derived from the Core GSN section of the OntoGSN-Main ontology (https://w3id.org/OntoGSN/ontology)."@en ;
     dc:source "https://w3id.org/OntoGSN/ontology" ;
     gsn:coreOrExtension "Core GSN"@en ;
-    owl:versionInfo "1.3.1" .
+    owl:versionInfo "1.4.0" .
 
 
 #################################################################
@@ -199,6 +199,29 @@ gsnsh:GoalInScopeOfContextShape rdf:type sh:NodeShape ;
                            gsn:inContextOf ?context .
                     ?context a gsn:Context .
                 }
+            }
+        """ ;
+    ] .
+
+gsnsh:FinalArgumentIsDevelopedShape rdf:type sh:NodeShape ;
+    rdfs:label "A final argument is developed"@en ;
+    rdfs:comment "An argument that is marked as final is the delivered version, in which each claim is supported, ultimately by reference to evidence. So a goal or a strategy of a final argument has support, and it is not marked as undeveloped."@en ;
+    sh:targetClass gsn:Goal , gsn:Strategy ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        rdf:type sh:SPARQLConstraint ;
+        sh:message "{$this} is in a final argument, and it is undeveloped or nothing supports it."@en ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                ?argument gsn:contains $this ;
+                          gsn:final true .
+                FILTER (
+                    EXISTS { $this gsn:undeveloped true }
+                    || NOT EXISTS { $this gsn:supportedBy ?support }
+                )
             }
         """ ;
     ] .

@@ -30,15 +30,29 @@ is requirement, permission or definition. Each normative statement gets one stat
 A passage can quote several statements, and its decisions can address only some of them.
 gsndesign:coverageOverride on a statement replaces the derived status in that case.
 
+The standard says some things in more than one place. gsndesign:restates links a statement
+to a statement that says all that it says. A statement with no decision takes the status of
+the statement that it restates, and the report counts it apart:
+
+    represented through another statement
+    deliberately not represented through another statement
+
 Faithfulness goes from the ontology to the standard. Its unit is one live decision that
 produced a statement record. Such a decision either uses a passage of the standard, or it
 has gsndesign:noSourceRecorded, which marks an interpretation, or it has neither.
 
+The list holds the words of the standard. A passage of the record holds
+gsndesign:quotedText only where its words are not the sum of the statements that it
+quotes: a part of a sentence, a heading, or text outside the scope. Otherwise the text of
+the passage is built from its statements, in their order. passage_text() does this, and
+prov_to_workbook.py uses it.
+
 The script fails, with or without --check, if the list breaks its own rule: a statement
 without one kind, part, section, clause, page, ordinal and text, a clause position that two
 statements share, a gsndesign:quotedIn that names no passage or a passage that does not
-hold the text, an override without a note, or a passage that quotes no statement and has
-no reason.
+hold the text, a passage with neither words nor statements, a passage whose words are the
+sum of its statements, an override without a note, a gsndesign:restates that names no normative
+statement with a status of its own, or a passage that quotes no statement and has no reason.
 
 --source needs a copy of the standard, which is not in this repository
 (http://scsc.uk/SCSC-141C). It makes sure that the text of each statement is in that copy,
@@ -68,8 +82,16 @@ PROV = Namespace("http://www.w3.org/ns/prov#")
 NORMATIVE = ("requirement", "permission", "definition")
 KINDS = NORMATIVE + ("informative",)
 REPRESENTED, NOT_REPRESENTED, NO_DECISION = "represented", "not-represented", "no-decision"
+# the status that a statement with no decision takes from the statement that it restates
+REPRESENTED_THROUGH, NOT_REPRESENTED_THROUGH = "represented-through", "not-represented-through"
+THROUGH = {REPRESENTED: REPRESENTED_THROUGH, NOT_REPRESENTED: NOT_REPRESENTED_THROUGH}
+# the members of gsndesign:CoverageStatus, which an override can name
+STORED_STATUS = (REPRESENTED, NOT_REPRESENTED, NO_DECISION)
 STATUS_LABEL = {REPRESENTED: "represented", NOT_REPRESENTED: "deliberately not represented",
-                NO_DECISION: "no decision"}
+                NO_DECISION: "no decision",
+                REPRESENTED_THROUGH: "represented through another statement",
+                NOT_REPRESENTED_THROUGH: "deliberately not represented through another "
+                                         "statement"}
 MODAL_VERBS = ("shall", "must", "should", "may", "can", "could", "cannot", "can only",
                "need to")
 # the sections of the record that the scope holds, in the order of the standard
@@ -84,7 +106,7 @@ RESTRICTION = re.compile(r"^(only|some|value|exactly|min|max) ")
 
 Statement = collections.namedtuple(
     "Statement", "id part section clause page ordinal kind modal text passages override "
-                 "note doubt footnote")
+                 "note doubt footnote restates")
 
 
 def path_of(relative):
@@ -106,8 +128,12 @@ class Record:
 
     def __init__(self, graph):
         self.graph = graph
-        self.passages = {local(p): str(graph.value(p, DESIGN.quotedText))
-                         for p in graph.subjects(RDF.type, DESIGN.SourcePassage)}
+        # the words that a passage holds itself, or None: then its statements hold them
+        self.stored_text = {}
+        for p in graph.subjects(RDF.type, DESIGN.SourcePassage):
+            words = graph.value(p, DESIGN.quotedText)
+            self.stored_text[local(p)] = str(words) if words is not None else None
+        self.passages = self.stored_text
         # A retired decision has the class RetiredDecision only, so it is not here.
         self.live = set(graph.subjects(RDF.type, DESIGN.DesignDecision))
         self.users = collections.defaultdict(list)       # passage -> live decisions
@@ -169,7 +195,8 @@ def load_statements(graph):
             text=text(DESIGN.quotedText),
             passages=tuple(sorted(local(p) for p in graph.objects(node, DESIGN.quotedIn))),
             override=name(DESIGN.coverageOverride, "status-"), note=text(SKOS.note),
-            doubt=text(SKOS.editorialNote), footnote=scope.startswith("Footnote")))
+            doubt=text(SKOS.editorialNote), footnote=scope.startswith("Footnote"),
+            restates=tuple(sorted(local(t) for t in graph.objects(node, DESIGN.restates)))))
     return statements
 
 
@@ -185,6 +212,58 @@ def quotes(passage, statement):
     return False
 
 
+# The labels that locate a passage in the standard and that no statement holds: the
+# heading of a table, the name of a table row, the entry of the glossary, a footnote label, a
+# numbered heading, a clause number, the number of a list item and the mark of a cut.
+LABELS = (
+    re.compile(r"Table\s+\d:\d+-\d+[^\n]*?(?:–|-)\s*Definition(?:\s*(?:–|-)\s*[A-Za-z_]+)?"),
+    re.compile(r"Table\s+\d:\d+-\d+ [^\n]*"),
+    re.compile(r"Glossary:[^\n]*"),
+    re.compile(r"Footnote \d+:"),
+    re.compile(r"(?m)^\s*\d[:.]\d+(?:\.\d+)*\s+[A-Z][a-z]+(?: [a-z]+)?\s*$"),
+    re.compile(r"(?:\(\.\.\.\)|\(…\))\s*\d\.\s"),
+    re.compile(r"(?m)^\s*\d\.\s"),
+    re.compile(r"\b\d[:.]\d+(?:\.\d+)+\b|\b\d:\d+\b"),
+    re.compile(r"\(\.\.\.\)|\(…\)"),
+)
+
+
+def without_labels(text):
+    for label in LABELS:
+        text = label.sub(" ", text)
+    return alnum(text)
+
+
+def statements_by_passage(statements):
+    """passage -> the statements that quote it, in the order of the standard."""
+    found = collections.defaultdict(list)
+    for s in sorted(statements, key=lambda s: s.id):
+        for passage in s.passages:
+            found[passage].append(s)
+    return found
+
+
+def is_sum_of_statements(words, statements):
+    """True if the words of a passage are its statements, in their order, and labels."""
+    return bool(statements) and (
+        without_labels(words) == without_labels(" ".join(s.text for s in statements)))
+
+
+def passage_text(passage, record, quoting):
+    """The words of a passage: its own, or its statements, each run of statements of one
+    clause after the name of that clause."""
+    words = record.stored_text.get(passage)
+    if words is not None:
+        return words
+    parts, clause = [], None
+    for s in quoting.get(passage, []):
+        if s.clause != clause:
+            clause = s.clause
+            parts.append(clause)
+        parts.append(s.text)
+    return " ".join(parts)
+
+
 def problems(statements, record, coverage):
     """What breaks the rule of the list. Each line needs a person."""
     found = []
@@ -194,6 +273,7 @@ def problems(statements, record, coverage):
         found.append("the identifiers are not std-0001 to std-%04d without a gap" % len(numbers))
     places = collections.Counter((s.clause, s.ordinal) for s in statements)
     known_sections = {code for code, _ in SECTIONS}
+    by_id = {s.id: s for s in statements}
     for s in statements:
         for field in ("part", "section", "clause", "page", "ordinal", "kind", "text"):
             if getattr(s, field) is None:
@@ -217,17 +297,42 @@ def problems(statements, record, coverage):
             if passage not in record.passages:
                 found.append("%s: gsndesign:quotedIn names %s, which is no passage of the "
                              "record" % (s.id, passage))
-            elif s.text and not quotes(record.passages[passage], s.text):
+            elif (s.text and record.stored_text[passage] is not None
+                  and not quotes(record.stored_text[passage], s.text)):
                 found.append("%s: the passage %s does not hold its text" % (s.id, passage))
         if s.override is not None:
-            if s.override not in STATUS_LABEL:
+            if s.override not in STORED_STATUS:
                 found.append("%s: the override %r is no coverage status" % (s.id, s.override))
             if not s.note:
                 found.append("%s: the override needs a skos:note that says why" % s.id)
             if s.kind == "informative":
                 found.append("%s: an informative statement has no status to override" % s.id)
+        if len(s.restates) > 1:
+            found.append("%s: it restates more than one statement" % s.id)
+        for target in s.restates:
+            other = by_id.get(target)
+            if target == s.id:
+                found.append("%s: it restates itself" % s.id)
+            elif other is None:
+                found.append("%s: gsndesign:restates names %s, which is no statement of the "
+                             "list" % (s.id, target))
+            elif s.kind not in NORMATIVE or other.kind not in NORMATIVE:
+                found.append("%s: gsndesign:restates links two normative statements, and %s "
+                             "is informative"
+                             % (s.id, s.id if s.kind not in NORMATIVE else target))
+            elif own_status(other, record)[0] == NO_DECISION:
+                found.append("%s: it restates %s, which has no decision of its own"
+                             % (s.id, target))
     quoted = {p for s in statements for p in s.passages}
+    quoting = statements_by_passage(statements)
     for passage in sorted(record.passages):
+        words = record.stored_text[passage]
+        if words is None and passage not in quoted:
+            found.append("%s: the passage has no gsndesign:quotedText and no statement "
+                         "quotes it" % passage)
+        if words is not None and is_sum_of_statements(words, quoting.get(passage, [])):
+            found.append("%s: the words of the passage are the sum of its statements, so "
+                         "it holds no gsndesign:quotedText" % passage)
         reason = coverage.value(DESIGN[passage], SKOS.scopeNote)
         if passage not in quoted and reason is None:
             found.append("%s: the passage quotes no statement and has no skos:scopeNote in "
@@ -242,8 +347,8 @@ def decisions_of(statement, record):
     return [d for passage in statement.passages for d in record.users.get(passage, [])]
 
 
-def status_of(statement, record):
-    """(status, derived status) of a normative statement."""
+def own_status(statement, record):
+    """(status, derived status) of a normative statement, from its own passages."""
     decisions = decisions_of(statement, record)
     if not decisions:
         derived = NO_DECISION
@@ -252,6 +357,22 @@ def status_of(statement, record):
     else:
         derived = REPRESENTED
     return statement.override or derived, derived
+
+
+def restated(statement, by_id):
+    """The statement that this statement restates, or None."""
+    return by_id.get(statement.restates[0]) if statement.restates else None
+
+
+def status_of(statement, record, by_id):
+    """The status of a normative statement. A statement with no decision takes the status
+    of the statement that it restates. The link does not chain: only the own status of that
+    statement counts."""
+    status = own_status(statement, record)[0]
+    other = restated(statement, by_id)
+    if status == NO_DECISION and other is not None:
+        return THROUGH.get(own_status(other, record)[0], NO_DECISION)
+    return status
 
 
 def forms_of(statement, record):
@@ -265,7 +386,13 @@ def forms_of(statement, record):
 def measure(statements, record):
     """Every number of the report, by name. doc_counts.py reads this too."""
     normative = [s for s in statements if s.kind in NORMATIVE]
-    status = {s.id: status_of(s, record)[0] for s in normative}
+    by_id = {s.id: s for s in statements}
+    status = {s.id: status_of(s, record, by_id) for s in normative}
+
+    def holder(s):
+        """The statement whose decisions give the forms: the restated statement, for a
+        statement that is represented through it."""
+        return restated(s, by_id) if status[s.id] == REPRESENTED_THROUGH else s
     rows = collections.OrderedDict()
     for code, label in SECTIONS:
         rows[label] = [s for s in normative if s.section == code]
@@ -275,11 +402,15 @@ def measure(statements, record):
     def tally(group):
         counted = collections.Counter(status[s.id] for s in group)
         forms = collections.Counter(
-            form for s in group if status[s.id] == REPRESENTED for form in forms_of(s, record))
+            form for s in group if status[s.id] in (REPRESENTED, REPRESENTED_THROUGH)
+            for form in forms_of(holder(s), record))
         return {"normative": len(group), "represented": counted[REPRESENTED],
+                "represented_through": counted[REPRESENTED_THROUGH],
+                "represented_sum": counted[REPRESENTED] + counted[REPRESENTED_THROUGH],
                 "not_represented": counted[NOT_REPRESENTED],
+                "not_represented_through": counted[NOT_REPRESENTED_THROUGH],
                 "no_decision": counted[NO_DECISION],
-                "decided": counted[REPRESENTED] + counted[NOT_REPRESENTED],
+                "decided": len(group) - counted[NO_DECISION],
                 "forms": {form: forms[form] for form in FORMS}}
 
     sections = collections.OrderedDict((label, tally(group)) for label, group in rows.items())
@@ -353,11 +484,14 @@ def measure(statements, record):
         "overrides": [s for s in normative if s.override],
         "doubts": [s for s in statements if s.doubt],
         "no_decision": [s for s in normative if status[s.id] == NO_DECISION],
+        "status": status,
+        "restating": [s for s in normative if s.restates],
         "faithfulness": groups, "outside": outside, "families": families,
         "own_definitions": own_definitions, "flag_rules": flag_rules,
         "decisions_citing": citing, "live": len(record.live),
         "passages": len(record.passages),
         "passages_quoting": len({p for s in statements for p in s.passages}),
+        "passages_with_text": len([p for p, w in record.stored_text.items() if w is not None]),
     }
 
 
@@ -374,21 +508,31 @@ def table(header, rows, text_columns=1):
     return lines
 
 
+STATUS_COLUMNS = ("Represented", "Represented through another statement", "Represented, sum",
+                  "Deliberately not represented",
+                  "Deliberately not represented through another statement", "No decision",
+                  "Represented, share", "Represented, sum, share", "Decided, share")
+
+
+def status_cells(row):
+    """The cells of one row for STATUS_COLUMNS."""
+    return (row["represented"], row["represented_through"], row["represented_sum"],
+            row["not_represented"], row["not_represented_through"], row["no_decision"],
+            share(row["represented"], row["normative"]),
+            share(row["represented_sum"], row["normative"]),
+            share(row["decided"], row["normative"]))
+
+
 def completeness_table(found):
-    rows = []
-    for label, row in found["sections"].items():
-        rows.append((label, row["normative"], row["represented"], row["not_represented"],
-                     row["no_decision"], share(row["represented"], row["normative"]),
-                     share(row["decided"], row["normative"])))
-    return table(("Section", "Normative statements", "Represented",
-                  "Deliberately not represented", "No decision", "Represented, share",
-                  "Decided, share"), rows)
+    rows = [(label, row["normative"]) + status_cells(row)
+            for label, row in found["sections"].items()]
+    return table(("Section", "Normative statements") + STATUS_COLUMNS, rows)
 
 
 def forms_table(found):
-    rows = [(label, row["represented"]) + tuple(row["forms"][form] for form in FORMS)
+    rows = [(label, row["represented_sum"]) + tuple(row["forms"][form] for form in FORMS)
             for label, row in found["sections"].items()]
-    return table(("Section", "Represented", "As an axiom", "As a rule", "As a shape",
+    return table(("Section", "Represented, sum", "As an axiom", "As a rule", "As a shape",
                   "As an annotation only"), rows)
 
 
@@ -396,13 +540,10 @@ def kinds_table(found):
     rows = []
     for kind, row in found["kinds"].items():
         if kind in NORMATIVE:
-            rows.append((kind, row["statements"], row["represented"], row["not_represented"],
-                         row["no_decision"], share(row["represented"], row["normative"]),
-                         share(row["decided"], row["normative"])))
+            rows.append((kind, row["statements"]) + status_cells(row))
         else:
-            rows.append((kind, row["statements"], "-", "-", "-", "-", "-"))
-    return table(("Kind", "Statements", "Represented", "Deliberately not represented",
-                  "No decision", "Represented, share", "Decided, share"), rows)
+            rows.append((kind, row["statements"]) + ("-",) * len(STATUS_COLUMNS))
+    return table(("Kind", "Statements") + STATUS_COLUMNS, rows)
 
 
 def faithfulness_table(found):
@@ -424,11 +565,14 @@ def report(found):
               found["statements"] - found["normative"]),
            "%d of the %d passages of the record quote a statement of the scope"
            % (found["passages_quoting"], found["passages"]),
+           "%d passages hold words of their own, and %d are the sum of their statements"
+           % (found["passages_with_text"], found["passages"] - found["passages_with_text"]),
            "",
            "Completeness: the status of the normative statements, by section", ""]
     out += completeness_table(found)
     out += ["", "The forms of the represented statements. A statement with several forms "
-                "counts in each.", ""]
+                "counts in each. A statement that is represented through another statement "
+                "has the forms of that statement.", ""]
     out += forms_table(found)
     out += ["", "The statements by kind", ""]
     out += kinds_table(found)
@@ -455,7 +599,11 @@ def report(found):
             % (sum(flags.values()), flags["cites"]),
             "",
             "%d statements have a status that a person set, and %d have a kind in doubt"
-            % (len(found["overrides"]), len(found["doubts"]))]
+            % (len(found["overrides"]), len(found["doubts"])),
+            "%d statements restate another statement, and %d of them have no decision of "
+            "their own"
+            % (len(found["restating"]),
+               len([s for s in found["restating"] if found["status"][s.id] in THROUGH.values()]))]
     return "\n".join(out) + "\n"
 
 
@@ -466,8 +614,12 @@ def details(found, record):
     out += ["", "Statements with a status that a person set", ""]
     for s in found["overrides"]:
         out.append("  %s  %s, derived: %s. %s"
-                   % (s.id, STATUS_LABEL[s.override], STATUS_LABEL[status_of(s, record)[1]],
+                   % (s.id, STATUS_LABEL[s.override], STATUS_LABEL[own_status(s, record)[1]],
                       s.note))
+    out += ["", "Statements that restate another statement", ""]
+    for s in found["restating"]:
+        out.append("  %s  restates %s: %s"
+                   % (s.id, s.restates[0], STATUS_LABEL[found["status"][s.id]]))
     out += ["", "Statements with a kind in doubt", ""]
     for s in found["doubts"]:
         out.append("  %s  %-11s %s" % (s.id, s.kind, s.doubt))
@@ -611,8 +763,10 @@ def main():
                      "intended, run coverage_check.py --write-baseline")
         rows = found["sections"]["All"]
         print("the coverage agrees with the baseline: %d normative statements, %d "
-              "represented, %d deliberately not represented, %d with no decision"
-              % (rows["normative"], rows["represented"], rows["not_represented"],
+              "represented and %d through another statement, %d deliberately not "
+              "represented and %d through another statement, %d with no decision"
+              % (rows["normative"], rows["represented"], rows["represented_through"],
+                 rows["not_represented"], rows["not_represented_through"],
                  rows["no_decision"]))
         return
     print(text, end="")

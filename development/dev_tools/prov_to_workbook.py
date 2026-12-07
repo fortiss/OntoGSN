@@ -7,6 +7,7 @@ The design-record Turtle is the source of truth; this workbook is a view of it, 
 who would rather read a spreadsheet than a graph. Nothing reads it back.
 """
 import argparse
+import functools
 import os
 import sys
 
@@ -15,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rdflib import Graph, Namespace, RDF
 from rdflib.namespace import SKOS
 
+import coverage_check
 import workbook_io
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -67,13 +69,27 @@ def locator(graph, passage):
     return ""
 
 
+@functools.lru_cache(maxsize=None)
+def coverage_inputs():
+    """The statements of the standard, by passage, and the core record."""
+    statements, record, _ = coverage_check.load()
+    return coverage_check.statements_by_passage(statements), record
+
+
 def quoted(graph, passage):
-    """The words of the passage. The core record and the record of the Augmentation hold
-    them in gsndesign:quotedText. The record of the alignment declares passageText in its
-    own namespace, so that one is matched on the local name, as the locator is."""
+    """The words of the passage. The record of the Augmentation holds them in
+    gsndesign:quotedText. The core record holds them there only where they are not the sum
+    of the statements that quote the passage; otherwise coverage_check.passage_text() builds
+    them from the list of the statements. The record of the alignment declares passageText
+    in its own namespace, so that one is matched on the local name, as the locator is."""
     words = text(graph, passage, P.quotedText)
     if words:
         return words
+    if (passage, RDF.type, P.SourcePassage) in graph and str(passage).startswith(str(P)):
+        quoting, record = coverage_inputs()
+        name = str(passage).rsplit("#", 1)[-1]
+        if quoting.get(name):
+            return coverage_check.passage_text(name, record, quoting)
     for predicate, value in graph.predicate_objects(passage):
         if str(predicate).rsplit("#", 1)[-1] == "passageText":
             return str(value)

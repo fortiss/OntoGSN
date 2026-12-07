@@ -158,6 +158,24 @@ rc:final_pattern_invalidation-G a gsn:Goal ; schema:identifier "final_pattern_in
     gsn:instantiationOf rc:final_pattern_invalidation-P .
 
 
+###  gsnsh:FinalArgumentIsDevelopedShape  A final argument - one goal ends in evidence, and one strategy is undeveloped
+###  No rule reads this case. The shape reports the strategy, and it does not report the goal. The goal of the
+###  case above has no support, so the shape reports it too.
+
+rc:final_argument_developed-Arg a gsn:Argument ; schema:identifier "final_argument_developed-Arg" ;
+    gsn:statement "Argument declared final with one line of argument that is not developed." ;
+    gsn:structured true ; gsn:final true ;
+    gsn:contains rc:final_argument_developed-G , rc:final_argument_developed-St , rc:final_argument_developed-Sn .
+rc:final_argument_developed-G a gsn:Goal ; schema:identifier "final_argument_developed-G" ;
+    gsn:statement "The audit log is complete." ;
+    gsn:supportedBy rc:final_argument_developed-Sn .
+rc:final_argument_developed-St a gsn:Strategy ; schema:identifier "final_argument_developed-St" ;
+    gsn:statement "Argument over each log source." ;
+    gsn:undeveloped true .
+rc:final_argument_developed-Sn a gsn:Solution ; schema:identifier "final_argument_developed-Sn" ;
+    gsn:statement "Completeness check of the audit log." .
+
+
 ###  RL-GSN-template_undeveloped_invalidation_a, RL-GSN-template_undeveloped_invalidation_b  Template Undeveloped Invalidation - published with an undeveloped link
 
 rc:template_undeveloped_invalidation_a-T a gsn:Template ; schema:identifier "template_undeveloped_invalidation_a-T" ;

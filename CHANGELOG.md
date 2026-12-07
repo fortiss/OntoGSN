@@ -6,10 +6,10 @@ framework: all components of this repository together. These are the current ver
 | Component | Version | File |
 | :--- | :--- | :--- |
 | Ontology | 1.4.1 | `ontology/serializations/ontogsn.ttl` |
-| SHACL shapes | 1.3.1 | `ontology/shapes/ontogsn-shapes_0_full.ttl` |
+| SHACL shapes | 1.4.0 | `ontology/shapes/ontogsn-shapes_0_full.ttl` |
 | Augmentation, and its shapes | 0.8.0 | `augmentation/ontogsn-augmentation.ttl` |
 | Alignment | 0.2.0 | `alignments/ontogsn-align.ttl` |
-| Design record | 1.6.0 | `development/design/ontogsn-design.ttl` |
+| Design record | 2.0.0 | `development/design/ontogsn-design.ttl` |
 
 The ontology has the name OntoGSN-Main. Each component has its own version number, so the same
 number on two components does not make them one release.
@@ -32,7 +32,7 @@ ontology:
 
 | Ontology | Date | Shapes | Breaking |
 | :--- | :--- | :--- | :--- |
-| 1.4.1 | 2026-12-04 | 1.3.1 | no |
+| 1.4.1 | 2026-12-04 | 1.4.0 | no |
 | 1.4.0 | 2026-11-19 | 1.3.0 | yes, for reasoners |
 | 1.3.1 | 2026-11-17 | 1.2.0 | yes, for reasoners |
 | 1.3.0 | 2026-11-05 | 1.1.0, 1.1.1 | yes, for reasoners |
@@ -43,21 +43,30 @@ ontology:
 
 ---
 
-## Ontology 1.4.1 — 2026-12-04 — shapes 1.3.1
+## Ontology 1.4.1 — 2026-12-04 — shapes 1.4.0
 
-Version part: patch. Shapes: patch.
+Version part: patch. Shapes: minor.
 
 **Not breaking.** The ontology has the name OntoGSN-Main. The name OntoGSN now stands for the
 framework: OntoGSN-Main with its shapes, the Augmentation, the alignments and the design record.
-No term, no axiom, no rule and no shape changes.
+No term, no axiom and no rule changes. One annotation and one shape are new.
 
 - The header of `ontogsn.ttl`: `dc:title` is "OntoGSN-Main", `dc:description` starts with
   "OntoGSN-Main is an ontology", and `terms:bibliographicCitation` names OntoGSN-Main 1.4.1,
   and then the framework, "In OntoGSN (Version 2026.12.0)".
   `owl:priorVersion` names 1.4.0.
 - The prefix `[OntoGSN]` of 25 definitions does not change, and its scope note does not change.
-- Shapes 1.3.1: the `dc:description` of each shapes file names "the OntoGSN-Main ontology". The
-  titles of the shapes files do not change.
+- `gsn:offDiagram` has the annotation `gsn:renderedAs`, with the preferred symbol of clause
+  1:2.2.20 of the standard: a shaded triangle that spans nominally one-third of the edge in the
+  direction of the off-diagram link. It was the one decorator of Core GSN with no rendering.
+- Shapes 1.4.0: the new shape `gsnsh:FinalArgumentIsDevelopedShape` warns on a goal or a strategy
+  of an argument with `gsn:final` true, if it is undeveloped or if nothing supports it. It
+  follows clause 0:3.1: "Ultimately, claims should be supported by reference to evidence." A case
+  with a final argument can get warnings that it did not get with shapes 1.3.0.
+- The `dc:description` of each shapes file names "the OntoGSN-Main ontology". The titles of the
+  shapes files do not change.
+- Decisions `dd-1158` to `dd-1160` of the design record give the reasons for the annotation and
+  for the shape.
 - The separated serializations have the titles "OntoGSN-Main" and "OntoGSN-Main: " with the
   name of the section. Each one now also exists in RDF/XML, so the folder has 54 files. It had 36.
 - Each of the six shapes files also exists in RDF/XML and in JSON-LD.
@@ -67,21 +76,34 @@ No term, no axiom, no rule and no shape changes.
 - The statement records `st-0051` and `st-0052` of the design record state the new title and the
   new description.
 
-## Design record 1.6.0 (2026-12-04)
+## Design record 2.0.0 (2026-12-04)
 
-Version part: minor.
+Version part: major.
 
-**Not breaking.** The record can now be measured against the standard. A new file lists each
-statement of Part 0, Part 1 and the Glossary of the GSN Community Standard v3, with its kind and
-the passages of the record that quote it.
+**Breaking** for a tool that reads `gsndesign:quotedText` of a passage of the standard. The
+record can now be measured against the standard. A new file lists each statement of Part 0, Part 1
+and the Glossary of the GSN Community Standard v3, with its kind and the passages of the record
+that quote it. The words of the standard are now in one place: the statements hold them, and a
+passage holds them only where they differ from its statements.
+
+- 287 of the 320 passages have no `gsndesign:quotedText`. Their words are their statements,
+  through `gsndesign:quotedIn`, in the order of the standard. 33 passages keep their words: 18
+  quote text outside the scope, and 15 quote a part of a sentence or text that no statement holds.
+  `coverage_check.py` builds the words of a passage, and it fails if a passage holds words that
+  are the sum of its statements. The workbook takes the column "Item in source" from there.
+  Decision `dd-1161` gives the reason.
 
 - `development/design/ontogsn-design-coverage.ttl` is new. It holds 487 statements, and 358 of
   them are normative: a requirement, a permission or a definition. It quotes the text of each
   statement under the license of the standard, CC BY 4.0.
 - The vocabulary has the new class `gsndesign:StandardStatement`, and the new properties
-  `gsndesign:statementKind`, `gsndesign:modalVerb`, `gsndesign:ordinal`, `gsndesign:quotedIn` and
-  `gsndesign:coverageOverride`. `gsndesign:StatementKind` has four members, and
-  `gsndesign:CoverageStatus` has three.
+  `gsndesign:statementKind`, `gsndesign:modalVerb`, `gsndesign:ordinal`, `gsndesign:quotedIn`,
+  `gsndesign:coverageOverride` and `gsndesign:restates`. `gsndesign:StatementKind` has four
+  members, and `gsndesign:CoverageStatus` has three.
+- `gsndesign:restates` links a statement to a statement in another place of the standard that
+  says all that it says. A statement with no decision takes the status of the statement that it
+  restates, and the tables count it apart, as represented or as deliberately not represented
+  "through another statement".
 - A statement has a part, a section, a clause, a page and a quoted text. The domain of
   `gsndesign:part` and of `gsndesign:section` is now a decision or a statement. The domain of
   `gsndesign:quotedText`, `gsndesign:clause` and `gsndesign:page` is now a passage or a statement.
@@ -91,10 +113,21 @@ the passages of the record that quote it.
   `development/design/README.md`, which also gives the rule for a statement.
 - The four decisions on the two shapes of the top goal, `dd-0968` to `dd-0971`, now use the
   passage `src-0042`, the glossary entry "Top Goal". They had no passage and no flag.
-- Decisions `dd-1142` to `dd-1144` give the reasons. The ontology, the shapes, the Augmentation
-  and the alignment do not change.
+- The first measure found 66 normative statements with no decision. Each one now has a status.
+  25 restate another statement and take its status. 19 got a passage on the live decision that
+  represents them: 4 passages of retired decisions, and 11 new passages. 20 got a decision to
+  represent nothing, `dd-1147` to `dd-1157`. The last 2 led to the new annotation and the new
+  shape of ontology 1.4.1 and shapes 1.4.0, with the decisions `dd-1158` to `dd-1160`.
+- Four decisions now cite a passage and lose `gsndesign:noSourceRecorded`: `dd-0938`, `dd-0950`,
+  `dd-0953` and `dd-0955`.
+- Each decision to represent nothing has a rationale. `dd-0628` is retired: the definition of
+  `gsn:contract`, `dd-0630`, represents its sentence. `dd-0573` is retired: its sentence, 1:4.3.6,
+  is to be represented in a later version, and until then it is the one normative statement with
+  no decision.
+- Decisions `dd-1142` to `dd-1144` and `dd-1146` give the reasons for the list, the status and
+  the link. The Augmentation and the alignment do not change.
 - The texts of the three records name the ontology OntoGSN-Main, as ontology 1.4.1 does. The
-  release nodes of the record are `gsndesign:ontology-1.4.1` and `gsndesign:shapes-1.3.1`.
+  release nodes of the record are `gsndesign:ontology-1.4.1` and `gsndesign:shapes-1.4.0`.
 - The record has the name OntoGSN-Design. The titles of its files start with that name, for
   example "OntoGSN-Design - the decisions".
 - Decision `dd-1145` states the names of the framework and of its components, and gives the

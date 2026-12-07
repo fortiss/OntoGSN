@@ -9,7 +9,7 @@ at the time. PROV-O is the backbone; `gsndesign:` adds only the terms PROV-O has
 | File | Role |
 | :--- | :--- |
 | `ontogsn-design.ttl` | the vocabulary. Hand-written. |
-| `ontogsn-design-data.ttl` | the record — 975 decisions, 297 passages, 268 rationales, 923 statements. **Source of truth**, edited by hand. |
+| `ontogsn-design-data.ttl` | the record — 989 decisions, 320 passages, 284 rationales, 926 statements. **Source of truth**, edited by hand. |
 | `ontogsn-design-coverage.ttl` | the statements of the standard that the record is measured against, each with its kind and the passages that quote it. **Source of truth**, edited by hand. See [Coverage of the standard](#coverage-of-the-standard). |
 | `ontogsn-design-inventory.ttl` | requirements, competency questions, stored queries, build chains. **Generated**, rebuilt by `development/dev_tools/prov_inventory.py`. |
 | `Design Documentation.xlsx` | a human-readable view of the record. **Generated**, never read back. |
@@ -110,7 +110,7 @@ README of its folder, and the reason for a choice is a decision here.
 
 `gsndesign:DesignDecision ⊑ prov:Activity`, not `prov:Entity`. It `prov:used` the passages it
 rested on and `prov:generated` the statement it produced — so a decision to represent
-**nothing** is still well-formed: it simply generated nothing. 124 of the 975 decisions are
+**nothing** is still well-formed: it simply generated nothing. 135 of the 989 decisions are
 of that kind, and PROV-O has no notion of an entity that deliberately does not exist.
 
 That also makes the decision the natural home for the rationale, because the decision *is*
@@ -165,6 +165,8 @@ on a statement that breaks the part of the rule that a script can test.
 | Section | `gsndesign:section` is the section of the record that holds the clause. Clause 1:1 counts with Core GSN, and the Glossary counts with Part 0. |
 | Text | `gsndesign:quotedText` has the wording of the PDF. A list is on one line, with `•` before each item. A footnote mark is left out. |
 | Passages | `gsndesign:quotedIn` names each passage of the record that quotes the statement, in whole or in part. A sentence that is only similar is no quote. |
+| Words of a passage | A passage holds `gsndesign:quotedText` only if its words are not the sum of its statements: a part of a sentence, text that no statement holds, or text outside the scope. Otherwise its words are its statements, in the order of the standard, and each run of one clause starts with the name of that clause. Headings, row names, clause numbers and the mark `(...)` do not count. |
+| Repetition | `gsndesign:restates` names a statement in another place of the standard that says all that this statement says: the same thing, or the same thing and more. A statement that is only related, or that says more than the other statement, gets no link. Both statements are normative. The link goes to a statement with a status of its own, and a statement has one link at most. |
 
 Each statement has one kind, in `gsndesign:statementKind`.
 
@@ -195,12 +197,19 @@ The status is derived from the decisions that use a passage of the statement. It
 | Represented | At least one live decision uses a passage that quotes the statement, and that decision is not a decision to represent nothing. |
 | Deliberately not represented | Each live decision that uses such a passage is a decision to represent nothing (`gsndesign:NoFormalism`). |
 | No decision | No passage quotes the statement, or only retired decisions use the passage. |
+| Represented through another statement | The statement has no decision, and it restates a statement that is represented. |
+| Deliberately not represented through another statement | The statement has no decision, and it restates a statement that is deliberately not represented. |
 
 A passage is coarser than a statement. If a passage quotes several normative statements, read
 it with its decisions. If the derived status of a statement is wrong, set
 `gsndesign:coverageOverride` to the right status, and say why in a `skos:note`.
 
-A represented statement has one or more forms, from the decisions of its passages.
+The standard says some things in more than one place, and the record cites one of them. The
+last two rows keep such a statement apart from a statement with a decision of its own. The
+link does not chain: only the decisions and the override of the restated statement count.
+
+A represented statement has one or more forms, from the decisions of its passages. A statement
+that is represented through another statement has the forms of that statement.
 
 | Form | Condition |
 | :--- | :--- |
@@ -217,44 +226,49 @@ The list holds 487 statements. 358 of them are normative, and 129 are informativ
 
 [count]: <> (passages_quoting passages passages_outside_scope)
 
-279 of the 297 passages of the record quote a statement of the scope. The other 18 passages
+302 of the 320 passages of the record quote a statement of the scope. The other 18 passages
 quote the front matter or Part 2, and the list gives the reason for each one.
 
 [count]: <> (coverage_overrides statements_in_doubt)
 
 A person set the status of 9 statements, and 37 statements have a kind in doubt.
 
-The first table gives the completeness. "Decided" is the sum of "Represented" and "Deliberately
-not represented".
+[count]: <> (statements_restating statements_through)
+
+26 statements restate another statement, and 25 of them have no decision of their own.
+
+The first table gives the completeness. "Represented, sum" adds the statements that are
+represented through another statement to "Represented". "Decided" is each statement that is
+not in "No decision".
 
 [table]: <> (coverage_by_section)
 
-| Section | Normative statements | Represented | Deliberately not represented | No decision | Represented, share | Decided, share |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Part 0 and Glossary | 40 | 21 | 8 | 11 | 52.5 % | 72.5 % |
-| Core GSN | 84 | 40 | 10 | 34 | 47.6 % | 59.5 % |
-| Argument Pattern Extension | 59 | 39 | 17 | 3 | 66.1 % | 94.9 % |
-| Modular Extension | 108 | 37 | 60 | 11 | 34.3 % | 89.8 % |
-| Confidence Argument Extension | 25 | 16 | 7 | 2 | 64.0 % | 92.0 % |
-| Dialectic Extension | 42 | 26 | 11 | 5 | 61.9 % | 88.1 % |
-| Part 1 | 318 | 158 | 105 | 55 | 49.7 % | 82.7 % |
-| All | 358 | 179 | 113 | 66 | 50.0 % | 81.6 % |
+| Section | Normative statements | Represented | Represented through another statement | Represented, sum | Deliberately not represented | Deliberately not represented through another statement | No decision | Represented, share | Represented, sum, share | Decided, share |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Part 0 and Glossary | 40 | 23 | 4 | 27 | 13 | 0 | 0 | 57.5 % | 67.5 % | 100.0 % |
+| Core GSN | 84 | 54 | 11 | 65 | 18 | 1 | 0 | 64.3 % | 77.4 % | 100.0 % |
+| Argument Pattern Extension | 59 | 39 | 1 | 40 | 18 | 1 | 0 | 66.1 % | 67.8 % | 100.0 % |
+| Modular Extension | 108 | 41 | 2 | 43 | 64 | 0 | 1 | 38.0 % | 39.8 % | 99.1 % |
+| Confidence Argument Extension | 25 | 16 | 2 | 18 | 7 | 0 | 0 | 64.0 % | 72.0 % | 100.0 % |
+| Dialectic Extension | 42 | 28 | 2 | 30 | 11 | 1 | 0 | 66.7 % | 71.4 % | 100.0 % |
+| Part 1 | 318 | 178 | 18 | 196 | 118 | 3 | 1 | 56.0 % | 61.6 % | 99.7 % |
+| All | 358 | 201 | 22 | 223 | 131 | 3 | 1 | 56.1 % | 62.3 % | 99.7 % |
 
-The second table gives the forms of the represented statements. A statement with several forms
-counts in each form.
+The second table gives the forms of the statements in "Represented, sum". A statement with
+several forms counts in each form.
 
 [table]: <> (coverage_forms)
 
-| Section | Represented | As an axiom | As a rule | As a shape | As an annotation only |
+| Section | Represented, sum | As an axiom | As a rule | As a shape | As an annotation only |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Part 0 and Glossary | 21 | 13 | 8 | 3 | 3 |
-| Core GSN | 40 | 28 | 13 | 5 | 1 |
-| Argument Pattern Extension | 39 | 20 | 2 | 6 | 19 |
-| Modular Extension | 37 | 15 | 16 | 4 | 11 |
-| Confidence Argument Extension | 16 | 8 | 7 | 0 | 2 |
-| Dialectic Extension | 26 | 11 | 10 | 0 | 7 |
-| Part 1 | 158 | 82 | 48 | 15 | 40 |
-| All | 179 | 95 | 56 | 18 | 43 |
+| Part 0 and Glossary | 27 | 18 | 8 | 4 | 3 |
+| Core GSN | 65 | 44 | 23 | 9 | 3 |
+| Argument Pattern Extension | 40 | 21 | 2 | 6 | 19 |
+| Modular Extension | 43 | 17 | 17 | 4 | 15 |
+| Confidence Argument Extension | 18 | 10 | 7 | 0 | 2 |
+| Dialectic Extension | 30 | 11 | 10 | 0 | 11 |
+| Part 1 | 196 | 103 | 59 | 19 | 50 |
+| All | 223 | 121 | 67 | 23 | 53 |
 
 The third table gives the faithfulness. Its unit is one live decision that produced a statement
 record. The unit is not an axiom of `ontogsn.ttl`: one axiom can have several decisions. A
@@ -265,12 +279,12 @@ ontology, not text of the standard.
 
 | Decisions that produced | Decisions | Cite a passage | No passage: interpretation | Not examined | Cite a passage, share |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| OWL axioms | 215 | 181 | 34 | 0 | 84.2 % |
+| OWL axioms | 215 | 185 | 30 | 0 | 86.0 % |
 | SWRL rules | 62 | 55 | 7 | 0 | 88.7 % |
-| OWL axioms and SWRL rules | 277 | 236 | 41 | 0 | 85.2 % |
-| OWL annotations | 348 | 289 | 59 | 0 | 83.0 % |
-| OWL and SWRL, with the annotations | 625 | 525 | 100 | 0 | 84.0 % |
-| SHACL shapes | 186 | 19 | 167 | 0 | 10.2 % |
+| OWL axioms and SWRL rules | 277 | 240 | 37 | 0 | 86.6 % |
+| OWL annotations | 349 | 290 | 59 | 0 | 83.1 % |
+| OWL and SWRL, with the annotations | 626 | 530 | 96 | 0 | 84.7 % |
+| SHACL shapes | 188 | 21 | 167 | 0 | 11.2 % |
 
 Three limits apply to these numbers.
 
@@ -278,7 +292,7 @@ Three limits apply to these numbers.
 | :--- | :--- |
 | One person classified the statements. | A second reader can give a statement another kind. The notes in the list mark the kinds in doubt. |
 | A status says that a decision exists. | It does not say how much of the statement the axiom, the rule or the shape captures. |
-| "No decision" is a statement about the record. | The ontology can represent the content through a decision that cites another statement with the same content. |
+| "No decision" is a statement about the record. | The ontology can represent the content through a decision that cites another statement. `gsndesign:restates` links the two statements only if the other statement says all that this statement says. |
 
 ### Asking the list things
 
@@ -291,6 +305,16 @@ SELECT ?statement ?clause ?text WHERE {
                gsndesign:quotedText ?text .
     FILTER (?kind != gsndesign:kind-informative)
     FILTER NOT EXISTS { ?statement gsndesign:quotedIn ?passage }
+}
+```
+
+```sparql
+# Which statements restate another statement, and what does the other statement say?
+SELECT ?statement ?clause ?other ?otherClause ?otherText WHERE {
+    ?statement gsndesign:restates ?other ;
+               gsndesign:clause ?clause .
+    ?other gsndesign:clause ?otherClause ;
+           gsndesign:quotedText ?otherText .
 }
 ```
 
@@ -335,7 +359,11 @@ SELECT ?clause ?passage ?why WHERE {
     ?statement gsndesign:mentionsTerm gsn:Solution ;
                prov:wasGeneratedBy ?decision .
     ?decision  prov:used ?src ; gsndesign:hasRationale ?rationale .
-    ?src       gsndesign:clause ?clause ; gsndesign:quotedText ?passage .
+    ?src       gsndesign:clause ?clause .
+    # the words of the passage, or of the statements that it quotes: load the list too
+    { ?src gsndesign:quotedText ?passage }
+    UNION
+    { ?std gsndesign:quotedIn ?src ; gsndesign:quotedText ?passage }
     ?rationale gsndesign:rationaleText ?why .
 }
 ```

@@ -462,7 +462,7 @@ gsnaugsh:SolutionProvenanceShape a sh:NodeShape ;
         <https://w3id.org/OntoGSN/shapes/dialectic>,
         <https://w3id.org/OntoGSN/shapes/modular>,
         <https://w3id.org/OntoGSN/shapes/pattern> ;
-    owl:versionInfo "1.3.1" .
+    owl:versionInfo "1.4.0" .
 
 gsnsh:ArgumentContentShape a sh:NodeShape ;
     rdfs:label "Argument content shape"@en ;
@@ -867,6 +867,28 @@ gsnsh:DepictsRangePropertyShape a sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:targetObjectsOf gsn:depicts ;
     gsn:coreOrExtension "Modular Extension"@en .
+
+gsnsh:FinalArgumentIsDevelopedShape a sh:NodeShape ;
+    rdfs:label "A final argument is developed"@en ;
+    rdfs:comment "An argument that is marked as final is the delivered version, in which each claim is supported, ultimately by reference to evidence. So a goal or a strategy of a final argument has support, and it is not marked as undeveloped."@en ;
+    sh:severity sh:Warning ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+            sh:message "{$this} is in a final argument, and it is undeveloped or nothing supports it."@en ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+            sh:select """
+            SELECT $this
+            WHERE {
+                ?argument gsn:contains $this ;
+                          gsn:final true .
+                FILTER (
+                    EXISTS { $this gsn:undeveloped true }
+                    || NOT EXISTS { $this gsn:supportedBy ?support }
+                )
+            }
+        """ ] ;
+    sh:targetClass gsn:Goal,
+        gsn:Strategy ;
+    gsn:coreOrExtension "Core GSN"@en .
 
 gsnsh:FinalPropertyShape a sh:NodeShape ;
     rdfs:label "gsn:final"@en ;
