@@ -1,12 +1,19 @@
 # -*- coding: utf-8 -*-
 """Generate the human-readable design documentation from the design record.
 
-    python development/dev_tools/prov_to_workbook.py     # write development/design/Design Documentation.xlsx
+    python development/dev_tools/prov_to_workbook.py            # write development/design/Design Documentation.xlsx
+    python development/dev_tools/prov_to_workbook.py --check    # exit 1 if the workbook differs from the record
+    python development/dev_tools/prov_to_workbook.py --force    # write the workbook also if no cell differs
 
 The design-record Turtle is the source of truth; this workbook is a view of it, for people
 who would rather read a spreadsheet than a graph. Nothing reads it back.
+
+The script compares the cells of the workbook with the three records. It does not compare
+the bytes or the time of the file, because each save writes a new time into the file. So
+without --force it writes the workbook only if a cell differs.
 """
 import argparse
+import collections
 import functools
 import os
 import sys
@@ -149,9 +156,30 @@ def rows_from(graph, which="OntoGSN-Main"):
     return live, archived
 
 
+def stale_rows(path, live, archived):
+    """For each sheet, the number of rows that only the workbook file has or only the
+    records give. A row that moved counts once, if the rows are the same and their order
+    is not. None if the file does not exist."""
+    if not os.path.exists(path):
+        return None
+    expected, found = workbook_io.cells(live, archived), workbook_io.read_cells(path)
+    differences = {}
+    for sheet in sorted(set(expected) | set(found)):
+        ours = collections.Counter(map(tuple, expected.get(sheet, [])))
+        theirs = collections.Counter(map(tuple, found.get(sheet, [])))
+        changed = sum(((ours - theirs) + (theirs - ours)).values())
+        in_order = expected.get(sheet, []) == found.get(sheet, [])
+        differences[sheet] = changed or (0 if in_order else 1)
+    return differences
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--check", action="store_true",
+                    help="write nothing, and exit 1 if the workbook differs from the record")
+    ap.add_argument("--force", action="store_true",
+                    help="write the workbook also if no cell differs, for a change of the layout")
     args = ap.parse_args()
 
     live, archived = [], []
@@ -164,6 +192,22 @@ def main():
         archived += retired
         print(f"  {which:22} {len(rows):4} live + {len(retired):3} retired")
     print(f"{len(live)} live + {len(archived)} retired decisions")
+
+    differences = stale_rows(args.out, live, archived)
+    name = os.path.relpath(args.out, REPO) if args.out.startswith(REPO) else args.out
+    if differences is None:
+        print(f"{name} does not exist")
+    else:
+        for sheet, rows in differences.items():
+            if rows:
+                print(f"  sheet '{sheet}': {rows} row(s) differ from the record")
+        if not any(differences.values()):
+            print(f"{name} shows what the record holds")
+            if not args.force:
+                return
+    if args.check:
+        sys.exit("The workbook is not current. To build it again, run:\n"
+                 "    python development/dev_tools/prov_to_workbook.py")
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     workbook_io.write(args.out, live, archived)

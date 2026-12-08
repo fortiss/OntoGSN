@@ -20,7 +20,7 @@ Sections 4, 9 and 10 of the design work are tooling too, and so are the three ch
 
 ## Flaws
 
-Recorded on 2026-11-12. Rows 5 and 6 are judgments, not tasks. Flaws 2, 4 and 8 are closed, and flaw 7 is a task of the release 2026.12.0.
+Recorded on 2026-11-12. Rows 5 and 6 are judgments, not tasks. Flaws 2, 4, 7 and 8 are closed.
 
 | # | Flaw | What "fixed" looks like | Status |
 | :--- | :--- | :--- | :--- |

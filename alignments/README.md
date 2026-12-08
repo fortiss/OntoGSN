@@ -14,7 +14,7 @@ models and changes neither. It records why each half of the correspondence holds
 It creates no individuals. The gain for OntoGSN-Main is small. The value is an answer, with
 its reasons, to a question that people ask often, so the analysis is done once.
 
-[count]: <> (alignment_classes alignment_properties argo_direct_assertions _ aif_mappings amo_mappings sacm_mappings sacm_names alignment_decisions alignment_passages alignment_rationales)
+[count]: <> (alignment_classes alignment_properties argo_direct_assertions argo_documentation_axioms aif_mappings amo_mappings sacm_mappings sacm_names alignment_decisions alignment_passages alignment_rationales)
 
 | File | Role |
 | :--- | :--- |

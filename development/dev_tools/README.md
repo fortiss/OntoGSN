@@ -11,7 +11,7 @@ python development/dev_tools/check_all.py --fix      # regenerate the derived fi
 python development/dev_tools/check_all.py --fix --verify   # also execute the stored queries and record the result
 ```
 
-`--fix` runs `build.py`, `build_separated.py`, `build_full.py`, `build_augmentation.py` and `doc_counts.py` before
+`--fix` runs `build.py`, `build_separated.py`, `build_full.py`, `build_augmentation.py`, `prov_to_workbook.py` and `doc_counts.py` before
 the checks. Each script writes only the files that changed. Stage the files that it rewrote. `--fix` does not
 run `query_check.py`, because that script executes the stored queries. `--verify` does: it
 runs `query_check.py` and then `prov_inventory.py`, and it stops if a query fails. After a change
@@ -34,7 +34,12 @@ from its source, and `check_all.py --fix` corrects it. The names and their defin
 if none fits. A second marker, `[table]: <> (name)`, stands above a table that the script
 writes as a whole from `tables()`, for example the list of the rules in
 `ontology/queries/rules/README.md`. A Turtle header cannot hold a marker, so the script finds
-its numbers with the patterns in `TEXTS`.
+its numbers with the patterns in `TEXTS`. The script skips a marker inside a fenced code block,
+because such a marker is an example.
+
+The output block of step 3 of the Tutorial is in `TEXTS` too. The script runs
+`ontology/example/run_rules.py` over the case of the page, and it compares the block with
+what the run printed.
 
 A page of the website states no count as a number. It names the count as a Jekyll variable:
 
@@ -146,7 +151,8 @@ registry.py        the registries of the queries and rules vs the files and the 
 align_check.py     the alignment files vs the catalog, and each term that a mapping names vs
                    OntoGSN-Main, the Augmentation and the local copy of the aligned model
 ontology/example/run_rules.py   apply ontology/queries/rules/ to a case until nothing more is derived (user-facing, so it lives in ontology/example/)
-shacl_check.py     the fixtures vs ontology/shapes/, before and after the rules run
+shacl_check.py     the fixtures vs ontology/shapes/, before and after the rules run, and one
+                   wrong node for each shape, which the shape must report
 augmentation_check.py  the Augmentation vs its fixture: its files parse, its rules reach a
                    fixpoint, and its shapes validate the fixture before and after the rules run
 reasoner_check.py  the ontology, the Augmentation, the fixtures and the ARGO alignment vs an OWL-DL reasoner (needs a JVM)
@@ -173,7 +179,8 @@ prov_add.py        draft a decision for an axiom nobody has documented
 prov_retire.py     retire a decision, or bring it back
 prov_inventory.py    rebuild the requirements / questions / queries / build-chain graph
                    (--check compares the committed file and writes nothing)
-prov_to_workbook.py  rebuild the readable spreadsheet
+prov_to_workbook.py  rebuild the readable spreadsheet, if a cell differs from the record
+                   (--check compares the committed file and writes nothing)
 prov_ttl.py        deterministic Turtle writer (rdflib's ordering is not stable)
 ttl_model.py       ontogsn.ttl -> a flat inventory of statements and rules
 shapes_model.py    ontology/shapes/*.ttl -> a flat inventory of constraints

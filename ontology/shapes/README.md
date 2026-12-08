@@ -127,6 +127,10 @@ All messages carry `@en`, so translations can be added as extra `sh:message` val
 
 **Placement note.** The axiom `Argument ⊑ (contains some ArtefactReference and contains some Goal) or (statement some string)` is asserted on the Core class `gsn:Argument` but annotated `coreOrExtension "Confidence Argument Extension"`. The annotation was honoured, so the shape lives in `ontogsn-shapes_4_confidence.ttl` as `gsnsh:ArgumentContentShape`.
 
+## Tests
+
+[`shape_violations.ttl`](../../development/dev_tools/testdata/shape_violations.ttl) has one wrong node for each shape. `development/dev_tools/shacl_check.py` makes sure that each shape reports its node, and it compares all findings with a baseline.
+
 ## Namespaces
 
 | Prefix | Namespace |

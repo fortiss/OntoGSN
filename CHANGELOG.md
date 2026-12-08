@@ -50,7 +50,8 @@ Version part: patch. Shapes: minor.
 **Not breaking.** The ontology has the name OntoGSN-Main. The name OntoGSN now stands for the
 framework: OntoGSN-Main with its shapes, the Augmentation, the alignments and the design record.
 No term and no rule changes. Three axioms that another axiom entails are removed, so a reasoner
-derives the same triples. One annotation and one shape are new.
+derives the same triples. One annotation and one shape are new, and one shape that the
+ontology entails is removed.
 
 - The header of `ontogsn.ttl`: `dc:title` is "OntoGSN-Main", `dc:description` starts with
   "OntoGSN-Main is an ontology", and `terms:bibliographicCitation` names OntoGSN-Main 1.4.1,
@@ -69,6 +70,10 @@ derives the same triples. One annotation and one shape are new.
   of an argument with `gsn:final` true, if it is undeveloped or if nothing supports it. It
   follows clause 0:3.1: "Ultimately, claims should be supported by reference to evidence." A case
   with a final argument can get warnings that it did not get with shapes 1.3.0.
+- Shapes 1.4.0: the shape `gsnsh:TemplateShape` is removed. It asked that each `gsn:Template` is
+  a `gsn:Pattern`. The ontology states that `gsn:Template` is a subclass of `gsn:Pattern`, and
+  the shapes read the data together with the ontology, so the shape never reported. The decision
+  `dd-0859` of the design record is retired. The shapes file has 87 shapes.
 - The `dc:description` of each shapes file names "the OntoGSN-Main ontology". The titles of the
   shapes files do not change.
 - Decisions `dd-1158` to `dd-1160` of the design record give the reasons for the annotation and

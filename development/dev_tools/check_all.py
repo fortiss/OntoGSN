@@ -8,7 +8,7 @@
     python development/dev_tools/check_all.py --fix --verify      # also execute the stored queries and record the result
 
 Without --fix, nothing regenerates anything here. This answers one question: is what is
-committed self-consistent? Five of the twenty-one checks are about derived files being current, one is
+committed self-consistent? Five of the twenty-two checks are about derived files being current, one is
 about every stored query having been verified against what is committed, one is about
 every file stating the same version and the same number of rules, one is about the
 alignment files naming terms that exist, one is about the version graph agreeing with the
@@ -16,7 +16,8 @@ file headers, one is about every document stating the counts that its source has
 about the fixtures of the ontology and of the Augmentation still passing the shapes after
 the rules run, one is about the records of the Augmentation and of the alignment holding
 together, one is about the design record still agreeing with the ontology, one is about
-the generated part of the design record being current, one is about the design record
+the generated part of the design record being current, one is about the workbook of the
+design record showing what the record holds, one is about the design record
 covering the standard as the recorded baseline says, one is about the Graffoo diagrams
 still drawing the ontologies, one is about the website reports being made from this
 commit, and the last three ask the OWL 2 DL profile checker, an OWL-DL reasoner and the
@@ -26,7 +27,9 @@ Only the first thirteen gate. The design-record report lists things a person has
 axiom nobody has documented, a sentence that needs rewriting - and a build should not fail
 because a human decision is outstanding; pass --strict-design when you want it to. The
 generated part of the record, ontogsn-design-inventory.ttl, is rebuilt by
-prov_inventory.py, and a stale copy is reported but does not gate, like the record itself. A
+prov_inventory.py, and a stale copy is reported but does not gate, like the record itself. The
+workbook is a view of the record for a reader, and no tool reads it, so a stale workbook does
+not gate either. A
 diagram difference is the same kind of thing: somebody has to redraw a page. The
 reasoner and OOPS! checks compare against a recorded baseline, and both baselines contain
 findings that are correct and deliberate, so a difference there is a prompt to look, not a
@@ -45,8 +48,10 @@ what the commit touches: editing a shape does not require re-verifying the RDF/X
 reasoner and OOPS! checks never run in the hook at all - eleven seconds and a run of a
 second JVM tool are not what a commit should cost - which is what "in_hook" below says.
 
---fix runs five scripts before the checks: the four generators build.py,
-build_separated.py, build_full.py and build_augmentation.py, and doc_counts.py, which corrects the counts that the
+--fix runs seven scripts before the checks: the four generators build.py,
+build_separated.py, build_full.py and build_augmentation.py, playground_sync.py, which copies
+the ontology into the Playground, prov_to_workbook.py, which builds the workbook of the design
+record, and doc_counts.py, which corrects the counts that the
 READMEs and the website pages state. Each one writes only the files that
 changed, and a generator refuses to write a file that does not say what its source says. A person still starts it, and a person still stages the
 result. CI never passes --fix. It does not run query_check.py, because that script executes
@@ -184,7 +189,7 @@ CHECKS = [
                   "docs/evaluation/", "development/dev_tools/testdata/",
                   "development/dev_tools/README.md",
                   "development/dev_tools/coverage_check.py",
-                  "development/dev_tools/doc_counts.py")},
+                  "development/dev_tools/doc_counts.py", "ontology/example/run_rules.py")},
     # The fixtures against the SHACL shapes of the ontology, before and after the rules run,
     # compared with a recorded baseline. It gates because it needs nothing outside Python,
     # and a finding that is not in the baseline is a shape or a rule that changed its result.
@@ -235,6 +240,16 @@ CHECKS = [
                   "augmentation/derivations/", "augmentation/registry.csv",
                   "development/dev_tools/testdata/coverage_baseline.txt",
                   "development/dev_tools/registry.py", "development/dev_tools/prov_inventory.py")},
+    # The workbook is a view of the three design records for a reader. The check builds the
+    # rows from the records and compares them with the cells of the committed file. It does
+    # not gate, because no tool reads the workbook. --fix writes the file only if a cell
+    # differs, because each save changes the bytes of the file.
+    {"name": "workbook of the design record",
+     "command": ["development/dev_tools/prov_to_workbook.py", "--check"],
+     "fix": ["development/dev_tools/prov_to_workbook.py"],
+     "gating": False,
+     "triggers": ("development/design/", "development/dev_tools/prov_to_workbook.py",
+                  "development/dev_tools/workbook_io.py")},
     # Reads the list of the statements of the standard and the design record, and compares
     # the coverage in both directions with a recorded baseline. It needs rdflib only, so it
     # runs in the hook. A difference means that a decision, a passage or a statement
@@ -314,7 +329,8 @@ def main():
                     help="only run the checks affected by the staged changes")
     ap.add_argument("--fix", action="store_true",
                     help="regenerate the derived files first: build.py, "
-                         "build_separated.py, build_full.py and build_augmentation.py, and correct "
+                         "build_separated.py, build_full.py and build_augmentation.py, build "
+                         "the workbook of the design record: prov_to_workbook.py, and correct "
                          "the counts in the documents: doc_counts.py")
     ap.add_argument("--verify", action="store_true",
                     help="execute the stored queries and record the outcome first: "

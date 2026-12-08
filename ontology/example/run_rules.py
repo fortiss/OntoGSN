@@ -6,8 +6,8 @@
     python ontology/example/run_rules.py case.ttl --only RL-GSN-assumption_invalidation,RL-GSN-defeated_invalidation
     python ontology/example/run_rules.py case.ttl --section "Dialectic Extension"
 
-With no input file it runs over ontology/example/example_case.ttl and development/dev_tools/testdata/,
-which is how the rule set is smoke-tested.
+With no input file it runs over ontology/example/example_case.ttl and
+development/dev_tools/testdata/rule_cases.ttl, which is how the rule set is smoke-tested.
 
 Each rule is one SPARQL update and derives one step. Running them once is not the same as
 running a reasoner: a conclusion drawn by RL-GSN-defeated_invalidation may be the premise
@@ -36,7 +36,7 @@ RULE_DIR = os.path.join(REPO, "ontology", "queries", "rules")
 REGISTRY = os.path.join(REPO, "ontology", "queries", "registry.csv")
 ONTOLOGY = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
 EXAMPLE = os.path.join(REPO, "ontology", "example", "example_case.ttl")
-TESTDATA = os.path.join(REPO, "development", "dev_tools", "testdata")
+RULE_FIXTURE = os.path.join(REPO, "development", "dev_tools", "testdata", "rule_cases.ttl")
 
 HEADER_RE = re.compile(r"(?m)^#\s+(name):\s+(.*)$")
 SECTIONS = """
@@ -102,9 +102,7 @@ def main():
     except ImportError:
         sys.exit("pyoxigraph is not installed - pip install -r development/dev_tools/requirements.txt")
 
-    inputs = args.inputs or [EXAMPLE] + sorted(glob.glob(os.path.join(TESTDATA, "*.ttl")))
-    if not inputs:
-        sys.exit("no input files")
+    inputs = args.inputs or [EXAMPLE, RULE_FIXTURE]
 
     store = pyoxigraph.Store()
     store.load(path=ONTOLOGY, format=pyoxigraph.RdfFormat.TURTLE)

@@ -30,6 +30,7 @@ block. The names bind to the whole numbers of that block, in order. A `_` skips 
 A whole number is a run of digits that is not part of a version, a date, an identifier or
 a file name, so `1.3.1`, `2026-11-12`, `S17` and `v001` are not counted. A block with fewer
 numbers than its marker names is an error. Keep a blank line before and after the marker.
+A marker inside a fenced code block is an example, as the one above, and the script skips it.
 
 A second marker names a whole table that this script writes:
 
@@ -41,7 +42,9 @@ The script replaces the block after the marker with the table of that name, from
 
 A Turtle header cannot hold a marker. For it, TEXTS holds the file, a regular expression
 with one group per value, and the name of the count for each group. A pattern that matches
-nothing is an error.
+nothing is an error. The output block of the Tutorial is in TEXTS too: tutorial_counts() runs
+ontology/example/run_rules.py over the case of the page, and the block states what the run
+printed. A number that the text writes with a thousands separator keeps it.
 
 A page of the website states no number. Jekyll renders the pages, and a page names a count
 as a variable:
@@ -61,7 +64,9 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 from rdflib import OWL, RDF, RDFS, SKOS, Graph, Namespace, URIRef
 
@@ -117,6 +122,16 @@ REASONER_BASELINE = "development/dev_tools/testdata/reasoner_baseline.txt"
 
 QUERY_README = "ontology/queries/README.md"
 
+# The Tutorial of the website, the script that its step 3 runs, and the line that the script
+# prints at the end of a run. The case of the Tutorial is the first Turtle block of the page.
+TUTORIAL = "docs/_pages/tutorial.md"
+RUN_RULES = "ontology/example/run_rules.py"
+TUTORIAL_CASE = r"^```turtle\r?\n(.*?)^```"
+RUN_RESULT = (r"reached a fixpoint after (\d+) pass\(es\)\s+"
+              r"(\d+) of (\d+) rules fired; ([\d,]+) -> ([\d,]+) triples")
+RUN_COUNTS = ("tutorial_passes", "tutorial_rules_fired", "tutorial_rules",
+              "tutorial_triples", "tutorial_triples_after")
+
 # The website: the data file that this script writes, and a variable of a page that reads it.
 WEBSITE = "docs"
 WEBSITE_COUNTS = "docs/_data/counts.json"
@@ -127,6 +142,8 @@ WEBSITE_SKIPPED_FOLDERS = {"_site", "assets", "node_modules", "playground", "ven
 # The marker of a count in a Markdown file, and a whole number in the block after it.
 MARKER = re.compile(r"^\[count\]: <> \(([^)\r\n]*)\)[ \t]*\r?$", re.M)
 TABLE = re.compile(r"^\[table\]: <> \(([^)\r\n]*)\)[ \t]*\r?$", re.M)
+# a fenced code block, from its opening fence to its closing fence
+FENCED = re.compile(r"^```[^\n]*\n.*?^```", re.M | re.S)
 NUMBER = re.compile(r"(?<![\w.,~/#:\-\[{])\d+(?![\w\-\]]|[.,]\d)")
 # folders whose Markdown files are not read: Jekyll renders the website
 SKIPPED_FOLDERS = {".git", "docs", "vendor", "node_modules", "__pycache__"}
@@ -135,6 +152,7 @@ SKIPPED_FOLDERS = {".git", "docs", "vendor", "node_modules", "__pycache__"}
 # cannot hold a marker
 TEXTS = (
     (RECORD, r"Why each of the (\d+) axioms, rules and constraints", ("decisions",)),
+    (TUTORIAL, RUN_RESULT, RUN_COUNTS),
 )
 
 
@@ -279,6 +297,11 @@ def vocabulary_counts():
         # a direct assertion is a sub-property axiom with a term of OntoGSN-Main as subject
         "argo_direct_assertions": len([s for s in parts["argo"].subjects(RDFS.subPropertyOf)
                                        if str(s).startswith(GSN)]),
+        # a documentation axiom is an axiom that the ARGO file puts in the layer "documentation"
+        "argo_documentation_axioms": len([
+            a for a in parts["argo"].subjects(RDF.type, OWL.Axiom)
+            if (a, URIRef(GSNALIGN + "layer"), None) in parts["argo"]
+            and str(parts["argo"].value(a, URIRef(GSNALIGN + "layer"))) == "documentation"]),
         "aif_mappings": mappings(parts["aif"]),
         "amo_mappings": mappings(parts["amo"]),
         "sacm_mappings": mappings(parts["sacm"]),
@@ -424,11 +447,30 @@ def baseline_counts():
     }
 
 
+def tutorial_counts():
+    """What run_rules.py prints for the case of the Tutorial: the passes, the rules that fired,
+    all rules, and the triples before and after the run."""
+    case = re.search(TUTORIAL_CASE, read(TUTORIAL), re.M | re.S)
+    if not case:
+        sys.exit(TUTORIAL + ": no Turtle block holds the case")
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "my-case.ttl")
+        with io.open(path, "w", encoding="utf-8", newline="") as handle:
+            handle.write(case.group(1))
+        run = subprocess.run([sys.executable, path_of(RUN_RULES), path, "--quiet"],
+                             capture_output=True, text=True, encoding="utf-8")
+    result = re.search(RUN_RESULT, run.stdout)
+    if not result:
+        sys.exit("{} did not reach a fixpoint on the case of {}:\n{}".format(
+            RUN_RULES, TUTORIAL, run.stdout + run.stderr))
+    return dict(zip(RUN_COUNTS, (int(value.replace(",", "")) for value in result.groups())))
+
+
 def counts():
     """Each value that a text states, by name."""
     found = {}
     for part in (design_counts, coverage_counts, file_counts, vocabulary_counts, report_counts,
-                 twin_counts, baseline_counts):
+                 twin_counts, baseline_counts, tutorial_counts):
         found.update(part())
     return found
 
@@ -524,10 +566,17 @@ def block_after(text, start):
     return begin, position
 
 
+def outside_code(markers, text):
+    """The markers that are not inside a fenced code block. A marker there is an example."""
+    fenced = [block.span() for block in FENCED.finditer(text)]
+    return [marker for marker in markers
+            if not any(start < marker.start() < end for start, end in fenced)]
+
+
 def marked_values(path, text, count, missing):
     """(start, end, name) for each number that a marker of this file binds to a count."""
     bound = []
-    for marker in MARKER.finditer(text):
+    for marker in outside_code(MARKER.finditer(text), text):
         names = marker.group(1).split()
         line = text.count("\n", 0, marker.start()) + 1
         unknown = [n for n in names if n != "_" and n not in count]
@@ -559,7 +608,8 @@ def main():
 
     def compare(path, name, found):
         nonlocal agree
-        expected = str(count[name])
+        # a number that the text writes with a thousands separator keeps it
+        expected = "{:,}".format(count[name]) if "," in found else str(count[name])
         if found == expected:
             agree += 1
         else:
@@ -575,7 +625,7 @@ def main():
             text = text[:start] + compare(path, name, text[start:end]) + text[end:]
         newline = "\r\n" if "\r\n" in text else "\n"
         written = False
-        for marker in reversed(list(TABLE.finditer(text))):
+        for marker in reversed(outside_code(TABLE.finditer(text), text)):
             name = marker.group(1).strip()
             if name not in table:
                 missing.append("{}: the marker names an unknown table: {}".format(path, name))
