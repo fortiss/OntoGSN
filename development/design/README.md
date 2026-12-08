@@ -253,10 +253,10 @@ not in "No decision".
 | Core GSN | 84 | 54 | 11 | 65 | 18 | 1 | 0 | 64.3 % | 77.4 % | 100.0 % |
 | Argument Pattern Extension | 59 | 39 | 1 | 40 | 18 | 1 | 0 | 66.1 % | 67.8 % | 100.0 % |
 | Modular Extension | 108 | 41 | 2 | 43 | 64 | 0 | 1 | 38.0 % | 39.8 % | 99.1 % |
-| Confidence Argument Extension | 25 | 15 | 2 | 17 | 7 | 0 | 1 | 60.0 % | 68.0 % | 96.0 % |
+| Confidence Argument Extension | 25 | 16 | 2 | 18 | 7 | 0 | 0 | 64.0 % | 72.0 % | 100.0 % |
 | Dialectic Extension | 42 | 28 | 2 | 30 | 11 | 1 | 0 | 66.7 % | 71.4 % | 100.0 % |
-| Part 1 | 318 | 177 | 18 | 195 | 118 | 3 | 2 | 55.7 % | 61.3 % | 99.4 % |
-| All | 358 | 200 | 22 | 222 | 131 | 3 | 2 | 55.9 % | 62.0 % | 99.4 % |
+| Part 1 | 318 | 178 | 18 | 196 | 118 | 3 | 1 | 56.0 % | 61.6 % | 99.7 % |
+| All | 358 | 201 | 22 | 223 | 131 | 3 | 1 | 56.1 % | 62.3 % | 99.7 % |
 
 The second table gives the forms of the statements in "Represented, sum". A statement with
 several forms counts in each form.
@@ -269,10 +269,10 @@ several forms counts in each form.
 | Core GSN | 65 | 44 | 23 | 9 | 3 |
 | Argument Pattern Extension | 40 | 21 | 2 | 6 | 19 |
 | Modular Extension | 43 | 17 | 17 | 4 | 15 |
-| Confidence Argument Extension | 17 | 9 | 7 | 0 | 2 |
+| Confidence Argument Extension | 18 | 10 | 7 | 0 | 2 |
 | Dialectic Extension | 30 | 11 | 10 | 0 | 11 |
-| Part 1 | 195 | 102 | 59 | 19 | 50 |
-| All | 222 | 120 | 67 | 23 | 53 |
+| Part 1 | 196 | 103 | 59 | 19 | 50 |
+| All | 223 | 121 | 67 | 23 | 53 |
 
 The third table gives the faithfulness. Its unit is one live decision that produced a statement
 record. The unit is not an axiom of `ontogsn.ttl`: one axiom can have several decisions. A
