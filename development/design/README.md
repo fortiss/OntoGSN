@@ -58,18 +58,20 @@ the query. `gsndesign:path` says where the file is, a
 
 Two links connect a query to the ontology. One is exact, and one is derived.
 
-[count]: <> (_ queries_resting recorded_queries axioms_rested_on)
+[count]: <> (_ aug_rule_twins queries_resting recorded_queries axioms_rested_on)
 
 | Link | Strength | Coverage |
 | :--- | :--- | :--- |
-| `gsndesign:translatesStatement` | Exact. The query expresses that axiom in SPARQL | The 61 rule queries, joined on the name of the rule |
+| `gsndesign:translatesStatement` | Exact. The query expresses that axiom in SPARQL | The 61 rule queries of OntoGSN-Main and the 16 of the Augmentation, joined on the name of the rule |
 | `gsndesign:restsOnStatement` | Derived. The axiom that declares a term that the query names | 145 of 165 queries, 61 distinct axioms |
 
 A rule query and its SWRL rule state the same rule, but the query can do two things that SWRL
 cannot. `gsndesign:differsBy` records them: `gsndesign:Retraction`, where the query deletes the
 old value of a flag, and `gsndesign:Guard`, where it draws its conclusion only if a stated fact
 is absent. `prov_inventory.py` derives both from the text of the query, and
-`ontology/queries/rules/README.md` lists them for each rule.
+`ontology/queries/rules/README.md` and `augmentation/rules/README.md` list them for each rule.
+The statement of a rule of the Augmentation is in `ontogsn-augmentation-design.ttl`, so the
+link of its query leads to that record.
 
 Both links point at a `gsndesign:StatementRecord`. From there, one more link gives the design
 decision, its rationale and the passage of the standard:

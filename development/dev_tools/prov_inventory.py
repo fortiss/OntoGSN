@@ -51,6 +51,11 @@ OUT = os.path.join(REPO, "development", "design", "ontogsn-design-inventory.ttl"
 RECORD = os.path.join(REPO, "development", "design", "ontogsn-design-data.ttl")
 REQUIREMENTS = os.path.join(REPO, "development", "design", "requirements.csv")
 CORE_RULE_DIR = "ontology/queries/rules/"
+# the record of the Augmentation, which holds one statement record for each of its SWRL rules,
+# and the folder of their SPARQL twins
+AUGMENTATION_RECORD = os.path.join(REPO, "development", "design",
+                                   "ontogsn-augmentation-design.ttl")
+AUGMENTATION_RULE_DIR = "augmentation/rules/"
 
 PROV_NS = "https://w3id.org/OntoGSN/design#"
 # the structural keys that declare a term to exist, as opposed to constraining one that
@@ -240,6 +245,25 @@ def statement_index():
     return by_rule, {term: sorted(set(sts)) for term, sts in by_term.items()}, texts
 
 
+def augmentation_rules():
+    """The rule statements of the record of the Augmentation.
+
+    -> (rule name -> statement, statement -> its text)
+
+    A statement is a full IRI in angle brackets, because this file declares no prefix for the
+    namespace of that record. record_check.py makes sure that each text is the rule.
+    """
+    from rdflib import Graph, Namespace
+
+    P = Namespace(PROV_NS)
+    graph = Graph()
+    graph.parse(AUGMENTATION_RECORD, format="turtle")
+    by_rule = {str(name): "<{}>".format(st) for st, name in graph.subject_objects(P.ruleName)}
+    texts = {"<{}>".format(st): str(graph.value(st, P.statementText))
+             for st in graph.subjects(P.ruleName)}
+    return by_rule, texts
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=OUT)
@@ -299,6 +323,9 @@ def main():
 
     # --- stored queries -------------------------------------------------------------
     by_rule, by_term, texts = statement_index()
+    # the folder of the SPARQL twins -> the rule statements that the twins translate
+    rule_sources = {CORE_RULE_DIR: (by_rule, texts),
+                    AUGMENTATION_RULE_DIR: augmentation_rules()}
     blocks.append(prov_ttl.header(
         f"Stored queries ({len(rows)})",
         "The IRI and the label of a query are its ID, which is also its file name.\n"
@@ -310,8 +337,10 @@ def main():
         "version also after the file is gone. gsndesign:fileChecksum shows that the file\n"
         "changed.\n\n"
         "Two properties link a query to the ontology. gsndesign:translatesStatement joins each\n"
-        "file under ontology/queries/rules/ to the SWRL rule that it expresses for a store with\n"
-        "no reasoner. The join is the name of the rule. gsndesign:differsBy says where the\n"
+        "file under ontology/queries/rules/ and augmentation/rules/ to the SWRL rule that it\n"
+        "expresses for a store with no reasoner. The join is the name of the rule. The\n"
+        "statement of a rule of the Augmentation is in the record of the Augmentation,\n"
+        "ontogsn-augmentation-design.ttl. gsndesign:differsBy says where the\n"
         "update does a thing that the rule cannot do: it retracts an old value, or it has a\n"
         "guard. gsndesign:restsOnStatement is weaker, and a script derives it. It links the\n"
         "query to the axiom that declares each gsn: term that the query names. The target of\n"
@@ -344,16 +373,18 @@ def main():
         if identifier.startswith("RL-") and rule:
             rule_name = rule.group(1).strip()
             pairs.append(("gsndesign:ruleName", [Lit(rule_name)]))
-            # the core rule this file carries out, as the ontology states it. Missing only
+            # the SWRL rule this file carries out, as its record states it. Missing only
             # if the rule was renamed on one side and not the other, which is worth seeing.
-            # The record holds no statement of an Augmentation rule.
-            if file.startswith(CORE_RULE_DIR):
-                if rule_name in by_rule:
-                    pairs.append(("gsndesign:translatesStatement", [by_rule[rule_name]]))
+            # A derivation of the Augmentation has no SWRL rule, and its folder is not here.
+            for folder, (names, rule_texts) in rule_sources.items():
+                if not file.startswith(folder):
+                    continue
+                if rule_name in names:
+                    pairs.append(("gsndesign:translatesStatement", [names[rule_name]]))
                 else:
                     unjoined.append((identifier, rule_name))
                 differences = translation_differences(
-                    body, texts.get(by_rule.get(rule_name)))
+                    body, rule_texts.get(names.get(rule_name)))
                 if differences:
                     pairs.append(("gsndesign:differsBy", differences))
         rests = sorted({st for term in mentions

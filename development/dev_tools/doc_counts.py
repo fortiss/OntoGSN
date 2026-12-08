@@ -84,6 +84,9 @@ GSNALIGN = "https://w3id.org/OntoGSN/alignment#"
 ONTOLOGY = "ontology/serializations/ontogsn.ttl"
 SEPARATED_DIR = "ontology/serializations/separated"
 QUERY_DIR = "ontology/queries"
+# the folders of the SPARQL twins of the SWRL rules
+CORE_RULES = "ontology/queries/rules/"
+AUGMENTATION_RULES = "augmentation/rules/"
 VOCABULARY = "development/design/ontogsn-design.ttl"
 RECORD = "development/design/ontogsn-design-data.ttl"
 GENERATED = "development/design/ontogsn-design-inventory.ttl"
@@ -346,22 +349,26 @@ def report_counts():
     }
 
 
-def rule_twins():
-    """One entry per SWRL rule of the core ontology that has a SPARQL twin: the ID, the
-    name, the section, the file and the differences, as the design record states them.
-    Sorted by section, then by ID."""
+def rule_twins(folder=CORE_RULES):
+    """One entry per SWRL rule that has a SPARQL twin in `folder`: the ID, the name, the
+    section, the file and the differences, as the design record states them. Sorted by
+    section, then by ID. For a rule of the Augmentation, the section is the group of the
+    rule in the registry."""
     generated = load(GENERATED)
+    groups = {row["id"]: row["group"] for row in registry.load()}
     record = load(RECORD) + load(VOCABULARY)
     prov_generated = URIRef("http://www.w3.org/ns/prov#generated")
     label = URIRef("http://www.w3.org/2004/02/skos/core#prefLabel")
     twins = []
     for query in instances(generated, DESIGN.Query):
         statement = generated.value(query, DESIGN.translatesStatement)
-        if statement is None:
+        if statement is None or not str(generated.value(query, DESIGN.path)).startswith(folder):
             continue
         file = os.path.basename(str(generated.value(query, DESIGN.path)))
         decision = record.value(predicate=prov_generated, object=statement)
         section = record.value(record.value(decision, DESIGN.section), label)
+        if folder != CORE_RULES:
+            section = "`{}`".format(groups[file[:-3]]) if groups.get(file[:-3]) else ""
         twins.append({
             "rule": file[:-3],
             "name": str(generated.value(query, DESIGN.ruleName)),
@@ -382,7 +389,13 @@ def level(differences):
 
 def twin_counts():
     twins = rule_twins()
+    augmentation = rule_twins(AUGMENTATION_RULES)
     return {
+        "aug_rule_twins": len(augmentation),
+        "aug_rule_twins_exact": len([t for t in augmentation if not t["differences"]]),
+        "aug_rule_twins_retracting": len([t for t in augmentation
+                                          if "retraction" in t["differences"]]),
+        "aug_rule_twins_guarding": len([t for t in augmentation if "guard" in t["differences"]]),
         "rule_twins": len(twins),
         "rule_twins_exact": len([t for t in twins if not t["differences"]]),
         "rule_twins_retracting": len([t for t in twins if "retraction" in t["differences"]]),
@@ -428,8 +441,15 @@ def tables():
         lines.append("| [`{rule}`]({file}) | {name} | {section} | {level} | {by} |".format(
             level=level(twin["differences"]), by=", ".join(twin["differences"]) or "none",
             **twin))
+    augmentation = ["| Rule and its SPARQL update | Name | Group | Level | Differs by |",
+                    "| :--- | :--- | :--- | :--- | :--- |"]
+    for twin in rule_twins(AUGMENTATION_RULES):
+        augmentation.append("| [`{rule}`]({file}) | {name} | {section} | {level} | {by} |".format(
+            level=level(twin["differences"]), by=", ".join(twin["differences"]) or "none",
+            **twin))
     found = coverage()
     return {"core_rule_twins": lines,
+            "augmentation_rule_twins": augmentation,
             "coverage_by_section": coverage_check.completeness_table(found),
             "coverage_forms": coverage_check.forms_table(found),
             "coverage_faithfulness": coverage_check.faithfulness_table(found)}

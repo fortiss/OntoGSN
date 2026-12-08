@@ -218,7 +218,8 @@ def _atom(g, atom):
             return "?"
         if isinstance(a, Literal):
             return str(a).lower() if isinstance(a.value, bool) else f'"{a}"'
-        return "?" + ln(a)
+        # an argument that is not a swrl:Variable is an individual, for example gsnaug:revise
+        return ("?" if (a, RDF.type, SWRL.Variable) in g else "") + ln(a)
     cp = g.value(atom, SWRL.classPredicate)
     if cp is not None:
         return f"{ln(cp)}({arg(g.value(atom, SWRL.argument1))})"

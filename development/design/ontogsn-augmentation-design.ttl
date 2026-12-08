@@ -34,6 +34,8 @@ list of three files in development/design/. The statement records here therefore
 gsndesign:structuralKey. No tool recomputes the key, and a key that no tool checks goes out of
 date without a report. The check that exists is development/dev_tools/augmentation_check.py. It
 runs the rules against a fixture and makes every shape fire once.
+development/dev_tools/record_check.py checks the links and the texts of this record. It also
+compares the statement record of each SWRL rule with the rule.
 
 This record also holds the editorial comments of the augmentation. The Turtle files have no
 rationale in prose. They have only structural section headers and the annotations that a consumer
@@ -1817,7 +1819,8 @@ gsnaugdesign:dd-0021
     gsndesign:naturalLanguage "A revise issue against a claim becomes a true goal that challenges the claim. The issue has no other effect."@en ;
     prov:used gsnaugdesign:src-0006 ;
     gsndesign:hasRationale gsnaugdesign:why-0011 ;
-    prov:generated gsnaugdesign:st-0021 .
+    prov:generated gsnaugdesign:st-0021 ,
+        gsnaugdesign:st-rule-revise_issue_challenges_goal .
 
 gsnaugdesign:st-0021
     a gsndesign:StatementRecord ;
@@ -1832,7 +1835,8 @@ gsnaugdesign:dd-0022
     gsndesign:naturalLanguage "A resolve issue against a claim asserts the defeat directly, because the rule that would otherwise derive it needs valid evidence and an issue is an ask."@en ;
     prov:used gsnaugdesign:src-0006 ;
     gsndesign:hasRationale gsnaugdesign:why-0011 ;
-    prov:generated gsnaugdesign:st-0022 .
+    prov:generated gsnaugdesign:st-0022 ,
+        gsnaugdesign:st-rule-resolve_issue_defeats_goal .
 
 gsnaugdesign:st-0022
     a gsndesign:StatementRecord ;
@@ -1847,7 +1851,9 @@ gsnaugdesign:dd-0023
     gsndesign:naturalLanguage "Each of the two issue rules is written twice, once for a goal target and once for a solution target."@en ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsnaugdesign:why-0012 ;
-    prov:generated gsnaugdesign:st-0023 .
+    prov:generated gsnaugdesign:st-0023 ,
+        gsnaugdesign:st-rule-revise_issue_challenges_solution ,
+        gsnaugdesign:st-rule-resolve_issue_defeats_solution .
 
 gsnaugdesign:st-0023
     a gsndesign:StatementRecord ;
@@ -2503,7 +2509,8 @@ gsnaugdesign:dd-0067
     gsndesign:naturalLanguage "A part of an artefact is checkable with whatever its artefact is checkable with."@en ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsnaugdesign:why-0046 ;
-    prov:generated gsnaugdesign:st-0067 .
+    prov:generated gsnaugdesign:st-0067 ,
+        gsnaugdesign:st-rule-part_inherits_checkable_with .
 
 gsnaugdesign:st-0067
     a gsndesign:StatementRecord ;
@@ -2540,7 +2547,8 @@ gsnaugdesign:dd-0069
     gsndesign:naturalLanguage "A solution is true when the mechanism that can check its artefact left a conforming report over that artefact."@en ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsnaugdesign:why-0047 ;
-    prov:generated gsnaugdesign:st-0069 .
+    prov:generated gsnaugdesign:st-0069 ,
+        gsnaugdesign:st-rule-conforming_report_confirms_solution .
 
 gsnaugdesign:st-0069
     a gsndesign:StatementRecord ;
@@ -2555,7 +2563,8 @@ gsnaugdesign:dd-0070
     gsndesign:naturalLanguage "A solution is not true when the mechanism that can check its artefact left a failing report over that artefact."@en ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsnaugdesign:why-0047 ;
-    prov:generated gsnaugdesign:st-0070 .
+    prov:generated gsnaugdesign:st-0070 ,
+        gsnaugdesign:st-rule-failing_report_refutes_solution .
 
 gsnaugdesign:st-0070
     a gsndesign:StatementRecord ;
@@ -2723,7 +2732,8 @@ gsnaugdesign:dd-0080
     gsndesign:naturalLanguage "A solution is true when the mechanism that can check a part of its artefact left a conforming report over that part."@en ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsnaugdesign:why-0053 ;
-    prov:generated gsnaugdesign:st-0080 .
+    prov:generated gsnaugdesign:st-0080 ,
+        gsnaugdesign:st-rule-conforming_part_report_confirms_solution .
 
 gsnaugdesign:st-0080
     a gsndesign:StatementRecord ;
@@ -2740,7 +2750,8 @@ gsnaugdesign:dd-0081
     gsndesign:naturalLanguage "A solution is not true when the mechanism that can check a part of its artefact left a failing report over that part."@en ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsnaugdesign:why-0053 ;
-    prov:generated gsnaugdesign:st-0081 .
+    prov:generated gsnaugdesign:st-0081 ,
+        gsnaugdesign:st-rule-failing_part_report_refutes_solution .
 
 gsnaugdesign:st-0081
     a gsndesign:StatementRecord ;
@@ -3027,7 +3038,11 @@ gsnaugdesign:dd-0098
     gsndesign:naturalLanguage "A solution is valid or not valid from the newest report of a mechanism that decides validity, over its artefact or over a part of it."@en ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsnaugdesign:why-0060 ;
-    prov:generated gsnaugdesign:st-0098 .
+    prov:generated gsnaugdesign:st-0098 ,
+        gsnaugdesign:st-rule-conforming_report_validates_solution ,
+        gsnaugdesign:st-rule-failing_report_invalidates_solution ,
+        gsnaugdesign:st-rule-conforming_part_report_validates_solution ,
+        gsnaugdesign:st-rule-failing_part_report_invalidates_solution .
 
 gsnaugdesign:st-0098
     a gsndesign:StatementRecord ;
@@ -3087,7 +3102,10 @@ gsnaugdesign:dd-0101
     gsndesign:naturalLanguage "The goal that an issue becomes takes the issue's description as its statement, and the contexts of what it challenges, or of the goal above a challenged solution."@en ;
     prov:used gsnaugdesign:src-0018 ;
     gsndesign:hasRationale gsnaugdesign:why-0061 ;
-    prov:generated gsnaugdesign:st-0101 .
+    prov:generated gsnaugdesign:st-0101 ,
+        gsnaugdesign:st-rule-issue_goal_statement ,
+        gsnaugdesign:st-rule-issue_goal_context ,
+        gsnaugdesign:st-rule-issue_goal_context_from_solution .
 
 gsnaugdesign:st-0101
     a gsndesign:StatementRecord ;
@@ -3659,3 +3677,153 @@ gsnaugdesign:dd-0125
     gsndesign:naturalLanguage "The Augmentation is also published as generated files: alone and together with OntoGSN-Main, at the scopes complete, pruned and skeletal, in Turtle, RDF/XML and JSON-LD. Its shapes are published in RDF/XML and JSON-LD, and as one file together with the shapes of OntoGSN-Main."@en ;
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsnaugdesign:why-0082 .
+
+#################################################################
+#    Statement records - the SWRL rules, one record for each rule
+#    development/dev_tools/record_check.py compares each text with the rule.
+#    development/dev_tools/prov_inventory.py joins each SPARQL twin to its record.
+#################################################################
+
+gsnaugdesign:st-rule-revise_issue_challenges_goal
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0021 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Revise Issue Challenges Goal
+Issue(?I) ^ issueType(?I, revise) ^ raisedAgainst(?I, ?E) ^ Goal(?E) -> Goal(?I) ^ true(?I, true) ^ challenges(?I, ?E)""" ;
+    gsndesign:ruleName "Revise Issue Challenges Goal" ;
+    gsndesign:mentionsTerm gsn:Goal , gsn:challenges , gsn:true , gsnaug:Issue , gsnaug:issueType , gsnaug:raisedAgainst , gsnaug:revise .
+
+gsnaugdesign:st-rule-revise_issue_challenges_solution
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0023 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Revise Issue Challenges Solution
+Issue(?I) ^ issueType(?I, revise) ^ raisedAgainst(?I, ?E) ^ Solution(?E) -> Goal(?I) ^ true(?I, true) ^ challenges(?I, ?E)""" ;
+    gsndesign:ruleName "Revise Issue Challenges Solution" ;
+    gsndesign:mentionsTerm gsn:Goal , gsn:Solution , gsn:challenges , gsn:true , gsnaug:Issue , gsnaug:issueType , gsnaug:raisedAgainst , gsnaug:revise .
+
+gsnaugdesign:st-rule-resolve_issue_defeats_goal
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0022 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Resolve Issue Defeats Goal
+Issue(?I) ^ issueType(?I, resolve) ^ raisedAgainst(?I, ?E) ^ Goal(?E) -> Goal(?I) ^ challenges(?I, ?E) ^ defeated(?E, true)""" ;
+    gsndesign:ruleName "Resolve Issue Defeats Goal" ;
+    gsndesign:mentionsTerm gsn:Goal , gsn:challenges , gsn:defeated , gsnaug:Issue , gsnaug:issueType , gsnaug:raisedAgainst , gsnaug:resolve .
+
+gsnaugdesign:st-rule-resolve_issue_defeats_solution
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0023 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Resolve Issue Defeats Solution
+Issue(?I) ^ issueType(?I, resolve) ^ raisedAgainst(?I, ?E) ^ Solution(?E) -> Goal(?I) ^ challenges(?I, ?E) ^ defeated(?E, true)""" ;
+    gsndesign:ruleName "Resolve Issue Defeats Solution" ;
+    gsndesign:mentionsTerm gsn:Goal , gsn:Solution , gsn:challenges , gsn:defeated , gsnaug:Issue , gsnaug:issueType , gsnaug:raisedAgainst , gsnaug:resolve .
+
+gsnaugdesign:st-rule-part_inherits_checkable_with
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0067 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Part Inherits Checkable With
+ArtefactPart(?P) ^ partOf(?P, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?X) -> checkableWith(?P, ?X)""" ;
+    gsndesign:ruleName "Part Inherits Checkable With" ;
+    gsndesign:mentionsTerm gsn:Artefact , gsnaug:ArtefactPart , gsnaug:checkableWith , gsnaug:partOf .
+
+gsnaugdesign:st-rule-conforming_report_confirms_solution
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0069 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Conforming Report Confirms Solution
+Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?A) ^ conforms(?R, true) ^ decides(?M, "truth") ^ currentReport(?A, ?R) -> true(?S, true)""" ;
+    gsndesign:ruleName "Conforming Report Confirms Solution" ;
+    gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:true , gsnaug:checkableWith , gsnaug:currentReport , gsnaug:decides , prov:used , prov:wasGeneratedBy , sh:ValidationReport , sh:conforms .
+
+gsnaugdesign:st-rule-failing_report_refutes_solution
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0070 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Failing Report Refutes Solution
+Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?A) ^ conforms(?R, false) ^ decides(?M, "truth") ^ currentReport(?A, ?R) -> true(?S, false)""" ;
+    gsndesign:ruleName "Failing Report Refutes Solution" ;
+    gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:true , gsnaug:checkableWith , gsnaug:currentReport , gsnaug:decides , prov:used , prov:wasGeneratedBy , sh:ValidationReport , sh:conforms .
+
+gsnaugdesign:st-rule-conforming_part_report_confirms_solution
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0080 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Conforming Part Report Confirms Solution
+Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ ArtefactPart(?P) ^ partOf(?P, ?A) ^ checkableWith(?P, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?P) ^ conforms(?R, true) ^ decides(?M, "truth") ^ currentReport(?P, ?R) -> true(?S, true)""" ;
+    gsndesign:ruleName "Conforming Part Report Confirms Solution" ;
+    gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:true , gsnaug:ArtefactPart , gsnaug:checkableWith , gsnaug:currentReport , gsnaug:decides , gsnaug:partOf , prov:used , prov:wasGeneratedBy , sh:ValidationReport , sh:conforms .
+
+gsnaugdesign:st-rule-failing_part_report_refutes_solution
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0081 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Failing Part Report Refutes Solution
+Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ ArtefactPart(?P) ^ partOf(?P, ?A) ^ checkableWith(?P, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?P) ^ conforms(?R, false) ^ decides(?M, "truth") ^ currentReport(?P, ?R) -> true(?S, false)""" ;
+    gsndesign:ruleName "Failing Part Report Refutes Solution" ;
+    gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:true , gsnaug:ArtefactPart , gsnaug:checkableWith , gsnaug:currentReport , gsnaug:decides , gsnaug:partOf , prov:used , prov:wasGeneratedBy , sh:ValidationReport , sh:conforms .
+
+gsnaugdesign:st-rule-conforming_report_validates_solution
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0098 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Conforming Report Validates Solution
+Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?A) ^ conforms(?R, true) ^ decides(?M, "validity") ^ currentReport(?A, ?R) -> valid(?S, true)""" ;
+    gsndesign:ruleName "Conforming Report Validates Solution" ;
+    gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:valid , gsnaug:checkableWith , gsnaug:currentReport , gsnaug:decides , prov:used , prov:wasGeneratedBy , sh:ValidationReport , sh:conforms .
+
+gsnaugdesign:st-rule-failing_report_invalidates_solution
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0098 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Failing Report Invalidates Solution
+Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?A) ^ conforms(?R, false) ^ decides(?M, "validity") ^ currentReport(?A, ?R) -> valid(?S, false)""" ;
+    gsndesign:ruleName "Failing Report Invalidates Solution" ;
+    gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:valid , gsnaug:checkableWith , gsnaug:currentReport , gsnaug:decides , prov:used , prov:wasGeneratedBy , sh:ValidationReport , sh:conforms .
+
+gsnaugdesign:st-rule-conforming_part_report_validates_solution
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0098 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Conforming Part Report Validates Solution
+Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ ArtefactPart(?P) ^ partOf(?P, ?A) ^ checkableWith(?P, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?P) ^ conforms(?R, true) ^ decides(?M, "validity") ^ currentReport(?P, ?R) -> valid(?S, true)""" ;
+    gsndesign:ruleName "Conforming Part Report Validates Solution" ;
+    gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:valid , gsnaug:ArtefactPart , gsnaug:checkableWith , gsnaug:currentReport , gsnaug:decides , gsnaug:partOf , prov:used , prov:wasGeneratedBy , sh:ValidationReport , sh:conforms .
+
+gsnaugdesign:st-rule-failing_part_report_invalidates_solution
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0098 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Failing Part Report Invalidates Solution
+Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ ArtefactPart(?P) ^ partOf(?P, ?A) ^ checkableWith(?P, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?P) ^ conforms(?R, false) ^ decides(?M, "validity") ^ currentReport(?P, ?R) -> valid(?S, false)""" ;
+    gsndesign:ruleName "Failing Part Report Invalidates Solution" ;
+    gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:valid , gsnaug:ArtefactPart , gsnaug:checkableWith , gsnaug:currentReport , gsnaug:decides , gsnaug:partOf , prov:used , prov:wasGeneratedBy , sh:ValidationReport , sh:conforms .
+
+gsnaugdesign:st-rule-issue_goal_statement
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0101 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Issue Goal Statement
+Issue(?I) ^ Goal(?I) ^ description(?I, ?D) -> statement(?I, ?D)""" ;
+    gsndesign:ruleName "Issue Goal Statement" ;
+    gsndesign:mentionsTerm gsn:Goal , gsn:statement , gsnaug:Issue .
+
+gsnaugdesign:st-rule-issue_goal_context
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0101 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Issue Goal Context
+Issue(?I) ^ Goal(?I) ^ challenges(?I, ?E) ^ Goal(?E) ^ inContextOf(?E, ?C) -> inContextOf(?I, ?C)""" ;
+    gsndesign:ruleName "Issue Goal Context" ;
+    gsndesign:mentionsTerm gsn:Goal , gsn:challenges , gsn:inContextOf , gsnaug:Issue .
+
+gsnaugdesign:st-rule-issue_goal_context_from_solution
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0101 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Issue Goal Context From Solution
+Issue(?I) ^ Goal(?I) ^ challenges(?I, ?E) ^ Solution(?E) ^ supportedBy(?P, ?E) ^ inContextOf(?P, ?C) -> inContextOf(?I, ?C)""" ;
+    gsndesign:ruleName "Issue Goal Context From Solution" ;
+    gsndesign:mentionsTerm gsn:Goal , gsn:Solution , gsn:challenges , gsn:inContextOf , gsn:supportedBy , gsnaug:Issue .

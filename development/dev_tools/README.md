@@ -163,7 +163,8 @@ graffoo_export.py  the diagram pages as PNG or SVG, optionally before and after 
 graffoo_edit.py    layout-preserving edits to the diagram, and the rebuild of
                    "All Extensions" from the four extension pages
 record_check.py    the records of the Augmentation and of the alignment: each link leads
-                   to a node that the record defines, and each node has its text
+                   to a node that the record defines, and each node has its text. Each
+                   SWRL rule of the Augmentation has one statement record with its text
 graffoo_combined.py  Core GSN and the four extensions on one portrait page, as SVG (A4 and
                    compact), vs the five diagram pages they combine (needs Pillow and Arial)
 graffoo_augmented.py  the Augmentation on one page with four panels, as SVG, vs the diagram

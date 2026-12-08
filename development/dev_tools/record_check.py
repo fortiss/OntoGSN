@@ -12,8 +12,8 @@ structural key, and prov_check.py does not read them. Until this check, nothing 
 at all: a decision that pointed at a rationale that was never written parsed without a
 word.
 
-This check does not compare a record with the vocabulary that it describes. It asks whether
-the record holds together:
+With one exception, step 8, this check does not compare a record with the vocabulary that
+it describes. It asks whether the record holds together:
 
     1. the file parses
     2. each link of a decision, a statement record or a passage leads to a node of the
@@ -26,6 +26,10 @@ the record holds together:
        the current version of its file is the checksum of that file
     7. each term of OntoGSN-Main, of the Augmentation or of the alignment that a current
        statement record names is declared in the file that owns its namespace
+    8. each SWRL rule of the Augmentation has one statement record with the name of the
+       rule in gsndesign:ruleName, and the text of that record is the rule as
+       ttl_model.py renders it. prov_inventory.py joins the SPARQL twin of a rule to this
+       record, and it derives the differences of the twin from this text
 
 A rationale, a passage or a statement record that nothing points at is a note, not a
 finding. So is a term that step 7 cannot look up.
@@ -49,6 +53,7 @@ from rdflib import OWL, RDF, Graph, Literal, Namespace, URIRef
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import matching  # noqa: E402
+import ttl_model  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -59,7 +64,9 @@ RECORDS = [
     {"name": "Augmentation",
      "path": "development/design/ontogsn-augmentation-design.ttl",
      "namespace": "https://w3id.org/OntoGSN/augmentation/design#",
-     "passage": P.SourcePassage, "passage_text": P.quotedText},
+     "passage": P.SourcePassage, "passage_text": P.quotedText,
+     # the file whose SWRL rules step 8 compares with the record
+     "rules": "augmentation/ontogsn-augmentation.ttl"},
     {"name": "alignment",
      "path": "development/design/ontogsn-align-design.ttl",
      "namespace": "https://w3id.org/OntoGSN/alignment/design#",
@@ -273,6 +280,30 @@ def check_record(record, terms, findings, notes, accepted):
                     else:
                         finding("{} names <{}>, which no file of that namespace "
                                 "declares".format(local(statement, ns), term))
+
+    # 8: one current statement record for each SWRL rule, with the text of the rule
+    if record.get("rules"):
+        expected = {rule["label"]: "# {}\n{}".format(rule["label"], rule["dl"])
+                    for rule in ttl_model.rules(ttl_model.load(os.path.join(REPO, record["rules"])))}
+        named = {}
+        for statement, rule_name in graph.subject_objects(P.ruleName):
+            makers = set(graph.objects(statement, PROV.wasGeneratedBy))
+            if not (makers and makers <= retired):
+                named.setdefault(str(rule_name), []).append(statement)
+        for rule_name in sorted(set(expected) | set(named)):
+            records = sorted(named.get(rule_name, []))
+            if rule_name not in expected:
+                finding("{} names the rule '{}', which {} does not hold".format(
+                    local(records[0], ns), rule_name, record["rules"]))
+            elif not records:
+                finding("the rule '{}' of {} has no statement record with "
+                        "gsndesign:ruleName".format(rule_name, record["rules"]))
+            elif len(records) > 1:
+                finding("the rule '{}' has {} statement records: {}".format(
+                    rule_name, len(records), ", ".join(local(r, ns) for r in records)))
+            elif str(graph.value(records[0], P.statementText)) != expected[rule_name]:
+                finding("{} does not state the rule '{}' as {} has it".format(
+                    local(records[0], ns), rule_name, record["rules"]))
 
     # notes: nodes that nothing points at
     used = set()

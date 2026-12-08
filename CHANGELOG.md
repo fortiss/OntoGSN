@@ -174,6 +174,14 @@ passage holds them only where they differ from its statements.
 - Each read query now has a question as its text, and each write query has an operation. The
   texts of 31 queries in `ontology/queries/registry.csv` and of 8 queries in
   `augmentation/registry.csv` changed, and the two README files of the queries with them.
+- The record states how each SPARQL twin of the Augmentation differs from its SWRL rule, as it
+  does for OntoGSN-Main since 1.4.0. The record of the Augmentation has one statement record
+  for each of its 16 SWRL rules, with `gsndesign:ruleName` and the text of the rule. The
+  inventory joins each twin in `augmentation/rules/` to its record with
+  `gsndesign:translatesStatement`, and it states the differences with `gsndesign:differsBy`.
+  3 twins are exact, 8 have a retraction and 11 have a guard. `record_check.py` compares
+  each of the 16 records with its rule. A statement record of a rule now writes an individual,
+  such as `revise`, with no question mark.
 
 ## Alignment 0.2.0 (2026-12-04)
 
@@ -291,6 +299,9 @@ and no rule changes.
   Augmentation "a container for the interfaces between the OntoGSN-Main assurance cases and the
   domain ontologies", and it names the groups of terms in short form. The note of `gsnaug:script`
   no longer names the shebang and the PowerShell `#requires` line as examples.
+- `augmentation/rules/README.md` is new. It lists each SPARQL twin with its level and with
+  its differences from the SWRL rule. The design record holds the differences. No rule
+  changes.
 
 ## Ontology 1.4.0 — 2026-11-19 — shapes 1.3.0
 
