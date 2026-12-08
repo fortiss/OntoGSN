@@ -49,12 +49,17 @@ Version part: patch. Shapes: minor.
 
 **Not breaking.** The ontology has the name OntoGSN-Main. The name OntoGSN now stands for the
 framework: OntoGSN-Main with its shapes, the Augmentation, the alignments and the design record.
-No term, no axiom and no rule changes. One annotation and one shape are new.
+No term and no rule changes. Three axioms that another axiom entails are removed, so a reasoner
+derives the same triples. One annotation and one shape are new.
 
 - The header of `ontogsn.ttl`: `dc:title` is "OntoGSN-Main", `dc:description` starts with
   "OntoGSN-Main is an ontology", and `terms:bibliographicCitation` names OntoGSN-Main 1.4.1,
   and then the framework, "In OntoGSN (Version 2026.12.0)".
   `owl:priorVersion` names 1.4.0.
+- `gsn:GSNElement`, `gsn:Argument` and `gsn:RelationshipWithConfidence` each had two restrictions
+  on `schema:identifier`: `some xsd:string` and `exactly 1 xsd:string`. The second entails the
+  first, so the restriction `some xsd:string` is removed from the three classes. The decisions
+  `dd-0130`, `dd-0661` and `dd-0674` of the design record are retired.
 - The prefix `[OntoGSN]` of 25 definitions does not change. Its scope note has a new wording,
   see the last item.
 - `gsn:offDiagram` has the annotation `gsn:renderedAs`, with the preferred symbol of clause

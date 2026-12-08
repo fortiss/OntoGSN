@@ -930,6 +930,8 @@ gsn:associatedWith a owl:ObjectProperty ;
 
 gsnswrl:S2 a swrl:Variable .
 
+schema:identifier a owl:DatatypeProperty .
+
 gsn:Assumption a owl:Class ;
     rdfs:label "Assumption"@en ;
     rdfs:subClassOf _:genid0656,
@@ -940,7 +942,7 @@ gsn:Assumption a owl:Class ;
 
 gsn:Context a owl:Class ;
     rdfs:label "Context"@en ;
-    rdfs:subClassOf _:genid1022,
+    rdfs:subClassOf _:genid1021,
         gsn:ArtefactReference ;
     skos:definition "A context, rendered as shown left, presents a contextual artefact. This can be a reference to contextual information, or a statement."@en ;
     gsn:coreOrExtension "Core GSN"@en ;
@@ -968,9 +970,6 @@ gsn:RelationshipWithConfidence a owl:Class ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ],
         gsn:Relationship ;
     skos:definition "[OntoGSN] A relationship that has an assurance claim point. The associated confidence argument documents the reasons for having confidence in the relationship between two elements."@en ;
     skos:note "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
@@ -987,15 +986,13 @@ gsn:Strategy a owl:Class ;
         [ a owl:Restriction ;
             owl:allValuesFrom gsn:Goal ;
             owl:onProperty gsn:supportedBy ],
-        _:genid1146,
+        _:genid1145,
         gsn:GSNElement ;
     skos:definition "A strategy, rendered as a parallelogram, describes the inference that exists between a goal and its supporting goal(s)."@en ;
     gsn:coreOrExtension "Core GSN"@en ;
     gsn:renderedAs "parallelogram"@en .
 
 gsnswrl:C a swrl:Variable .
-
-schema:identifier a owl:DatatypeProperty .
 
 gsnaug:Mechanism a owl:Class ;
     rdfs:label "Mechanism"@en ;
@@ -1049,9 +1046,6 @@ gsnswrl:R1 a swrl:Variable .
 gsn:Argument a owl:Class ;
     rdfs:label "Argument"@en ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ],
-        [ a owl:Restriction ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
@@ -1059,7 +1053,7 @@ gsn:Argument a owl:Class ;
             owl:allValuesFrom [ a owl:Class ;
                     owl:unionOf ( gsn:GSNElement gsn:Pattern ) ] ;
             owl:onProperty gsn:contains ],
-        _:genid1323 ;
+        _:genid1321 ;
     skos:definition "A body of information presented with the intention to establish one or more claims through the presentation of related supporting claims, evidence and contextual information."@en,
         "A connected series of claims intended to establish an overall claim."@en ;
     gsn:coreOrExtension "Core GSN"@en .
@@ -1159,10 +1153,7 @@ gsn:GSNElement a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ] ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ;
     skos:definition "Goals, solutions, strategies, contexts, assumptions and justifications form the principal elements of GSN."@en ;
     gsn:coreOrExtension "Core GSN"@en .
 
@@ -1218,7 +1209,7 @@ gsn:Goal a owl:Class ;
             owl:allValuesFrom [ a owl:Class ;
                     owl:unionOf ( gsn:Assumption gsn:Context gsn:Justification gsn:Module ) ] ;
             owl:onProperty gsn:inContextOf ],
-        _:genid0687,
+        _:genid0686,
         [ a owl:Restriction ;
             owl:allValuesFrom [ a owl:Class ;
                     owl:unionOf ( gsn:Goal gsn:Module gsn:Solution gsn:Strategy ) ] ;
@@ -1681,7 +1672,7 @@ gsnswrl:A a swrl:Variable .
 [] a owl:Axiom ;
     owl:annotatedProperty rdfs:subClassOf ;
     owl:annotatedSource gsn:Goal ;
-    owl:annotatedTarget _:genid0687 ;
+    owl:annotatedTarget _:genid0686 ;
     skos:definition "GSN goals document the claims made in the argument (i.e. premises and conclusions). Each goal shall contain a single goal statement, expressed as a proposition in the form of a noun phrase + verb-phrase sentence."@en .
 
 [] a swrl:Imp ;
@@ -2809,7 +2800,7 @@ gsnswrl:A a swrl:Variable .
 [] a owl:Axiom ;
     owl:annotatedProperty rdfs:subClassOf ;
     owl:annotatedSource gsn:Strategy ;
-    owl:annotatedTarget _:genid1146 ;
+    owl:annotatedTarget _:genid1145 ;
     skos:definition "GSN strategy statements describe the reasoning that connects parent goals and their supporting goals, but the core claims and the structure connecting those claims remain unchanged. Strategy statements contain a brief description of the argument approach."@en .
 
 [] a swrl:Imp ;
@@ -4028,7 +4019,7 @@ gsnswrl:A a swrl:Variable .
 [] a owl:Axiom ;
     owl:annotatedProperty rdfs:subClassOf ;
     owl:annotatedSource gsn:Context ;
-    owl:annotatedTarget _:genid1022 ;
+    owl:annotatedTarget _:genid1021 ;
     skos:definition "Two kinds of GSN context statement exist. Where a context statement draws attention to explanatory contextual information (such as the definition of some term), this information shall be stated briefly using complete sentences of a noun-phrase + verb-phrase structure. Where a context statement is a reference to an artefact of some kind, which informs the reasoning step, the context statement shall be expressed as a noun phrase."@en .
 
 [] a swrl:Imp ;
@@ -4061,7 +4052,7 @@ gsnswrl:A a swrl:Variable .
 [] a owl:Axiom ;
     owl:annotatedProperty rdfs:subClassOf ;
     owl:annotatedSource gsn:Argument ;
-    owl:annotatedTarget _:genid1323 ;
+    owl:annotatedTarget _:genid1321 ;
     skos:definition "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
     gsn:coreOrExtension "Confidence Argument Extension" .
 
@@ -4324,10 +4315,10 @@ _:genid0621 rdf:first [ a owl:Restriction ;
             owl:someValuesFrom xsd:string ] ;
     rdf:rest () .
 
-_:genid0936 a owl:Class ;
+_:genid0935 a owl:Class ;
     owl:intersectionOf _:genid0269 .
 
-_:genid1013 rdf:first _:genid0936 ;
+_:genid1012 rdf:first _:genid0935 ;
     rdf:rest _:genid0621 .
 
 _:genid0021 a owl:Restriction ;
@@ -4342,18 +4333,18 @@ _:genid0656 a owl:Restriction ;
     owl:onProperty gsn:statement ;
     owl:someValuesFrom xsd:string .
 
-_:genid0687 a owl:Restriction ;
+_:genid0686 a owl:Restriction ;
     owl:onProperty gsn:statement ;
     owl:someValuesFrom xsd:string .
 
-_:genid1022 a owl:Restriction ;
+_:genid1021 a owl:Restriction ;
     owl:onProperty gsn:statement ;
     owl:someValuesFrom xsd:string .
 
-_:genid1146 a owl:Restriction ;
+_:genid1145 a owl:Restriction ;
     owl:onProperty gsn:statement ;
     owl:someValuesFrom xsd:string .
 
-_:genid1323 a owl:Class ;
-    owl:unionOf _:genid1013 .
+_:genid1321 a owl:Class ;
+    owl:unionOf _:genid1012 .
 

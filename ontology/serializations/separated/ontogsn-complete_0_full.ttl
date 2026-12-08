@@ -624,6 +624,8 @@ gsn:associatedWith a owl:ObjectProperty ;
 
 gsnswrl:S2 a swrl:Variable .
 
+schema:identifier a owl:DatatypeProperty .
+
 gsn:RelationshipWithConfidence a owl:Class ;
     rdfs:label "Relationship with Confidence"@en ;
     rdfs:subClassOf [ a owl:Restriction ;
@@ -646,9 +648,6 @@ gsn:RelationshipWithConfidence a owl:Class ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ],
         gsn:Relationship ;
     skos:definition "[OntoGSN] A relationship that has an assurance claim point. The associated confidence argument documents the reasons for having confidence in the relationship between two elements."@en ;
     skos:note "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
@@ -708,8 +707,6 @@ gsn:challenges a owl:ObjectProperty ;
 
 gsnswrl:C a swrl:Variable .
 
-schema:identifier a owl:DatatypeProperty .
-
 gsn:contains a owl:ObjectProperty ;
     rdfs:label "contains"@en ;
     rdfs:domain [ a owl:Class ;
@@ -722,9 +719,6 @@ gsn:contains a owl:ObjectProperty ;
 gsn:Argument a owl:Class ;
     rdfs:label "Argument"@en ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ],
-        [ a owl:Restriction ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
@@ -732,7 +726,7 @@ gsn:Argument a owl:Class ;
             owl:allValuesFrom [ a owl:Class ;
                     owl:unionOf ( gsn:GSNElement gsn:Pattern ) ] ;
             owl:onProperty gsn:contains ],
-        _:genid0990 ;
+        _:genid0988 ;
     skos:definition "A body of information presented with the intention to establish one or more claims through the presentation of related supporting claims, evidence and contextual information."@en,
         "A connected series of claims intended to establish an overall claim."@en ;
     gsn:coreOrExtension "Core GSN"@en .
@@ -807,10 +801,7 @@ gsn:GSNElement a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ] ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ;
     skos:definition "Goals, solutions, strategies, contexts, assumptions and justifications form the principal elements of GSN."@en ;
     gsn:coreOrExtension "Core GSN"@en .
 
@@ -2957,7 +2948,7 @@ gsnswrl:A a swrl:Variable .
 [] a owl:Axiom ;
     owl:annotatedProperty rdfs:subClassOf ;
     owl:annotatedSource gsn:Argument ;
-    owl:annotatedTarget _:genid0990 ;
+    owl:annotatedTarget _:genid0988 ;
     skos:definition "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
     gsn:coreOrExtension "Confidence Argument Extension" .
 
@@ -3146,12 +3137,12 @@ _:genid0469 rdf:first [ a owl:Restriction ;
             owl:someValuesFrom xsd:string ] ;
     rdf:rest () .
 
-_:genid0695 a owl:Class ;
+_:genid0694 a owl:Class ;
     owl:intersectionOf _:genid0194 .
 
-_:genid0756 rdf:first _:genid0695 ;
+_:genid0755 rdf:first _:genid0694 ;
     rdf:rest _:genid0469 .
 
-_:genid0990 a owl:Class ;
-    owl:unionOf _:genid0756 .
+_:genid0988 a owl:Class ;
+    owl:unionOf _:genid0755 .
 

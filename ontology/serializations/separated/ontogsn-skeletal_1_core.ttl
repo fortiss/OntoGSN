@@ -93,6 +93,8 @@ gsn:Defeater a owl:Class .
 
 gsn:InstantiationDataReference a owl:Class .
 
+schema:identifier a owl:DatatypeProperty .
+
 gsn:AssuranceCase a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:allValuesFrom [ a owl:Class ;
@@ -145,8 +147,6 @@ gsn:inContextOf a owl:AsymmetricProperty,
     rdfs:range [ a owl:Class ;
             owl:unionOf ( gsn:Assumption gsn:Context gsn:Justification gsn:Module ) ] .
 
-schema:identifier a owl:DatatypeProperty .
-
 gsn:Artefact a owl:Class .
 
 gsn:ArtefactReference a owl:Class ;
@@ -181,9 +181,6 @@ gsn:contains a owl:ObjectProperty ;
 
 gsn:Argument a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ],
-        [ a owl:Restriction ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
@@ -244,8 +241,5 @@ gsn:GSNElement a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ] .
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
 

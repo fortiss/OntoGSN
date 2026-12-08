@@ -447,9 +447,6 @@ gsn:RelationshipWithConfidence a owl:Class ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ],
         gsn:Relationship ;
     skos:definition "[OntoGSN] A relationship that has an assurance claim point. The associated confidence argument documents the reasons for having confidence in the relationship between two elements."@en ;
     skos:note "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
@@ -487,6 +484,8 @@ gsn:undeveloped a owl:DatatypeProperty ;
     skos:definition "Undeveloped element decorator, rendered as a hollow diamond applied to the bottom centre of an element, indicates that a line of argument has not been developed."@en ;
     gsn:coreOrExtension "Core GSN"@en ;
     gsn:renderedAs "hollow diamond" .
+
+schema:identifier a owl:DatatypeProperty .
 
 gsn:AssuranceCase a owl:Class ;
     rdfs:label "Assurance Case"@en ;
@@ -533,8 +532,6 @@ gsn:inContextOf a owl:AsymmetricProperty,
     skos:definition "InContextOf, rendered as a line with a hollow arrowhead, declares a contextual relationship."@en ;
     gsn:coreOrExtension "Core GSN"@en ;
     gsn:renderedAs "line with a hollow arrowhead" .
-
-schema:identifier a owl:DatatypeProperty .
 
 gsn:ArtefactReference a owl:Class ;
     rdfs:label "Artefact Reference"@en ;
@@ -644,9 +641,6 @@ gsn:Module a owl:Class ;
 gsn:Argument a owl:Class ;
     rdfs:label "Argument"@en ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ],
-        [ a owl:Restriction ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
@@ -713,10 +707,7 @@ gsn:GSNElement a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ] ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ;
     skos:definition "Goals, solutions, strategies, contexts, assumptions and justifications form the principal elements of GSN."@en ;
     gsn:coreOrExtension "Core GSN"@en .
 

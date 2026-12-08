@@ -133,6 +133,8 @@ gsn:Defeater a owl:Class .
 
 gsn:InstantiationDataReference a owl:Class .
 
+schema:identifier a owl:DatatypeProperty .
+
 gsn:AssuranceCase a owl:Class ;
     rdfs:label "Assurance Case"@en ;
     rdfs:subClassOf [ a owl:Restriction ;
@@ -209,8 +211,6 @@ gsn:inContextOf a owl:AsymmetricProperty,
     gsn:coreOrExtension "Core GSN"@en ;
     gsn:renderedAs "line with a hollow arrowhead" .
 
-schema:identifier a owl:DatatypeProperty .
-
 gsn:Artefact a owl:Class ;
     rdfs:label "Artefact"@en ;
     skos:altLabel "Evidence"@en ;
@@ -264,9 +264,6 @@ gsn:contains a owl:ObjectProperty ;
 gsn:Argument a owl:Class ;
     rdfs:label "Argument"@en ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ],
-        [ a owl:Restriction ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
@@ -343,10 +340,7 @@ gsn:GSNElement a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ] ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ;
     skos:definition "Goals, solutions, strategies, contexts, assumptions and justifications form the principal elements of GSN."@en ;
     gsn:coreOrExtension "Core GSN"@en .
 

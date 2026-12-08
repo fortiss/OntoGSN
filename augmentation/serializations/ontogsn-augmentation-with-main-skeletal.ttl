@@ -523,9 +523,6 @@ gsn:RelationshipWithConfidence a owl:Class ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ],
         gsn:Relationship .
 
 gsn:View a owl:Class .
@@ -546,6 +543,8 @@ gsn:undeveloped a owl:DatatypeProperty ;
             owl:unionOf ( gsn:Goal gsn:Relationship gsn:Strategy ) ] ;
     rdfs:range xsd:boolean .
 
+schema:identifier a owl:DatatypeProperty .
+
 gsn:supportedBy a owl:AsymmetricProperty,
         owl:IrreflexiveProperty,
         owl:ObjectProperty ;
@@ -563,8 +562,6 @@ gsn:inContextOf a owl:AsymmetricProperty,
             owl:unionOf ( gsn:Goal gsn:Module gsn:Strategy ) ] ;
     rdfs:range [ a owl:Class ;
             owl:unionOf ( gsn:Assumption gsn:Context gsn:Justification gsn:Module ) ] .
-
-schema:identifier a owl:DatatypeProperty .
 
 gsn:ArtefactReference a owl:Class ;
     rdfs:subClassOf gsn:GSNElement .
@@ -688,9 +685,6 @@ gsn:Relationship a owl:Class ;
 
 gsn:Argument a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ],
-        [ a owl:Restriction ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
             owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
@@ -720,8 +714,5 @@ gsn:GSNElement a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:onDataRange xsd:string ;
             owl:onProperty schema:identifier ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
-        [ a owl:Restriction ;
-            owl:onProperty schema:identifier ;
-            owl:someValuesFrom xsd:string ] .
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
 
