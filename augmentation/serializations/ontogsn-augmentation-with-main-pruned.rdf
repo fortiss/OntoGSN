@@ -145,14 +145,14 @@
     <rdfs:label xml:lang="en">Artefact Part</rdfs:label>
     <rdfs:subClassOf rdf:resource="https://w3id.org/OntoGSN/ontology#Artefact" />
     <skos:altLabel xml:lang="en">Artefact Element</skos:altLabel>
-    <skos:definition xml:lang="en">A part of an artefact identified in its own right.</skos:definition>
+    <skos:definition xml:lang="en">A part of an artefact that is an individual of its own.</skos:definition>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#AuditCycle">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class" />
     <rdfs:label xml:lang="en">Audit Cycle</rdfs:label>
     <rdfs:subClassOf rdf:resource="http://www.w3.org/ns/prov#Activity" />
     <skos:definition xml:lang="en">One round of review, from the moment it opens to the moment its report is issued.</skos:definition>
-    <skos:note xml:lang="en">Start and end are prov:startedAtTime and prov:endedAtTime, which apply because an audit cycle is a prov:Activity. An issue carries its own date with dcterms:created.</skos:note>
+    <skos:note xml:lang="en">Start and end are prov:startedAtTime and prov:endedAtTime, which apply because an audit cycle is a prov:Activity. An issue has its own date in dcterms:created.</skos:note>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#Issue">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class" />
@@ -167,16 +167,16 @@
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class" />
     <rdfs:label xml:lang="en">Mechanism</rdfs:label>
     <skos:definition xml:lang="en">Means through which some GSN-linked artefact is generated, retrieved or checked.</skos:definition>
-    <skos:note xml:lang="en">Used for maintaining the continuity between a gsn:Artefact and a gsn:GSNElement, and automating the respective activities with rules (where possible). A mechanism states which domain terms it depends on with gsnaug:readsTerm and gsnaug:writesTerm. A SHACL shape, a SWRL rule or a SPARQL query that carries a mechanism out is a separate node, which names the mechanism with gsnaug:implements. A mechanism that is code carries its text in gsnaug:script. One that is neither, such as an interview, carries only its provenance. What a mechanism needs in order to run, such as an interpreter, a package or a credential, is dcterms:requires, with the far end left to a domain ontology.</skos:note>
+    <skos:note xml:lang="en">Used for maintaining the continuity between a gsn:Artefact and a gsn:GSNElement, and automating the respective activities with rules (where possible). A mechanism states the domain terms that it depends on with gsnaug:readsTerm and gsnaug:writesTerm. A SHACL shape, a SWRL rule or a SPARQL query that carries a mechanism out is a separate node, which names the mechanism with gsnaug:implements. A mechanism that is code has its text in gsnaug:script. A mechanism that is neither, such as an interview, has only its provenance. dcterms:requires states what a mechanism needs to run, such as an interpreter, a package or a credential. A domain ontology defines the thing that dcterms:requires points to.</skos:note>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#Requirement">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class" />
     <rdfs:label xml:lang="en">Requirement</rdfs:label>
     <rdfs:subClassOf rdf:resource="http://www.w3.org/ns/prov#Entity" />
     <skos:altLabel xml:lang="en">Obligation</skos:altLabel>
-    <skos:definition xml:lang="en">The object of an assurance case; a (regulatory) statement or obligation that an element of the case answers to.</skos:definition>
+    <skos:definition xml:lang="en">The object of an assurance case: a (regulatory) statement or obligation that an element of the case answers to.</skos:definition>
     <skos:note xml:lang="en">A changed requirement is a new individual that is prov:wasRevisionOf the old one.</skos:note>
-    <skos:scopeNote xml:lang="en">Distinct from gsndesign:Requirement, which records what OntoGSN itself set out to do.</skos:scopeNote>
+    <skos:scopeNote xml:lang="en">This class is distinct from gsndesign:Requirement, which records a requirement on OntoGSN.</skos:scopeNote>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#Response">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class" />
@@ -189,7 +189,7 @@
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class" />
     <rdfs:label xml:lang="en">Role</rdfs:label>
     <skos:definition xml:lang="en">A role an agent holds in the auditing process.</skos:definition>
-    <skos:scopeNote xml:lang="en">One agent may hold several roles, and a role outlives whoever holds it.</skos:scopeNote>
+    <skos:scopeNote xml:lang="en">One agent can hold several roles. A role stays when the agent that holds it changes.</skos:scopeNote>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#System">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class" />
@@ -197,7 +197,7 @@
     <rdfs:subClassOf rdf:resource="http://www.w3.org/ns/prov#Entity" />
     <skos:altLabel xml:lang="en">Assured system</skos:altLabel>
     <skos:definition xml:lang="en">The subject of an assurance case.</skos:definition>
-    <skos:note xml:lang="en">Can include the system where the artefact is stored. A changed system, or a changed part of one, is a new individual that is prov:wasRevisionOf the old one; the granularity is the domain ontology's choice.</skos:note>
+    <skos:note xml:lang="en">Can include the system where the artefact is stored. A changed system, or a changed part of one, is a new individual that is prov:wasRevisionOf the old one. The domain ontology chooses the granularity.</skos:note>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#assures">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty" />
@@ -233,7 +233,7 @@
     <rdfs:label xml:lang="en">checked with</rdfs:label>
     <rdfs:range rdf:resource="https://w3id.org/OntoGSN/augmentation#Mechanism" />
     <skos:definition xml:lang="en">What checked the truth or appropriateness of the artefact.</skos:definition>
-    <skos:note xml:lang="en">The mechanism that ran, which is provenance. Distinct from a shape or a rule that decides whether a claim holds.</skos:note>
+    <skos:note xml:lang="en">The mechanism that ran. This is provenance. A shape or a rule that decides whether a claim holds is a different thing.</skos:note>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#clarify">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual" />
@@ -262,7 +262,7 @@
     <rdfs:label xml:lang="en">decides</rdfs:label>
     <rdfs:range rdf:nodeID="genid0164" />
     <skos:definition xml:lang="en">What a check by the mechanism decides about a solution that refers to the checked artefact. "truth": whether the evidence matches what the solution claims. "validity": whether the evidence is appropriate for the claim.</skos:definition>
-    <skos:note xml:lang="en">"truth" sets gsn:true through the rules of the group truth_from_report, and "validity" sets gsn:valid through the rules of the group validity_from_report. A mechanism that decides both carries both values. A mechanism with no value decides nothing, and the rules read none of its reports.</skos:note>
+    <skos:note xml:lang="en">"truth" sets gsn:true through the rules of the group truth_from_report, and "validity" sets gsn:valid through the rules of the group validity_from_report. A mechanism that decides both has both values. A mechanism with no value decides nothing, and the rules read none of its reports.</skos:note>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#generableWith">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty" />
@@ -308,7 +308,7 @@
     <rdfs:domain rdf:resource="https://w3id.org/OntoGSN/augmentation#Issue" />
     <rdfs:label xml:lang="en">held by</rdfs:label>
     <rdfs:range rdf:resource="http://www.w3.org/ns/prov#Agent" />
-    <skos:definition xml:lang="en">The agent the issue rests with: whoever has to answer it now.</skos:definition>
+    <skos:definition xml:lang="en">The agent who has to answer the issue now.</skos:definition>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#implements">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AnnotationProperty" />
@@ -331,7 +331,7 @@
     <rdfs:label xml:lang="en">instantiated from</rdfs:label>
     <rdfs:range rdf:resource="https://w3id.org/OntoGSN/augmentation#ArtefactPart" />
     <skos:definition xml:lang="en">The part of an artefact that produced this element.</skos:definition>
-    <skos:note xml:lang="en">Completes the pattern-instantiation loop. gsn:attachedTo points from the instantiation data reference to the element it governs, and since OntoGSN-Main 1.3.0 gsn:refersTo points from that reference to the artefact holding the data; this says which part of that artefact produced which element. The part reaches its artefact by gsnaug:partOf.</skos:note>
+    <skos:note xml:lang="en">This property is the last link of pattern instantiation. gsn:attachedTo points from the instantiation data reference to the element that it governs. Since OntoGSN-Main 1.3.0, gsn:refersTo points from that reference to the artefact that holds the data. This property says which part of that artefact produced which element. gsnaug:partOf links the part to its artefact.</skos:note>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#instantiatedWith">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty" />
@@ -339,7 +339,7 @@
     <rdfs:label xml:lang="en">instantiated with</rdfs:label>
     <rdfs:range rdf:resource="https://w3id.org/OntoGSN/augmentation#Mechanism" />
     <skos:definition xml:lang="en">What instantiated the template argument below the reference from its data.</skos:definition>
-    <skos:note xml:lang="en">The mechanism that ran, which is provenance. Each element it produced names the part of the data it came from with gsnaug:instantiatedFrom.</skos:note>
+    <skos:note xml:lang="en">The mechanism that ran. This is provenance. Each element that the mechanism produced names the part of the data that it came from, with gsnaug:instantiatedFrom.</skos:note>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#issueOutcome">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#DatatypeProperty" />
@@ -347,7 +347,7 @@
     <rdfs:label xml:lang="en">issue outcome</rdfs:label>
     <rdfs:range rdf:nodeID="genid0132" />
     <skos:definition xml:lang="en">How the issue ended.</skos:definition>
-    <skos:note xml:lang="en">"resolved" means the raiser accepted a response. "cannot answer", "declined" and "infeasible" mean the issue ended without one. An issue with no outcome is open, however many responses it has.</skos:note>
+    <skos:note xml:lang="en">"resolved" means the raiser accepted a response. "cannot answer", "declined" and "infeasible" mean the issue ended without one. An issue with no outcome is open, also when it has responses.</skos:note>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#issueType">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty" />
@@ -369,7 +369,7 @@
     <rdfs:domain rdf:nodeID="genid0026" />
     <rdfs:label xml:lang="en">owned by</rdfs:label>
     <rdfs:range rdf:resource="http://www.w3.org/ns/prov#Agent" />
-    <skos:definition xml:lang="en">The agent who stands behind this element or artefact.</skos:definition>
+    <skos:definition xml:lang="en">The agent who is responsible for this element or artefact.</skos:definition>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#partOf">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty" />
@@ -393,7 +393,7 @@
     <rdfs:label xml:lang="en">raised by</rdfs:label>
     <rdfs:range rdf:resource="http://www.w3.org/ns/prov#Agent" />
     <skos:definition xml:lang="en">The agent who raised the issue.</skos:definition>
-    <skos:note xml:lang="en">Distinct from gsnaug:ownedBy, which says who stands behind a GSN element. The raiser of an ask does not change; who has to answer it does.</skos:note>
+    <skos:note xml:lang="en">This property is distinct from gsnaug:ownedBy, which names the agent who is responsible for a GSN element. The raiser of an ask does not change. The agent who has to answer the ask can change.</skos:note>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#raisedIn">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty" />
@@ -419,7 +419,7 @@
     <rdfs:subPropertyOf rdf:resource="http://www.w3.org/ns/prov#wasRevisionOf" />
     <skos:definition xml:lang="en">What older artefact does the newer artefact substitute.</skos:definition>
     <skos:note xml:lang="en">A revised GSN element, such as a goal with new words or a solution with new evidence, is prov:wasRevisionOf its earlier version, from the new element to the old one. This property is not used for an element.</skos:note>
-    <skos:note xml:lang="en">Artefacts only. Does not replace a version control system, but instead provides a trace of versions submitted for auditing.</skos:note>
+    <skos:note xml:lang="en">Artefacts only. This property gives a trace of the versions that were submitted for auditing. It does not replace a version control system.</skos:note>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#requiredBy">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty" />
@@ -473,7 +473,7 @@
     <rdfs:label xml:lang="en">script</rdfs:label>
     <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string" />
     <skos:definition xml:lang="en">The text of the script or command that carries the mechanism out.</skos:definition>
-    <skos:note xml:lang="en">For a mechanism that is code rather than a shape, a rule or a query, which would be in the graph as a separate node that names the mechanism with gsnaug:implements. A PowerShell or shell script, a command line, a pipeline definition. Name the interpreter in the text itself, as a shebang or a PowerShell #requires line, since the literal carries no language tag. A person can read the text, but no tool here derives gsnaug:readsTerm from it, so the terms are declared by hand.</skos:note>
+    <skos:note xml:lang="en">Use this property for a mechanism that is code, for example a PowerShell or shell script, a command line or a pipeline definition. A mechanism that is a shape, a rule or a query is in the graph as a separate node, which names the mechanism with gsnaug:implements. Name the interpreter in the text, because the literal has no language tag. A person can read the text, but no tool here derives gsnaug:readsTerm from it, so you declare the terms by hand.</skos:note>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/augmentation#storedIn">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty" />
@@ -642,7 +642,7 @@
     <rdfs:subClassOf rdf:nodeID="genid0003" />
     <rdfs:subClassOf rdf:nodeID="genid0129" />
     <rdfs:subClassOf rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Statement" />
-    <skos:definition xml:lang="en">[OntoGSN] A link between GSN elements treated as an individual in its own right, carrying its subject, object and type, so that the link itself can be decorated and described.</skos:definition>
+    <skos:definition xml:lang="en">[OntoGSN] A link between GSN elements that is an individual. It has its subject, object and type, so that the link can have decorators and a description.</skos:definition>
     <gsn:coreOrExtension xml:lang="en">Core GSN</gsn:coreOrExtension>
   </rdf:Description>
   <rdf:Description rdf:about="https://w3id.org/OntoGSN/ontology#RelationshipWithConfidence">
@@ -654,7 +654,7 @@
     <rdfs:subClassOf rdf:nodeID="genid0242" />
     <rdfs:subClassOf rdf:nodeID="genid0251" />
     <rdfs:subClassOf rdf:resource="https://w3id.org/OntoGSN/ontology#Relationship" />
-    <skos:definition xml:lang="en">[OntoGSN] A relationship carrying an assurance claim point, whose associated confidence argument documents the reasons for having confidence in the relationship between two elements.</skos:definition>
+    <skos:definition xml:lang="en">[OntoGSN] A relationship that has an assurance claim point. The associated confidence argument documents the reasons for having confidence in the relationship between two elements.</skos:definition>
     <skos:note xml:lang="en">The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module.</skos:note>
     <gsn:coreOrExtension xml:lang="en">Confidence Argument Extension</gsn:coreOrExtension>
   </rdf:Description>

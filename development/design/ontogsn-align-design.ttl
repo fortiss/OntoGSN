@@ -26,19 +26,21 @@
     dc:title "OntoGSN-Alignments - the record"@en ;
     dc:creator "Tomas Bueno Momčilović"@en ;
     dc:publisher "https://www.fortiss.org/"@en ;
-    dc:description """Why each axiom of https://w3id.org/OntoGSN/alignment exists, and why the correspondences
-that were considered and rejected are absent.
+    dc:description """For each axiom of https://w3id.org/OntoGSN/alignment, this record gives the reason. It also gives
+the reason for the absence of each correspondence that was considered and rejected.
 
-The gsndesign: vocabulary supplies the backbone, so the SPARQL in development/design/README.md works over
-this record unchanged. Four terms are added below because gsndesign:SourcePassage and its
-properties are scoped by definition to the GSN Community Standard v3, and the sources here are
-the aligned models: the ontology, the first-order axiomatisation and the paper of ARGO, the
-ontology file and the specification of AIF, the ontology file of AMO, and the specification and
-the metamodel file of SACM with the two SCSC documents that relate GSN to SACM.
+The record uses the gsndesign: vocabulary, so the SPARQL in development/design/README.md works
+over this record without a change. The record adds four terms below. The definitions of
+gsndesign:SourcePassage and of its properties limit them to the GSN Community Standard v3, and the
+sources here are the aligned models. For ARGO, the sources are the ontology, the first-order
+axiomatisation and the paper. For AIF, they are the ontology file and the specification. For AMO,
+the source is the ontology file. For SACM, they are the specification and the metamodel file, with
+the two SCSC documents that relate GSN to SACM.
 
-Not read by development/dev_tools/prov_check.py, which validates an explicit list of three files in development/design/.
-Statement records here therefore carry no gsndesign:structuralKey: nothing recomputes it, and a key
-nothing checks is a key that silently rots."""@en ;
+development/dev_tools/prov_check.py does not read this record. That script validates three files
+in development/design/, which it lists by name. The statement records here therefore have no
+gsndesign:structuralKey. No tool recomputes the key, and a key that no tool checks goes out of
+date without a report."""@en ;
     vann:preferredNamespacePrefix "gsnaligndesign" ;
     owl:versionInfo "0.2.0" ;
     rdfs:seeAlso <https://w3id.org/OntoGSN/alignment> , <https://w3id.org/OntoGSN/design> .
@@ -46,20 +48,20 @@ nothing checks is a key that silently rots."""@en ;
 
 #################################################################
 #    Local vocabulary
-#    Four terms. Everything else is reused from gsndesign:.
+#    The record adds four terms. It reuses every other term from gsndesign:.
 #################################################################
 
 gsnaligndesign:CitedArtefact rdf:type owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "cited artefact"@en ;
     skos:definition "A whole document or graph that this alignment rests on."@en ;
-    skos:note "Distinct from gsndesign:GSNCommunityStandardV3, which is the single artefact the OntoGSN-Main record cites. An alignment rests on at least two."@en .
+    skos:note "This class is distinct from gsndesign:GSNCommunityStandardV3, which is the one artefact that the OntoGSN-Main record cites. An alignment rests on at least two artefacts."@en .
 
 gsnaligndesign:CitedPassage rdf:type owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "cited passage"@en ;
     skos:definition "A quoted extract of a cited artefact, located within it."@en ;
-    skos:note "Not gsndesign:SourcePassage: that class is defined as a passage of the GSN Community Standard v3, and gsndesign:quotedText, gsndesign:clause and gsndesign:pageRef all declare it as their domain. Reusing them here would type ARGO's text as part of the GSN standard."@en .
+    skos:note "This class is not gsndesign:SourcePassage. The definition of gsndesign:SourcePassage says that it is a passage of the GSN Community Standard v3. gsndesign:quotedText, gsndesign:clause and gsndesign:pageRef each declare it as their domain. A reuse of these terms here types the text of ARGO as a part of the GSN standard."@en .
 
 gsnaligndesign:passageText rdf:type owl:DatatypeProperty ;
     rdfs:domain gsnaligndesign:CitedPassage ;
@@ -71,8 +73,8 @@ gsnaligndesign:locator rdf:type owl:DatatypeProperty ;
     rdfs:domain gsnaligndesign:CitedPassage ;
     rdfs:range xsd:string ;
     rdfs:label "locator"@en ;
-    skos:definition "Where the extract sits in its artefact: line range for a graph, section for a paper."@en ;
-    skos:note "A line range is evidence, not identity - it moves when the file is re-saved. The passage text is what identifies the extract."@en .
+    skos:definition "The place of the extract in its artefact. The locator is a line range for a graph and a section for a paper."@en ;
+    skos:note "A line range shows where the extract is. The line range changes when the file is saved again. The text of the passage identifies the extract."@en .
 
 
 #################################################################
@@ -97,7 +99,7 @@ gsnaligndesign:alignment-argo-0.1.2
     owl:versionInfo "0.1.2" ;
     gsndesign:path "alignments/ontogsn-align-argo.ttl" ;
     gsndesign:declaresNamespace "https://w3id.org/OntoGSN/alignment#" ;
-    gsndesign:fileChecksum "3ffbb0461befbdc1add29db43c33976e5494e2dfe7dd9b68ca60ebbf816d900b" ;
+    gsndesign:fileChecksum "1fe4c055602c33edfd44c8dc616904fa476a89530693900e1704908e09b0dc16" ;
     prov:generatedAtTime "2026-12-01T11:53:47Z"^^xsd:dateTime .
 
 gsnaligndesign:alignment-aif-0.1.0
@@ -128,7 +130,7 @@ gsnaligndesign:alignment-sacm-0.1.0
     gsndesign:path "alignments/ontogsn-align-sacm.ttl" ;
     gsndesign:declaresNamespace "https://w3id.org/OntoGSN/alignment#" ;
     gsndesign:declaresNamespace "https://w3id.org/OntoGSN/alignment/sacm#" ;
-    gsndesign:fileChecksum "c80e695b41d022742fff24654eb49de81d0ac9c7535844bf4c2593057f7c87df" ;
+    gsndesign:fileChecksum "e7ac598909596d20276541e5ba0ee1e2c19d619a6bbfa1b0894082e11c9b4a03" ;
     prov:generatedAtTime "2026-12-01T11:53:47Z"^^xsd:dateTime .
 
 gsnaligndesign:argo-59dd512f
@@ -139,20 +141,20 @@ gsnaligndesign:argo-59dd512f
     gsndesign:path "alignments/vendor/argo.ttl" ;
     gsndesign:declaresNamespace "http://www.github/argumentsontology/" ;
     gsndesign:fileChecksum "854d18decc38b0e6f6d7da4faebf7ed9352e3ee6a95ecc9de1fbf6914915432f" ;
-    skos:note "Byte-identical to NCOR-Organization/Argument-Ontology at commit 59dd512f58cf (2025-12-03); git blob 340166f4372ca7277243347351dfccf132b79a47. Vendored because the declared base IRI http://www.github/... is not a resolvable host."@en ;
+    skos:note "The file is byte-identical to NCOR-Organization/Argument-Ontology at commit 59dd512f58cf (2025-12-03). Its git blob is 340166f4372ca7277243347351dfccf132b79a47. The file is vendored, because the host of the declared base IRI http://www.github/... does not resolve."@en ;
     prov:generatedAtTime "2026-08-16T09:57:13Z"^^xsd:dateTime .
 
 gsnaligndesign:ArgOPaper
     a gsnaligndesign:CitedArtefact ;
     rdfs:label "ArgO: Arguments Ontology (paper)"@en ;
     dc:creator "John Beverley, J. Neil Otte, Francesco Franda, Jean-Baptiste Guillon, Brian Donohue, Alan Ruttenberg, Yonatan Schreiber"@en ;
-    skos:note "The design rationale for ARGO. Cited where the ontology file records a decision without explaining it, and for the two extensions ARGO recommends but does not implement."@en .
+    skos:note "The paper gives the design rationale of ARGO. This record cites it where the ontology file records a decision and does not explain it. This record also cites it for the two extensions that ARGO recommends but does not implement."@en .
 
 gsnaligndesign:ArgOAxioms
     a gsnaligndesign:CitedArtefact ;
     rdfs:label "ARGO Axioms REVISED.txt"@en ;
     gsndesign:path "Axioms/ARGO Axioms REVISED.txt (upstream; not vendored)" ;
-    skos:note "ARGO's first-order axiomatisation, 401 lines, Prover9 syntax. The relations are ternary and time-indexed here, which the OWL serialisation flattens; two findings in this record turn on the difference."@en .
+    skos:note "The file is the first-order axiomatisation of ARGO. It has 401 lines in the Prover9 syntax. The relations are ternary and time-indexed in this file, and the OWL serialisation keeps neither property. Two findings in this record depend on the difference."@en .
 
 
 gsnaligndesign:aif-owl-1.0
@@ -1081,7 +1083,7 @@ gsnaligndesign:src-0116
     a gsnaligndesign:CitedPassage ;
     prov:specializationOf gsndesign:ontology-1.4.1 ;
     gsnaligndesign:locator "ontogsn.ttl:1222, skos:definition of gsn:Relationship" ;
-    gsnaligndesign:passageText "[OntoGSN] A link between GSN elements treated as an individual in its own right, carrying its subject, object and type, so that the link itself can be decorated and described." .
+    gsnaligndesign:passageText "[OntoGSN] A link between GSN elements that is an individual. It has its subject, object and type, so that the link can have decorators and a description." .
 
 gsnaligndesign:src-0117
     a gsnaligndesign:CitedPassage ;
@@ -1149,64 +1151,64 @@ gsnaligndesign:src-0126
 #################################################################
 
 gsnaligndesign:why-0001 a gsndesign:Rationale ; gsndesign:rationaleText
-    "An alignment is only valid against the versions it was written for. ARGO is a development release and OntoGSN-Main is pre-1.3, so either can move a term underneath this graph. Recording both version strings on the ontology header makes the scope of every axiom below explicit, and makes staleness detectable by string comparison rather than by re-deriving the analysis."@en .
+    "An alignment is valid only against the versions that it was written for. ARGO is a development release and OntoGSN-Main is pre-1.3, so either ontology can change a term that this graph uses. The ontology header records both version strings, and they state the scope of every axiom below. A comparison of the strings detects an alignment that is out of date. The analysis does not need to be derived again for that."@en .
 
 gsnaligndesign:why-0002 a gsndesign:Rationale ; gsndesign:rationaleText
-    "The target ARGO property carries no domain, no range, no characteristics and no definition, and appears nowhere in ARGO's first-order axiomatisation. It is a placeholder its authors left to be extended. A sub-property axiom into it therefore entails nothing and cannot contradict anything, which makes it the cheapest honest way to state a correspondence."@en .
+    "The target ARGO property has no domain, no range, no characteristics and no definition, and the first-order axiomatisation of ARGO does not use it. It is a placeholder that its authors left for extension. A sub-property axiom into it therefore entails nothing and cannot contradict anything. It states the correspondence at the lowest cost, and it states nothing false."@en .
 
 gsnaligndesign:why-0003 a gsndesign:Rationale ; gsndesign:rationaleText
-    "OntoGSN-Main is a faithful rendering of the GSN Community Standard v3 and is the source of truth for it. An axiom whose subject is a gsn: term still belongs in the alignment graph, because it is a claim about ARGO rather than a claim the standard makes. Keeping it here also means a GSN-only consumer never loads BFO."@en .
+    "OntoGSN-Main renders the GSN Community Standard v3 faithfully, and it is the authoritative source for that standard. An axiom whose subject is a gsn: term belongs in the alignment graph, because the axiom is a claim about ARGO. The standard does not make that claim. Because the axiom is here, a consumer that uses only GSN does not load BFO."@en .
 
 gsnaligndesign:why-0004 a gsndesign:Rationale ; gsndesign:rationaleText
-    "SKOS mapping properties do not entail, which is the point: the correspondence is recorded for a reader without committing a reasoner. Their rdfs:domain is skos:Concept, so applying them to OWL classes puns those classes as individuals; harmless in OWL 2 DL, and contained by keeping the axioms out of both aligned ontologies."@en .
+    "A SKOS mapping property entails nothing. The record gives the correspondence to a reader, and a reasoner infers nothing from it. The rdfs:domain of these properties is skos:Concept, so their use on OWL classes puns those classes as individuals. The punning is harmless in OWL 2 DL. It stays within this graph, because the axioms are in neither of the aligned ontologies."@en .
 
 gsnaligndesign:why-0005 a gsndesign:Rationale ; gsndesign:rationaleText
-    "Extensionally the GSN class is the broader of the two. A goal structure with two top goals corresponds to two ARGO complex arguments, one per top goal, each omitting the other; where the two subtrees share elements the arguments overlap, which ARGO permits since its arguments are wholes with parts rather than disjoint aggregates. closeMatch is the conservative reading and avoids asserting a direction the extensions do not clearly support."@en .
+    "Extensionally, the GSN class is the broader of the two. A goal structure with two top goals corresponds to two ARGO complex arguments, one for each top goal, and each omits the other. Where the two subtrees share elements, the arguments overlap. ARGO permits the overlap, because its arguments are wholes with parts. closeMatch is the conservative reading. It asserts no direction, because the extensions do not clearly support one."@en .
 
 gsnaligndesign:why-0006 a gsndesign:Rationale ; gsndesign:rationaleText
-    "A goal carries a statement; it is not one. The goal is a node with an identifier, decorators and a string, while an ARGO statement is the meaning that string expresses. relatedMatch is the weakest available predicate and is the honest one here; the load is carried by gsnalign:expressesContent."@en .
+    "A goal has a statement, and it is not a statement. The goal is a node with an identifier, decorators and a string. An ARGO statement is the meaning that the string expresses. relatedMatch is the weakest available predicate, and it is the correct one here. The property gsnalign:expressesContent states the correspondence."@en .
 
 gsnaligndesign:why-0007 a gsndesign:Rationale ; gsndesign:rationaleText
-    "The closest pair in the two ontologies, and still not an equality. An ARGO supposition is an input to an act of inferring and is typically discharged; a GSN assumption hangs off a contextual relation and is never discharged. The mapping holds only if contextual inputs are taken to feed the inference - a commitment GSN does not make. Adopting the ARGO view is stricter than GSN requires, which is acceptable: the strictness is opt-in with the alignment."@en .
+    "These two classes are the closest pair in the two ontologies, and they are not equal. An ARGO supposition is an input to an act of inferring, and it is typically discharged. A GSN assumption is attached by a contextual relation, and it is never discharged. The mapping holds only if contextual inputs are inputs to the inference, and GSN does not commit to that. The ARGO view is stricter than GSN requires. This is acceptable, because the strictness applies only to a reader who uses the alignment."@en .
 
 gsnaligndesign:why-0008 a gsndesign:Rationale ; gsndesign:rationaleText
-    "A strategy is a continuant that describes reasoning; an act of inferring is the reasoning, an occurrent. BFO makes the two disjoint, so the axiom adds nothing a reasoner could not derive. It is asserted anyway because equating them is the first mapping most readers reach for, and an explicit disjointness is a better warning than a comment."@en .
+    "A strategy is a continuant that describes reasoning. An act of inferring is the reasoning, and it is an occurrent. BFO makes the two disjoint, so the axiom adds nothing that a reasoner cannot derive. The alignment asserts the axiom because most readers first try to equate the two. An asserted disjointness is a better warning than a comment."@en .
 
 gsnaligndesign:why-0009 a gsndesign:Rationale ; gsndesign:rationaleText
-    "A GSN inference step exists only as an implicit fan-in - a parent goal and whatever supports it - with no individual to carry it. ARGO's premise and conclusion relations need one. Minting per parent goal rather than per relationship is forced by arity: a relationship is a single edge, and a step with three supporting goals needs one individual holding three premises."@en .
+    "GSN has no individual for an inference step. The step exists only implicitly, as a parent goal and the elements that support it. The premise relation and the conclusion relation of ARGO need an individual. Arity requires one individual for each parent goal, and one individual for each relationship is not enough. A relationship is a single edge, and a step with three supporting goals needs one individual that holds three premises."@en .
 
 gsnaligndesign:why-0010 a gsndesign:Rationale ; gsndesign:rationaleText
-    "Anchoring the complex argument on the top goal rather than on the gsn:Argument satisfies ARGO's exactly-one-conclusion requirement by construction. Anchoring on the gsn:Argument would collide with it whenever a structure has more than one top goal, and the collision is silent: with no explicit difference between the two conclusions, a reasoner merges them rather than reporting an error."@en .
+    "The alignment attaches the complex argument to the top goal, so the argument always has exactly one conclusion, as ARGO requires. A complex argument that is attached to the gsn:Argument conflicts with that requirement when a structure has more than one top goal. A reasoner reports no error for the conflict. No statement says that the two conclusions differ, so the reasoner merges them."@en .
 
 gsnaligndesign:why-0011 a gsndesign:Rationale ; gsndesign:rationaleText
-    "Content is keyed on the statement string rather than on the element. GSN away elements repeat a claim from another module as a separate individual, whereas ARGO sentence contents are generically dependent continuants and are identical across bearers. Keying on the string is what makes the two identity criteria agree."@en .
+    "The statement string identifies the content. A GSN away element repeats a claim of another module as a separate individual. ARGO sentence contents are generically dependent continuants, and one content is identical across its bearers. With the string as the key, the two identity criteria agree."@en .
 
 gsnaligndesign:why-0012 a gsndesign:Rationale ; gsndesign:rationaleText
-    "ARGO declares conclusionIn functional while its own first-order axiomatisation requires the conclusion of a complex argument to also be the conclusion of one of its proper parts. Asserting a conclusion at both the step and the case level would therefore force the two arguments to be identical. Asserting it at one level only sidesteps a defect in ARGO without depending on it being fixed."@en .
+    "ARGO declares conclusionIn functional. Its own first-order axiomatisation requires that the conclusion of a complex argument is also the conclusion of one of its proper parts. A conclusion that is asserted at both the step level and the case level therefore forces the two arguments to be identical. The alignment asserts the conclusion at one level only. This avoids a defect in ARGO and does not depend on a fix of that defect."@en .
 
 gsnaligndesign:why-0013 a gsndesign:Rationale ; gsndesign:rationaleText
-    "The route from a GSN node to its ARGO counterpart cannot run through content: content is shared by every element with the same statement text, so the path is ambiguous wherever two goals are worded identically. An explicit functional link from the minted individual back to the goal it came from is the only unambiguous anchor."@en .
+    "Content cannot lead from a GSN node to its ARGO counterpart. Every element with the same statement text shares one content, so the path is ambiguous where two goals have the same wording. A functional link from the created individual to the goal that it was created from is the only unambiguous connection."@en .
 
 gsnaligndesign:why-0014 a gsndesign:Rationale ; gsndesign:rationaleText
-    "GSN distinguishes rebut, undermine and undercut by what is targeted; ARGO distinguishes them by relation name, and has no relation that targets an inference. A sub-property of the undefined argo:opposes extends ARGO in the direction its authors left open, rather than redefining a term they had committed to."@en .
+    "GSN distinguishes rebut, undermine and undercut by the target. ARGO distinguishes them by the name of the relation, and it has no relation that targets an inference. A sub-property of the undefined argo:opposes extends ARGO where its authors left it open."@en .
 
 gsnaligndesign:why-0015 a gsndesign:Rationale ; gsndesign:rationaleText
-    "The GSN standard is explicit that a solution makes no claim and is stated as a noun phrase. An ARGO premise must be affirmed, and affirming requires believing something true or false, which a noun phrase cannot be. Bridging the gap means minting the claim the evidence implicitly asserts - a claim the case author never wrote. For a nominal alignment that is not worth the authoring cost, and inventing claims on an author's behalf is the wrong default in an assurance case."@en .
+    "The GSN standard says that a solution makes no claim and is stated as a noun phrase. An ARGO premise must be affirmed. An affirmation requires a belief in something that is true or false, and a noun phrase is neither. A mapping therefore needs a new claim, the one that the evidence asserts implicitly. The author of the case did not write that claim. For a nominal alignment, the claim is not worth the cost of authoring. In an assurance case, a claim that is invented for an author is the wrong default."@en .
 
 gsnaligndesign:why-0016 a gsndesign:Rationale ; gsndesign:rationaleText
-    "ARGO's requirements on arguments are existential restrictions, so under open-world semantics asserting that something is an argument entails that a creation act exists without requiring one to be named. Minting occurrent individuals would add four nodes per inference step to satisfy a requirement already satisfied. They become worth building only if the occurrent side is queried, or if case-content provenance is ever wired to PROV-O."@en .
+    "The requirements of ARGO on arguments are existential restrictions. Under open-world semantics, the assertion that a thing is an argument entails that a creation act exists. The assertion does not require a name for that act. Occurrent individuals add four nodes for each inference step, and the requirement is already satisfied without them. They are worth the cost only if a query uses the occurrent side, or if the provenance of case content is connected to PROV-O."@en .
 
 gsnaligndesign:why-0017 a gsndesign:Rationale ; gsndesign:rationaleText
-    "ARGO argues against attaching truth values to information entities and recommends an Act of Evaluation process instead. There is consequently no ARGO term for OntoGSN-Main's boolean decorators to map onto, and reproducing ARGO's recommended shape means a process individual, an input and a nominal measurement for every flag on every element. Out of proportion to a nominal alignment; the boolean layer is simply omitted."@en .
+    "ARGO argues against truth values on information entities, and it recommends an Act of Evaluation process in their place. ARGO therefore has no term that the boolean decorators of OntoGSN-Main can map to. The form that ARGO recommends needs a process individual, an input and a nominal measurement for every flag on every element. That is out of proportion to a nominal alignment, so the alignment omits the boolean layer."@en .
 
 gsnaligndesign:why-0018 a gsndesign:Rationale ; gsndesign:rationaleText
-    "ARGO is deliberately small and scoped to arguments as such. Packaging, notation, modularity and evidence artefacts are outside it by design, so the absence of a counterpart is not a misalignment and inventing one would put terms in ARGO's namespace-space that its authors chose not to have."@en .
+    "The authors of ARGO kept it small and limited it to arguments. They left packaging, notation, modularity and evidence artefacts outside it. The absence of a counterpart is therefore not a misalignment. An invented counterpart puts a term into the namespace of ARGO that its authors chose not to have."@en .
 
 gsnaligndesign:why-0019 a gsndesign:Rationale ; gsndesign:rationaleText
-    "ARGO mints complexargument at a hash IRI while every other term sits under its slash base. Writing the term against the declared base produces a different, undefined IRI and no error. Two prefixes make the discrepancy visible at the top of the file rather than hidden inside one axiom."@en .
+    "ARGO gives complexargument a hash IRI, and every other term has an IRI under its slash base. If complexargument is written with the declared base, the result is a different, undefined IRI and no error. Two prefixes show the discrepancy at the top of the file. Without them, the discrepancy is hidden in one axiom."@en .
 
 gsnaligndesign:why-0020 a gsndesign:Rationale ; gsndesign:rationaleText
-    "The derivation rules that populate the bridge classes are specified but not implemented. Writing them would mean a rules directory under alignments/, and the shape of the first rule - how a two-hop fan-in through a strategy collapses with a one-hop fan-in - is better settled against a fixture than guessed. The TBox is useful on its own as the statement of what the correspondence is."@en .
+    "The derivation rules that populate the bridge classes are specified but not implemented. The rules need a rules directory under alignments/. The form of the first rule depends on how support over two links through a strategy combines with support over one link. It is better to settle that form against a fixture than to guess it. The TBox is useful without the rules, because it states what the correspondence is."@en .
 
 
 #################################################################
@@ -1226,7 +1228,7 @@ gsnaligndesign:why-0024 a gsndesign:Rationale ; gsndesign:rationaleText
     "An RA-node is a node between the premises and the conclusion, and it denotes the inference from one to the other. A strategy is a node between the supporting goals and the parent goal, and it describes that inference. The two differ in one respect. AIF requires a scheme node between two connected information nodes. GSN lets a goal support a goal directly, so a step without a strategy has no node that corresponds to the RA-node."@en .
 
 gsnaligndesign:why-0025 a gsndesign:Rationale ; gsndesign:rationaleText
-    "Both classes make a relation between two nodes into a thing that can carry statements of its own. The match is not exact in either direction. A relationship is one link with one subject and one object, and an RA-node takes several premises. A relationship of the type contextual has no scheme node, and a preference node has no relationship."@en .
+    "Both classes make a relation between two nodes into a thing that can have statements of its own. The match is not exact in either direction. A relationship is one link with one subject and one object, and an RA-node takes several premises. A relationship of the type contextual has no scheme node, and a preference node has no relationship."@en .
 
 gsnaligndesign:why-0026 a gsndesign:Rationale ; gsndesign:rationaleText
     "AIF names a presumption as a statement that an inference takes to hold. A GSN assumption is a statement that the author leaves without support on purpose. An assumption on a strategy is therefore a presumption of that inference. AIF has no class for it. The presumption is the object of the property aif:hasPresumption, so the mapping names the property."@en .
@@ -1241,7 +1243,7 @@ gsnaligndesign:why-0029 a gsndesign:Rationale ; gsndesign:rationaleText
     "Both properties hold the text of a node as a string. The domain of aif:claimText is the statement, which is the I-node. gsn:statement also holds the text of a strategy and of a solution, which AIF does not treat as statements."@en .
 
 gsnaligndesign:why-0030 a gsndesign:Rationale ; gsndesign:rationaleText
-    "A node of an AIF graph fulfils a form: a statement fulfils a statement description, and a scheme application fulfils a scheme. An element of a GSN argument is an instantiation of the element of the pattern that it copies. The two differ in two respects. gsn:instantiationOf also relates a whole argument to a pattern, and AIF has no node for an argument. AIF requires each node to fulfil a form, and GSN requires no pattern."@en .
+    "A node of an AIF graph fulfils a form: a statement fulfils a statement description, and a scheme application fulfils a scheme. An element of a GSN argument is an instantiation of the element of the pattern that it copies. The two relations differ. gsn:instantiationOf also relates a whole argument to a pattern, and AIF has no node for an argument. AIF requires each node to fulfil a form, and GSN requires no pattern."@en .
 
 gsnaligndesign:why-0031 a gsndesign:Rationale ; gsndesign:rationaleText
     "Both are reusable forms that a concrete argument instantiates. A scheme is the form of one inference, one conflict or one preference. A pattern is the form of a whole argument structure, which usually has several steps."@en .
@@ -1262,7 +1264,7 @@ gsnaligndesign:why-0036 a gsndesign:Rationale ; gsndesign:rationaleText
     "A justification states the rationale of a goal or of a strategy. Toulmin's model splits the rationale of an inference in two parts. The warrant is the bridging statement, and the backing is the credential that certifies the warrant. GSN has one element for both parts. A justification on a strategy can state the warrant in full, or it can name the standard that certifies it. The wording of each justification decides which part it is, so the mapping names both and equates neither."@en .
 
 gsnaligndesign:why-0037 a gsndesign:Rationale ; gsndesign:rationaleText
-    "A rebuttal states a condition under which the claim does not hold. A defeater is a goal or a solution that challenges a part of the argument. Both limit a claim. They differ in three respects. The author of an argument writes the rebuttal as a part of that argument, and a defeater can come from a reviewer. A rebuttal restricts the claim only, and a defeater can challenge any element or a relationship. The two properties point in opposite directions: from the claim to the rebuttal, and from the defeater to the challenged element."@en .
+    "A rebuttal states a condition under which the claim does not hold. A defeater is a goal or a solution that challenges a part of the argument. Both limit a claim, and they differ. The author of an argument writes the rebuttal as a part of that argument, and a defeater can come from a reviewer. A rebuttal restricts the claim only, and a defeater can challenge any element or a relationship. The two properties point in opposite directions: from the claim to the rebuttal, and from the defeater to the challenged element."@en .
 
 gsnaligndesign:why-0038 a gsndesign:Rationale ; gsndesign:rationaleText
     "amo:proves leads from the evidence to the claim that it founds. gsn:supportedBy leads from the supported element to the supporting one, so the two point in opposite directions. gsn:supportedBy also covers the links of a strategy and of a module, which are not links from evidence to a claim."@en .
@@ -1298,7 +1300,7 @@ gsnaligndesign:why-0048 a gsndesign:Rationale ; gsndesign:rationaleText
     "Both classes stand for a unit of information that is offered as evidence or as context. Both relations lead from the reference in the argument to the thing that it cites. The range of the SACM relation is wider. It is the artifact element, which includes each element of an argument, of an artifact package and of the terminology. A reference can therefore cite a claim or a package."@en .
 
 gsnaligndesign:why-0049 a gsndesign:Rationale ; gsndesign:rationaleText
-    "Both classes make the link between two elements of an argument into a thing of its own, which can carry statements. They differ in arity. A SACM relationship has one target and one or more sources, so one relationship holds a whole step. An OntoGSN-Main relationship is one link with one subject and one object."@en .
+    "Both classes make the link between two elements of an argument into a thing of its own, which can have statements. They differ in arity. A SACM relationship has one target and one or more sources, so one relationship holds a whole step. An OntoGSN-Main relationship is one link with one subject and one object."@en .
 
 gsnaligndesign:why-0050 a gsndesign:Rationale ; gsndesign:rationaleText
     "SACM has one association class for each kind of link. The support of a goal by a goal is an asserted inference. The support of a goal by a solution is asserted evidence. gsn:supportedBy covers both, so it is related to each and equal to neither. gsn:inContextOf has one counterpart, the asserted context. Source and target are reversed in each case: GSN reads from the supported element, and SACM reads from the supporting one. gsn:relationshipType states the kind of link with the values inferential, evidential and contextual."@en .
@@ -1307,7 +1309,7 @@ gsnaligndesign:why-0051 a gsndesign:Rationale ; gsndesign:rationaleText
     "SACM has no class for a challenge. It marks an asserted inference or asserted evidence as counter. A goal that challenges is then a counter-argument, and a solution that challenges is counter-evidence. GSN states the same with a relation of its own. The SCSC mapping is for version 2 of the GSN standard and does not cover the dialectic extension."@en .
 
 gsnaligndesign:why-0052 a gsndesign:Rationale ; gsndesign:rationaleText
-    "A meta-claim is a claim about an assertion, for example about the confidence in it. gsn:associatedWith links a relationship that carries an assurance claim point to its confidence argument. Both attach confidence to a link of the argument. They differ in the target, which is a claim in SACM and an argument in GSN."@en .
+    "A meta-claim is a claim about an assertion, for example about the confidence in it. gsn:associatedWith links a relationship that has an assurance claim point to its confidence argument. Both attach confidence to a link of the argument. They differ in the target, which is a claim in SACM and an argument in GSN."@en .
 
 gsnaligndesign:why-0053 a gsndesign:Rationale ; gsndesign:rationaleText
     "SACM uses the description of an element for its content, for example for the text of a claim. gsn:statement holds the text that an element asserts. A SACM description can also hold text that is not content, and it can exist in several languages."@en .
@@ -1340,7 +1342,7 @@ gsnaligndesign:why-0062 a gsndesign:Rationale ; gsndesign:rationaleText
     "A subclass axiom from a gsn: class into AIF brings the disjointness of I-nodes and S-nodes into OntoGSN-Main, which declares no disjointness. A sub-property axiom from gsn:instantiationOf into aif:fulfils types each instantiated argument as an AIF node. The support and challenge relations of GSN are links, and their AIF counterparts are nodes, so no sub-property axiom states them. The mappings are therefore SKOS only."@en .
 
 gsnaligndesign:why-0063 a gsndesign:Rationale ; gsndesign:rationaleText
-    "An AIF I-node is a statement and carries a claim text. The GSN standard says that a solution makes no claim and is a noun phrase. A mapping to the I-node presents the reference to an evidence item as a claim that the author did not write. The decision follows dd-0019 of the ARGO alignment."@en .
+    "An AIF I-node is a statement and has a claim text. The GSN standard says that a solution makes no claim and is a noun phrase. A mapping to the I-node presents the reference to an evidence item as a claim that the author did not write. The decision follows dd-0019 of the ARGO alignment."@en .
 
 gsnaligndesign:why-0064 a gsndesign:Rationale ; gsndesign:rationaleText
     "AIF has no node for the scope of a claim, so a context has no counterpart. A justification states the rationale of a goal or of a strategy. In AIF the rationale of an inference is the scheme that the RA-node fulfils. A justification is a statement of this one argument and not a general scheme, so it is not mapped to the scheme."@en .
@@ -1358,7 +1360,7 @@ gsnaligndesign:why-0068 a gsndesign:Rationale ; gsndesign:rationaleText
     "The issues and responses of the Augmentation are a dialogue between a reviewer and the owner of a case. The AIF ontology declares L-nodes, transition nodes and illocution nodes, which belong to its dialogue extension. The file gives them no definition, and the specification of 2011 does not describe them. A mapping rests on their names only. The same holds for aif:hasAuthor, which the file declares with no definition, no domain and no range. The other terms of the Augmentation describe artefacts and mechanisms, which AIF does not model."@en .
 
 gsnaligndesign:why-0069 a gsndesign:Rationale ; gsndesign:rationaleText
-    "AMO defines each of its component classes by a role in an argument. A subclass axiom therefore states that each goal is the claim of some argument, which is false for a goal that nothing supports. The properties of AMO carry domains and ranges of these role classes. A sub-property axiom from gsn:supportedBy types a strategy or a module as evidence. The mappings are therefore SKOS only."@en .
+    "AMO defines each of its component classes by a role in an argument. A subclass axiom therefore states that each goal is the claim of some argument, which is false for a goal that nothing supports. The properties of AMO have domains and ranges of these role classes. A sub-property axiom from gsn:supportedBy types a strategy or a module as evidence. The mappings are therefore SKOS only."@en .
 
 gsnaligndesign:why-0070 a gsndesign:Rationale ; gsndesign:rationaleText
     "A qualifier is a word or a phrase that states the degree of certainty of a claim. GSN states a claim without a qualifier. The confidence argument of GSN argues for trust in a part of the case and is not a degree on the claim. gsn:true and gsn:inDoubt record the result of an evaluation and not the force that the author gives to the claim."@en .
@@ -1370,7 +1372,7 @@ gsnaligndesign:why-0072 a gsndesign:Rationale ; gsndesign:rationaleText
     "The Augmentation describes the artefacts, the agents, the mechanisms and the review of a case. AMO describes the components of one argument. An issue of the Augmentation reaches AMO only through the goal that a rule derives from it, and that goal maps as each goal does."@en .
 
 gsnaligndesign:why-0073 a gsndesign:Rationale ; gsndesign:rationaleText
-    "SACM is a UML metamodel and publishes no ontology. A subclass axiom needs an OWL class for each SACM class. Those classes are an OWL rendering of SACM, which the OMG did not publish and which this alignment does not write. The SCSC metamodel defines each GSN element as an extension of a SACM class. A broad match records that relation and commits no reasoner."@en .
+    "SACM is a UML metamodel and publishes no ontology. A subclass axiom needs an OWL class for each SACM class. Those classes are an OWL rendering of SACM, which the OMG did not publish and which this alignment does not write. The SCSC metamodel defines each GSN element as an extension of a SACM class. A broad match records that relation, and a reasoner infers nothing from it."@en .
 
 gsnaligndesign:why-0074 a gsndesign:Rationale ; gsndesign:rationaleText
     "SACM represents an argument as its author asserts it. The specification excludes the evaluation and the acceptance of an argument by another party. SACM therefore has no term for the result that a reviewer or a rule records. The literal defeated is the one exception, and gsn:defeated maps to it."@en .
@@ -1397,7 +1399,7 @@ gsnaligndesign:why-0081 a gsndesign:Rationale ; gsndesign:rationaleText
     "gsnalign:forTopGoal has the reason of gsnalign:forGoal. Its range is any gsn:Goal, and not only a goal with gsn:top true, because the status of a top goal is a boolean decorator and not a class."@en .
 
 gsnaligndesign:why-0082 a gsndesign:Rationale ; gsndesign:rationaleText
-    "gsnalign:stepOf carries the mereology of the complex argument of ARGO with no further assertion: a complex argument is anything that has a simple argument as a proper part."@en .
+    "gsnalign:stepOf states the mereology of the complex argument of ARGO and asserts nothing more. A complex argument is anything that has a simple argument as a proper part."@en .
 
 gsnaligndesign:why-0083 a gsndesign:Rationale ; gsndesign:rationaleText
     "Only goals are premises. gsn:Solution has no mapping in this version, so a step that only evidence supports has no premise. The requirement of ARGO is existential, so this is not an inconsistency. But an ARGO query for the premises of a case returns claims and never evidence."@en .
@@ -1426,7 +1428,7 @@ gsnaligndesign:st-0001
 gsnaligndesign:dd-0002
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:RDF ;
-    gsndesign:naturalLanguage "ARGO is referenced through two prefixes, because one of its classes is minted at a hash IRI and the rest at a slash IRI."@en ;
+    gsndesign:naturalLanguage "The alignment refers to ARGO through two prefixes, because one class of ARGO has a hash IRI and the rest have a slash IRI."@en ;
     prov:used gsnaligndesign:src-0006 ;
     gsndesign:hasRationale gsnaligndesign:why-0019 ;
     prov:generated gsnaligndesign:st-0002 .
@@ -1570,7 +1572,7 @@ gsnaligndesign:st-0010
 gsnaligndesign:dd-0011
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:OWL ;
-    gsndesign:naturalLanguage "The proposition a GSN element carries is introduced as a bridge class and declared an ARGO sentence content."@en ;
+    gsndesign:naturalLanguage "The proposition of a GSN element is introduced as a bridge class and declared an ARGO sentence content."@en ;
     prov:used gsnaligndesign:src-0008 ;
     gsndesign:hasRationale gsnaligndesign:why-0011 ;
     prov:generated gsnaligndesign:st-0011 .
@@ -1649,7 +1651,7 @@ gsnaligndesign:st-0015
 gsnaligndesign:dd-0016
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:OWL ;
-    gsndesign:naturalLanguage "A strategy is linked to the step it describes, rather than identified with the inference."@en ;
+    gsndesign:naturalLanguage "A strategy is linked to the step that it describes."@en ;
     prov:used gsnaligndesign:src-0009 , gsnaligndesign:src-0017 ;
     gsndesign:hasRationale gsnaligndesign:why-0008 ;
     prov:generated gsnaligndesign:st-0016 .
@@ -1666,7 +1668,7 @@ gsnaligndesign:st-0016
 gsnaligndesign:dd-0017
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:OWL ;
-    gsndesign:naturalLanguage "Challenging the reasoning rather than a claim is expressed as a sub-property of ARGO's opposition relation, targeting a step."@en ;
+    gsndesign:naturalLanguage "A challenge to the reasoning is expressed as a sub-property of ARGO's opposition relation, and the sub-property targets a step."@en ;
     prov:used gsnaligndesign:src-0002 , gsnaligndesign:src-0003 ;
     gsndesign:hasRationale gsnaligndesign:why-0014 ;
     prov:generated gsnaligndesign:st-0017 .
@@ -1681,7 +1683,7 @@ gsnaligndesign:st-0017
 gsnaligndesign:dd-0018
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:OWL ;
-    gsndesign:naturalLanguage "Each minted individual keeps a functional link back to the goal it was minted from."@en ;
+    gsndesign:naturalLanguage "Each created individual has a functional link to the goal that it was created from."@en ;
     gsndesign:noSourceRecorded true ;
     gsndesign:hasRationale gsnaligndesign:why-0013 , gsnaligndesign:why-0081 ;
     prov:generated gsnaligndesign:st-0018 .
@@ -1923,7 +1925,7 @@ gsnaligndesign:dd-0041
     gsndesign:naturalLanguage "A GSN solution is documented as a close match for AMO evidence."@en ;
     prov:used gsnaligndesign:src-0044 , gsnaligndesign:src-0107 ;
     gsndesign:hasRationale gsnaligndesign:why-0034 ;
-    skos:note "The mapping mints no claim for the solution, so it does not conflict with dd-0019."@en ;
+    skos:note "The mapping creates no claim for the solution, so it does not conflict with dd-0019."@en ;
     prov:generated gsnaligndesign:st-0032 .
 
 gsnaligndesign:st-0032
@@ -2357,22 +2359,22 @@ gsnaligndesign:st-0057
 
 #################################################################
 #    Decisions to represent nothing
-#    Each of these is a correspondence that was considered and rejected. They generate no
-#    statement; the reasoning is the record.
+#    Each of these is a correspondence that was considered and rejected. These decisions
+#    generate no statement. The record holds only the reasoning of each decision.
 #################################################################
 
 gsnaligndesign:dd-0019
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:NoFormalism ;
-    gsndesign:naturalLanguage "A GSN solution is not mapped to an ARGO premise, and is left unmapped entirely."@en ;
+    gsndesign:naturalLanguage "A GSN solution is not mapped to an ARGO premise, and it has no mapping."@en ;
     prov:used gsnaligndesign:src-0010 , gsnaligndesign:src-0011 ;
     gsndesign:hasRationale gsnaligndesign:why-0015 ;
-    skos:note "Consequence: a step supported only by evidence carries no ARGO premise. ARGO's requirement is existential, so this is not an inconsistency, but an ARGO query for the premises of a case returns claims and never evidence. Recorded in alignments/README.md."@en .
+    skos:note "The consequence is that a step that only evidence supports has no ARGO premise. The requirement of ARGO is existential, so this is not an inconsistency. An ARGO query for the premises of a case returns claims and never evidence. alignments/README.md records this consequence."@en .
 
 gsnaligndesign:dd-0020
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:NoFormalism ;
-    gsndesign:naturalLanguage "The claim implicit in a solution's noun phrase is not minted as a bridge class."@en ;
+    gsndesign:naturalLanguage "The claim that is implicit in the noun phrase of a solution is not introduced as a bridge class."@en ;
     prov:used gsnaligndesign:src-0010 ;
     gsndesign:hasRationale gsnaligndesign:why-0015 ;
     gsndesign:supersededBy gsnaligndesign:dd-0019 .
@@ -2380,7 +2382,7 @@ gsnaligndesign:dd-0020
 gsnaligndesign:dd-0021
     a gsndesign:DesignDecision ;
     gsndesign:formalism gsndesign:NoFormalism ;
-    gsndesign:naturalLanguage "No occurrent individuals are minted: neither the act of inferring behind a step nor the act of argument creation behind a case."@en ;
+    gsndesign:naturalLanguage "No occurrent individuals are created. This applies to the act of inferring of a step and to the act of argument creation of a case."@en ;
     prov:used gsnaligndesign:src-0009 ;
     gsndesign:hasRationale gsnaligndesign:why-0016 .
 
@@ -2390,7 +2392,7 @@ gsnaligndesign:dd-0022
     gsndesign:naturalLanguage "OntoGSN-Main's boolean status decorators are not mapped to ARGO."@en ;
     prov:used gsnaligndesign:src-0013 ;
     gsndesign:hasRationale gsnaligndesign:why-0017 ;
-    skos:note "Applies to gsn:true, gsn:valid, gsn:defeated and gsn:inDoubt. ARGO has 24 fewer datatype properties than OntoGSN-Main for a reason: it has none at all."@en ;
+    skos:note "The decision applies to gsn:true, gsn:valid, gsn:defeated and gsn:inDoubt. ARGO has no datatype property, so it has 24 fewer than OntoGSN-Main."@en ;
     gsndesign:mentionsTerm gsn:true , gsn:valid , gsn:defeated , gsn:inDoubt .
 
 gsnaligndesign:dd-0023
@@ -2399,7 +2401,7 @@ gsnaligndesign:dd-0023
     gsndesign:naturalLanguage "gsn:Argument is not declared a subclass of argo:argument, in either direction."@en ;
     prov:used gsnaligndesign:src-0004 , gsnaligndesign:src-0005 ;
     gsndesign:hasRationale gsnaligndesign:why-0010 ;
-    skos:note "Forward, it collides with ARGO's exactly-one-conclusion restriction wherever a structure has more than one top goal, and does so silently by merging the two conclusions. Backward, it is false as a universal - an argument in a legal brief is not a GSN argument - and would impose GSN's mandatory single identifier on every ARGO argument. gsnalign:CaseArgument replaces both."@en ;
+    skos:note "In the forward direction, the axiom conflicts with the exactly-one-conclusion restriction of ARGO where a structure has more than one top goal. The conflict produces no error, because the two conclusions are merged. In the backward direction, the axiom is false as a universal statement. For example, an argument in a legal brief is not a GSN argument. The axiom also imposes the mandatory single identifier of GSN on every ARGO argument. gsnalign:CaseArgument replaces both axioms."@en ;
     gsndesign:mentionsTerm gsn:Argument .
 
 gsnaligndesign:dd-0024
@@ -2408,7 +2410,7 @@ gsnaligndesign:dd-0024
     gsndesign:naturalLanguage "gsn:Justification is left unmapped."@en ;
     gsndesign:noSourceRecorded true ;
     gsndesign:hasRationale gsnaligndesign:why-0018 ;
-    skos:note "A justification is a Toulmin warrant - rationale for the inference rather than a premise of it. ARGO's paper argues explicitly against the Toulmin model, so there is nothing to map onto, and modelling it as a premise would change what the case says."@en ;
+    skos:note "A justification is a Toulmin warrant. It is the rationale for the inference. The paper of ARGO argues against the Toulmin model, so ARGO has no term to map to. A justification that is modelled as a premise changes what the case says."@en ;
     gsndesign:mentionsTerm gsn:Justification .
 
 gsnaligndesign:dd-0025
@@ -2417,7 +2419,7 @@ gsnaligndesign:dd-0025
     gsndesign:naturalLanguage "GSN's packaging and notation classes are left unmapped."@en ;
     prov:used gsnaligndesign:src-0016 ;
     gsndesign:hasRationale gsnaligndesign:why-0018 ;
-    skos:note "Covers AssuranceCase, Artefact, Module, View, Catalogue, Pattern, Template, InstantiationDataReference, away elements, contracts and assurance claim points. Worth noting that ARGO's paper recommends treating argument schemes as instances of a class under ICE, which is the shape gsn:Pattern and gsn:instantiationOf already have - but the agreement is methodological and there is no ARGO term to point at."@en ;
+    skos:note "The decision covers AssuranceCase, Artefact, Module, View, Catalogue, Pattern, Template, InstantiationDataReference, away elements, contracts and assurance claim points. The paper of ARGO recommends that argument schemes are instances of a class under ICE. gsn:Pattern and gsn:instantiationOf already have that form. The agreement is in the method only, and ARGO has no term to map to."@en ;
     gsndesign:mentionsTerm gsn:AssuranceCase , gsn:Artefact , gsn:Module , gsn:Pattern .
 
 gsnaligndesign:dd-0026
@@ -2433,7 +2435,7 @@ gsnaligndesign:dd-0027
     gsndesign:naturalLanguage "The derivation rules that would populate the bridge classes are specified but not implemented."@en ;
     gsndesign:noSourceRecorded true ;
     gsndesign:hasRationale gsnaligndesign:why-0020 ;
-    skos:note "The nine rules are tabulated in alignments/README.md. Without them the alignment is a TBox only: it states what the correspondence is, and mints nothing."@en .
+    skos:note "A table in alignments/README.md lists the nine rules. Without them the alignment is a TBox only. It states what the correspondence is, and it creates nothing."@en .
 
 
 #################################################################

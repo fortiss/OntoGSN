@@ -81,7 +81,7 @@ gsnsh:AssumptionShape rdf:type sh:NodeShape ;
         sh:minCount 1 ;
         sh:name "statement" ;
         sh:description "GSN assumptions provide additional information necessary for the correct understanding of the argument. This information is stated as fully as necessary, using complete sentences in the form noun phrase + verb phrase."@en ;
-        sh:message "An assumption should carry a statement, written as a complete sentence."@en ;
+        sh:message "An assumption should have a statement, written as a complete sentence."@en ;
         sh:severity sh:Warning ;
     ] .
 
@@ -126,7 +126,7 @@ gsnsh:ContextShape rdf:type sh:NodeShape ;
         sh:minCount 1 ;
         sh:name "statement" ;
         sh:description "Two kinds of GSN context statement exist. Where a context statement draws attention to explanatory contextual information (such as the definition of some term), this information shall be stated briefly using complete sentences of a noun-phrase + verb-phrase structure. Where a context statement is a reference to an artefact of some kind, which informs the reasoning step, the context statement shall be expressed as a noun phrase."@en ;
-        sh:message "A context should carry a statement."@en ;
+        sh:message "A context should have a statement."@en ;
         sh:severity sh:Warning ;
     ] .
 
@@ -157,7 +157,7 @@ gsnsh:GoalShape rdf:type sh:NodeShape ;
         sh:minCount 1 ;
         sh:name "statement" ;
         sh:description "GSN goals document the claims made in the argument (i.e. premises and conclusions). Each goal shall contain a single goal statement, expressed as a proposition in the form of a noun phrase + verb-phrase sentence."@en ;
-        sh:message "A goal should carry a statement expressing its claim, written as a complete sentence."@en ;
+        sh:message "A goal should have a statement that expresses its claim, written as a complete sentence."@en ;
         sh:severity sh:Warning ;
     ] ;
     sh:property [
@@ -236,7 +236,7 @@ gsnsh:JustificationShape rdf:type sh:NodeShape ;
         sh:minCount 1 ;
         sh:name "statement" ;
         sh:description "GSN justifications provide additional information necessary for the correct understanding of the argument. This information is stated as fully as necessary, using complete sentences in the form noun phrase + verb phrase."@en ;
-        sh:message "A justification should carry a statement."@en ;
+        sh:message "A justification should have a statement."@en ;
         sh:severity sh:Warning ;
     ] .
 
@@ -303,7 +303,7 @@ gsnsh:SolutionShape rdf:type sh:NodeShape ;
         sh:minCount 1 ;
         sh:name "statement" ;
         sh:description "GSN solutions make no claim, but are simply references to evidence items that provide support for a particular claim. They shall therefore be stated as noun-phrases."@en ;
-        sh:message "A solution should carry a statement naming the evidence item, written as a noun phrase."@en ;
+        sh:message "A solution should have a statement that names the evidence item, written as a noun phrase."@en ;
         sh:severity sh:Warning ;
     ] ;
     sh:property [
@@ -336,7 +336,7 @@ gsnsh:StrategyShape rdf:type sh:NodeShape ;
         sh:minCount 1 ;
         sh:name "statement" ;
         sh:description "GSN strategy statements describe the reasoning that connects parent goals and their supporting goals, but the core claims and the structure connecting those claims remain unchanged. Strategy statements contain a brief description of the argument approach."@en ;
-        sh:message "A strategy should carry a statement describing the argument approach."@en ;
+        sh:message "A strategy should have a statement that describes the argument approach."@en ;
         sh:severity sh:Warning ;
     ] ;
     sh:property [
@@ -482,7 +482,7 @@ gsnsh:StatementPropertyShape rdf:type sh:NodeShape ;
     sh:targetSubjectsOf gsn:statement ;
     gsn:coreOrExtension "Core GSN"@en ;
     sh:or ( [ sh:class gsn:Argument ] [ sh:class gsn:AssuranceCase ] [ sh:class gsn:GSNElement ] ) ;
-    sh:message "Only an assurance case, an argument or a GSN element may carry a statement."@en ;
+    sh:message "Only an assurance case, an argument or a GSN element may have a statement."@en ;
     sh:severity sh:Violation ;
     sh:property [
         sh:path gsn:statement ;
@@ -495,7 +495,7 @@ gsnsh:StatementPropertyShape rdf:type sh:NodeShape ;
         sh:path gsn:statement ;
         sh:maxCount 1 ;
         sh:name "statement" ;
-        sh:message "An element must carry at most one statement; the GSN Community Standard v3 requires a single statement per element."@en ;
+        sh:message "An element must have at most one statement. The GSN Community Standard v3 requires a single statement per element."@en ;
         sh:severity sh:Violation ;
     ] .
 
@@ -549,7 +549,7 @@ gsnsh:TruePropertyShape rdf:type sh:NodeShape ;
         sh:name "true" ;
         sh:datatype xsd:boolean ;
         sh:maxCount 1 ;
-        sh:message "True must be a single true or false value; an element cannot be both true and not true."@en ;
+        sh:message "True must be a single true or false value. An element cannot be both true and not true."@en ;
     ] .
 
 
@@ -596,7 +596,7 @@ gsnsh:ValidPropertyShape rdf:type sh:NodeShape ;
         sh:name "valid" ;
         sh:datatype xsd:boolean ;
         sh:maxCount 1 ;
-        sh:message "Valid must be a single true or false value; an element cannot be both valid and invalid."@en ;
+        sh:message "Valid must be a single true or false value. An element cannot be both valid and invalid."@en ;
     ] .
 
 
@@ -622,7 +622,7 @@ gsnsh:TopGoalHasNoParentShape rdf:type sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
-        sh:message "{$this} is marked as a top goal, but {?value} supports it from within its own module, or it challenges part of the argument; the top goal presents the pinnacle claim of its argument."@en ;
+        sh:message "{$this} is marked as a top goal, but {?value} supports it from within its own module, or it challenges part of the argument. The top goal presents the pinnacle claim of its argument."@en ;
         sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
         sh:select """
             SELECT $this ?value
@@ -695,7 +695,7 @@ gsnsh:SupportedByIrreflexiveShape rdf:type sh:NodeShape ;
     ] ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
-        sh:message "{$this} and {?value} cannot support each other; support runs in one direction only."@en ;
+        sh:message "{$this} and {?value} cannot support each other. Support has one direction only."@en ;
         sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
         sh:select """
             SELECT $this ?value
@@ -745,7 +745,7 @@ gsnsh:SupportCycleShape rdf:type sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
-        sh:message "{$this} takes part in a support cycle; a goal structure must not contain loops."@en ;
+        sh:message "{$this} takes part in a support cycle. A goal structure must not contain loops."@en ;
         sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
         sh:select """
             SELECT $this

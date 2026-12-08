@@ -16,14 +16,14 @@
     dc:title "OntoGSN-Design"@en ;
     dc:creator "Tomas Bueno Momčilović"@en ;
     dc:publisher "https://www.fortiss.org/"@en ;
-    dc:description """Records why each axiom, rule and constraint of OntoGSN exists: which passage of
-the GSN Community Standard v3 it came from, what was decided, the reasoning, and what the artefact
-said at the time the decision was made. PROV-O supplies the backbone; this vocabulary adds only the
-terms PROV-O has no room for.
+    dc:description """This vocabulary records why each axiom, rule and constraint of OntoGSN exists. For
+each one, the record gives the passage of the GSN Community Standard v3 that it came from, the
+decision and the reasoning. It also gives the text of the artefact at the time of the decision. The
+record uses PROV-O, and this vocabulary adds only the terms that PROV-O does not have.
 
-This ontology describes https://w3id.org/OntoGSN/ontology and https://w3id.org/OntoGSN/shapes but is
-deliberately NOT imported by either of them: doing so would drag roughly two thousand design-record
-individuals into the ABox of every reasoner run over an assurance case."""@en ;
+This ontology describes https://w3id.org/OntoGSN/ontology and https://w3id.org/OntoGSN/shapes.
+Neither of them imports it. An import puts about two thousand individuals of the design record
+into the ABox of every reasoner run on an assurance case."""@en ;
     dc:source "The Assurance Case Working Group (ACWG). (2021 May). Goal Structuring Notation Community Standard Version 3. URL: http://scsc.uk/SCSC-141C"@en ;
     vann:preferredNamespacePrefix "gsndesign" ;
     owl:versionInfo "2.0.0" ;
@@ -38,85 +38,85 @@ individuals into the ABox of every reasoner run over an assurance case."""@en ;
 gsndesign:DesignDecision rdf:type owl:Class ;
     rdfs:subClassOf prov:Activity ;
     rdfs:label "design decision"@en ;
-    skos:definition "One recorded act of deciding how - or whether - to represent something in OntoGSN. It prov:used the source passages it was based on and prov:generated the statement it produced."@en ;
-    skos:note "Modelled as an Activity rather than an Entity so that a decision to represent nothing is still well-formed: it simply generated no statement. Roughly an eighth of all decisions are of that kind, and PROV-O has no notion of an entity that deliberately does not exist."@en ;
+    skos:definition "One recorded act of deciding how to represent something in OntoGSN, or whether to represent it. It prov:used the source passages that it was based on, and it prov:generated the statement that it produced."@en ;
+    skos:note "A decision is an Activity. A decision to represent nothing is then well-formed, because it is an activity that generated no statement. About an eighth of all decisions are of that kind. PROV-O has no way to record an entity that was left out on purpose."@en ;
     skos:scopeNote "The IRI local name is the workbook's stable uid (dd-0001). It never changes. gsndesign:positionKey holds the positional row_key, which does."@en .
 
 ###  https://w3id.org/OntoGSN/design#RetiredDecision
 gsndesign:RetiredDecision rdf:type owl:Class ;
     rdfs:subClassOf gsndesign:DesignDecision ;
     rdfs:label "retired decision"@en ;
-    skos:definition "A design decision the ontology has since moved away from. It is retired rather than deleted, because the reasoning remains the record of a real decision."@en ;
-    skos:note "Membership of this class is the sole authority on whether a decision is retired; it is not derivable from whether the statement still resolves. Some retired decisions still describe a live axiom, because another decision now documents that axiom - gsndesign:retirementReason says so."@en .
+    skos:definition "A design decision that the ontology no longer follows. The record keeps it as retired, because its reasoning is the record of a decision that was made."@en ;
+    skos:note "A decision is retired only if it is a member of this class. A reader cannot derive this from the statement, because the statement of a retired decision can still be in the ontology. Some retired decisions describe a live axiom, because another decision now documents that axiom. gsndesign:retirementReason says so."@en .
 
 ###  https://w3id.org/OntoGSN/design#SourcePassage
 gsndesign:SourcePassage rdf:type owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "source passage"@en ;
     skos:definition "A quoted passage of the GSN Community Standard v3, located by clause and page."@en ;
-    skos:note "Deduplicated: one passage commonly justifies several axioms, and one axiom commonly rests on several passages. Related to the standard by prov:specializationOf."@en .
+    skos:note "Each passage is in the record once. One passage often justifies several axioms, and one axiom often rests on several passages. prov:specializationOf relates the passage to the standard."@en .
 
 ###  https://w3id.org/OntoGSN/design#Rationale
 gsndesign:Rationale rdf:type owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "rationale"@en ;
-    skos:definition "The reasoning for including, excluding or reshaping something - the editorial commentary that neither the standard nor the ontology carries."@en ;
-    skos:note "A first-class node rather than a literal on the decision, because the same reasoning is reused across decisions and needs to be addressable and citable."@en .
+    skos:definition "The reasoning for including, excluding or reshaping something. It is the editorial commentary that is in neither the standard nor the ontology."@en ;
+    skos:note "A rationale is a node of its own. Several decisions use the same reasoning, and the node gives the reasoning an IRI that a reader can cite."@en .
 
 ###  https://w3id.org/OntoGSN/design#StatementRecord
 gsndesign:StatementRecord rdf:type owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "statement record"@en ;
-    skos:definition "What a decision produced in a formal language: an OWL axiom, a SWRL rule, or a SHACL constraint - held as verbatim text plus a checksum, and identified by a structural key."@en ;
-    skos:note "One record per decision that produced something. Records are NOT deduplicated by text: distinct axioms can share a rendering (dc:description and schema:description both render as 'description a AnnotationProperty'), and merging them would lose the distinction."@en .
+    skos:definition "What a decision produced in a formal language: an OWL axiom, a SWRL rule or a SHACL constraint. The record holds it as verbatim text with a checksum, and a structural key identifies it."@en ;
+    skos:note "Each decision that produced something has one record. Two records with the same text stay two records. Different axioms can have the same rendering: dc:description and schema:description both render as 'description a AnnotationProperty'. One merged record cannot tell the two axioms apart."@en .
 
 ###  https://w3id.org/OntoGSN/design#FormalGraph
 gsndesign:FormalGraph rdf:type owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "formal graph"@en ;
-    skos:definition "A released graph that statement records live in - the ontology or the shapes, at a stated version."@en .
+    skos:definition "A released graph that statement records belong to: the ontology or the shapes, at a stated version."@en .
 
 ###  https://w3id.org/OntoGSN/design#File
 gsndesign:File rdf:type owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "file"@en ;
     skos:definition "A file in the repository, identified by its path and fingerprinted by its contents."@en ;
-    skos:note "Recorded so that the generated files can say what they were generated from, and by which script. A derived file with no generating activity is a file nobody knows how to rebuild."@en .
+    skos:note "The record holds files so that each generated file names its sources and the script that generated it. Without a generating activity, a reader cannot tell how to build a derived file again."@en .
 
 ###  https://w3id.org/OntoGSN/design#Requirement
 gsndesign:Requirement rdf:type owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "requirement"@en ;
-    skos:definition "A requirement OntoGSN set itself before any of it was built."@en .
+    skos:definition "A requirement that was set for OntoGSN before the work started."@en .
 
 ###  https://w3id.org/OntoGSN/design#CompetencyQuestion
 gsndesign:CompetencyQuestion rdf:type owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "competency question"@en ;
     skos:definition "A question the ontology is supposed to be able to answer, stated from the point of view of a particular role."@en ;
-    skos:note "The test of whether the modelling was worth doing: a competency question with no query that answers it is a claim nobody has checked."@en .
+    skos:note "A query that answers the question shows that the ontology can answer it. A competency question with no such query is not tested."@en .
 
 ###  https://w3id.org/OntoGSN/design#Query
 gsndesign:Query rdf:type owl:Class ;
     rdfs:subClassOf prov:Plan ;
     rdfs:label "query"@en ;
-    skos:definition "A stored SPARQL query - a plan for getting an answer out of an assurance case."@en ;
-    skos:note "A Plan rather than a plain Entity, because that is what PROV-O calls a specification of how something is to be done."@en .
+    skos:definition "A stored SPARQL query. It is a plan for getting an answer from an assurance case."@en ;
+    skos:note "A query is a Plan, because PROV-O gives this name to a specification of how to do something."@en .
 
 ###  https://w3id.org/OntoGSN/design#QueryVerification
 gsndesign:QueryVerification rdf:type owl:Class ;
     rdfs:subClassOf prov:Activity ;
     rdfs:label "query verification"@en ;
     skos:definition "One occasion on which a stored query was executed against the example ABox and found to work: what form it took, what came back, and what it was verified against."@en ;
-    skos:note "Recorded rather than recomputed, because re-running every query on every change is the cost this record exists to avoid. gsndesign:verificationKey is what makes that safe: it covers the query, the ontology, the example ABox and the checker's own version, so a key that still matches is a question already answered and a key that no longer matches is an unverified query rather than a failing one."@en ;
-    skos:scopeNote "Written by development/dev_tools/query_check.py into development/design/ontogsn-design-queries.ttl. A query with no verification has never been run; a verification whose key is stale describes a state of the repository that no longer exists."@en .
+    skos:note "The record stores each verification, so that a change does not make every query run again. gsndesign:verificationKey covers the query, the ontology, the example ABox and the version of the checker. If the key still matches, the query is verified for this state. If the key no longer matches, the query is not verified. An unverified query is not a failing query."@en ;
+    skos:scopeNote "development/dev_tools/query_check.py writes each verification into development/design/ontogsn-design-queries.ttl. A query with no verification was never run. A verification with an old key describes an earlier state of the repository."@en .
 
 
 ###  https://w3id.org/OntoGSN/design#Formalism
 gsndesign:Formalism rdf:type owl:Class ;
     rdfs:subClassOf skos:Concept ;
     rdfs:label "formalism"@en ;
-    skos:definition "The language a decision expressed itself in. Everything here is RDF underneath, so the useful distinction is the language layered on top of it."@en .
+    skos:definition "The language that a decision is expressed in. All statements are RDF, so the formalism names the language that is built on RDF."@en .
 
 ###  https://w3id.org/OntoGSN/design#TranslationDifference
 gsndesign:TranslationDifference rdf:type owl:Class ;
@@ -134,7 +134,7 @@ gsndesign:StandardPart rdf:type owl:Class ;
 gsndesign:StandardSection rdf:type owl:Class ;
     rdfs:subClassOf skos:Concept ;
     rdfs:label "standard section"@en ;
-    skos:definition "A section of the GSN Community Standard v3, or one of the two groupings that sit outside it (ontology-specific statements, preamble)."@en .
+    skos:definition "A section of the GSN Community Standard v3, or one of the two groupings that are outside it (ontology-specific statements, preamble)."@en .
 
 ###  https://w3id.org/OntoGSN/design#StandardStatement
 gsndesign:StandardStatement rdf:type owl:Class ;
@@ -169,23 +169,23 @@ gsndesign:hasRationale rdf:type owl:ObjectProperty ;
     rdfs:range gsndesign:Rationale ;
     rdfs:label "has rationale"@en ;
     skos:definition "The reasoning behind this decision."@en ;
-    skos:note "Attached to the decision, which is itself the mapping between a source passage and the statement it produced. That is what makes the rationale reachable from either end: from a statement, follow prov:qualifiedDerivation to prov:hadActivity; from a passage, follow the decisions that prov:used it."@en .
+    skos:note "The rationale is on the decision. The decision links a source passage to the statement that it produced, so a reader reaches the rationale from both. From a statement, follow prov:qualifiedDerivation to prov:hadActivity. From a passage, follow the decisions that prov:used it."@en .
 
 ###  https://w3id.org/OntoGSN/design#supersededBy
 gsndesign:supersededBy rdf:type owl:ObjectProperty ;
     rdfs:domain gsndesign:RetiredDecision ;
     rdfs:range gsndesign:DesignDecision ;
     rdfs:label "superseded by"@en ;
-    skos:definition "The decision that now carries what this one used to record."@en ;
-    skos:note "Asserted only where the retirement reason names a successor. Absence means the decision was dropped, not replaced."@en .
+    skos:definition "The decision that now records what this decision recorded before."@en ;
+    skos:note "The property is asserted only where the retirement reason names a successor. A retired decision without it was dropped, and no decision replaced it."@en .
 
 ###  https://w3id.org/OntoGSN/design#formalism
 gsndesign:formalism rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:range gsndesign:Formalism ;
     rdfs:label "formalism"@en ;
-    skos:definition "The language a decision expressed itself in, or a stored query is written in."@en ;
-    skos:note "On the decision rather than the statement, so that decisions producing no statement can still say which language they declined to work in."@en ;
-    skos:note "Carries no rdfs:domain. It applies to a gsndesign:DesignDecision and to a gsndesign:Query, and those two have nothing in common worth naming - a query is a plan, a decision is an activity. Asserting either one as the domain would make a reasoner type the other as it, which is worse than saying nothing: rdfs:domain licenses an inference, it does not impose a constraint. The intended domain is stated here, and ontology/shapes/ is where it would be enforced if it ever needed to be."@en .
+    skos:definition "The language that a decision is expressed in, or that a stored query is written in."@en ;
+    skos:note "The property is on the decision. A decision that produced no statement can then still name the language that it did not use."@en ;
+    skos:note "The property has no rdfs:domain. It applies to a gsndesign:DesignDecision and to a gsndesign:Query. A query is a plan and a decision is an activity, so the two have no common class to name. With one of them as the domain, a reasoner infers that the other is a member of it. rdfs:domain entails a type and does not constrain the data. This note states the intended domain. If the domain needs a check, a shape in ontology/shapes/ is the place for it."@en .
 
 ###  https://w3id.org/OntoGSN/design#part
 gsndesign:part rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
@@ -210,17 +210,17 @@ gsndesign:inGraph rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
 gsndesign:aboutTerm rdf:type owl:ObjectProperty ;
     rdfs:domain gsndesign:StatementRecord ;
     rdfs:label "about term"@en ;
-    skos:definition "The ontology or shapes term this statement is asserted about - the subject of its structural key."@en ;
-    skos:note "A direct IRI link into the described graph, for joining the two in SPARQL: 'every decision touching gsn:Goal'. It is deliberately coarse. It names a TERM, never a triple, so it is one-to-many and cannot distinguish two statements about the same subject. It is a convenience, NOT the identity mechanism - gsndesign:structuralKey is. Treat a mismatch as a hint to look, not as evidence of drift."@en ;
-    skos:scopeNote "Absent where the subject is anonymous, as it is for a general class axiom or a SWRL rule."@en .
+    skos:definition "The term of the ontology or of the shapes that this statement is about. It is the subject of the structural key of the statement."@en ;
+    skos:note "A direct IRI link into the described graph, for a join of the two in SPARQL, for example 'every decision touching gsn:Goal'. The link is coarse. It names a term and not a triple, so one term can have many statements. The link cannot tell two statements about the same subject apart. The link does not identify the statement. gsndesign:structuralKey does. A mismatch is a reason to look at the record. It is no proof that the record and the graph differ."@en ;
+    skos:scopeNote "The property is absent where the subject is anonymous, as in a general class axiom or a SWRL rule."@en .
 
 ###  https://w3id.org/OntoGSN/design#mentionsTerm
 gsndesign:mentionsTerm rdf:type owl:ObjectProperty ;
     rdfs:domain prov:Entity ;
     rdfs:label "mentions term"@en ;
     skos:definition "Every ontology or shapes term appearing anywhere in this statement or query."@en ;
-    skos:note "Best-effort and one-to-many, recovered by scanning text. Use it to find candidates - 'what might break if gsn:Solution changes' - never to prove content. The same caveats as gsndesign:aboutTerm apply, more strongly."@en ;
-    skos:scopeNote "Domain is prov:Entity rather than gsndesign:StatementRecord because stored queries name ontology terms too, and the same question is asked of them."@en .
+    skos:note "A script finds the terms by a scan of the text, so the list is not exact, and one term can have many statements. Use the property to find candidates, for example for the question 'what might break if gsn:Solution changes'. Do not use it to prove what a statement says. The limits of gsndesign:aboutTerm apply here too, and more strongly."@en ;
+    skos:scopeNote "The domain is prov:Entity, because stored queries also name ontology terms, and a reader asks the same question about them."@en .
 
 ###  https://w3id.org/OntoGSN/design#answersQuestion
 gsndesign:answersQuestion rdf:type owl:ObjectProperty ;
@@ -234,9 +234,9 @@ gsndesign:translatesStatement rdf:type owl:ObjectProperty ;
     rdfs:domain gsndesign:Query ;
     rdfs:range gsndesign:StatementRecord ;
     rdfs:label "translates statement"@en ;
-    skos:definition "The axiom of the ontology this query is a re-expression of in SPARQL - for the rule queries, the SWRL rule they carry out."@en ;
-    skos:note "One stored update per SWRL rule, joined on the rule's name. It is what makes the two formalisms comparable - the SWRL rule is what the ontology says, the SPARQL update is what a store with no reasoner can run, and this says that they state the same rule. Where the update does something that the rule cannot, gsndesign:differsBy says what. A query that translates a statement inherits that statement's design decision, and with it the passage of the standard behind the rule."@en ;
-    skos:scopeNote "Asserted only where a query re-expresses an axiom. The CRUD queries translate nothing - they ask questions of a case rather than restate what GSN is - and use gsndesign:restsOnStatement instead."@en .
+    skos:definition "The axiom of the ontology that this query expresses in SPARQL. For a rule query, it is the SWRL rule that the query carries out."@en ;
+    skos:note "Each SWRL rule has one stored update, joined on the name of the rule. The SWRL rule is the statement of the ontology, and the SPARQL update is the form that a store with no reasoner can run. This property says that the two state the same rule, so a reader can compare them. Where the update does something that the rule cannot do, gsndesign:differsBy says what. A query that translates a statement has the design decision of that statement, and with it the passage of the standard behind the rule."@en ;
+    skos:scopeNote "The property is asserted only where a query expresses an axiom in SPARQL. A CRUD query translates nothing, because it asks a question of a case. The CRUD queries use gsndesign:restsOnStatement."@en .
 
 ###  https://w3id.org/OntoGSN/design#differsBy
 gsndesign:differsBy rdf:type owl:ObjectProperty ;
@@ -251,10 +251,10 @@ gsndesign:restsOnStatement rdf:type owl:ObjectProperty ;
     rdfs:domain gsndesign:Query ;
     rdfs:range gsndesign:StatementRecord ;
     rdfs:label "rests on statement"@en ;
-    skos:definition "An axiom that has to hold for this query to be answerable - the axiom declaring a term the query uses."@en ;
-    skos:note "Weaker than gsndesign:translatesStatement and derived rather than curated: for every gsn: term the query names, the axiom that declares that term to be a class or a property. It answers 'which part of the ontology is this query standing on, and why does that part exist?' in one hop, because the declaring axiom carries the design decision, the rationale and the passage of the standard."@en ;
-    skos:note "It is deliberately the DECLARATION and not every axiom about the term. A query naming gsn:Goal rests on 'Goal is a class'; it does not rest on every restriction ever written about goals, and linking it to all of them would produce a few thousand edges that say nothing."@en ;
-    skos:note "One term may resolve to more than one declaring record, where two ontology terms share a rendering - dc:description and schema:description both read as 'description a AnnotationProperty'. Both are asserted, since the query rests on whichever the store resolves."@en .
+    skos:definition "An axiom that must hold before this query has an answer: the axiom that declares a term that the query uses."@en ;
+    skos:note "This link is weaker than gsndesign:translatesStatement, and a script derives it. For every gsn: term that the query names, it points to the axiom that declares that term as a class or a property. The declaring axiom has the design decision, the rationale and the passage of the standard. One link therefore shows which part of the ontology the query uses, and why that part exists."@en ;
+    skos:note "The link points to the declaration of the term, and not to every axiom about the term. A query that names gsn:Goal rests on 'Goal is a class'. It does not rest on every restriction on goals. Links to all of them add a few thousand edges and no information."@en ;
+    skos:note "One term can have more than one declaring record, where two ontology terms have the same rendering. For example, dc:description and schema:description both read as 'description a AnnotationProperty'. The record asserts both links, because the query rests on the one that the store resolves."@en .
 
 
 ###  https://w3id.org/OntoGSN/design#statementKind
@@ -271,7 +271,7 @@ gsndesign:quotedIn rdf:type owl:ObjectProperty ;
     rdfs:range gsndesign:SourcePassage ;
     rdfs:label "quoted in"@en ;
     skos:definition "A source passage that quotes this statement, in whole or in part."@en ;
-    skos:note "The link from the standard to the design record: the decisions that prov:used the passage are the decisions about the statement. Repeatable, because the record quotes one statement in several passages."@en .
+    skos:note "This property links the standard to the design record. The decisions that prov:used the passage are the decisions about the statement. A statement can have several values, because the record quotes one statement in several passages."@en .
 
 ###  https://w3id.org/OntoGSN/design#coverageOverride
 gsndesign:coverageOverride rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
@@ -300,8 +300,8 @@ gsndesign:positionKey rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain gsndesign:DesignDecision ;
     rdfs:range xsd:string ;
     rdfs:label "position key"@en ;
-    skos:definition "Where this decision sits in the reading order of the standard (S04.R062 = section 4, row 62; S04.SH001 = its first shape)."@en ;
-    skos:note "Positional, not identifying. It is renumbered when statements are inserted, so nothing may be keyed on it. The stable identity is the IRI."@en .
+    skos:definition "The position of this decision in the reading order of the standard (S04.R062 is section 4, row 62, and S04.SH001 is its first shape)."@en ;
+    skos:note "The key gives the position of the decision, and it does not identify the decision. The key changes when a statement is inserted, so do not join data on it. The IRI identifies the decision and does not change."@en .
 
 ###  https://w3id.org/OntoGSN/design#naturalLanguage
 gsndesign:naturalLanguage rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -309,7 +309,7 @@ gsndesign:naturalLanguage rdf:type owl:DatatypeProperty , owl:FunctionalProperty
     rdfs:range xsd:string ;
     rdfs:label "natural language"@en ;
     skos:definition "What this decision says, in English, for a reader who does not read Turtle."@en ;
-    skos:note "Generated once from the statement by development/dev_tools/nl.py, then STORED and never regenerated, so that wording improved by hand survives. Retired decisions are written in the past tense, since they describe something the ontology no longer has. It is prose about the ontology, not a competing claim - disagreements belong in the rationale."@en .
+    skos:note "development/dev_tools/nl.py generates the sentence once from the statement. The record then stores it, and the script does not generate it again, so a wording that a person improved stays. The sentence of a retired decision is in the past tense, because it describes something that the ontology no longer has. The sentence describes the ontology and makes no claim of its own. A disagreement with the ontology belongs in the rationale."@en .
 
 ###  https://w3id.org/OntoGSN/design#nlWrittenFor
 gsndesign:nlWrittenFor rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -317,7 +317,7 @@ gsndesign:nlWrittenFor rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:range xsd:string ;
     rdfs:label "prose written for"@en ;
     skos:definition "The statement checksum the English sentence was written against."@en ;
-    skos:note "Kept apart from gsndesign:statementChecksum precisely so the two can disagree. When they do, the axiom changed after the sentence was written and the sentence needs rewriting by hand - it is not something a script should silently resolve."@en .
+    skos:note "This checksum is separate from gsndesign:statementChecksum, so that the two can differ. If they differ, the axiom changed after the sentence was written. A person must then write the sentence again. A script must not do it."@en .
 
 ###  https://w3id.org/OntoGSN/design#retirementReason
 gsndesign:retirementReason rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -325,7 +325,7 @@ gsndesign:retirementReason rdf:type owl:DatatypeProperty , owl:FunctionalPropert
     rdfs:range xsd:string ;
     rdfs:label "retirement reason"@en ;
     skos:definition "Why this decision was retired, and where its content went."@en ;
-    skos:note "A human judgement, not recoverable by computation, and therefore stored rather than derived."@en .
+    skos:note "A person decides the reason, and no script can compute it. The record therefore stores it."@en .
 
 ###  https://w3id.org/OntoGSN/design#rationaleText
 gsndesign:rationaleText rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -340,7 +340,7 @@ gsndesign:noSourceRecorded rdf:type owl:DatatypeProperty , owl:FunctionalPropert
     rdfs:range xsd:boolean ;
     rdfs:label "no source recorded"@en ;
     skos:definition "True where this decision was checked against the standard and found to rest on no passage of it."@en ;
-    skos:note "Distinguishes 'checked, there is none' from 'nobody has looked yet', which is the absence of both this flag and any source passage. Ontology-specific statements and SHACL constraints are the usual bearers."@en .
+    skos:note "The flag says that a person looked and found no passage. A decision with neither this flag nor a source passage was not looked at yet. The flag is mostly on ontology-specific statements and SHACL constraints."@en .
 
 ###  https://w3id.org/OntoGSN/design#noRationaleRecorded
 gsndesign:noRationaleRecorded rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -348,7 +348,7 @@ gsndesign:noRationaleRecorded rdf:type owl:DatatypeProperty , owl:FunctionalProp
     rdfs:range xsd:boolean ;
     rdfs:label "no rationale recorded"@en ;
     skos:definition "True where this decision was judged to need no reasoning beyond the source passage itself."@en ;
-    skos:note "As with gsndesign:noSourceRecorded, this is the deliberate 'none', not the absent 'not yet written'."@en .
+    skos:note "As with gsndesign:noSourceRecorded, the flag says that a person decided on no rationale. It does not mean that the rationale is not written yet."@en .
 
 
 #################################################################
@@ -370,7 +370,7 @@ gsndesign:clause rdf:type owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:label "clause"@en ;
     skos:definition "The clause citation the passage carries, as part:clause - '0:4.3', '1:5.3.1'."@en ;
-    skos:note "Repeatable, and recovered from the quoted text rather than recorded separately."@en ;
+    skos:note "A passage can have several values. A script takes them from the quoted text, and nobody records them separately."@en ;
     skos:scopeNote "A standard statement has one value: the numbered paragraph that holds it ('1:2.1.2'), or the table ('Table 1:2-1'), or the entry of the glossary ('Glossary: Claim')."@en .
 
 ###  https://w3id.org/OntoGSN/design#page
@@ -379,7 +379,7 @@ gsndesign:page rdf:type owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:label "page"@en ;
     skos:definition "A page of the standard the passage appears on."@en ;
-    skos:note "Repeatable, one value per page. gsndesign:pageRef holds the same information as it was originally written."@en ;
+    skos:note "A passage has one value for each page. gsndesign:pageRef holds the same information as it was first written."@en ;
     skos:scopeNote "A standard statement has one value: the page on which it starts."@en .
 
 ###  https://w3id.org/OntoGSN/design#pageRef
@@ -387,8 +387,8 @@ gsndesign:pageRef rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain gsndesign:SourcePassage ;
     rdfs:range xsd:string ;
     rdfs:label "page reference"@en ;
-    skos:definition "The page reference exactly as written, separators and all."@en ;
-    skos:note "Redundant against gsndesign:page, and kept only so the human-readable workbook can be regenerated character-for-character. Query gsndesign:page instead."@en .
+    skos:definition "The page reference as it was written, with its separators."@en ;
+    skos:note "This property repeats gsndesign:page. The record keeps it so that a script can build the workbook again with the same characters. For a query, use gsndesign:page."@en .
 
 
 #################################################################
@@ -421,15 +421,15 @@ gsndesign:statementText rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:range xsd:string ;
     rdfs:label "statement text"@en ;
     skos:definition "What the axiom said, verbatim, when the decision was taken."@en ;
-    skos:note "EVIDENCE, not identity. Rendered blank-node-free, so it survives re-serialization; it is still text, and text varies in ways that do not matter. Identify by gsndesign:structuralKey."@en .
+    skos:note "The text is evidence of what the axiom said. It does not identify the axiom. The rendering has no blank-node identifiers, so it stays the same when the file is serialized again. But it is text, and text can differ in ways that change no meaning. Use gsndesign:structuralKey to identify the axiom."@en .
 
 ###  https://w3id.org/OntoGSN/design#queryText
 gsndesign:queryText rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain gsndesign:Query ;
     rdfs:range xsd:string ;
     rdfs:label "query text"@en ;
-    skos:definition "The stored query verbatim, header comments and all, as the file held it."@en ;
-    skos:note "The counterpart of gsndesign:statementText, and evidence in the same way: it records what the query said, never which query it is. Identity is gsndesign:path; change is detected by gsndesign:fileChecksum. Held verbatim - including the header, which carries the competency question and the expected outcome - so the record answers what a query asked at a given version without the file having to still exist."@en .
+    skos:definition "The verbatim text of the stored query, with its header comments, as the file held it."@en ;
+    skos:note "This property is the counterpart of gsndesign:statementText, and it is evidence in the same way. It records what the query said. gsndesign:path identifies the query, and gsndesign:fileChecksum shows a change. The text includes the header, which has the competency question and the expected outcome. The record therefore gives the query of a version also after the file is gone."@en .
 
 ###  https://w3id.org/OntoGSN/design#statementChecksum
 gsndesign:statementChecksum rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -437,7 +437,7 @@ gsndesign:statementChecksum rdf:type owl:DatatypeProperty , owl:FunctionalProper
     rdfs:range xsd:string ;
     rdfs:label "statement checksum"@en ;
     skos:definition "Fingerprint of gsndesign:statementText - the first eight hex characters of its SHA-1."@en ;
-    skos:note "Short by design: it is read by people comparing two rows, not used as a cryptographic commitment."@en .
+    skos:note "The checksum is short, because people read it to compare two rows. It is not a cryptographic proof."@en .
 
 ###  https://w3id.org/OntoGSN/design#structuralKey
 gsndesign:structuralKey rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -445,15 +445,15 @@ gsndesign:structuralKey rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:range xsd:string ;
     rdfs:label "structural key"@en ;
     skos:definition "The identity of the axiom: its subject, predicate and object rendered structurally and without blank-node identifiers, as subject|predicate|object."@en ;
-    skos:note "THE identity mechanism. It is what lets a record keep pointing at the same axiom when the file is re-saved, reformatted, or its blank nodes renumbered. Produced by development/dev_tools/ttl_model.py for the ontology and development/dev_tools/shapes_model.py for the shapes."@en .
+    skos:note "The key identifies the axiom. With it, a record still points at the same axiom after the file is saved again or reformatted. It also does so after the blank nodes of the file get new numbers. development/dev_tools/ttl_model.py produces the key for the ontology, and development/dev_tools/shapes_model.py produces it for the shapes."@en .
 
 ###  https://w3id.org/OntoGSN/design#ruleName
 gsndesign:ruleName rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain gsndesign:StatementRecord ;
     rdfs:range xsd:string ;
     rdfs:label "rule name"@en ;
-    skos:definition "The SWRL rule's own name, taken from its rdfs:label in the ontology - 'Assumption Invalidation', 'Cross-Module Support'."@en ;
-    skos:note "The descriptive name is the only identifier a rule carries in the ontology. The file of its SPARQL translation in ontology/queries/rules/ is named by its ID, RL-GSN- and the slug of that name, so a rule is joined to its SPARQL translation by name."@en .
+    skos:definition "The name of the SWRL rule, taken from its rdfs:label in the ontology, for example 'Assumption Invalidation' or 'Cross-Module Support'."@en ;
+    skos:note "The descriptive name is the only identifier that a rule has in the ontology. The file of its SPARQL translation in ontology/queries/rules/ is named by its ID, RL-GSN- and the slug of that name. A rule is therefore joined to its SPARQL translation by name."@en .
 
 ###  https://w3id.org/OntoGSN/design#fileChecksum
 gsndesign:fileChecksum rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -480,7 +480,7 @@ gsndesign:declaresNamespace rdf:type owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:label "declares namespace"@en ;
     skos:definition "A namespace this file binds a prefix to."@en ;
-    skos:note "Recorded so that a file naming the ontology under the wrong namespace can be found. A query that binds gsn: to something other than the ontology's own IRI silently returns nothing, which is the hardest kind of wrong to notice."@en .
+    skos:note "The record holds the namespace so that a reader can find a file that names the ontology under the wrong namespace. A query that binds gsn: to another IRI than the IRI of the ontology returns nothing and gives no error. The mistake is therefore hard to see."@en .
 
 ###  https://w3id.org/OntoGSN/design#declaredVersion
 gsndesign:declaredVersion rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -488,7 +488,7 @@ gsndesign:declaredVersion rdf:type owl:DatatypeProperty , owl:FunctionalProperty
     rdfs:range xsd:string ;
     rdfs:label "declared version"@en ;
     skos:definition "The owl:versionInfo the file states for itself."@en ;
-    skos:note "Compared against the version of the file it was derived from; a derived file claiming an older version has not been rebuilt."@en .
+    skos:note "A check compares it with the version of the file that it was derived from. A derived file that states an older version was not rebuilt."@en .
 
 ###  https://w3id.org/OntoGSN/design#requirementText
 gsndesign:requirementText rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -515,7 +515,7 @@ gsndesign:operation rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:range xsd:string ;
     rdfs:label "operation"@en ;
     skos:definition "Which of create, read, update or delete a stored query performs."@en ;
-    skos:note "Kept as the query's own declaration rather than derived from its SPARQL form, because the two can legitimately disagree: inserting a strategy between a goal and its sub-goals is a DELETE/INSERT pair and is still a create."@en .
+    skos:note "The query declares its operation. The operation can differ from the SPARQL form. For example, a query that inserts a strategy between a goal and its sub-goals has a DELETE and an INSERT, and it is a create."@en .
 
 
 #################################################################
@@ -528,22 +528,22 @@ gsndesign:verificationKey rdf:type owl:DatatypeProperty , owl:FunctionalProperty
     rdfs:range xsd:string ;
     rdfs:label "verification key"@en ;
     skos:definition "A hash over everything the verification depended on: the query text, the ontology, the example ABox, and the version of the checker."@en ;
-    skos:note "The whole point of recording verifications. Recompute the key and compare: equal means the query has already been verified in exactly this state and need not be run again; different means something it depends on has moved. It deliberately covers the ontology as well as the query, because a query's meaning is made of the terms it names."@en .
+    skos:note "The key is the reason to record a verification. Compute the key again and compare the two. If they are equal, the query is verified for this state, and it does not have to run again. If they differ, something that the query depends on changed. The key covers the ontology and the query, because the meaning of a query depends on the terms that it names."@en .
 
 ###  https://w3id.org/OntoGSN/design#expectation
 gsndesign:expectation rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain gsndesign:QueryVerification ;
     rdfs:range xsd:string ;
     rdfs:label "expectation"@en ;
-    skos:definition "What the query declares should happen when it runs against the example ABox - rows, empty, insert, delete or change."@en ;
-    skos:note "Stated in the query's own header. Without it, verification could only show that a query parses; with it, a query that quietly stops matching anything is a failure rather than a zero."@en .
+    skos:definition "The outcome that the query declares for a run against the example ABox: rows, empty, insert, delete or change."@en ;
+    skos:note "The header of the query states it. Without it, a verification shows only that the query parses. With it, a query that no longer matches anything fails the verification."@en .
 
 ###  https://w3id.org/OntoGSN/design#resultForm
 gsndesign:resultForm rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:domain gsndesign:QueryVerification ;
     rdfs:range xsd:string ;
     rdfs:label "result form"@en ;
-    skos:definition "The SPARQL form the query takes - SELECT, ASK, CONSTRUCT, INSERT, DELETE."@en .
+    skos:definition "The SPARQL form of the query: SELECT, ASK, CONSTRUCT, INSERT or DELETE."@en .
 
 ###  https://w3id.org/OntoGSN/design#verificationOutcome
 gsndesign:verificationOutcome rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -558,7 +558,7 @@ gsndesign:verifiedWith rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:range xsd:string ;
     rdfs:label "verified with"@en ;
     skos:definition "The SPARQL engine and version the query was executed on."@en ;
-    skos:note "Recorded because 'it executes' is a claim about an engine, not about SPARQL. Engines differ in what they accept, and a query verified on one is evidence about that one."@en .
+    skos:note "The record holds the engine, because a query that runs shows something about that engine. Engines accept different things, so a verification on one engine is evidence for that engine only."@en .
 
 ###  https://w3id.org/OntoGSN/design#rowCount
 gsndesign:rowCount rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -566,7 +566,7 @@ gsndesign:rowCount rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:range xsd:integer ;
     rdfs:label "row count"@en ;
     skos:definition "How many rows the query returned against the example ABox."@en ;
-    skos:note "A number about the fixture, not about any real case. It is worth watching all the same: a count that changes when nobody changed the query is a change in the ontology or the fixture showing through."@en .
+    skos:note "The number describes the fixture. If the count changes and nobody changed the query, the ontology or the fixture changed."@en .
 
 ###  https://w3id.org/OntoGSN/design#triplesAdded
 gsndesign:triplesAdded rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
@@ -592,7 +592,7 @@ gsndesign:appliesTo rdf:type owl:DatatypeProperty ;
     rdfs:domain gsndesign:Requirement ;
     rdfs:range xsd:string ;
     rdfs:label "applies to"@en ;
-    skos:definition "What the requirement constrains - the ontology, the framework, the supporting tools."@en .
+    skos:definition "What the requirement constrains: the ontology, the framework or the supporting tools."@en .
 
 
 #################################################################
@@ -606,13 +606,13 @@ gsndesign:SWRL  rdf:type gsndesign:Formalism ; skos:prefLabel "SWRL" ;
 gsndesign:SHACL rdf:type gsndesign:Formalism ; skos:prefLabel "SHACL" ;
     skos:definition "A SHACL validation constraint."@en .
 gsndesign:RDF   rdf:type gsndesign:Formalism ; skos:prefLabel "RDF" ;
-    skos:definition "A namespace declaration - RDF plumbing rather than an axiom."@en .
+    skos:definition "A namespace declaration. It is RDF syntax."@en .
 gsndesign:SPARQL rdf:type gsndesign:Formalism ; skos:prefLabel "SPARQL" ;
     skos:definition "A stored SPARQL query or update."@en ;
-    skos:note "The odd one out, and deliberately so. The other formalisms say what an axiom of the ontology is written in; this one says what a query over an assurance case is written in. A query states nothing about GSN - it asks something of a case - so it carries no source passage and generates no statement. It is a member of this vocabulary because a query is still a thing written in a language, and because it lets 'what is written in SPARQL?' be asked the same way as 'what is written in SWRL?'."@en .
+    skos:note "This formalism differs from the others. The other formalisms name the language of an axiom of the ontology. This one names the language of a query over an assurance case. A query states nothing about GSN. It asks something of a case, so it has no source passage and it generates no statement. It is a member of this vocabulary because a query is also written in a language. A reader can then ask 'what is written in SPARQL?' in the same way as 'what is written in SWRL?'."@en .
 gsndesign:NoFormalism rdf:type gsndesign:Formalism ; skos:prefLabel "(none)" ;
     skos:definition "A deliberate decision to represent nothing."@en ;
-    skos:note "Not the absence of a formalism but a decision about one, which is why it is a member of the vocabulary rather than a missing value."@en .
+    skos:note "This value records a decision to use no formalism. It is therefore a member of the vocabulary."@en .
 
 gsndesign:Retraction rdf:type gsndesign:TranslationDifference ; skos:prefLabel "retraction" ;
     skos:definition "The update deletes the old value before it writes the new one. A SWRL rule only adds facts, so the old value stays beside the new one."@en .

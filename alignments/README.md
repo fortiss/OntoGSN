@@ -11,8 +11,8 @@ This folder holds mappings from OntoGSN-Main to other models of argument. At pre
 
 Each mapping is a nominal alignment. A nominal alignment states a correspondence between two
 models and changes neither. It records why each half of the correspondence holds or fails.
-It creates no individuals. The gain for OntoGSN-Main is small, and that is known. The value is a
-defensible answer to a question that is asked often, so that nobody repeats the analysis.
+It creates no individuals. The gain for OntoGSN-Main is small. The value is an answer, with
+its reasons, to a question that people ask often, so the analysis is done once.
 
 [count]: <> (alignment_classes alignment_properties argo_direct_assertions _ aif_mappings amo_mappings sacm_mappings sacm_names alignment_decisions alignment_passages alignment_rationales)
 
@@ -88,14 +88,14 @@ the version of the alignment as a whole.
 | `ontogsn-align-sacm.ttl` | 0.1.0 |
 
 ARGO is a development release,
-AMO had two releases in the autumn of 2026, and OntoGSN-Main changes with each release. Each can move
-a term under these graphs without warning. If one of the strings changes, review that alignment
+AMO had two releases in the autumn of 2026, and OntoGSN-Main changes with each release. Each can
+change a term that these graphs use. If one of the strings changes, review that alignment
 again. `development/dev_tools/release_check.py` compares the OntoGSN-Main version and the
 Augmentation version of each file with the current versions, and it prints a note on a
 difference.
 
-`ontogsn-align-design.ttl` carries `gsndesign:fileChecksum` for the five files and for each
-source that was read. Drift is therefore detectable without reading the graphs.
+`ontogsn-align-design.ttl` holds `gsndesign:fileChecksum` for the five files and for each
+source that was read. A comparison of the checksums therefore shows a changed file.
 
 Two sources are copied into this repository.
 
@@ -109,8 +109,9 @@ Two sources are copied into this repository.
 
 ## One step of reasoning in the five models
 
-The same fact shapes all four alignments: a GSN inference step has no individual. The step is
-a parent goal and whatever supports it. Each other model gives the step a thing of its own.
+One fact decides the form of all four alignments: a GSN inference step has no individual. The
+step is a parent goal and the elements that support it. Each other model has an individual
+for the step.
 
 | Model | One step is | It holds |
 | :--- | :--- | :--- |
@@ -120,7 +121,7 @@ a parent goal and whatever supports it. Each other model gives the step a thing 
 | AMO | An `amo:Argument` | Exactly one claim, at least one piece of evidence and at least one warrant |
 | SACM | An `AssertedInference` or an `AssertedEvidence` | One or more sources and exactly one target |
 
-The ARGO alignment mints the bridge class `gsnalign:InferenceStep` for this step. The same
+The ARGO alignment defines the bridge class `gsnalign:InferenceStep` for this step. The same
 class is the counterpart of the RA-node of AIF and of the argument of AMO. This version states
 that for ARGO only. Decision `dd-0068` records why. An axiom for AIF or AMO needs the bridge
 class in a file that the alignments share. Each file is independent, so no such file exists,
@@ -155,7 +156,7 @@ classes, 16 object properties, 25 datatype properties and 61 SWRL rules. The mis
 properties are the shortest statement of the gap. ARGO stores no truth values and no flags as
 data.
 
-### Why axioms about `gsn:` terms live here
+### Axioms about `gsn:` terms
 
 Two of the axioms have a `gsn:` term as their subject:
 
@@ -165,7 +166,7 @@ gsn:challenges  rdfs:subPropertyOf argo:opposes .
 ```
 
 The alignment graph asserts them. The file `ontology/serializations/ontogsn.ttl` never does. OntoGSN-Main is
-a faithful rendering of the GSN Community Standard v3 and is the source of truth for it. A
+a representation of the GSN Community Standard v3 and is the source of truth for it. A
 claim about ARGO is not a claim that the standard makes. There is a second reason. A consumer
 that uses only GSN never loads BFO and CCO, because nothing in the repository imports this
 folder.
@@ -174,22 +175,22 @@ folder.
 
 | Layer | What | Entails |
 | :--- | :--- | :--- |
-| 1, direct assertion | The two sub-property axioms above | Nothing. Both ARGO properties carry only a label. They have no domain, no range and no characteristics, and they appear zero times in `ARGO Axioms REVISED.txt`. They exist to be extended |
-| 2, documentation | Three `skos:*Match` axioms plus one `owl:disjointWith` | Nothing, by construction. SKOS mapping properties do not entail. BFO already entails the disjointness. The alignment asserts it only as a warning |
-| 3, bridge | `InferenceStep`, `CaseArgument`, `ElementContent` and eight properties | This layer does the work |
+| 1, direct assertion | The two sub-property axioms above | Nothing. Both ARGO properties have only a label. They have no domain, no range and no characteristics, and `ARGO Axioms REVISED.txt` does not use them. Their authors left them for extension |
+| 2, documentation | Three `skos:*Match` axioms plus one `owl:disjointWith` | Nothing. SKOS mapping properties do not entail. BFO already entails the disjointness. The alignment asserts it only as a warning |
+| 3, bridge | `InferenceStep`, `CaseArgument`, `ElementContent` and eight properties | Only this layer adds inferences |
 
 Layer 3 exists because a GSN inference step has no individual. ARGO's premise and conclusion
-relations therefore have nothing to attach to. `gsnalign:InferenceStep` is that missing
-individual. The alignment mints it, that is, creates one new individual, per parent goal and
-not per relationship. A relationship is a single edge, and a step with three supporting goals
-needs one thing that holds three premises.
+relations therefore have no individual to point at. `gsnalign:InferenceStep` is that
+individual. The alignment creates one for each parent goal, and not one for each
+relationship. A relationship is a single edge, and a step with three supporting goals needs
+one individual that holds three premises.
 
-Two more minting rules help before you read the file.
+Two more rules say when an individual is created. Read them before you read the file.
 
-| Class | Minted per | Why |
+| Class | One individual for each | Why |
 | :--- | :--- | :--- |
-| `CaseArgument` | top goal, not `gsn:Argument` | ARGO requires exactly one conclusion, and GSN permits several top goals. Anchoring on the top goal satisfies the cardinality by construction. A structure with two top goals yields two complex arguments. Each concludes one top goal and omits the other. The two can overlap where the subtrees share elements, and ARGO permits that |
-| `ElementContent` | distinct statement string, not element | A GSN away element repeats a claim from another module as a separate individual. ARGO sentence contents are identical across bearers. Keying on the string makes the two agree |
+| `CaseArgument` | top goal, not `gsn:Argument` | ARGO requires exactly one conclusion, and GSN permits several top goals. With one argument for each top goal, each argument has exactly one conclusion. A structure with two top goals yields two complex arguments. Each concludes one top goal and omits the other. The two can overlap where the subtrees share elements, and ARGO permits that |
+| `ElementContent` | distinct statement string, not element | A GSN away element repeats a claim from another module as a separate individual. ARGO sentence contents are identical across bearers. With the string as the key, the two agree |
 
 The limitations in this section apply to the two versions that the ARGO file records. They can
 stop applying after them.
@@ -211,26 +212,26 @@ Only `argo.ttl` is copied. BFO 2020 core comes from a stable OBO PURL. ARGO decl
 `Information Content Entity` inline in `argo.ttl`, so ARGO's own `imports/ice.ttl` is not
 needed here.
 
-One IRI trap explains why `ontogsn-align-argo.ttl` declares two ARGO prefixes. ARGO mints
-`complexargument` at `http://www.github/argumentsontology#complexargument`, a hash IRI. Every
+One detail of the IRIs explains why `ontogsn-align-argo.ttl` declares two ARGO prefixes. ARGO
+gives `complexargument` the IRI `http://www.github/argumentsontology#complexargument`, a hash IRI. Every
 other term uses the slash base. If you write `argo:complexargument`, you get a different,
 undefined term and no error.
 
 ### The derivation rules
 
-The bridge classes are empty until something mints their individuals. Nine rules do that. All
+The bridge classes are empty until a rule creates their individuals. Nine rules do that. All
 nine derive from what a case already asserts, so they add no authoring work. They are specified
 here and not implemented (`dd-0027`). In the table, "support" means any `gsn:supportedBy` edge,
 including one from a solution.
 
 | Derive | From | Note |
 | :--- | :--- | :--- |
-| `gsnalign:InferenceStep` | one per `gsn:Goal` that at least one element supports | Two hops when a strategy is present: a strategy supports the goal, and goals support the strategy. One hop otherwise. Both collapse to the same step |
+| `gsnalign:InferenceStep` | one per `gsn:Goal` that at least one element supports | Two links when a strategy is present: a strategy supports the goal, and goals support the strategy. One link otherwise. Both give the same step |
 | `gsnalign:CaseArgument` | one per `gsn:Goal` with `gsn:top true` | |
 | `argo:conclusion` | the content of a top goal | |
-| `argo:subconclusion` | the content of a goal that is both supported and supporting | The strongest correspondence between the two ontologies. ARGO defines a subconclusion as the input to one act of inferring and the output of another, in distinct arguments that are proper parts of one complex argument. An intermediate GSN goal is exactly that |
+| `argo:subconclusion` | the content of a goal that is both supported and supporting | The strongest correspondence between the two ontologies. ARGO defines a subconclusion as the input to one act of inferring and the output of another, in distinct arguments that are proper parts of one complex argument. An intermediate GSN goal is that |
 | `argo:premise` | the content of a goal that nothing supports | Goals only. Solutions are excluded by `dd-0019` |
-| `argo:supposition` | the content of a `gsn:Assumption` reached by `gsn:inContextOf` | Requires the commitment recorded on `dd-0007`: contextual inputs feed the inference |
+| `argo:supposition` | the content of a `gsn:Assumption` reached by `gsn:inContextOf` | Requires the commitment recorded on `dd-0007`: contextual inputs are inputs to the inference |
 | `argo:contradicts` | `gsn:challenges` with a `gsn:Goal` as target | Rebut |
 | `argo:undermines` | `gsn:challenges` with a `gsn:Solution`, `gsn:Context` or `gsn:Assumption` as target | Undermine |
 | `gsnalign:undercuts` | `gsn:challenges` with a `gsn:Relationship` as target | Undercut. ARGO has no equivalent |
@@ -238,33 +239,33 @@ including one from a solution.
 The last three rows are a gain in the other direction. GSN encodes rebut, undermine and undercut
 by what is targeted. ARGO encodes them by relation name. The rules translate one into the other.
 
-Four points are open.
+These points are open.
 
 | Question | Status |
 | :--- | :--- |
-| Where the rules live, and in what formalism | SPARQL CONSTRUCT in `alignments/rules/`, matching `ontology/queries/rules`, is the obvious answer. Settle the step rule first. A fan-in through a strategy is two hops and one without is one hop, and both must produce the same step |
-| Whether the `argo:supposition` rule interacts badly with `gsn:ContextInheritance` | Accepted risk under `dd-0007`. One fixture is worth writing |
-| Whether a step with no premises (`dd-0019`) is tolerable in the long term | That depends on whether anything queries the ARGO view. The limitation is scoped to version 0.1.0 so that a later version can lift it cleanly |
-| Whether a fixture exercises the alignment, as `development/dev_tools/testdata/` does for the rules | Not before the rules exist, because there is nothing to populate yet |
+| Where the rules live, and in what formalism | SPARQL CONSTRUCT in `alignments/rules/`, as in `ontology/queries/rules`, is the likely answer. Settle the step rule first. Support through a strategy has two links and support without one has one link, and both must produce the same step |
+| Whether the `argo:supposition` rule interacts badly with `gsn:ContextInheritance` | Accepted risk under `dd-0007`. Write one fixture for it |
+| Whether a step with no premises (`dd-0019`) is tolerable in the long term | That depends on whether anything queries the ARGO view. The limitation is scoped to version 0.1.0 so that a later version can remove it |
+| Whether a fixture exercises the alignment, as `development/dev_tools/testdata/` does for the rules | Not before the rules exist, because the bridge classes have no individuals until then |
 
-The three other alignments have no derivation rules, because they mint no individual.
+The three other alignments have no derivation rules, because they create no individual.
 
 ### Same word, different thing
 
 Each pair below looks like a mapping and is not one. The record holds the rejected pairs that
-produced a decision. These four did not, because they tempt a reader and not a reasoner.
+produced a decision. These four did not, because they mislead a reader and not a reasoner.
 
 | OntoGSN-Main | ARGO | Why it fails |
 | :--- | :--- | :--- |
-| `gsn:Strategy` | `argo:actofinferring` | Continuant against occurrent, disjoint under BFO. A strategy has an identifier, a statement and decorators. An act of inferring is a process. This is the mapping most readers reach for first. Use `gsnalign:describedByStrategy` |
-| `gsn:statement` (a datatype property) | `argo:statement` (a class) | Identical label, unrelated. One is an `xsd:string`. The other is an ICE |
+| `gsn:Strategy` | `argo:actofinferring` | Continuant against occurrent, disjoint under BFO. A strategy has an identifier, a statement and decorators. An act of inferring is a process. Most readers try this mapping first. Use `gsnalign:describedByStrategy` |
+| `gsn:statement` (a datatype property) | `argo:statement` (a class) | The label is the same, and the terms are unrelated. One is an `xsd:string`. The other is an ICE |
 | `gsn:Relationship` | `argo:statement` | `gsn:Relationship` is a subclass of `rdf:Statement`, which is a reified triple, that is, a triple described as a resource. A third unrelated meaning of the same word |
 | `gsn:Defeater` | ARGO's counterargument (paper, section on extensions) | Granularity. A defeater is an element. An ARGO counterargument is a whole argument. `gsn:Defeater` is also inferred and never asserted |
 
 ### A defect in ARGO, to report upstream
 
-This is not an alignment issue. It was found while reading and is not yet filed against
-`NCOR-Organization/Argument-Ontology`. The text below is ready to file.
+This defect does not concern the alignment. It was found during the read of ARGO and is not
+filed yet against `NCOR-Organization/Argument-Ontology`. The text below is ready to file.
 
 At `argo.ttl:53`, `:conclusionIn` is typed `owl:FunctionalProperty`. A sentence content can
 then be the conclusion of at most one argument. The first-order axiomatization requires the
@@ -279,29 +280,29 @@ The conclusion of a complex argument must also be the conclusion of one of its p
 proper part is distinct from the whole, so one content is `conclusionIn` two distinct arguments.
 Under the functionality declaration, a reasoner infers that the two arguments are `owl:sameAs`.
 Proper parthood rejects that. The first-order relations are ternary and time-indexed, so
-functionality does not arise there. The OWL serialization appears to have gained it when the
+functionality does not arise there. The OWL serialization probably got it when the
 time index was dropped. The suggested fix is to remove `owl:FunctionalProperty` from
 `:conclusionIn`. The restriction at `argo.ttl:301-305` already requires exactly one
 `hasConclusion` per argument, which gives the intended reading from the other direction.
 
-Two smaller items belong in the same report. ARGO mints `complexargument` at a hash IRI while
+Two smaller items belong in the same report. ARGO gives `complexargument` a hash IRI, and
 every other term uses the slash base. The base IRI `http://www.github/` is not a valid host.
 
-The effect on this alignment is none. `gsnalign:concludes` is asserted at the step level only
+The defect has no effect on this alignment. `gsnalign:concludes` is asserted at the step level only
 (`dd-0013`), so no content here is the conclusion of two arguments.
 
-### What is deliberately absent
+### What is absent
 
-Each item below is a decision with a recorded rationale in `ontogsn-align-design.ttl`, not
-an oversight. Decisions `dd-0019` through `dd-0027` are the ones that produced nothing.
+Each item below is a decision, and `ontogsn-align-design.ttl` records its rationale.
+Decisions `dd-0019` through `dd-0027` produced no statement.
 
 | Absent | Why |
 | :--- | :--- |
-| The derivation rules | The nine rules above are specified and not implemented. Without them this is a TBox only. How a two-hop fan-in through a strategy collapses with a one-hop fan-in is better settled against a fixture than guessed |
-| Any mapping for `gsn:Solution` | The standard says that a solution makes no claim and is a noun phrase. An ARGO premise must be affirmed, and a noun phrase cannot be. A bridge invents a claim that the author never wrote. The consequence is that a step supported only by evidence carries no ARGO premises. An ARGO query for the premises of a case returns claims and never evidence. This is not an inconsistency, because ARGO's requirement is existential, that is, it requires that a premise exists and not that one is named. It is the sharpest limitation at this version |
-| Occurrent individuals | ARGO's requirements are existential restrictions. Asserting that something is an argument entails that a creation act exists, with no need to name one. Minting the acts adds four nodes per step to satisfy something already satisfied |
-| Any mapping for `gsn:true`, `gsn:valid`, `gsn:defeated` or `gsn:inDoubt` | ARGO argues against truth values on information entities and recommends an evaluation process instead. There is no ARGO term to map onto |
-| `gsn:Argument ⊑ argo:argument` | This collides silently with ARGO's exactly-one-conclusion restriction. `gsnalign:CaseArgument` replaces it |
+| The derivation rules | The nine rules above are specified and not implemented. Without them this is a TBox only. Settle against a fixture how support over two links through a strategy combines with support over one link |
+| Any mapping for `gsn:Solution` | The standard says that a solution makes no claim and is a noun phrase. An ARGO premise must be affirmed, and a noun phrase cannot be. A bridge needs a claim that the author did not write. A step that only evidence supports therefore has no ARGO premises. An ARGO query for the premises of a case returns claims and never evidence. ARGO's requirement is existential, that is, it requires that a premise exists and not that one is named. So the missing premises are no inconsistency. They are the main limitation at this version |
+| Occurrent individuals | ARGO's requirements are existential restrictions. The assertion that something is an argument entails that a creation act exists, and the act needs no name. Individuals for the acts add four nodes per step, and the requirement is satisfied without them |
+| Any mapping for `gsn:true`, `gsn:valid`, `gsn:defeated` or `gsn:inDoubt` | ARGO argues against truth values on information entities and recommends an evaluation process instead. ARGO has no term to map to |
+| `gsn:Argument ⊑ argo:argument` | This conflicts with ARGO's exactly-one-conclusion restriction, and a reasoner reports no error. `gsnalign:CaseArgument` replaces it |
 | SHACL shapes | Not written |
 
 ## The alignment with AIF
@@ -484,7 +485,7 @@ value has a SACM counterpart.
 
 | Augmentation | Match | SACM | What differs |
 | :--- | :--- | :--- | :--- |
-| `gsnaug:Mechanism` | close | `Technique` | A mechanism can carry the script that performs it, and it can be automated |
+| `gsnaug:Mechanism` | close | `Technique` | A mechanism can hold the script that performs it, and it can be automated |
 | `gsnaug:AuditCycle` | broad | `Activity` | An audit cycle is one kind of activity |
 | `gsnaug:ArtefactPart` | broad | `Artifact` | SACM lets artifacts form a composite |
 | `gsnaug:tag` | close | `TaggedValue` | A tag is a keyword. A tagged value is a key and a value |
@@ -518,7 +519,7 @@ Augmentation. Their SACM counterpart is the `Participant`.
 
 | Finding | Detail |
 | :--- | :--- |
-| The mapping documents describe earlier versions | The SCSC mapping is for version 2 of the GSN standard and for SACM 2.1. OntoGSN-Main renders version 3, and the names point into SACM 2.3. The dialectic extension of version 3 has no SCSC mapping |
+| The mapping documents describe earlier versions | The SCSC mapping is for version 2 of the GSN standard and for SACM 2.1. OntoGSN-Main represents version 3, and the names point into SACM 2.3. The dialectic extension of version 3 has no SCSC mapping |
 | One class has two names | Clause 12.14 of the specification calls the class `ArtifactAssetRelationship` and gives it the superclass `ArtifactAsset`. The metamodel file calls it `ArtifactAssertedRelationship` and gives it no superclass. The name `gsnsacm:ArtifactAssetRelationship` follows the clause |
 | Two more differences between the clauses and the file | `Event` has the attribute `occurece` in the file and `date` in clause 12.9. `Resource` has the attribute `location` in clause 12.10 and no attribute in the file. Neither class is mapped |
 

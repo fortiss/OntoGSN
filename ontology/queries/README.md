@@ -55,31 +55,31 @@ reasons for the choices in a query are in the design record, see
 | :--- | :--- | :--- | :--- |
 | `RQ-GSN-assurance_case_inventory` | What cases are in the store, and what arguments does each contain? | none | Run it first on a store that you do not know. |
 | `RQ-GSN-case_summary_counts` | How many elements of each GSN type? | none | It needs no reasoner, because it counts through the class hierarchy. |
-| `RQ-GSN-top_goals` | What is the top claim — both by decorator and by structure? | none | One column says that the goal has the `gsn:top` decorator, and one says that no other element supports it. Look at a row where the two disagree. |
+| `RQ-GSN-top_goals` | What is the top claim, by its decorator and by the structure? | none | One column says that the goal has the `gsn:top` decorator, and one says that no other element supports it. Look at a row where the two disagree. |
 | `RQ-GSN-element_by_identifier` | What does element X say, and what is it linked to? | `?elementId`: the identifier to look up | |
-| `RQ-GSN-goal_support_tree` | The whole argument beneath a goal, with depth | `?rootId`: the goal to expand | `?depth` is the length of the shortest support chain from the root. With it, you can read the result as a tree. |
-| `RQ-GSN-evidence_supporting_goal` | What evidence ultimately supports this claim? | `?goalId`: the goal to trace | It returns each solution and the artefact that the solution refers to. The artefact is what an auditor asks to see. |
-| `RQ-GSN-goals_resting_on_artefact` | If this evidence is withdrawn, what breaks? | `?artefactId`: the artefact in question | Run it before you replace an evidence item. |
+| `RQ-GSN-goal_support_tree` | What is the whole argument beneath a goal, with the depth of each element? | `?rootId`: the goal to expand | `?depth` is the length of the shortest support chain from the root. With it, you can read the result as a tree. |
+| `RQ-GSN-evidence_supporting_goal` | What evidence supports this claim, directly or through other claims? | `?goalId`: the goal to trace | It returns each solution and the artefact that the solution refers to. The artefact is what an auditor asks to see. |
+| `RQ-GSN-goals_resting_on_artefact` | Which goals lose support if this evidence is withdrawn? | `?artefactId`: the artefact in question | Run it before you replace an evidence item. |
 | `RQ-GSN-context_in_scope_for_goal` | What context and assumptions is this goal read under? | `?goalId`: the goal being read | It includes the context of every element above the goal. Rule `RL-GSN-context_inheritance` inherits assumptions only, so the query walks the support chain itself. |
-| `RQ-GSN-undeveloped_elements` | Which promises are outstanding, and which decorators are stale? | none | It finds the elements that are still undeveloped. It also finds the elements that are developed now, but still have the decorator. |
-| `RQ-GSN-goals_without_support` | Unadmitted gaps: the argument stops and nothing says so | none | A row is a goal with no support and no `gsn:undeveloped` decorator. |
-| `RQ-GSN-solutions_without_artefact` | Evidence claimed but not identified | none | |
-| `RQ-GSN-elements_unreachable_from_top_goal` | Present in the store, part of no argument | none | It follows support links and context links together, because nothing supports a context element. |
-| `RQ-GSN-element_status_flags` | Every valid / true / inDoubt / defeated flag | none | One row for each flag of an element, not one row for each element. |
-| `RQ-GSN-invalid_elements` | One worklist of everything invalid, doubted or defeated | none | Each row gives the reason. |
-| `RQ-GSN-challenges_and_their_targets` | What has been challenged, and by what kind of defeater | none | A challenge that is a goal puts its target in doubt. A challenge that is a solution cites evidence and defeats its target, so its row is more urgent. |
-| `RQ-GSN-goals_affected_by_challenge` | What loses support if the challenge stands | none | It returns every goal that rests on the challenged element. |
-| `RQ-GSN-assurance_claim_points` | Claim points and the confidence argument behind each | none | |
-| `RQ-GSN-claim_points_without_confidence_argument` | Claim points with nothing behind them | none | An assurance claim point says that a confidence argument exists. A row is a claim point with no such argument. |
-| `RQ-GSN-module_dependencies` | Which modules depend on which, through which elements | none | Each row names the elements that the dependency follows from. |
-| `RQ-GSN-away_elements` | Away references, and whether their home module is present | none | An away element repeats an element of another module. If that module is not in the store, the argument is not complete. |
-| `RQ-GSN-public_elements_in_contract_modules` | Public elements where they must not be | none | The same condition as rule `RL-GSN-public_contract_invalidation`, as a read. A contract module has no interface of its own, so it cannot hold a public element. |
-| `RQ-GSN-duplicate_identifiers` | Two elements sharing an identifier | none | Every other query finds an element by its identifier, so run this query on a new case. Rules `RL-GSN-duplicate_identifier_invalidation` and `RL-GSN-duplicate_acp_identifier_invalidation` mark both elements as not valid. |
-| `RQ-GSN-support_cycles` | Circular arguments | none | A reasoner reports only that the whole case is inconsistent. This query names the elements on the cycle. |
-| `RQ-GSN-pattern_instantiations` | Which pattern is instantiated where, and is it documented | none | The standard asks a pattern to state its intent, its applicability and its consequences. The query reports which of them are missing. |
-| `RQ-GSN-uninstantiated_elements` | Placeholders never filled in | none | A finished case has no row. |
-| `RQ-GSN-stale_evidence` | Artefacts older than a cutoff, and the claims on them | `?cutoff`: every artefact older than this date | OntoGSN-Main has no date property. The query reads `dcterms:created`. If your case dates an artefact with another property, change the property in the query. |
-| `RQ-GSN-relationship_decorators` | Optional / multiple / choice / cardinality | none | The decorators say how to instantiate a pattern. They are often lost when a person copies a pattern into a case by hand. |
+| `RQ-GSN-undeveloped_elements` | Which elements are still undeveloped, and which developed elements still have the decorator? | none | It finds the elements that are still undeveloped. It also finds the elements that are developed now, but still have the decorator. |
+| `RQ-GSN-goals_without_support` | Which goals have no support and no undeveloped decorator? | none | A row is a goal with no support and no `gsn:undeveloped` decorator. |
+| `RQ-GSN-solutions_without_artefact` | Which solutions refer to no artefact? | none | |
+| `RQ-GSN-elements_unreachable_from_top_goal` | Which elements are in the store but in no argument? | none | It follows support links and context links together, because nothing supports a context element. |
+| `RQ-GSN-element_status_flags` | Which elements have a valid, true, inDoubt or defeated flag? | none | One row for each flag of an element, not one row for each element. |
+| `RQ-GSN-invalid_elements` | Which elements are invalid, in doubt or defeated? | none | Each row gives the reason. |
+| `RQ-GSN-challenges_and_their_targets` | What is challenged, and by what kind of defeater? | none | A challenge that is a goal puts its target in doubt. A challenge that is a solution cites evidence and defeats its target, so its row is more urgent. |
+| `RQ-GSN-goals_affected_by_challenge` | Which goals lose support if the challenge holds? | none | It returns every goal that rests on the challenged element. |
+| `RQ-GSN-assurance_claim_points` | Which assurance claim points exist, and which confidence argument does each have? | none | |
+| `RQ-GSN-claim_points_without_confidence_argument` | Which assurance claim points have no confidence argument? | none | An assurance claim point says that a confidence argument exists. A row is a claim point with no such argument. |
+| `RQ-GSN-module_dependencies` | Which modules depend on which, and through which elements? | none | Each row names the elements that the dependency follows from. |
+| `RQ-GSN-away_elements` | Which away references exist, and is the home module of each present? | none | An away element repeats an element of another module. If that module is not in the store, the argument is not complete. |
+| `RQ-GSN-public_elements_in_contract_modules` | Which public elements are in a contract module? | none | The same condition as rule `RL-GSN-public_contract_invalidation`, as a read. A contract module has no interface of its own, so it cannot hold a public element. |
+| `RQ-GSN-duplicate_identifiers` | Which two elements share an identifier? | none | Every other query finds an element by its identifier, so run this query on a new case. Rules `RL-GSN-duplicate_identifier_invalidation` and `RL-GSN-duplicate_acp_identifier_invalidation` mark both elements as not valid. |
+| `RQ-GSN-support_cycles` | Which arguments are circular? | none | A reasoner reports only that the whole case is inconsistent. This query names the elements on the cycle. |
+| `RQ-GSN-pattern_instantiations` | Which pattern is instantiated where, and is it documented? | none | The standard asks a pattern to state its intent, its applicability and its consequences. The query reports which of them are missing. |
+| `RQ-GSN-uninstantiated_elements` | Which elements are not instantiated? | none | A finished case has no row. |
+| `RQ-GSN-stale_evidence` | Which artefacts are older than a cutoff, and which claims rest on them? | `?cutoff`: every artefact older than this date | OntoGSN-Main has no date property. The query reads `dcterms:created`. If your case dates an artefact with another property, change the property in the query. |
+| `RQ-GSN-relationship_decorators` | Which relationships are optional, multiple or a choice, and with what cardinality? | none | The decorators say how to instantiate a pattern. They are often lost when a person copies a pattern into a case by hand. |
 | `RQ-GSN-undeveloped_claims_for_system` | Which low-level claims need development for each system? | `?system`: the name of the system, as a context states it | The query walks up the support chain to the context that names the system. It does not need a run of rule `RL-GSN-context_inheritance`. |
 | `RQ-GSN-controls_ready_for_review` | Which controls are ready for review? | none | Ready means that the control is developed and has an artefact. `RQ-GSN-validated_elements` says whether it passed. `RQ-GSN-undeveloped_elements` and `RQ-GSN-goals_without_support` say what is still missing. |
 | `RQ-GSN-claims_awaiting_evidence` | Which controls still await evidence? | none | A row gives a goal and the reason: no support, undeveloped, a solution without an artefact, or a solution that is not instantiated. A goal that challenges another element is not in the answer. |
@@ -100,9 +100,9 @@ attaches to. So you do not give the namespace of your case, except in
 | :--- | :--- | :--- | :--- |
 | `WQ-GSN-create_assurance_case_skeleton` | Start a new case | none | Change the `case:` prefix before the run. It is the only query that names a namespace for the case. |
 | `WQ-GSN-create_goal_under_parent` | Add a sub-goal | `?parentId`, `?newId`, `?newStatement` | The parent is a goal or a strategy. |
-| `WQ-GSN-create_strategy_between_goals` | Insert a strategy, re-parenting the support links | `?parentId`, `?strategyId`, `?strategyStatement` | The query moves the support links of the parent to the strategy. Without the move, the argument has two routes to the same sub-goals. |
+| `WQ-GSN-create_strategy_between_goals` | Insert a strategy and move the support links to it | `?parentId`, `?strategyId`, `?strategyStatement` | The query moves the support links of the parent to the strategy. Without the move, the argument has two routes to the same sub-goals. |
 | `WQ-GSN-create_context_for_goal` | Attach context pointing at an artefact | `?elementId`, `?contextId`, `?contextStatement`, `?artefactId` | The element is a goal or a strategy. |
-| `WQ-GSN-create_solution_with_artefact` | Add evidence — as a solution *and* an artefact | `?goalId`, `?solutionId`, `?solutionStatement`, `?artefactId`, `?artefactLabel`, `?created` | Evidence is two nodes. The artefact is the thing that exists, and the solution is the reference of the argument to it. |
+| `WQ-GSN-create_solution_with_artefact` | Add evidence as a solution and an artefact | `?goalId`, `?solutionId`, `?solutionStatement`, `?artefactId`, `?artefactLabel`, `?created` | Evidence is two nodes. The artefact is the thing that exists, and the solution is the reference of the argument to it. |
 | `WQ-GSN-create_solutions_for_unreferenced_artefacts` | Bulk-import evidence from a pipeline | none | For artefacts that are already in the store. The query makes one solution for each artefact that no solution refers to. A second run adds nothing. |
 | `WQ-GSN-create_challenge_to_element` | Record a challenge against part of the argument | `?targetId`, `?challengeId`, `?challengeType`, `?challengeStatement` | Set `?challengeType` to `gsn:Goal` for a counter-claim, which puts the target in doubt. Set it to `gsn:Solution` for evidence, which defeats the target. Do not assert `gsn:Defeater`, because rule `RL-GSN-defeater_declaration` infers it. |
 
@@ -114,7 +114,7 @@ attaches to. So you do not give the namespace of your case, except in
 | :--- | :--- | :--- | :--- |
 | `WQ-GSN-update_element_statement` | Correct the wording of a claim | `?elementId`, `?new` | The query deletes the old statement and inserts the new one in one operation, so the element never has both. |
 | `WQ-GSN-update_mark_element_invalid` | Mark one element invalid | `?elementId` | The query changes nothing if the element is already marked. |
-| `WQ-GSN-update_solution_artefact` | Re-baseline a solution onto new evidence | `?solutionId`, `?newArtefactId` | The solution stays and keeps its identifier. Only the artefact that it refers to changes. |
+| `WQ-GSN-update_solution_artefact` | Point a solution at a new artefact | `?solutionId`, `?newArtefactId` | The solution stays and keeps its identifier. Only the artefact that it refers to changes. |
 
 Everything else that changes flags is a rule — see below.
 
@@ -124,12 +124,12 @@ Everything else that changes flags is a rule — see below.
 
 | Query | Question | Parameters | Notes |
 | :--- | :--- | :--- | :--- |
-| `WQ-GSN-delete_element_and_its_links` | Remove an element without leaving dangling references | `?elementId` | It deletes the links in both directions and the reified relationships. If only the outgoing links go, the parents still point at a node with no type. |
-| `WQ-GSN-delete_support_link` | Detach a branch, keeping both ends | `?fromId`, `?toId`, `?predicate` | `?predicate` is `gsn:supportedBy` or `gsn:inContextOf`. Both elements stay, so you can attach the branch to another parent. The reified relationship of the link goes with it. |
-| `WQ-GSN-delete_challenge_and_its_effects` | Withdraw a challenge *and* the doubt it wrote | `?challengeId` | A rule wrote `gsn:inDoubt` and `gsn:defeated` on the target, and nothing removes them when the challenge goes. The query clears them. Run the rules again after it, so that the flags that still hold come back. |
-| `WQ-GSN-delete_unreferenced_artefacts` | Collect evidence nothing cites | none | Run `RQ-GSN-solutions_without_artefact` first. An artefact can look unused because its solution was never linked, and then the fix is the link. |
+| `WQ-GSN-delete_element_and_its_links` | Remove an element and every link to it | `?elementId` | It deletes the links in both directions and the reified relationships. If only the outgoing links go, the parents still point at a node with no type. |
+| `WQ-GSN-delete_support_link` | Remove a support link and keep both elements | `?fromId`, `?toId`, `?predicate` | `?predicate` is `gsn:supportedBy` or `gsn:inContextOf`. Both elements stay, so you can attach the branch to another parent. The reified relationship of the link goes with it. |
+| `WQ-GSN-delete_challenge_and_its_effects` | Withdraw a challenge and the doubt that it caused | `?challengeId` | A rule wrote `gsn:inDoubt` and `gsn:defeated` on the target, and nothing removes them when the challenge goes. The query clears them. Run the rules again after it, so that the flags that still hold come back. |
+| `WQ-GSN-delete_unreferenced_artefacts` | Delete the artefacts that no element cites | none | Run `RQ-GSN-solutions_without_artefact` first. An artefact can look unused because its solution was never linked, and then the fix is the link. |
 | `WQ-GSN-delete_materialised_inferences` | Clear the conclusions the rules wrote | none | It clears only what nothing but a rule writes: `gsn:inDoubt`, `gsn:defeated`, `gsn:consistentWith`, `gsn:relationshipType` and the type `gsn:Defeater`. A person can also set the other flags, so they stay. To keep derived facts apart from asserted ones, run `run_rules.py` with `--out` on a copy. |
-| `WQ-GSN-delete_assurance_case` | Remove a case, sparing the artefacts | `?caseId` | It deletes everything that it reaches from the case. A second case can cite the same artefacts, so they stay. Use `WQ-GSN-delete_unreferenced_artefacts` for them. |
+| `WQ-GSN-delete_assurance_case` | Remove a case and keep the artefacts | `?caseId` | It deletes everything that it reaches from the case. A second case can cite the same artefacts, so they stay. Use `WQ-GSN-delete_unreferenced_artefacts` for them. |
 
 ## Rules
 

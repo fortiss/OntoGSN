@@ -55,7 +55,8 @@ No term, no axiom and no rule changes. One annotation and one shape are new.
   "OntoGSN-Main is an ontology", and `terms:bibliographicCitation` names OntoGSN-Main 1.4.1,
   and then the framework, "In OntoGSN (Version 2026.12.0)".
   `owl:priorVersion` names 1.4.0.
-- The prefix `[OntoGSN]` of 25 definitions does not change, and its scope note does not change.
+- The prefix `[OntoGSN]` of 25 definitions does not change. Its scope note has a new wording,
+  see the last item.
 - `gsn:offDiagram` has the annotation `gsn:renderedAs`, with the preferred symbol of clause
   1:2.2.20 of the standard: a shaded triangle that spans nominally one-third of the edge in the
   direction of the off-diagram link. It was the one decorator of Core GSN with no rendering.
@@ -81,6 +82,16 @@ No term, no axiom and no rule changes. One annotation and one shape are new.
   `gsnsh:SuccessfulChallengeCastsDoubtShape` keep the sentences that say how to use the shape.
   The record already held the reason of each, except two sentences on the top goal, which are
   now in `why-0213`. No shape changes what it reports.
+- Eight annotations have a plainer wording, and none changes its meaning. They are the scope
+  note of the prefix `[OntoGSN]`, the definitions of `gsn:inModule`, `gsn:Relationship` and
+  `gsn:RelationshipWithConfidence`, and the notes of `gsn:inModule`,
+  `gsn:transitivelySupportedBy`, `gsn:transitivelyChallenges` and
+  `gsn:transitivelyInContextOf`. Each of the four notes now starts with "Inferred, not
+  asserted." The statement records `st-0940`, `st-0945`, `st-0977`, `st-0982`, `st-1026`,
+  `st-1030` and `st-1036` of the design record state the new texts.
+- Shapes 1.4.0: 18 messages have a plainer wording, and no shape changes what it reports. A
+  message now says "have a statement" where it said "carry a statement", and a message with a
+  semicolon is now two sentences. The statement records of the 18 shapes state the new messages.
 
 ## Design record 2.0.0 (2026-12-04)
 
@@ -143,6 +154,21 @@ passage holds them only where they differ from its statements.
   example "OntoGSN-Design - the decisions".
 - Decision `dd-1145` states the names of the framework and of its components, and gives the
   reason.
+- The texts of the three records and of the vocabulary have a plainer wording in more than 300
+  places, and none changes its meaning, with one exception. Where a text said what a thing is
+  and what it is not, it now says only what the thing is, unless the negative part is the fact
+  that a reader needs. An example is `dd-0004` of the record of the Augmentation, which was
+  "modelled as a PROV software agent, not as a PROV activity". In the vocabulary, the
+  description, 22 definitions, 43 notes and 4 scope notes changed. In the record of
+  OntoGSN-Main, 31 rationales, 42 retirement reasons, 19 decision sentences and 6 comments
+  changed. In the record of the Augmentation, 62 rationales, 34 decision sentences, 17
+  retirement reasons, 3 notes, the description and 1 comment changed. In the record of the
+  alignment, 29 rationales, 13 notes, 8 decision sentences, the description, 1 definition and 2
+  comments changed. A retirement reason that several decisions share counts once. The comments
+  of the two generated files changed in the same way.
+- Each read query now has a question as its text, and each write query has an operation. The
+  texts of 31 queries in `ontology/queries/registry.csv` and of 8 queries in
+  `augmentation/registry.csv` changed, and the two README files of the queries with them.
 
 ## Alignment 0.2.0 (2026-12-04)
 
@@ -192,6 +218,14 @@ No term is renamed or removed.
 - The component has the name OntoGSN-Alignments, which is the title of `ontogsn-align.ttl`. The
   title of each of the four files is that name with the model, for example "OntoGSN-Alignments:
   AIF".
+- Four texts have a plainer wording, and none changes its meaning: the definitions of
+  `gsnalign:forGoal` and `gsnalign:forTopGoal` and one comment in `ontogsn-align-argo.ttl`, and
+  the description of `ontogsn-align-sacm.ttl`. The version numbers of the two files do not change.
+- Nine more annotations of `ontogsn-align-argo.ttl` have a plainer wording, and none changes its
+  meaning: the description and the note of the header, the scope notes of `gsnalign:layer`,
+  `gsnalign:InferenceStep` and `gsnalign:CaseArgument`, the definition and the scope note of
+  `gsnalign:ElementContent`, the note of `gsnalign:expressesContent`, and the definition of
+  `gsnalign:undercuts`. The two definitions now state only what the term is.
 
 ## Augmentation 0.8.0 (2026-12-04)
 
@@ -240,6 +274,18 @@ and no rule changes.
 - Four statement records of the record named terms that an earlier release renamed or removed:
   `gsnaug:Answer`, `gsnaug:answers` and `gsnaug:StorageSystem`. `st-0037`, `st-0051` and `st-0071`
   now state the vocabulary as it is. `dd-0060` is retired, and `dd-0079` supersedes it.
+- Eleven annotations have a plainer wording, and none changes its meaning. They are the
+  definitions of `gsnaug:Requirement`, `gsnaug:ownedBy`, `gsnaug:ArtefactPart` and
+  `gsnaug:heldBy`, the notes of `gsnaug:AuditCycle`, `gsnaug:decides`, `gsnaug:System`,
+  `gsnaug:issueOutcome`, `gsnaug:instantiatedWith` and `gsnaug:checkedWith`, and the scope note
+  of `gsnaug:Role`. The definition of `gsnaug:ownedBy` is now "The agent who is responsible for
+  this element or artefact."
+- Seven more annotations have a plainer wording: the description of the header, the notes of
+  `gsnaug:Mechanism`, `gsnaug:replaces`, `gsnaug:raisedBy`, `gsnaug:instantiatedFrom` and
+  `gsnaug:script`, and the scope note of `gsnaug:Requirement`. The description now names the
+  Augmentation "a container for the interfaces between the OntoGSN-Main assurance cases and the
+  domain ontologies", and it names the groups of terms in short form. The note of `gsnaug:script`
+  no longer names the shebang and the PowerShell `#requires` line as examples.
 
 ## Ontology 1.4.0 — 2026-11-19 — shapes 1.3.0
 

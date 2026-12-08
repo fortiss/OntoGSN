@@ -15,7 +15,9 @@ Three kinds of file are in docs/playground/:
     copied      a Workbench file. Do not edit it here. Change the Workbench and sync again.
     owned       a Playground version of a Workbench file, listed in OWNED. The script does not
                 overwrite it. It records the checksum of the Workbench file that the owned
-                file came from, and it reports when the Workbench file changed.
+                file came from, and it reports when the Workbench file changed. The two owned
+                files are core/app.config.js, which holds the name of the instance, the link
+                to the website and the list of panes, and data/documents/welcome.md.
     local       a file that the Workbench does not have, listed in LOCAL.
 
 The script changes a copied file in two cases. It removes the comments from a SPARQL file,
@@ -41,38 +43,46 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 DEST = "docs/playground"
 MANIFEST = "VENDOR.json"
 ONTOLOGY_SOURCE = "ontology/serializations/ontogsn.ttl"
-ONTOLOGY_COPY = "assets/data/ontologies/ontogsn.ttl"
+ONTOLOGY_COPY = "data/ontologies/ontogsn.ttl"
 
-# What the Playground takes from the Workbench. index.html is taken through OWNED.
-INCLUDE = ("assets/*", "LICENSE")
+# What the Playground takes from the Workbench. The folders of the Workbench are at the
+# root of its repository: the Workbench has no folder assets/ any more.
+INCLUDE = ("index.html", "LICENSE", "core/*", "panes/*", "bridges/*", "data/*", "vendor/*",
+           "images/*")
 
 # What it leaves out. A pattern is matched against the path in the Workbench.
 EXCLUDE = (
     # experimental panes: three need a key file or a camera, one is a development console
-    "assets/panes/audio/*",
-    "assets/panes/video/*",
-    "assets/panes/image/*",
-    "assets/panes/terminal/*",
+    "panes/audio/*",
+    "panes/video/*",
+    "panes/image/*",
+    "panes/terminal/*",
     # queries that only the excluded panes run
-    "assets/data/queries/read_all_goals.sparql",
-    "assets/data/queries/read_all_solutions.sparql",
+    "data/queries/read_all_goals.sparql",
+    "data/queries/read_all_solutions.sparql",
     # documentation of the Workbench and its pictures
     "*README.md",
-    "assets/panes/*/image.png",
-    "assets/panes/*/screenshot.png",
-    "assets/images/interface_*",
+    "panes/*/image.png",
+    "images/interface_*",
     # replaced by ONTOLOGY_COPY
-    "assets/data/ontologies/ontogsn_lite.ttl",
-    "assets/data/ontologies/ontogsn.ttl",
+    "data/ontologies/ontogsn_lite.ttl",
+    "data/ontologies/ontogsn.ttl",
 )
 
 # Playground file -> Workbench file that it is a version of.
-# index.html and boot.js do not have the excluded panes. welcome.md names the Playground,
-# and the text of the Workbench names the Workbench.
+# app.config.js names the Playground, holds the link back to the website, and has no entry
+# for an excluded pane. The Workbench builds its tabs from this file, so index.html and
+# boot.js are copied files. welcome.md names the Playground, and the text of the Workbench
+# names the Workbench.
 OWNED = {
-    "index.html": "index.html",
-    "assets/core/boot.js": "assets/core/boot.js",
-    "assets/data/welcome.md": "assets/data/welcome.md",
+    "core/app.config.js": "core/app.config.js",
+    "data/documents/welcome.md": "data/documents/welcome.md",
+}
+
+# Owned file -> the path that it had before the Workbench moved its folders out of assets/.
+# The first sync after that move takes the Playground version from the old path.
+MOVED = {
+    "data/documents/welcome.md": "assets/data/welcome.md",
 }
 
 LOCAL = ("README.md", MANIFEST)
@@ -228,12 +238,21 @@ def sync(workbench, commit, dest, reviewed):
         upstream_sum = sha256(upstream_data)
         recorded = (previous.get("owned") or {}).get(path, {}).get("upstream_sha256")
         target = os.path.join(dest, *path.split("/"))
+        earlier = os.path.join(dest, *MOVED.get(path, path).split("/"))
+        if not os.path.exists(target) and path in MOVED and os.path.exists(earlier):
+            with open(earlier, "rb") as handle:
+                write_file(dest, path, handle.read())
+            notes.append("MOVED %s to %s. It is the Playground version. Compare it with the "
+                         "Workbench file, then run again with --reviewed." % (MOVED[path], path))
+            recorded = None
         if not os.path.exists(target):
             write_file(dest, path, upstream_data)
             notes.append("CREATED %s from the Workbench. Edit it for the Playground." % path)
             recorded = upstream_sum
-        elif recorded is None or reviewed:
+        elif reviewed or (recorded is None and path not in MOVED):
             recorded = upstream_sum
+        elif recorded is None:
+            pass                              # a moved file waits for --reviewed
         elif recorded != upstream_sum:
             notes.append("REVIEW %s: the Workbench changed %s since the Playground version was "
                          "made. Bring the change over, then run again with --reviewed."
@@ -269,15 +288,25 @@ def sync(workbench, commit, dest, reviewed):
         print(note)
 
 
+def recorded_ontology_copy(manifest):
+    """The path of the ontology copy in the folder, as the last sync recorded it.
+
+    A copy that was made before the Workbench moved its folders has the ontology under
+    assets/. The check and --ontology-only work on that copy until the next sync.
+    """
+    return (manifest.get("ontology") or {}).get("copy", ONTOLOGY_COPY)
+
+
 def ontology_only(dest):
     manifest = read_manifest(dest)
     if manifest is None:
         sys.exit("%s has no %s. Run a full sync first." % (dest, MANIFEST))
+    copy = recorded_ontology_copy(manifest)
     data = ontology_bytes()
-    write_file(dest, ONTOLOGY_COPY, data)
-    manifest["files"][ONTOLOGY_COPY] = sha256(data)
+    write_file(dest, copy, data)
+    manifest["files"][copy] = sha256(data)
     write_manifest(dest, manifest)
-    print("Copied %s to %s/%s." % (ONTOLOGY_SOURCE, dest, ONTOLOGY_COPY))
+    print("Copied %s to %s/%s." % (ONTOLOGY_SOURCE, dest, copy))
 
 
 def check(dest):
@@ -287,10 +316,11 @@ def check(dest):
         return 1
     problems = []
     present = set(files_in(dest))
+    ontology_copy = recorded_ontology_copy(manifest)
     for path, recorded in sorted(manifest["files"].items()):
         if path not in present:
             problems.append("missing: %s" % path)
-        elif path == ONTOLOGY_COPY:
+        elif path == ontology_copy:
             if read_file(dest, path) != ontology_bytes():
                 problems.append("stale: %s differs from %s. Fix: playground_sync.py --ontology-only"
                                 % (path, ONTOLOGY_SOURCE))
