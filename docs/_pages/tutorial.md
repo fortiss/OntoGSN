@@ -8,7 +8,7 @@ toc_label: "Steps"
 toc_sticky: true
 ---
 
-This tutorial builds a small assurance case for a kettle. You apply the rules of the GSN Community Standard to the case, validate the case, and ask questions about it. The output on this page comes from OntoGSN-Main 1.4.1.
+This tutorial builds a small assurance case for a kettle. You apply the rules of the GSN Community Standard to the case, validate the case, and ask questions about it. The output on this page comes from OntoGSN-Main 1.5.0.
 
 You need Python 3 and a copy of the [OntoGSN repository](https://github.com/fortiss/OntoGSN). Run the commands from the root folder of the repository.
 
@@ -102,7 +102,7 @@ The case uses these terms:
 
 ## 3. Apply the rules
 
-The ontology has 61 SWRL rules from the standard. Each rule is also a SPARQL update in `ontology/queries/rules/`, for stores with no reasoner. The script `run_rules.py` applies the updates until no rule adds a new fact.
+The ontology has 63 SWRL rules from the standard. Each rule is also a SPARQL update in `ontology/queries/rules/`, for stores with no reasoner. The script `run_rules.py` applies the updates until no rule adds a new fact.
 
 ```sh
 python ontology/example/run_rules.py my-case.ttl --out my-case-materialised.ttl
@@ -111,9 +111,9 @@ python ontology/example/run_rules.py my-case.ttl --out my-case-materialised.ttl
 The script reports which rules fired:
 
 ```text
-reached a fixpoint after 3 pass(es)
+reached a fixpoint after 4 pass(es)
 
-9 of 61 rules fired; 4,161 -> 4,211 triples
+11 of 63 rules fired; 4,222 -> 4,278 triples
   ...
   RL-GSN-goal_top_flag                                   fired in 1 pass(es)
   RL-GSN-solution_propagation_false                      fired in 1 pass(es)

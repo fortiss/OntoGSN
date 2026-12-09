@@ -68,7 +68,7 @@ versions in its header.
 
 | File | Annotation | Value |
 | :--- | :--- | :--- |
-| All five | `gsnalign:alignedOntoGSNVersion` | `1.4.1` |
+| All five | `gsnalign:alignedOntoGSNVersion` | `1.5.0` |
 | ARGO | `gsnalign:alignedARGOVersion` | `ArgO v.4 development release; git 59dd512f58cf, 2025-12-03` |
 | AIF | `gsnalign:alignedAIFVersion` | `AIF ontology version 1.0, Spring 2012; AIF.owl as served by arg-tech.org on 2026-12-01` |
 | AMO | `gsnalign:alignedAMOVersion` | `AMO 1.0.2, 2026-10-05; git af62a6848ace, 2026-11-02` |
@@ -151,7 +151,7 @@ The record and this section use seven terms from the ARGO side. This table defin
 [count]: <> (argo_classes argo_object_properties ontology_classes ontology_object_properties ontology_datatype_properties)
 
 ARGO has 16 classes, 22 object properties, no datatype properties and no rules. OntoGSN-Main has 20
-classes, 16 object properties, 25 datatype properties and 61 SWRL rules. The missing datatype
+classes, 17 object properties, 25 datatype properties and 63 SWRL rules. The missing datatype
 properties are the shortest statement of the gap. ARGO stores no truth values and no flags as
 data.
 

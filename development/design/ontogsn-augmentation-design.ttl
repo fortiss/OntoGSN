@@ -75,7 +75,7 @@ gsnaugdesign:augmentation-0.8.0
     rdfs:label "OntoGSN-Augmentation 0.8.0"@en ;
     owl:versionInfo "0.8.0" ;
     gsndesign:path "augmentation/ontogsn-augmentation.ttl" ;
-    gsndesign:fileChecksum "7106936c5ee26442fe740a06cd5218068baaa218468671c75ad81213006f67dd" .
+    gsndesign:fileChecksum "a171d66fce267484b44cc0d1c53c8db235eb9ca26a7c59944fc73ff894d67b20" .
 
 gsnaugdesign:augmentation-shapes-0.8.0
     a gsndesign:FormalGraph ;
@@ -3679,6 +3679,44 @@ gsnaugdesign:dd-0125
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsnaugdesign:why-0082 .
 
+gsnaugdesign:why-0087
+    a gsndesign:Rationale ;
+    gsndesign:rationaleText """OntoGSN-Main carries a loss of validity upward only beside a valid support
+(RL-GSN-mixed_support_invalidation), and no rule of OntoGSN-Main reads the validity of a context. So
+a change to one element did not reach the top goal of a case. A change impact analysis needs that
+reach: it asks which elements a change to an artefact, a control or a configuration affects. The
+RSC audit hub wrote four rules for its analysis in November 2026. Three of them are rules of the
+Augmentation and not of OntoGSN-Main, because the GSN Community Standard states none of them.
+Part 0 and Part 1 state the validity of a claim only for an assumption (0:4.6) and for a defeat
+(1:6.3), and they ask for instantiation only in the final, delivered argument (1:3.1.3). An
+instance with an open placeholder is not valid here at each time, because its statement is not yet
+a claim that evidence can support. The fourth rule of the hub handed a context that is not valid
+down to each element under its holder. The standard states that scope for each context (1:2.2.11,
+1:2.2.16), so OntoGSN-Main 1.5.0 derives it as gsn:inScopeOf, and RL-AUG-invalid_context reads that
+property. The context reaches a solution too, which the rule of the hub did with a gsn:inContextOf
+that the property does not admit on a solution. The three rules name only terms of OntoGSN-Main,
+and each case with an audit process can use them."""@en .
+
+gsnaugdesign:dd-0126
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:SWRL ;
+    gsndesign:naturalLanguage "An element that is an instantiation and is still uninstantiated is not valid. An element with a support that is not valid is not valid. An element in the scope of a context that is not valid is not valid."@en ;
+    gsndesign:noSourceRecorded "true"^^xsd:boolean ;
+    gsndesign:hasRationale gsnaugdesign:why-0087 ;
+    prov:generated gsnaugdesign:st-0126 ,
+        gsnaugdesign:st-rule-uninstantiated_invalid ,
+        gsnaugdesign:st-rule-invalid_support ,
+        gsnaugdesign:st-rule-invalid_context .
+
+gsnaugdesign:st-0126
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0126 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText "RL-AUG-uninstantiated_invalid: instantiationOf(?E, ?X) ^ uninstantiated(?E, true) -> valid(?E, false). RL-AUG-invalid_support: supportedBy(?P, ?E) ^ valid(?E, false) -> valid(?P, false). RL-AUG-invalid_context: inScopeOf(?P, ?C) ^ valid(?C, false) -> valid(?P, false). SPARQL twins in augmentation/queries/rules/, in the group validity_propagation." ;
+    gsndesign:aboutTerm gsn:valid ;
+    gsndesign:mentionsTerm gsn:inScopeOf , gsn:instantiationOf , gsn:supportedBy ,
+        gsn:uninstantiated , gsn:valid .
+
 #################################################################
 #    Statement records - the SWRL rules, one record for each rule
 #    development/dev_tools/record_check.py compares each text with the rule.
@@ -3828,3 +3866,30 @@ gsnaugdesign:st-rule-issue_goal_context_from_solution
 Issue(?I) ^ Goal(?I) ^ challenges(?I, ?E) ^ Solution(?E) ^ supportedBy(?P, ?E) ^ inContextOf(?P, ?C) -> inContextOf(?I, ?C)""" ;
     gsndesign:ruleName "Issue Goal Context From Solution" ;
     gsndesign:mentionsTerm gsn:Goal , gsn:Solution , gsn:challenges , gsn:inContextOf , gsn:supportedBy , gsnaug:Issue .
+
+gsnaugdesign:st-rule-uninstantiated_invalid
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0126 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Uninstantiated Invalid
+instantiationOf(?E, ?X) ^ uninstantiated(?E, true) -> valid(?E, false)""" ;
+    gsndesign:ruleName "Uninstantiated Invalid" ;
+    gsndesign:mentionsTerm gsn:instantiationOf , gsn:uninstantiated , gsn:valid .
+
+gsnaugdesign:st-rule-invalid_context
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0126 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Invalid Context
+inScopeOf(?P, ?C) ^ valid(?C, false) -> valid(?P, false)""" ;
+    gsndesign:ruleName "Invalid Context" ;
+    gsndesign:mentionsTerm gsn:inScopeOf , gsn:valid .
+
+gsnaugdesign:st-rule-invalid_support
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0126 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Invalid Support
+supportedBy(?P, ?E) ^ valid(?E, false) -> valid(?P, false)""" ;
+    gsndesign:ruleName "Invalid Support" ;
+    gsndesign:mentionsTerm gsn:supportedBy , gsn:valid .

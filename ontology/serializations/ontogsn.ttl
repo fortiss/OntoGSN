@@ -31,7 +31,7 @@
                                                   ] ;
                                      dc:source <https://scsc.uk/SCSC-141C> ;
                                      dc:title "OntoGSN-Main"@en ;
-                                     terms:bibliographicCitation "Bueno Momčilović, T. (2026). OntoGSN-Main (Version 1.4.1) [Ontology]. In OntoGSN (Version 2026.12.0). https://doi.org/10.5281/zenodo.17808330" ;
+                                     terms:bibliographicCitation "Bueno Momčilović, T. (2026). OntoGSN-Main (Version 1.5.0) [Ontology]. In OntoGSN (Version 2026.12.0). https://doi.org/10.5281/zenodo.17808330" ;
                                      terms:created "2025-02-20"^^xsd:date ;
                                      terms:issued "2026-12-04"^^xsd:date ;
                                      terms:modified "2026-12-04"^^xsd:date ;
@@ -45,8 +45,8 @@
                                      schema:url "https://w3id.org/OntoGSN/"^^xsd:anyURI ;
                                      rdfs:seeAlso <https://doi.org/10.48550/arXiv.2506.11023> ;
                                      owl:priorVersion <https://w3id.org/OntoGSN/ontology/1.4.0> ;
-                                     owl:versionIRI <https://w3id.org/OntoGSN/ontology/1.4.1> ;
-                                     owl:versionInfo "1.4.1" ;
+                                     owl:versionIRI <https://w3id.org/OntoGSN/ontology/1.5.0> ;
+                                     owl:versionInfo "1.5.0" ;
                                      skos:definition "GSN is a graphical argument notation which can be used to document explicitly the elements and structure of an argument and the argument’s relationship to evidence."@en ;
                                      skos:scopeNote "A definition with the prefix [OntoGSN] has the wording of this ontology. A definition without the prefix has the wording of the GSN Community Standard. Each definition has a record in the design record under development/design/. The record names the passage that the definition rests on, or states that it rests on no passage."@en .
 
@@ -416,6 +416,16 @@ gsn:inModule rdf:type owl:ObjectProperty ;
                   skos:note "Inferred, not asserted. It is derived by the Module Membership and Nested Module Membership rules."@en ;
                   gsn:coreOrExtension "Modular Extension"@en ;
                   gsn:inferredOnly "true"^^xsd:boolean .
+
+
+gsn:inScopeOf rdf:type owl:ObjectProperty ;
+              rdfs:domain gsn:GSNElement ;
+              rdfs:range gsn:Context ;
+              rdfs:label "in scope of"@en ;
+              skos:definition "[OntoGSN] Relates an element to a context that is in scope for it: the element is in the context of it, or the element is in the argument that supports an element in the context of it."@en ;
+              skos:note "Inferred, not asserted. It is derived by the rules Context Scope and Context Scope Inheritance."@en ;
+              gsn:coreOrExtension "Core GSN"@en ;
+              gsn:inferredOnly "true"^^xsd:boolean .
 
 
 ###  https://w3id.org/OntoGSN/ontology#instantiationOf
@@ -1599,6 +1609,63 @@ gsnswrl:Arg rdf:type swrl:Variable .
    swrl:head [ rdf:type swrl:AtomList ;
                rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
                            swrl:propertyPredicate gsn:inContextOf ;
+                           swrl:argument1 gsnswrl:C ;
+                           swrl:argument2 gsnswrl:A
+                         ] ;
+               rdf:rest rdf:nil
+             ]
+ ] .
+
+[ swrla:isRuleEnabled "true"^^xsd:boolean ;
+   rdfs:label "Context Scope" ;
+   gsn:coreOrExtension "Core GSN" ;
+   rdf:type swrl:Imp ;
+   swrl:body [ rdf:type swrl:AtomList ;
+               rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
+                           swrl:propertyPredicate gsn:inContextOf ;
+                           swrl:argument1 gsnswrl:B ;
+                           swrl:argument2 gsnswrl:A
+                         ] ;
+               rdf:rest [ rdf:type swrl:AtomList ;
+                          rdf:first [ rdf:type swrl:ClassAtom ;
+                                      swrl:classPredicate gsn:Context ;
+                                      swrl:argument1 gsnswrl:A
+                                    ] ;
+                          rdf:rest rdf:nil
+                        ]
+             ] ;
+   swrl:head [ rdf:type swrl:AtomList ;
+               rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
+                           swrl:propertyPredicate gsn:inScopeOf ;
+                           swrl:argument1 gsnswrl:B ;
+                           swrl:argument2 gsnswrl:A
+                         ] ;
+               rdf:rest rdf:nil
+             ]
+ ] .
+
+[ swrla:isRuleEnabled "true"^^xsd:boolean ;
+   rdfs:label "Context Scope Inheritance" ;
+   gsn:coreOrExtension "Core GSN" ;
+   rdf:type swrl:Imp ;
+   swrl:body [ rdf:type swrl:AtomList ;
+               rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
+                           swrl:propertyPredicate gsn:inScopeOf ;
+                           swrl:argument1 gsnswrl:B ;
+                           swrl:argument2 gsnswrl:A
+                         ] ;
+               rdf:rest [ rdf:type swrl:AtomList ;
+                          rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
+                                      swrl:propertyPredicate gsn:supportedBy ;
+                                      swrl:argument1 gsnswrl:B ;
+                                      swrl:argument2 gsnswrl:C
+                                    ] ;
+                          rdf:rest rdf:nil
+                        ]
+             ] ;
+   swrl:head [ rdf:type swrl:AtomList ;
+               rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
+                           swrl:propertyPredicate gsn:inScopeOf ;
                            swrl:argument1 gsnswrl:C ;
                            swrl:argument2 gsnswrl:A
                          ] ;

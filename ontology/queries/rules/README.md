@@ -2,7 +2,7 @@
 
 [count]: <> (rule_twins)
 
-Each of the 61 SWRL rules of [`ontogsn-main.ttl`](../../ontogsn-main.ttl) has a twin in this
+Each of the 63 SWRL rules of [`ontogsn-main.ttl`](../../ontogsn-main.ttl) has a twin in this
 folder: one SPARQL update with the same name. The twins are for a store with no reasoner.
 [`run_rules.py`](../../example/run_rules.py) applies them until no update changes the case. See
 [`../README.md`](../README.md#rules) for the commands.
@@ -26,7 +26,7 @@ cannot write a second copy.
 
 [count]: <> (rule_twins_exact rule_twins_retracting rule_twins_guarding rule_twins_node_content)
 
-Of the twins, 10 draw exactly the conclusions of their rule, 42 have a retraction, 6 have a
+Of the twins, 12 draw exactly the conclusions of their rule, 42 have a retraction, 6 have a
 guard and 9 have node content.
 
 The table below gives each twin a level:
@@ -69,6 +69,8 @@ The design record states the differences of each twin with `gsndesign:differsBy`
 | [`RL-GSN-assumption_false_propagation`](RL-GSN-assumption_false_propagation.rq) | Assumption False Propagation | Core GSN | close | retraction |
 | [`RL-GSN-context_inheritance`](RL-GSN-context_inheritance.rq) | Context Inheritance | Core GSN | exact | none |
 | [`RL-GSN-context_relation_creation`](RL-GSN-context_relation_creation.rq) | Context Relation Creation | Core GSN | narrower | guard, node content |
+| [`RL-GSN-context_scope`](RL-GSN-context_scope.rq) | Context Scope | Core GSN | exact | none |
+| [`RL-GSN-context_scope_inheritance`](RL-GSN-context_scope_inheritance.rq) | Context Scope Inheritance | Core GSN | exact | none |
 | [`RL-GSN-contradictory_goal_truth`](RL-GSN-contradictory_goal_truth.rq) | Contradictory Goal Truth | Core GSN | close | retraction |
 | [`RL-GSN-mixed_support_invalidation`](RL-GSN-mixed_support_invalidation.rq) | Mixed Support Invalidation | Core GSN | close | retraction |
 | [`RL-GSN-relation_false_propagation`](RL-GSN-relation_false_propagation.rq) | Relation False Propagation | Core GSN | close | retraction |

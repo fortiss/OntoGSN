@@ -127,7 +127,7 @@ produce and re-derive, would become unverifiable if they were separated from it.
 | `development/design/requirements.csv` | the initial requirements R1 to R7 |
 | `ontology/queries/registry.csv`, `augmentation/queries/registry.csv` | the ID, the question and the order of each query and rule |
 | `ontology/queries/*.rq` | the stored CRUD queries, one per competency question |
-| `ontology/queries/rules/*.rq` | the 61 SWRL rules as SPARQL updates |
+| `ontology/queries/rules/*.rq` | the 63 SWRL rules as SPARQL updates |
 | `ontology/example/example_case.ttl` | the example ABox the queries and checks run against |
 | `development/dev_tools/testdata/*.ttl` | one trigger per rule, and the recorded baselines |
 
@@ -348,7 +348,7 @@ leaves out only headings, captions and the labels of figures and tables. Use the
 
 ## Stored queries
 
-`ontology/queries/` holds one SPARQL file per competency question; `ontology/queries/rules/` holds the 61
+`ontology/queries/` holds one SPARQL file per competency question; `ontology/queries/rules/` holds the 63
 SWRL rules as SPARQL updates. Both are verified by executing them against
 `ontology/ontogsn-main.ttl` and the fixtures in `development/dev_tools/testdata/`, in Oxigraph:
 
@@ -396,6 +396,12 @@ The ID has three parts, joined by hyphens: `<KIND>-<SCOPE>-<slug>`. For example,
 | :--- | :--- | :--- | :--- |
 | `GSN` | OntoGSN-Main alone. It names no `gsnaug:` term. | `ontology/queries/` | `ontology/queries/rules/` |
 | `AUG` | The Augmentation. It names at least one `gsnaug:` term. | `augmentation/queries/` | `augmentation/queries/rules/`, or `augmentation/queries/derivations/` for a derivation |
+
+A SWRL rule and its SPARQL twin are the exception. They have the scope of the component whose
+source file holds the SWRL rule. So a rule of the Augmentation has the scope `AUG`, also if it
+names only terms of OntoGSN-Main. The rules of the group `validity_propagation` are such rules:
+the standard states none of them, so they are not rules of OntoGSN-Main.
+A derivation follows the table.
 
 A term of a standard vocabulary that OntoGSN uses, for example `schema:`, `dcterms:`, `prov:`
 or `sh:`, does not change the scope. A project that uses OntoGSN can add scopes of its own,

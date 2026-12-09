@@ -5,7 +5,7 @@ framework: all components of this repository together. These are the current ver
 
 | Component | Version | File |
 | :--- | :--- | :--- |
-| Ontology | 1.4.1 | `ontology/ontogsn-main.ttl` |
+| Ontology | 1.5.0 | `ontology/ontogsn-main.ttl` |
 | SHACL shapes | 1.4.0 | `ontology/shapes/ontogsn-main-shapes.ttl` |
 | Augmentation, and its shapes | 0.8.0 | `augmentation/ontogsn-augmentation.ttl` |
 | Alignment | 0.2.0 | `alignments/ontogsn-align.ttl` |
@@ -32,7 +32,7 @@ ontology:
 
 | Ontology | Date | Shapes | Breaking |
 | :--- | :--- | :--- | :--- |
-| 1.4.1 | 2026-12-04 | 1.4.0 | no |
+| 1.5.0 | 2026-12-04 | 1.4.0 | no |
 | 1.4.0 | 2026-11-19 | 1.3.0 | yes, for reasoners |
 | 1.3.1 | 2026-11-17 | 1.2.0 | yes, for reasoners |
 | 1.3.0 | 2026-11-05 | 1.1.0, 1.1.1 | yes, for reasoners |
@@ -99,18 +99,32 @@ is the standard, and the layout is frozen from this release on.
   new. `build_separated.py` and `build_full.py` are gone, and `build_augmentation.py` writes
   only the four files of Everything.
 
-## Ontology 1.4.1 — 2026-12-04 — shapes 1.4.0
+## Ontology 1.5.0 — 2026-12-04 — shapes 1.4.0
 
-Version part: patch. Shapes: minor.
+Version part: minor. Shapes: minor.
 
-**Not breaking.** The ontology has the name OntoGSN-Main. The name OntoGSN now stands for the
-framework: OntoGSN-Main with its shapes, the Augmentation, the alignments and the design record.
-No term and no rule changes. Three axioms that another axiom entails are removed, so a reasoner
-derives the same triples. Seven annotations and one shape are new, and one shape that the
-ontology entails is removed.
+**Not breaking.** One property and two rules are new, and they derive only the new property.
+The ontology has the name OntoGSN-Main. The name OntoGSN now stands for the framework:
+OntoGSN-Main with its shapes, the Augmentation, the alignments and the design record. No other
+term changes, and no rule of 1.4.0 changes. Three axioms that another axiom entails are removed.
+Seven annotations and one shape are new, and one shape that the ontology entails is removed. The
+number 1.4.1 was never released: the work on this version started as a patch.
 
+- `gsn:inScopeOf` is new. It relates an element to each context that is in scope for it. The
+  standard states that a context is connected to the entirety of the argument that supports the
+  element to which it is applied (1:2.2.11 for a goal, 1:2.2.16 for a strategy). The property is
+  inferred, not asserted. Two rules derive it: Context Scope from each `gsn:inContextOf` link to
+  a `gsn:Context`, and Context Scope Inheritance one step down each `gsn:supportedBy` link. Their
+  SPARQL twins are `RL-GSN-context_scope` and `RL-GSN-context_scope_inheritance`. OntoGSN-Main
+  has 63 SWRL rules. Until now, only the shape `gsnsh:GoalInScopeOfContextShape` and the read
+  `RQ-GSN-context_in_scope_for_goal` looked up the support chain.
+- The scope is not stated as `gsn:inContextOf`. A solution is in the scope of a context, and
+  `gsn:inContextOf` does not admit a solution. A rule that states `gsn:inContextOf` on each
+  element below also makes the modular example inconsistent: Module Context Propagation then
+  states a context link between two modules in both directions, and the property is asymmetric.
+  No rule of OntoGSN-Main reads `gsn:inScopeOf`.
 - The header of `ontogsn-main.ttl`: `dc:title` is "OntoGSN-Main", `dc:description` starts with
-  "OntoGSN-Main is an ontology", and `terms:bibliographicCitation` names OntoGSN-Main 1.4.1,
+  "OntoGSN-Main is an ontology", and `terms:bibliographicCitation` names OntoGSN-Main 1.5.0,
   and then the framework, "In OntoGSN (Version 2026.12.0)".
   `owl:priorVersion` names 1.4.0.
 - `gsn:GSNElement`, `gsn:Argument` and `gsn:RelationshipWithConfidence` each had two restrictions
@@ -151,7 +165,7 @@ ontology entails is removed.
 - The files of OntoGSN-Main that are made on request have the titles "OntoGSN-Main" and
   "OntoGSN-Main: " with the name of the section. Each one is also made in RDF/XML.
 - Each shapes file is also made in RDF/XML and in JSON-LD, on request.
-- `gsnaug:augmentedOntoGSNVersion` and `gsnalign:alignedOntoGSNVersion` have the value `1.4.1`.
+- `gsnaug:augmentedOntoGSNVersion` and `gsnalign:alignedOntoGSNVersion` have the value `1.5.0`.
   The IRIs of the two properties do not change.
 - The statement records `st-0051` and `st-0052` of the design record state the new title and the
   new description.
@@ -213,7 +227,7 @@ passage holds them only where they differ from its statements.
   25 restate another statement and take its status. 19 got a passage on the live decision that
   represents them: 4 passages of retired decisions, and 11 new passages. 20 got a decision to
   represent nothing, `dd-1147` to `dd-1157`. The last 2 led to the new annotation and the new
-  shape of ontology 1.4.1 and shapes 1.4.0, with the decisions `dd-1158` to `dd-1160`.
+  shape of ontology 1.5.0 and shapes 1.4.0, with the decisions `dd-1158` to `dd-1160`.
 - Four decisions now cite a passage and lose `gsndesign:noSourceRecorded`: `dd-0938`, `dd-0950`,
   `dd-0953` and `dd-0955`.
 - Each decision to represent nothing has a rationale. `dd-0628` is retired: the definition of
@@ -227,8 +241,8 @@ passage holds them only where they differ from its statements.
   `why-0213` takes the two sentences that the record did not hold. The records of the
   Augmentation and of the alignment have 9 new rationales for the same reason: `why-0083` to
   `why-0086` of the Augmentation, and `why-0079` to `why-0083` of the alignment.
-- The texts of the three records name the ontology OntoGSN-Main, as ontology 1.4.1 does. The
-  release nodes of the record are `gsndesign:ontology-1.4.1` and `gsndesign:shapes-1.4.0`.
+- The texts of the three records name the ontology OntoGSN-Main, as ontology 1.5.0 does. The
+  release nodes of the record are `gsndesign:ontology-1.5.0` and `gsndesign:shapes-1.4.0`.
 - The record has the name OntoGSN-Design. The titles of its files start with that name, for
   example "OntoGSN-Design - the decisions".
 - Decision `dd-1145` states the names of the framework and of its components, and gives the
@@ -299,7 +313,7 @@ No term is renamed or removed.
   counts the mappings. `graffoo_check.py` reads the ARGO file.
 - The record of the alignment gives the reasons in `dd-0028` to `dd-0085`. 39 of these decisions
   have a statement, and 19 are decisions to represent nothing.
-- Each file is written against ontology 1.4.1, and its texts name the ontology OntoGSN-Main. The
+- Each file is written against ontology 1.5.0, and its texts name the ontology OntoGSN-Main. The
   label of `gsnalign:alignedOntoGSNVersion` is "aligned OntoGSN-Main version".
 - The component has the name OntoGSN-Alignments, which is the title of `ontogsn-align.ttl`. The
   title of each of the four files is that name with the model, for example "OntoGSN-Alignments:
@@ -320,8 +334,23 @@ Version part: minor.
 **Breaking for reasoners in one case.** `gsnaug:tag` has the range `xsd:string`. A case with a
 tag that has a language tag or another datatype is now inconsistent. Each tag in the examples and
 in the RSC audit hub is a plain string, so no known case changes. No term is renamed or removed,
-and no rule changes.
+and no rule of 0.7.0 changes.
 
+**New conclusions in a case.** Three rules are new. A case with an element that is not valid, or with
+an instance that is still uninstantiated, now gets `gsn:valid false` on more elements.
+
+- Three rules are new, in the group `validity_propagation`. `RL-AUG-uninstantiated_invalid` makes an
+  instance that is still `gsn:uninstantiated` not valid. `RL-AUG-invalid_support` carries
+  `gsn:valid false` from a support to the element above it. `RL-AUG-invalid_context` makes each
+  element in the scope of a `gsn:Context` that is not valid not valid. It reads `gsn:inScopeOf` of
+  OntoGSN-Main 1.5.0. The Augmentation now has 19 SWRL rules, and each has a SPARQL twin. The RSC
+  audit hub wrote the rules for its change impact analysis. The GSN Community Standard states
+  none of the three, so they are rules of the Augmentation. The standard states the scope of a
+  context, so that part of the rules of the hub is in OntoGSN-Main.
+- The three rules name only terms of OntoGSN-Main. The ID standard in
+  `development/dev_tools/README.md` has an exception for them: a SWRL rule and its SPARQL twin
+  have the scope of the component whose source file holds the rule. `registry.py` accepts a twin
+  in `augmentation/queries/rules/` that names no `gsnaug:` term.
 - `gsnaug:tag` has the range `xsd:string`. `gsnaug:readsTerm` and `gsnaug:writesTerm` have the
   range `owl:Thing`, as `gsnaug:linksTo` has. OOPS! no longer reports P11 for the three
   properties.
@@ -354,7 +383,7 @@ and no rule changes.
   `development/dev_tools/build_augmentation.py` generates the 23 files, and `check_all.py`
   checks that they are current. The generation does not change `ontogsn-augmentation.ttl` or the
   shapes.
-- The Augmentation is written against ontology 1.4.1, and its texts name the ontology
+- The Augmentation is written against ontology 1.5.0, and its texts name the ontology
   OntoGSN-Main. The label of `gsnaug:augmentedOntoGSNVersion` is "augmented OntoGSN-Main version".
 - The component has the name OntoGSN-Augmentation, with a hyphen. The title, the description and
   the citation of the header use it, and so does the title of the shapes file. The citation
