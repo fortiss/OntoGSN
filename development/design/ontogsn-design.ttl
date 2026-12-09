@@ -56,6 +56,19 @@ gsndesign:SourcePassage rdf:type owl:Class ;
     skos:definition "A quoted passage of the GSN Community Standard v3, located by clause and page."@en ;
     skos:note "Each passage is in the record once. One passage often justifies several axioms, and one axiom often rests on several passages. prov:specializationOf relates the passage to the standard."@en .
 
+###  https://w3id.org/OntoGSN/design#CitedArtefact
+gsndesign:CitedArtefact rdf:type owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "cited artefact"@en ;
+    skos:definition "A whole document or graph that a decision rests on, and that is not the GSN Community Standard v3."@en .
+
+###  https://w3id.org/OntoGSN/design#CitedPassage
+gsndesign:CitedPassage rdf:type owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "cited passage"@en ;
+    skos:definition "A quoted extract of a cited artefact, located within it."@en ;
+    skos:note "This class is not gsndesign:SourcePassage. The definition of gsndesign:SourcePassage says that it is a passage of the GSN Community Standard v3. gsndesign:quotedText, gsndesign:clause and gsndesign:pageRef each declare it as their domain. A reuse of these terms for another artefact types the text of that artefact as a part of the GSN standard."@en .
+
 ###  https://w3id.org/OntoGSN/design#Rationale
 gsndesign:Rationale rdf:type owl:Class ;
     rdfs:subClassOf prov:Entity ;
@@ -389,6 +402,22 @@ gsndesign:pageRef rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:label "page reference"@en ;
     skos:definition "The page reference as it was written, with its separators."@en ;
     skos:note "This property repeats gsndesign:page. The record keeps it so that a script can build the workbook again with the same characters. For a query, use gsndesign:page."@en .
+
+
+###  https://w3id.org/OntoGSN/design#passageText
+gsndesign:passageText rdf:type owl:DatatypeProperty ;
+    rdfs:domain gsndesign:CitedPassage ;
+    rdfs:range xsd:string ;
+    rdfs:label "passage text"@en ;
+    skos:definition "The extract, verbatim."@en .
+
+###  https://w3id.org/OntoGSN/design#locator
+gsndesign:locator rdf:type owl:DatatypeProperty ;
+    rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( gsndesign:SourcePassage gsndesign:CitedPassage ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:label "locator"@en ;
+    skos:definition "The place of a passage in its cited artefact: a section, a rule identifier, a diagram step or a line range."@en ;
+    skos:note "A line range shows where the extract is. The line range changes when the file is saved again. The text of the passage identifies the extract."@en .
 
 
 #################################################################

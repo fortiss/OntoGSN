@@ -528,10 +528,9 @@ Augmentation. Their SACM counterpart is the `Participant`.
 | :----- | :-------- |
 | `gsnalign:` | `https://w3id.org/OntoGSN/alignment#` |
 | `gsnsacm:` | `https://w3id.org/OntoGSN/alignment/sacm#`. The names for elements of SACM |
-| `gsnaligndesign:` | `https://w3id.org/OntoGSN/alignment/design#` |
 | `gsn:` | `https://w3id.org/OntoGSN/ontology#` |
 | `gsnaug:` | `https://w3id.org/OntoGSN/augmentation#` |
-| `gsndesign:` | `https://w3id.org/OntoGSN/design#` |
+| `gsndesign:` | `https://w3id.org/OntoGSN/design#`. A name of this record starts with `align-` |
 | `argo:` | `http://www.github/argumentsontology/` |
 | `argoh:` | `http://www.github/argumentsontology#`. For `complexargument` only |
 | `aif:` | `http://www.arg.dundee.ac.uk/aif#` |
@@ -544,7 +543,6 @@ The record reuses the `gsndesign:` vocabulary. The SPARQL in `development/design
 works here unchanged.
 
 ```sparql
-PREFIX gsnaligndesign: <https://w3id.org/OntoGSN/alignment/design#>
 PREFIX gsndesign:      <https://w3id.org/OntoGSN/design#>
 PREFIX prov:         <http://www.w3.org/ns/prov#>
 
@@ -561,8 +559,8 @@ SELECT ?what ?why WHERE {
 SELECT ?axiom ?passage ?where WHERE {
     ?st gsndesign:statementText ?axiom ;
         prov:wasGeneratedBy/prov:used ?src .
-    ?src gsnaligndesign:passageText ?passage ;
-         gsnaligndesign:locator ?where .
+    ?src gsndesign:passageText ?passage ;
+         gsndesign:locator ?where .
 }
 ```
 

@@ -75,7 +75,7 @@ MODELS = {
         "source": None,
         # where --online reads the file, and the node of the record that holds its checksum
         "online": "https://arg-tech.org/wp-content/uploads/AIF.owl",
-        "record_node": "https://w3id.org/OntoGSN/alignment/design#aif-owl-1.0"},
+        "record_node": "https://w3id.org/OntoGSN/design#align-aif-owl-1.0"},
     "alignments/ontogsn-align-amo.ttl": {
         "name": "AMO",
         "namespaces": ("http://purl.org/spar/amo/",),

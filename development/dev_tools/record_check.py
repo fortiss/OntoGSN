@@ -63,14 +63,14 @@ PROV = Namespace("http://www.w3.org/ns/prov#")
 RECORDS = [
     {"name": "Augmentation",
      "path": "development/design/ontogsn-augmentation-design.ttl",
-     "namespace": "https://w3id.org/OntoGSN/augmentation/design#",
+     "namespace": "https://w3id.org/OntoGSN/design#aug-",
      "passage": P.SourcePassage, "passage_text": P.quotedText,
      # the file whose SWRL rules step 8 compares with the record
      "rules": "augmentation/ontogsn-augmentation.ttl"},
     {"name": "alignment",
      "path": "development/design/ontogsn-align-design.ttl",
-     "namespace": "https://w3id.org/OntoGSN/alignment/design#",
-     "passage": None, "passage_text": None},   # its own class and property, found by name
+     "namespace": "https://w3id.org/OntoGSN/design#align-",
+     "passage": P.CitedPassage, "passage_text": P.passageText},
 ]
 
 # the namespaces whose terms step 7 looks up, and the files that declare them
@@ -148,9 +148,8 @@ def check_record(record, terms, findings, notes, accepted):
         finding("does not parse: {}".format(str(error).splitlines()[0]))
         return {}
 
-    own = Namespace(ns)
-    passage = record["passage"] or own.CitedPassage
-    passage_text = record["passage_text"] or own.passageText
+    passage = record["passage"]
+    passage_text = record["passage_text"]
 
     def nodes(kind):
         return {s for s in graph.subjects(RDF.type, kind) if isinstance(s, URIRef)}
@@ -159,7 +158,7 @@ def check_record(record, terms, findings, notes, accepted):
     retired = nodes(P.RetiredDecision)
     rationales = nodes(P.Rationale)
     passages = nodes(passage)
-    artefacts = nodes(own.CitedArtefact)
+    artefacts = nodes(P.CitedArtefact)
     statements = nodes(P.StatementRecord)
     graphs = nodes(P.FormalGraph)
     defined = {s for s in graph.subjects(RDF.type, None)}

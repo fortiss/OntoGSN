@@ -86,7 +86,6 @@ import release_check  # noqa: E402
 REPO =os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 DESIGN = Namespace("https://w3id.org/OntoGSN/design#")
-ALIGNMENT_DESIGN = Namespace("https://w3id.org/OntoGSN/alignment/design#")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 SWRL = Namespace("http://www.w3.org/2003/11/swrl#")
 
@@ -235,7 +234,7 @@ def design_counts():
         "axioms_rested_on": len({o for q in queries
                                  for o in generated.objects(q, DESIGN.restsOnStatement)}),
         "alignment_decisions": len(instances(alignment, DESIGN.DesignDecision)),
-        "alignment_passages": len(instances(alignment, ALIGNMENT_DESIGN.CitedPassage)),
+        "alignment_passages": len(instances(alignment, DESIGN.CitedPassage)),
         "alignment_rationales": len(instances(alignment, DESIGN.Rationale)),
     }
 
@@ -709,14 +708,23 @@ def marked_values(path, text, count, missing):
     return bound
 
 
+# The exit code of --check if the one finding is a stale table or a stale data file, which
+# this script writes as a whole. check_all.py reads it: such a result gates only with
+# --release. A stale number in a text, and a missing marker or count, end with the code 1.
+STALE = 3
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true",
-                    help="write nothing, and exit 1 if a number is stale")
+                    help="write nothing, and exit 1 if a number is stale. Exit 3 if only a "
+                         "table or the data file of the website is stale")
     args = ap.parse_args()
 
     count, table = counts(), tables()
-    texts, stale, agree = {}, [], 0
+    # stale: a number in a text that a person wrote. generated: a table or a file that
+    # this script writes as a whole, so a difference is a stale generated file.
+    texts, stale, generated, agree = {}, [], [], 0
     missing = catalogue_gaps()
 
     def compare(path, name, found):
@@ -748,7 +756,7 @@ def main():
             if text[begin:end] == expected:
                 agree += 1
             else:
-                stale.append("{}: the table {} differs from its source".format(path, name))
+                generated.append("{}: the table {} differs from its source".format(path, name))
                 text = text[:begin] + expected + text[end:]
             written = True
         if bound or written:
@@ -760,7 +768,8 @@ def main():
     if texts[RELEASES_PAGE] == page:
         agree += 1
     else:
-        stale.append("{}: a table of the releases differs from its source".format(RELEASES_PAGE))
+        generated.append("{}: a table of the releases differs from its source".format(
+            RELEASES_PAGE))
 
     for path, pattern, names in TEXTS:
         text = texts.setdefault(path, read(path))
@@ -787,15 +796,15 @@ def main():
     if data_is_current:
         agree += 1
     else:
-        stale.append("{}: the data file of the website differs from the counts".format(
+        generated.append("{}: the data file of the website differs from the counts".format(
             WEBSITE_COUNTS))
 
     for line in missing:
         print("MISSING: " + line)
-    for line in stale:
+    for line in stale + generated:
         print(("STALE: " if args.check else "corrected: ") + line)
     print("{} number(s) and table(s) agree with their source, {} stale, {} missing".format(
-        agree, len(stale), len(missing)))
+        agree, len(stale) + len(generated), len(missing)))
 
     if not args.check:
         for path, text in texts.items():
@@ -807,8 +816,12 @@ def main():
             with io.open(path_of(WEBSITE_COUNTS), "w", encoding="utf-8", newline="") as handle:
                 handle.write(data)
             print("wrote " + WEBSITE_COUNTS)
+    if args.check and stale:
+        print("To correct the numbers, run: python development/dev_tools/doc_counts.py")
     if missing or (args.check and stale):
         sys.exit(1)
+    if args.check and generated:
+        sys.exit(STALE)
 
 
 if __name__ == "__main__":
