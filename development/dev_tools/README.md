@@ -383,6 +383,9 @@ The registry of a component has one row for each file, and one file for each row
 | `order` | For a rule, the place in which a runner applies it, in steps of 10. The rules do not all reach the same result in every order. Empty for a read or a write |
 | `replaces` | The IDs and the file names that this ID replaces, or empty |
 
+Put a text with a comma in quotation marks. A comma with no quotation marks starts a new column,
+and `prov_inventory.py` then reads the wrong field.
+
 | Change | What happens |
 | :--- | :--- |
 | A fix that keeps the meaning of the query | The ID stays. |

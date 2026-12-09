@@ -31,6 +31,8 @@ Until ontology 1.4.0, the name OntoGSN also stood for the ontology. Three kinds 
 use: the CHANGELOG entries of earlier releases, the prefix `[OntoGSN]` of a definition that is
 not the wording of the standard, and the IRIs of the two properties
 `gsnaug:augmentedOntoGSNVersion` and `gsnalign:alignedOntoGSNVersion`.
+The names "OntoGSN SHACL Shapes" and "OntoGSN Workbench" and the phrase "an OntoGSN assurance
+case" keep the name too.
 `development/dev_tools/release_check.py` makes sure that the header of the ontology has the title
 OntoGSN-Main. `docs/assets/versions/ontogsn-versions.ttl` states the components and their versions.
 

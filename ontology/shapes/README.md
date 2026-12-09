@@ -43,6 +43,8 @@ Each of the six files also exists in RDF/XML (`.rdf`) and in JSON-LD (`.jsonld`)
 
 Each section file is a standalone, self-sufficient shapes graph: load only `ontogsn-main-shapes-core.ttl` to validate a core-only assurance case, or load any combination.
 
+A shape is in the file of the section of the element that it targets with `sh:targetClass`. A shape of a core element can name a term of an extension. For example, `gsnsh:SolutionEvidenceShape` is in the core file and names `gsn:uninstantiated` of the Argument Pattern Extension. The core file alone then holds each constraint on a core element.
+
 ## Slicing by section
 
 Because every shape is annotated, the full graph can also be split at query time:
