@@ -93,6 +93,8 @@ is the standard, and the layout is frozen from this release on.
   section hold six axiom annotations that they did not hold before.
 - `layout_check.py` is new. It fails when a component folder holds an entry that the standard
   does not name, or when an RDF file does not start with a prefix of its component.
+- In the design record of the Augmentation, the decision `dd-0125` and its reason name the
+  four stored files of Everything and the files that are made on request.
 - `variants.py`, `browser_check.py` and the website script `docs/assets/js/og-generate.js` are
   new. `build_separated.py` and `build_full.py` are gone, and `build_augmentation.py` writes
   only the four files of Everything.
@@ -135,7 +137,7 @@ ontology entails is removed.
 - The `dc:description` of each shapes file names "the OntoGSN-Main ontology". The titles of the
   shapes files do not change.
 - Shapes 1.4.0: `ontology/shapes/ontogsn-main-shapes.ttl` is the source of the shapes, and a
-  person edits it. The five section files are generated from it. The file has no
+  person edits it. The file of a section is made from it on request. The file has no
   `owl:imports`, no ontology node for a section and no `#` comment. Each SPARQL constraint
   reads its prefixes from `<https://w3id.org/OntoGSN/shapes>`, which has the three prefix
   declarations. The IRIs `https://w3id.org/OntoGSN/shapes/core` to `/shapes/dialectic` are in
@@ -146,10 +148,9 @@ ontology entails is removed.
   Core GSN.
 - Decisions `dd-1158` to `dd-1160` of the design record give the reasons for the annotation and
   for the shape.
-- The separated serializations have the titles "OntoGSN-Main" and "OntoGSN-Main: " with the
-  name of the section. Each one now also exists in RDF/XML, so the folder has 54 files. It had 36.
-- Each of the six shapes files also exists in RDF/XML and in JSON-LD.
-  `development/dev_tools/build_full.py` generates these 12 files from the Turtle files.
+- The files of OntoGSN-Main that are made on request have the titles "OntoGSN-Main" and
+  "OntoGSN-Main: " with the name of the section. Each one is also made in RDF/XML.
+- Each shapes file is also made in RDF/XML and in JSON-LD, on request.
 - `gsnaug:augmentedOntoGSNVersion` and `gsnalign:alignedOntoGSNVersion` have the value `1.4.1`.
   The IRIs of the two properties do not change.
 - The statement records `st-0051` and `st-0052` of the design record state the new title and the
