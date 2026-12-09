@@ -43,7 +43,7 @@
     owl:priorVersion <https://w3id.org/OntoGSN/augmentation/0.7.0> ;
     owl:versionIRI <https://w3id.org/OntoGSN/augmentation/0.8.0> ;
     owl:versionInfo "0.8.0" ;
-    gsnaug:augmentedOntoGSNVersion "1.4.1" .
+    gsnaug:augmentedOntoGSNVersion "1.5.0" .
 
 gsnaug:augmentedOntoGSNVersion rdf:type owl:AnnotationProperty ;
     rdfs:label "augmented OntoGSN-Main version"@en ;
@@ -1624,181 +1624,28 @@ gsnaugswrl:D  rdf:type swrl:Variable .
 
 
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
-   rdfs:label "Invalid Context Scope Goal" ;
-   rdfs:comment "IF P is in context of Context C AND C is not valid AND P is supported by Goal E THEN E is in context of C"@en ;
-   rdf:type swrl:Imp ;
-   swrl:body [ rdf:type swrl:AtomList ;
-               rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
-                           swrl:propertyPredicate gsn:inContextOf ;
-                           swrl:argument1 gsnaugswrl:P ;
-                           swrl:argument2 gsnaugswrl:C
-                         ] ;
-               rdf:rest [ rdf:type swrl:AtomList ;
-                          rdf:first [ rdf:type swrl:ClassAtom ;
-                                      swrl:classPredicate gsn:Context ;
-                                      swrl:argument1 gsnaugswrl:C
-                                    ] ;
-                          rdf:rest [ rdf:type swrl:AtomList ;
-                                     rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
-                                                 swrl:propertyPredicate gsn:valid ;
-                                                 swrl:argument1 gsnaugswrl:C ;
-                                                 swrl:argument2 "false"^^xsd:boolean
-                                               ] ;
-                                     rdf:rest [ rdf:type swrl:AtomList ;
-                                                rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
-                                                            swrl:propertyPredicate gsn:supportedBy ;
-                                                            swrl:argument1 gsnaugswrl:P ;
-                                                            swrl:argument2 gsnaugswrl:E
-                                                          ] ;
-                                                rdf:rest [ rdf:type swrl:AtomList ;
-                                                           rdf:first [ rdf:type swrl:ClassAtom ;
-                                                                       swrl:classPredicate gsn:Goal ;
-                                                                       swrl:argument1 gsnaugswrl:E
-                                                                     ] ;
-                                                           rdf:rest rdf:nil
-                                                         ]
-                                              ]
-                                   ]
-                        ]
-             ] ;
-   swrl:head [ rdf:type swrl:AtomList ;
-               rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
-                           swrl:propertyPredicate gsn:inContextOf ;
-                           swrl:argument1 gsnaugswrl:E ;
-                           swrl:argument2 gsnaugswrl:C
-                         ] ;
-               rdf:rest rdf:nil
-             ]
- ] .
-
-
-[ swrla:isRuleEnabled "true"^^xsd:boolean ;
-   rdfs:label "Invalid Context Scope Strategy" ;
-   rdfs:comment "IF P is in context of Context C AND C is not valid AND P is supported by Strategy E THEN E is in context of C"@en ;
-   rdf:type swrl:Imp ;
-   swrl:body [ rdf:type swrl:AtomList ;
-               rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
-                           swrl:propertyPredicate gsn:inContextOf ;
-                           swrl:argument1 gsnaugswrl:P ;
-                           swrl:argument2 gsnaugswrl:C
-                         ] ;
-               rdf:rest [ rdf:type swrl:AtomList ;
-                          rdf:first [ rdf:type swrl:ClassAtom ;
-                                      swrl:classPredicate gsn:Context ;
-                                      swrl:argument1 gsnaugswrl:C
-                                    ] ;
-                          rdf:rest [ rdf:type swrl:AtomList ;
-                                     rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
-                                                 swrl:propertyPredicate gsn:valid ;
-                                                 swrl:argument1 gsnaugswrl:C ;
-                                                 swrl:argument2 "false"^^xsd:boolean
-                                               ] ;
-                                     rdf:rest [ rdf:type swrl:AtomList ;
-                                                rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
-                                                            swrl:propertyPredicate gsn:supportedBy ;
-                                                            swrl:argument1 gsnaugswrl:P ;
-                                                            swrl:argument2 gsnaugswrl:E
-                                                          ] ;
-                                                rdf:rest [ rdf:type swrl:AtomList ;
-                                                           rdf:first [ rdf:type swrl:ClassAtom ;
-                                                                       swrl:classPredicate gsn:Strategy ;
-                                                                       swrl:argument1 gsnaugswrl:E
-                                                                     ] ;
-                                                           rdf:rest rdf:nil
-                                                         ]
-                                              ]
-                                   ]
-                        ]
-             ] ;
-   swrl:head [ rdf:type swrl:AtomList ;
-               rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
-                           swrl:propertyPredicate gsn:inContextOf ;
-                           swrl:argument1 gsnaugswrl:E ;
-                           swrl:argument2 gsnaugswrl:C
-                         ] ;
-               rdf:rest rdf:nil
-             ]
- ] .
-
-
-[ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Invalid Context" ;
-   rdfs:comment "IF P is in context of Context C AND C is not valid THEN P is not valid"@en ;
+   rdfs:comment "IF Context C is in scope for P AND C is not valid THEN P is not valid"@en ;
    rdf:type swrl:Imp ;
    swrl:body [ rdf:type swrl:AtomList ;
                rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
-                           swrl:propertyPredicate gsn:inContextOf ;
+                           swrl:propertyPredicate gsn:inScopeOf ;
                            swrl:argument1 gsnaugswrl:P ;
                            swrl:argument2 gsnaugswrl:C
                          ] ;
                rdf:rest [ rdf:type swrl:AtomList ;
-                          rdf:first [ rdf:type swrl:ClassAtom ;
-                                      swrl:classPredicate gsn:Context ;
-                                      swrl:argument1 gsnaugswrl:C
+                          rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
+                                      swrl:propertyPredicate gsn:valid ;
+                                      swrl:argument1 gsnaugswrl:C ;
+                                      swrl:argument2 "false"^^xsd:boolean
                                     ] ;
-                          rdf:rest [ rdf:type swrl:AtomList ;
-                                     rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
-                                                 swrl:propertyPredicate gsn:valid ;
-                                                 swrl:argument1 gsnaugswrl:C ;
-                                                 swrl:argument2 "false"^^xsd:boolean
-                                               ] ;
-                                     rdf:rest rdf:nil
-                                   ]
+                          rdf:rest rdf:nil
                         ]
              ] ;
    swrl:head [ rdf:type swrl:AtomList ;
                rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
                            swrl:propertyPredicate gsn:valid ;
                            swrl:argument1 gsnaugswrl:P ;
-                           swrl:argument2 "false"^^xsd:boolean
-                         ] ;
-               rdf:rest rdf:nil
-             ]
- ] .
-
-
-[ swrla:isRuleEnabled "true"^^xsd:boolean ;
-   rdfs:label "Invalid Context Solution" ;
-   rdfs:comment "IF P is in context of Context C AND C is not valid AND P is supported by Solution S THEN S is not valid"@en ;
-   rdf:type swrl:Imp ;
-   swrl:body [ rdf:type swrl:AtomList ;
-               rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
-                           swrl:propertyPredicate gsn:inContextOf ;
-                           swrl:argument1 gsnaugswrl:P ;
-                           swrl:argument2 gsnaugswrl:C
-                         ] ;
-               rdf:rest [ rdf:type swrl:AtomList ;
-                          rdf:first [ rdf:type swrl:ClassAtom ;
-                                      swrl:classPredicate gsn:Context ;
-                                      swrl:argument1 gsnaugswrl:C
-                                    ] ;
-                          rdf:rest [ rdf:type swrl:AtomList ;
-                                     rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
-                                                 swrl:propertyPredicate gsn:valid ;
-                                                 swrl:argument1 gsnaugswrl:C ;
-                                                 swrl:argument2 "false"^^xsd:boolean
-                                               ] ;
-                                     rdf:rest [ rdf:type swrl:AtomList ;
-                                                rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
-                                                            swrl:propertyPredicate gsn:supportedBy ;
-                                                            swrl:argument1 gsnaugswrl:P ;
-                                                            swrl:argument2 gsnaugswrl:S
-                                                          ] ;
-                                                rdf:rest [ rdf:type swrl:AtomList ;
-                                                           rdf:first [ rdf:type swrl:ClassAtom ;
-                                                                       swrl:classPredicate gsn:Solution ;
-                                                                       swrl:argument1 gsnaugswrl:S
-                                                                     ] ;
-                                                           rdf:rest rdf:nil
-                                                         ]
-                                              ]
-                                   ]
-                        ]
-             ] ;
-   swrl:head [ rdf:type swrl:AtomList ;
-               rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
-                           swrl:propertyPredicate gsn:valid ;
-                           swrl:argument1 gsnaugswrl:S ;
                            swrl:argument2 "false"^^xsd:boolean
                          ] ;
                rdf:rest rdf:nil

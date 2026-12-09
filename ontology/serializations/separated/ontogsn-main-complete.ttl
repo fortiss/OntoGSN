@@ -86,7 +86,7 @@ skos:scopeNote a owl:AnnotationProperty .
             schema:url <https://www.fortiss.org/> ] ;
     dc:source "https://w3id.org/OntoGSN/ontology" ;
     dc:title "OntoGSN-Main"@en ;
-    terms:bibliographicCitation "Bueno Momčilović, T. (2026). OntoGSN-Main (Version 1.4.1) [Ontology]. In OntoGSN (Version 2026.12.0). https://doi.org/10.5281/zenodo.17808330" ;
+    terms:bibliographicCitation "Bueno Momčilović, T. (2026). OntoGSN-Main (Version 1.5.0) [Ontology]. In OntoGSN (Version 2026.12.0). https://doi.org/10.5281/zenodo.17808330" ;
     terms:created "2025-02-20"^^xsd:date ;
     terms:issued "2026-12-04"^^xsd:date ;
     terms:modified "2026-12-04"^^xsd:date ;
@@ -105,8 +105,8 @@ skos:scopeNote a owl:AnnotationProperty .
         <https://w3id.org/OntoGSN/ontology/modular>,
         <https://w3id.org/OntoGSN/ontology/pattern> ;
     owl:priorVersion <https://w3id.org/OntoGSN/ontology/1.4.0> ;
-    owl:versionIRI <https://w3id.org/OntoGSN/ontology/1.4.1> ;
-    owl:versionInfo "1.4.1" ;
+    owl:versionIRI <https://w3id.org/OntoGSN/ontology/1.5.0> ;
+    owl:versionInfo "1.5.0" ;
     skos:definition "GSN is a graphical argument notation which can be used to document explicitly the elements and structure of an argument and the argument’s relationship to evidence."@en ;
     skos:scopeNote "A definition with the prefix [OntoGSN] has the wording of this ontology. A definition without the prefix has the wording of the GSN Community Standard. Each definition has a record in the design record under development/design/. The record names the passage that the definition rests on, or states that it rests on no passage."@en .
 
@@ -424,6 +424,15 @@ gsn:defeated a owl:DatatypeProperty ;
     gsn:coreOrExtension "Dialectic Extension"@en ;
     gsn:renderedAs "cross (‘X’) superimposed on a GSN element or relationship" .
 
+gsn:inScopeOf a owl:ObjectProperty ;
+    rdfs:label "in scope of"@en ;
+    rdfs:domain gsn:GSNElement ;
+    rdfs:range gsn:Context ;
+    skos:definition "[OntoGSN] Relates an element to a context that is in scope for it: the element is in the context of it, or the element is in the argument that supports an element in the context of it."@en ;
+    skos:note "Inferred, not asserted. It is derived by the rules Context Scope and Context Scope Inheritance."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:inferredOnly true .
+
 gsn:public a owl:DatatypeProperty ;
     rdfs:label "public"@en ;
     rdfs:domain [ a owl:Class ;
@@ -604,16 +613,6 @@ gsn:Assumption a owl:Class ;
     gsn:coreOrExtension "Core GSN"@en ;
     gsn:renderedAs "oval"@en .
 
-gsn:Context a owl:Class ;
-    rdfs:label "Context"@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty gsn:statement ;
-            owl:someValuesFrom xsd:string ],
-        gsn:ArtefactReference ;
-    skos:definition "A context, rendered as shown left, presents a contextual artefact. This can be a reference to contextual information, or a statement."@en ;
-    gsn:coreOrExtension "Core GSN"@en ;
-    gsn:renderedAs "rounded rectangle"@en .
-
 gsn:associatedWith a owl:ObjectProperty ;
     rdfs:label "associated with"@en ;
     rdfs:domain [ a owl:Class ;
@@ -663,6 +662,16 @@ gsn:true a owl:DatatypeProperty ;
 
 gsnswrl:N a swrl:Variable .
 
+gsn:Context a owl:Class ;
+    rdfs:label "Context"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty gsn:statement ;
+            owl:someValuesFrom xsd:string ],
+        gsn:ArtefactReference ;
+    skos:definition "A context, rendered as shown left, presents a contextual artefact. This can be a reference to contextual information, or a statement."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "rounded rectangle"@en .
+
 gsn:Strategy a owl:Class ;
     rdfs:label "Strategy"@en ;
     rdfs:subClassOf [ a owl:Restriction ;
@@ -705,8 +714,6 @@ gsn:challenges a owl:ObjectProperty ;
     gsn:coreOrExtension "Dialectic Extension"@en ;
     gsn:renderedAs "dashed line with an open arrowhead" .
 
-gsnswrl:C a swrl:Variable .
-
 gsn:contains a owl:ObjectProperty ;
     rdfs:label "contains"@en ;
     rdfs:domain [ a owl:Class ;
@@ -715,6 +722,8 @@ gsn:contains a owl:ObjectProperty ;
             owl:unionOf ( gsn:Argument gsn:Artefact gsn:GSNElement gsn:Pattern ) ] ;
     skos:definition "[OntoGSN] Relates a container (e.g., an assurance case, argument, module, catalogue or pattern) to its components (e.g., elements, arguments, patterns or artefacts)."@en ;
     gsn:coreOrExtension "Core GSN"@en .
+
+gsnswrl:C a swrl:Variable .
 
 gsn:Argument a owl:Class ;
     rdfs:label "Argument"@en ;
@@ -726,7 +735,7 @@ gsn:Argument a owl:Class ;
             owl:allValuesFrom [ a owl:Class ;
                     owl:unionOf ( gsn:GSNElement gsn:Pattern ) ] ;
             owl:onProperty gsn:contains ],
-        _:genid0988 ;
+        _:genid1000 ;
     skos:definition "A body of information presented with the intention to establish one or more claims through the presentation of related supporting claims, evidence and contextual information."@en,
         "A connected series of claims intended to establish an overall claim."@en ;
     gsn:coreOrExtension "Core GSN"@en .
@@ -736,6 +745,16 @@ gsnswrl:G1 a swrl:Variable .
 gsnswrl:G2 a swrl:Variable .
 
 gsnswrl:R1 a swrl:Variable .
+
+gsnswrl:S a swrl:Variable .
+
+gsn:Pattern a owl:Class ;
+    rdfs:label "Pattern"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty schema:description ;
+            owl:someValuesFrom rdfs:Literal ] ;
+    skos:definition "[OntoGSN] A reusable argument structure, accompanied by a description that defines its intent and the constraints on its use, from which concrete arguments are instantiated."@en ;
+    gsn:coreOrExtension "Argument Pattern Extension"@en .
 
 gsn:inContextOf a owl:AsymmetricProperty,
         owl:IrreflexiveProperty,
@@ -748,16 +767,6 @@ gsn:inContextOf a owl:AsymmetricProperty,
     skos:definition "InContextOf, rendered as a line with a hollow arrowhead, declares a contextual relationship."@en ;
     gsn:coreOrExtension "Core GSN"@en ;
     gsn:renderedAs "line with a hollow arrowhead" .
-
-gsnswrl:S a swrl:Variable .
-
-gsn:Pattern a owl:Class ;
-    rdfs:label "Pattern"@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty schema:description ;
-            owl:someValuesFrom rdfs:Literal ] ;
-    skos:definition "[OntoGSN] A reusable argument structure, accompanied by a description that defines its intent and the constraints on its use, from which concrete arguments are instantiated."@en ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en .
 
 gsnswrl:G a swrl:Variable .
 
@@ -2132,6 +2141,28 @@ gsnswrl:A a swrl:Variable .
     gsn:coreOrExtension "Core GSN" .
 
 [] a swrl:Imp ;
+    rdfs:label "Context Scope Inheritance" ;
+    swrla:isRuleEnabled true ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnswrl:B ;
+                    swrl:argument2 gsnswrl:A ;
+                    swrl:propertyPredicate gsn:inScopeOf ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 gsnswrl:B ;
+                            swrl:argument2 gsnswrl:C ;
+                            swrl:propertyPredicate gsn:supportedBy ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnswrl:C ;
+                    swrl:argument2 gsnswrl:A ;
+                    swrl:propertyPredicate gsn:inScopeOf ] ;
+            rdf:rest () ] ;
+    gsn:coreOrExtension "Core GSN" .
+
+[] a swrl:Imp ;
     rdfs:label "Final Pattern Invalidation" ;
     swrla:isRuleEnabled true ;
     swrl:body [ a swrl:AtomList ;
@@ -2583,6 +2614,27 @@ gsnswrl:A a swrl:Variable .
     gsn:coreOrExtension "Core GSN" .
 
 [] a swrl:Imp ;
+    rdfs:label "Context Scope" ;
+    swrla:isRuleEnabled true ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnswrl:B ;
+                    swrl:argument2 gsnswrl:A ;
+                    swrl:propertyPredicate gsn:inContextOf ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:ClassAtom ;
+                            swrl:argument1 gsnswrl:A ;
+                            swrl:classPredicate gsn:Context ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnswrl:B ;
+                    swrl:argument2 gsnswrl:A ;
+                    swrl:propertyPredicate gsn:inScopeOf ] ;
+            rdf:rest () ] ;
+    gsn:coreOrExtension "Core GSN" .
+
+[] a swrl:Imp ;
     rdfs:label "Defeated Invalidation" ;
     swrla:isRuleEnabled true ;
     swrl:body [ a swrl:AtomList ;
@@ -2948,7 +3000,7 @@ gsnswrl:A a swrl:Variable .
 [] a owl:Axiom ;
     owl:annotatedProperty rdfs:subClassOf ;
     owl:annotatedSource gsn:Argument ;
-    owl:annotatedTarget _:genid0988 ;
+    owl:annotatedTarget _:genid1000 ;
     skos:definition "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
     gsn:coreOrExtension "Confidence Argument Extension" .
 
@@ -3123,26 +3175,26 @@ gsnswrl:A a swrl:Variable .
             rdf:rest () ] ;
     gsn:coreOrExtension "Modular Extension" .
 
-_:genid0088 a owl:Restriction ;
+_:genid0089 a owl:Restriction ;
     owl:onProperty gsn:contains ;
     owl:someValuesFrom gsn:Goal .
 
-_:genid0194 rdf:first [ a owl:Restriction ;
+_:genid0196 rdf:first [ a owl:Restriction ;
             owl:onProperty gsn:contains ;
             owl:someValuesFrom gsn:ArtefactReference ] ;
-    rdf:rest ( _:genid0088 ) .
+    rdf:rest ( _:genid0089 ) .
 
-_:genid0469 rdf:first [ a owl:Restriction ;
+_:genid0473 rdf:first [ a owl:Restriction ;
             owl:onProperty gsn:statement ;
             owl:someValuesFrom xsd:string ] ;
     rdf:rest () .
 
-_:genid0694 a owl:Class ;
-    owl:intersectionOf _:genid0194 .
+_:genid0702 a owl:Class ;
+    owl:intersectionOf _:genid0196 .
 
-_:genid0755 rdf:first _:genid0694 ;
-    rdf:rest _:genid0469 .
+_:genid0763 rdf:first _:genid0702 ;
+    rdf:rest _:genid0473 .
 
-_:genid0988 a owl:Class ;
-    owl:unionOf _:genid0755 .
+_:genid1000 a owl:Class ;
+    owl:unionOf _:genid0763 .
 

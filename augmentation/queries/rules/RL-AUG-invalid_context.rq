@@ -9,9 +9,8 @@ INSERT {
   ?P gsn:valid false .
 }
 WHERE {
-  ?P gsn:inContextOf ?C .
-  ?C a gsn:Context ;
-     gsn:valid false .
+  ?P gsn:inScopeOf ?C .
+  ?C gsn:valid false .
   OPTIONAL { ?P gsn:valid ?old }
   FILTER(!BOUND(?old) || STR(?old) != "false")
 }

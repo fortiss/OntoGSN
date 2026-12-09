@@ -97,7 +97,7 @@ for rule in rules:
             atoms += 1
             node = ontology.value(node, RDF.rest)
     print(f"  {str(label):38} {atoms} atoms")
-check(len(rules) == 22, f"{len(rules)} SWRL rules", f"expected 22 SWRL rules, found {len(rules)}")
+check(len(rules) == 19, f"{len(rules)} SWRL rules", f"expected 19 SWRL rules, found {len(rules)}")
 
 # Each SWRL rule needs a SPARQL twin, so the two never drift.
 # in the order of the registry, because the rules do not all reach the same result in every order
@@ -308,17 +308,17 @@ expected = [
     # RL-AUG-invalid_support: G40 rests on G41, which is not valid, and on G42, which has no value.
     # RL-GSN-mixed_support_invalidation does not fire here, because no support is valid.
     ("an element with a support that is not valid is not valid",  (EX.G40, GSN.valid, Literal(False)), True),
-    # C30 is not valid. G30 holds it, and S30, G31 and Sn31 are under G30. The context reaches
-    # G31 in a second round, through S30.
+    # C30 is not valid. G30 holds it, and S30, G31 and Sn31 are under G30. The rules Context Scope
+    # and Context Scope Inheritance of OntoGSN-Main put each of them in the scope of C30.
     ("the holder of a context that is not valid is not valid",    (EX.G30, GSN.valid, Literal(False)), True),
-    ("a context that is not valid reaches the strategy under its holder",
-                                                                  (EX.S30, GSN.inContextOf, EX.C30), True),
-    ("it reaches the goal under that strategy",                   (EX.G31, GSN.inContextOf, EX.C30), True),
-    ("each element that it reaches is not valid",                 (EX.G31, GSN.valid, Literal(False)), True),
-    ("the solution under it is not valid",                        (EX.Sn31, GSN.valid, Literal(False)), True),
+    ("the strategy under the holder is in the scope of the context", (EX.S30, GSN.inScopeOf, EX.C30), True),
+    ("the goal under that strategy is in the scope too",          (EX.G31, GSN.inScopeOf, EX.C30), True),
+    ("each element in the scope is not valid",                    (EX.G31, GSN.valid, Literal(False)), True),
+    ("the solution in the scope is not valid",                    (EX.Sn31, GSN.valid, Literal(False)), True),
     # The shape gsnsh:InContextOfPropertyShape of OntoGSN-Main reports a solution in a context.
-    ("no context is stated on a solution",                        (EX.Sn31, GSN.inContextOf, None), False),
-    ("a context with no validity value reaches nothing",          (EX.G2, GSN.inContextOf, EX["C-object"]), False),
+    ("no context link is stated on a solution",                   (EX.Sn31, GSN.inContextOf, None), False),
+    ("no context link is stated on an element below the holder",  (EX.G31, GSN.inContextOf, None), False),
+    ("a context with no validity value makes no element not valid", (EX.G2, GSN.valid, None), False),
 ]
 for name, triple, wanted in expected:
     found = (triple in data) if triple[2] is not None else bool(list(data.triples(triple)))

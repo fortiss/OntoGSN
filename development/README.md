@@ -103,7 +103,7 @@ the branch rules of the repository on GitHub, applies the same rule to each clon
 ## Releases
 
 The repository has two kinds of version. A component has a semantic version, for example
-OntoGSN-Main 1.4.1, and the section "Which number moves" gives its protocol. The framework has a
+OntoGSN-Main 1.5.0, and the section "Which number moves" gives its protocol. The framework has a
 calendar version of the form `year.month.counter`, for example 2026.12.0. The counter starts at 0
 in each month. A release is a new version of the framework, and it holds one version of each
 component. `docs/assets/versions/ontogsn-versions.ttl` states which.
@@ -114,7 +114,7 @@ kind of change decides the tags of a release:
 | Change | Example | Git tag |
 | :--- | :--- | :--- |
 | A release of the framework | 2026.12.0 | `ontogsn-2026.12.0` |
-| A new version of the ontology in that release | 1.4.1 | `v1.4.1`, in addition |
+| A new version of the ontology in that release | 1.5.0 | `v1.5.0`, in addition |
 | A new version of the Augmentation in that release | 0.8.0 | `augmentation-v0.8.0`, in addition |
 | A change around an unchanged ontology version, before the framework had a version | header metadata, shapes, design record | `v1.3.0+1` |
 
@@ -123,7 +123,7 @@ number gets a new version of that record, with the version of the framework as i
 release that moves minor or patch numbers only gets no copy. One copy is an exception: the
 release that the paper states gets a copy when the paper is submitted. A citation names the
 component, and then the framework with its calendar version, for example "OntoGSN-Main
-(Version 1.4.1) [Ontology]. In OntoGSN (Version 2026.12.0)". `CITATION.cff` cites the framework.
+(Version 1.5.0) [Ontology]. In OntoGSN (Version 2026.12.0)". `CITATION.cff` cites the framework.
 
 The tag `augmentation-v{x.y.z}` goes on the same commit as the tag of that release. It is
 the target of the Augmentation's `owl:versionIRI`, `https://w3id.org/OntoGSN/augmentation/{x.y.z}`.
@@ -189,8 +189,8 @@ report on a case.
 | Part | When | Example |
 | :--- | :--- | :--- |
 | Major | A term is removed or renamed, or a term changes its meaning. Or a case that was consistent and conformed becomes inconsistent, or fails a shape that it passed. | 2.0.0 |
-| Minor | A term, an axiom, a rule or a shape is added. A domain or a range becomes wider. A rule derives other triples than before. | 1.4.0 |
-| Patch | Only labels, definitions, notes or header metadata change. A reasoner derives the same triples, and the shapes report the same results. | 1.4.1 |
+| Minor | A term, an axiom, a rule or a shape is added. A domain or a range becomes wider. A rule derives other triples than before. | 1.5.0 |
+| Patch | Only labels, definitions, notes or header metadata change. A reasoner derives the same triples, and the shapes report the same results. | 1.2.3 |
 | None, a build suffix on the tag | The file of the component does not change, for example a change of the tooling or the documents. | `v1.4.0+1` |
 
 These rules apply to the protocol:
@@ -235,7 +235,7 @@ such as `v1.3.0+1`, has no IRI. A path without a rule answers 404.
 
 ## Lessons
 
-These lessons come from the releases 1.2.2 to 1.4.1 and from the evaluations in the RSC audit
+These lessons come from the releases 1.2.2 to 1.5.0 and from the evaluations in the RSC audit
 hub. Each row says what went wrong and what to do the next time.
 
 | # | Lesson | What happened | What to do |

@@ -550,7 +550,7 @@ gsndesign:cq-WQ-GSN-update_solution_artefact
 
 
 #################################################################
-#    Stored queries (171)
+#    Stored queries (170)
 #    The IRI and the label of a query are its ID, which is also its file name.
 #    skos:hiddenLabel keeps each ID and file name that the ID replaced, so an old name
 #    still finds the query.
@@ -1324,17 +1324,15 @@ gsndesign:query-RL-AUG-invalid_context
     rdfs:label "RL-AUG-invalid_context" ;
     gsndesign:formalism gsndesign:SPARQL ;
     gsndesign:path "augmentation/queries/rules/RL-AUG-invalid_context.rq" ;
-    gsndesign:fileChecksum "2713dbf502259a63025d298814319d751088d9e1a63deb2ca5616d7e21d50680" ;
+    gsndesign:fileChecksum "e6ffdc1078d580d99a05a95157b57c5a084a7118442cd6614e395e6b98dcb5b4" ;
     gsndesign:declaresNamespace "https://w3id.org/OntoGSN/ontology#" ;
-    gsndesign:mentionsTerm gsn:Context ,
-        gsn:inContextOf ,
+    gsndesign:mentionsTerm gsn:inScopeOf ,
         gsn:valid ;
     gsndesign:ruleName "Invalid Context" ;
     gsndesign:translatesStatement <https://w3id.org/OntoGSN/augmentation/design#st-rule-invalid_context> ;
     gsndesign:differsBy gsndesign:Retraction ;
     gsndesign:restsOnStatement gsndesign:st-0114 ,
-        gsndesign:st-0181 ,
-        gsndesign:st-0218 ;
+        gsndesign:st-1163 ;
     gsndesign:queryText """# name:      Invalid Context
 
 PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
@@ -1346,123 +1344,9 @@ INSERT {
   ?P gsn:valid false .
 }
 WHERE {
-  ?P gsn:inContextOf ?C .
-  ?C a gsn:Context ;
-     gsn:valid false .
+  ?P gsn:inScopeOf ?C .
+  ?C gsn:valid false .
   OPTIONAL { ?P gsn:valid ?old }
-  FILTER(!BOUND(?old) || STR(?old) != "false")
-}
-""" .
-
-gsndesign:query-RL-AUG-invalid_context_scope_goal
-    a gsndesign:Query ;
-    rdfs:label "RL-AUG-invalid_context_scope_goal" ;
-    gsndesign:formalism gsndesign:SPARQL ;
-    gsndesign:path "augmentation/queries/rules/RL-AUG-invalid_context_scope_goal.rq" ;
-    gsndesign:fileChecksum "473323cd3de6d757bdd70846ade02ac3b214394c275ea66bd8b88cdea721896d" ;
-    gsndesign:declaresNamespace "https://w3id.org/OntoGSN/ontology#" ;
-    gsndesign:mentionsTerm gsn:Context ,
-        gsn:Goal ,
-        gsn:inContextOf ,
-        gsn:supportedBy ,
-        gsn:valid ;
-    gsndesign:ruleName "Invalid Context Scope Goal" ;
-    gsndesign:translatesStatement <https://w3id.org/OntoGSN/augmentation/design#st-rule-invalid_context_scope_goal> ;
-    gsndesign:restsOnStatement gsndesign:st-0114 ,
-        gsndesign:st-0161 ,
-        gsndesign:st-0181 ,
-        gsndesign:st-0207 ,
-        gsndesign:st-0218 ;
-    gsndesign:queryText """# name:      Invalid Context Scope Goal
-
-PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
-
-INSERT {
-  ?E gsn:inContextOf ?C .
-}
-WHERE {
-  ?P gsn:inContextOf ?C ;
-     gsn:supportedBy ?E .
-  ?C a gsn:Context ;
-     gsn:valid false .
-  ?E a gsn:Goal .
-  FILTER NOT EXISTS { ?E gsn:inContextOf ?C }
-}
-""" .
-
-gsndesign:query-RL-AUG-invalid_context_scope_strategy
-    a gsndesign:Query ;
-    rdfs:label "RL-AUG-invalid_context_scope_strategy" ;
-    gsndesign:formalism gsndesign:SPARQL ;
-    gsndesign:path "augmentation/queries/rules/RL-AUG-invalid_context_scope_strategy.rq" ;
-    gsndesign:fileChecksum "24b2adfd56450195da3407dff7b4a16b653164f15912bd2f0ac76dfb08c4078e" ;
-    gsndesign:declaresNamespace "https://w3id.org/OntoGSN/ontology#" ;
-    gsndesign:mentionsTerm gsn:Context ,
-        gsn:Strategy ,
-        gsn:inContextOf ,
-        gsn:supportedBy ,
-        gsn:valid ;
-    gsndesign:ruleName "Invalid Context Scope Strategy" ;
-    gsndesign:translatesStatement <https://w3id.org/OntoGSN/augmentation/design#st-rule-invalid_context_scope_strategy> ;
-    gsndesign:restsOnStatement gsndesign:st-0114 ,
-        gsndesign:st-0167 ,
-        gsndesign:st-0181 ,
-        gsndesign:st-0207 ,
-        gsndesign:st-0218 ;
-    gsndesign:queryText """# name:      Invalid Context Scope Strategy
-
-PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
-
-INSERT {
-  ?E gsn:inContextOf ?C .
-}
-WHERE {
-  ?P gsn:inContextOf ?C ;
-     gsn:supportedBy ?E .
-  ?C a gsn:Context ;
-     gsn:valid false .
-  ?E a gsn:Strategy .
-  FILTER NOT EXISTS { ?E gsn:inContextOf ?C }
-}
-""" .
-
-gsndesign:query-RL-AUG-invalid_context_solution
-    a gsndesign:Query ;
-    rdfs:label "RL-AUG-invalid_context_solution" ;
-    gsndesign:formalism gsndesign:SPARQL ;
-    gsndesign:path "augmentation/queries/rules/RL-AUG-invalid_context_solution.rq" ;
-    gsndesign:fileChecksum "cd1e132572a91b937cfa979f54cc228277fde4a380baca3fb3f5b5447f097bc9" ;
-    gsndesign:declaresNamespace "https://w3id.org/OntoGSN/ontology#" ;
-    gsndesign:mentionsTerm gsn:Context ,
-        gsn:Solution ,
-        gsn:inContextOf ,
-        gsn:supportedBy ,
-        gsn:valid ;
-    gsndesign:ruleName "Invalid Context Solution" ;
-    gsndesign:translatesStatement <https://w3id.org/OntoGSN/augmentation/design#st-rule-invalid_context_solution> ;
-    gsndesign:differsBy gsndesign:Retraction ;
-    gsndesign:restsOnStatement gsndesign:st-0114 ,
-        gsndesign:st-0175 ,
-        gsndesign:st-0181 ,
-        gsndesign:st-0207 ,
-        gsndesign:st-0218 ;
-    gsndesign:queryText """# name:      Invalid Context Solution
-
-PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
-
-DELETE {
-  ?S gsn:valid ?old .
-}
-INSERT {
-  ?S gsn:valid false .
-}
-WHERE {
-  ?P gsn:inContextOf ?C ;
-     gsn:supportedBy ?S .
-  ?C a gsn:Context ;
-     gsn:valid false .
-  ?S a gsn:Solution .
-  OPTIONAL { ?S gsn:valid ?old }
   FILTER(!BOUND(?old) || STR(?old) != "false")
 }
 """ .
@@ -2636,6 +2520,60 @@ WHERE {
               rdf:predicate gsn:inContextOf ;
               rdf:object ?B .
   }
+}
+""" .
+
+gsndesign:query-RL-GSN-context_scope
+    a gsndesign:Query ;
+    rdfs:label "RL-GSN-context_scope" ;
+    gsndesign:formalism gsndesign:SPARQL ;
+    gsndesign:path "ontology/queries/rules/RL-GSN-context_scope.rq" ;
+    gsndesign:fileChecksum "67bc3f97dceb59a8a24b67601ccc3697a9733d97cd9eaae8f2f9659760edcfb8" ;
+    gsndesign:declaresNamespace "https://w3id.org/OntoGSN/ontology#" ;
+    gsndesign:mentionsTerm gsn:Context ,
+        gsn:inContextOf ,
+        gsn:inScopeOf ;
+    gsndesign:ruleName "Context Scope" ;
+    gsndesign:translatesStatement gsndesign:st-1170 ;
+    gsndesign:restsOnStatement gsndesign:st-0181 ,
+        gsndesign:st-0218 ,
+        gsndesign:st-1163 ;
+    gsndesign:queryText """# name:      Context Scope
+# expect:    insert
+
+PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
+
+INSERT { ?B gsn:inScopeOf ?A }
+WHERE {
+  ?A a gsn:Context .
+  ?B gsn:inContextOf ?A .
+  FILTER NOT EXISTS { ?B gsn:inScopeOf ?A }
+}
+""" .
+
+gsndesign:query-RL-GSN-context_scope_inheritance
+    a gsndesign:Query ;
+    rdfs:label "RL-GSN-context_scope_inheritance" ;
+    gsndesign:formalism gsndesign:SPARQL ;
+    gsndesign:path "ontology/queries/rules/RL-GSN-context_scope_inheritance.rq" ;
+    gsndesign:fileChecksum "e087cfa9badc21f7a8d9f4f01cd0ad71d6366c50a1d7dc74e20fee8fb4e9990c" ;
+    gsndesign:declaresNamespace "https://w3id.org/OntoGSN/ontology#" ;
+    gsndesign:mentionsTerm gsn:inScopeOf ,
+        gsn:supportedBy ;
+    gsndesign:ruleName "Context Scope Inheritance" ;
+    gsndesign:translatesStatement gsndesign:st-1171 ;
+    gsndesign:restsOnStatement gsndesign:st-0207 ,
+        gsndesign:st-1163 ;
+    gsndesign:queryText """# name:      Context Scope Inheritance
+# expect:    insert
+
+PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
+
+INSERT { ?C gsn:inScopeOf ?A }
+WHERE {
+  ?B gsn:inScopeOf ?A ;
+     gsn:supportedBy ?C .
+  FILTER NOT EXISTS { ?C gsn:inScopeOf ?A }
 }
 """ .
 
@@ -7834,14 +7772,14 @@ WHERE {
 gsndesign:file-ontogsn-main-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/ontogsn-main.ttl" ;
-    gsndesign:fileChecksum "3297d82c70388e3de6dc5b3b3a36c7e9006916d51af1e5e4d9344e59ebc81868" ;
-    gsndesign:declaredVersion "1.4.1" ;
+    gsndesign:fileChecksum "f33e6b8e6918cc7df678a0d764dc460d117607220528f5eb6e19cee0a381345e" ;
+    gsndesign:declaredVersion "1.5.0" ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> .
 
 gsndesign:file-ontogsn-main-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/ontogsn-main.rdf" ;
-    gsndesign:fileChecksum "ed99fb8112a7a18c88e78b3a4e22e8c0942bfa6187c7383d6a79106c83de9002" ;
+    gsndesign:fileChecksum "b23f60c7d0367df7659b23c2afa719c08c43da42dd86b4c8a89dfd818c93a8b4" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-serializations .
@@ -7849,7 +7787,7 @@ gsndesign:file-ontogsn-main-rdf
 gsndesign:file-ontogsn-main-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/ontogsn-main.jsonld" ;
-    gsndesign:fileChecksum "0dc3090dec50bedc4d98d6a50b082cc4d2eb3ce9ca618903011c897a8e4e2013" ;
+    gsndesign:fileChecksum "32b2f23c1c3015609f34e922f30af57bb893788891cd396d30518af2bc1a5d66" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-serializations .
@@ -7857,7 +7795,7 @@ gsndesign:file-ontogsn-main-jsonld
 gsndesign:file-ontogsn-augmentation-rdf
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation.rdf" ;
-    gsndesign:fileChecksum "a0ba2f8badfc9962deb00b185e082355e4e129173194e6d0cc90a625512e5830" ;
+    gsndesign:fileChecksum "b593cca547e4850d21dc90530c013c43f15b33c02bebf612eebacd26897ba94e" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     prov:wasGeneratedBy gsndesign:build-serializations .
@@ -7865,7 +7803,7 @@ gsndesign:file-ontogsn-augmentation-rdf
 gsndesign:file-ontogsn-augmentation-jsonld
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation.jsonld" ;
-    gsndesign:fileChecksum "e70fe9f2d5fdbef3abdf39da8035702be1cbd627ba4d399b62e68171db757138" ;
+    gsndesign:fileChecksum "36b62ff5dd6b1dd48897ab1058a883f6d1ca4e8a06760153894db53d73b3b0a0" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     prov:wasGeneratedBy gsndesign:build-serializations .
@@ -8050,7 +7988,7 @@ gsndesign:agent-build-full-py
 gsndesign:file-ontogsn-main-complete-confidence-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-confidence.jsonld" ;
-    gsndesign:fileChecksum "b258549dfd590cccd016e0e1d6f0eb405dbfa3c9af5cfd6de710c4ebefd5a26c" ;
+    gsndesign:fileChecksum "d417b8646cfc02f74997e8cf32a4449af988887d366cdb53072e007151f4bba7" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8058,7 +7996,7 @@ gsndesign:file-ontogsn-main-complete-confidence-jsonld
 gsndesign:file-ontogsn-main-complete-confidence-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-confidence.rdf" ;
-    gsndesign:fileChecksum "c26555ba2a4e0ba37b5a834db6519eaa2a8504cca8e3ec49ddd8b2ace04266eb" ;
+    gsndesign:fileChecksum "2aa77a2cea2bb41a8873f0379acc8055eade963eff824c0a9146ef98fb19ef72" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8066,16 +8004,16 @@ gsndesign:file-ontogsn-main-complete-confidence-rdf
 gsndesign:file-ontogsn-main-complete-confidence-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-confidence.ttl" ;
-    gsndesign:fileChecksum "36b01093d5d013c8b6f0c8d22329e17410c30ed8a4023345c9944dbef235f4c9" ;
+    gsndesign:fileChecksum "df61540eb9a7864add1041004dbca9100ff510a4df5f960918ecc8ec060cd640" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-complete-core-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-core.jsonld" ;
-    gsndesign:fileChecksum "ccd4cd0cc140d8f6082701cc74a0b383e0b329674fbdb0d732abd6b35e265675" ;
+    gsndesign:fileChecksum "f484cdb35f8fa22259ae5575b73b999a2057b2f21fcfda0a0359559d1bf8d38d" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8083,7 +8021,7 @@ gsndesign:file-ontogsn-main-complete-core-jsonld
 gsndesign:file-ontogsn-main-complete-core-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-core.rdf" ;
-    gsndesign:fileChecksum "c07e492099fdb56d3034476c679cdeb8e87e817a7739850211abe6ad19ca195b" ;
+    gsndesign:fileChecksum "c26c6c31fb332b2c30c715b04da3d30eec9ca84578ce3d0a24602c5846887229" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8091,16 +8029,16 @@ gsndesign:file-ontogsn-main-complete-core-rdf
 gsndesign:file-ontogsn-main-complete-core-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-core.ttl" ;
-    gsndesign:fileChecksum "7a34d21273277e233f8235d1bd94d08c65b5981d4f8f36f3da6f6e6839a43121" ;
+    gsndesign:fileChecksum "ec09549f3d62dbee618f4473ae0b8e5acafde70b4bf7d0e4408e7b0661f2bef1" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-complete-dialectic-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-dialectic.jsonld" ;
-    gsndesign:fileChecksum "3c485c7f2f5b62c234485dfa0ea21ab35cd3e4fa6ab421ea03d47914ffc9feb3" ;
+    gsndesign:fileChecksum "1fdc999c4f08dfa3bedeb7a9e713d526332ef85567fe968fc8ea006964e1f5c1" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8108,7 +8046,7 @@ gsndesign:file-ontogsn-main-complete-dialectic-jsonld
 gsndesign:file-ontogsn-main-complete-dialectic-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-dialectic.rdf" ;
-    gsndesign:fileChecksum "a2e48095255c13d4cff7df2cafd1383ea7432b4bffa41652d0d3d0c5edf8e3c4" ;
+    gsndesign:fileChecksum "6d6d37fc7917687b2a421b1c3f5d6cde019600e719f9c5736437241580a6a042" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8116,16 +8054,16 @@ gsndesign:file-ontogsn-main-complete-dialectic-rdf
 gsndesign:file-ontogsn-main-complete-dialectic-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-dialectic.ttl" ;
-    gsndesign:fileChecksum "5d182471035906d7923956d0d52d8582fa7690dd03d47c51e256630eb3d072f7" ;
+    gsndesign:fileChecksum "bd85e8b784be0a8ed77535bd8d20db26ef62d3ad025d550cda0eebbd00b7c04e" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-complete-modular-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-modular.jsonld" ;
-    gsndesign:fileChecksum "a3d8659e564dd6b90dcb6477844f0a564b03b95e442750a88d192ef46d759cb0" ;
+    gsndesign:fileChecksum "4fa540d6c6851ea24faff989d80b84cdb24066120a78e4deda4a40f09a0df19e" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8133,7 +8071,7 @@ gsndesign:file-ontogsn-main-complete-modular-jsonld
 gsndesign:file-ontogsn-main-complete-modular-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-modular.rdf" ;
-    gsndesign:fileChecksum "576e094d8c551faf45705bc4b63a92d37cc453f63021da1f7957f7cfb91d9732" ;
+    gsndesign:fileChecksum "82a12e7ceb6fd2ebc2e0c9f5beca167a082e49f8fe1104196b532f57a4bc4c02" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8141,16 +8079,16 @@ gsndesign:file-ontogsn-main-complete-modular-rdf
 gsndesign:file-ontogsn-main-complete-modular-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-modular.ttl" ;
-    gsndesign:fileChecksum "78bda5b38af8fdd043284f50e6e84f5a73d8d822834a2bf130e45923a39f2f5b" ;
+    gsndesign:fileChecksum "53e334985ea2df9e33717d4cf64c63940148c65a96045336e1f660a783d5b101" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-complete-pattern-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-pattern.jsonld" ;
-    gsndesign:fileChecksum "7bb3fc27214aef13de6b34f0f8418f61d326ff7a7ba930d93bde07f0b81a424b" ;
+    gsndesign:fileChecksum "3056566a8bdbe184c46f0d36e6ef11703165897ace0ef97d212dd0eae6db878d" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8158,7 +8096,7 @@ gsndesign:file-ontogsn-main-complete-pattern-jsonld
 gsndesign:file-ontogsn-main-complete-pattern-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-pattern.rdf" ;
-    gsndesign:fileChecksum "3a74584c37ba9f60f5e009121049fe1be94ca13992cd6d312e8fd3bba1df9e59" ;
+    gsndesign:fileChecksum "39d4eb453831dda21d4ce61c04a82c53be49df0d413cb33d7bc65fa788c713e9" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8166,16 +8104,16 @@ gsndesign:file-ontogsn-main-complete-pattern-rdf
 gsndesign:file-ontogsn-main-complete-pattern-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete-pattern.ttl" ;
-    gsndesign:fileChecksum "19116bf23c073ec80f7bf39a57e2808fcf68fd3fe540db48ba05c9faffd2f690" ;
+    gsndesign:fileChecksum "66828e69cb68d5e4828c6da8741d9a97961a7008bef75b22a0a959bc0aee96d3" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-complete-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete.jsonld" ;
-    gsndesign:fileChecksum "ef9f3e55f938383f44c96095cef7dff52004707c956d7c28a0b75c1457530fd5" ;
+    gsndesign:fileChecksum "525fee8771e635a2255ca69396dd476bb6b392def6499e27c3db1dd85511b1d9" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8183,7 +8121,7 @@ gsndesign:file-ontogsn-main-complete-jsonld
 gsndesign:file-ontogsn-main-complete-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete.rdf" ;
-    gsndesign:fileChecksum "723733b7ca9e076a8c3585451c8bc47879e8abda0d104c56cddaec39a2ed65cf" ;
+    gsndesign:fileChecksum "9d15ca213d8e9ec3105f276916c83688967d42cb66a4bbd665dbb4d317979094" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8191,16 +8129,16 @@ gsndesign:file-ontogsn-main-complete-rdf
 gsndesign:file-ontogsn-main-complete-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-complete.ttl" ;
-    gsndesign:fileChecksum "dd7303716b469c03ff4e69caca75968c15662f5a0f5312bcceb180e74e1115fc" ;
+    gsndesign:fileChecksum "fc45606eba41b05c0f2837b8d8dc11ea11424adb57e73d56734c44418ee88f0b" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-pruned-confidence-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-confidence.jsonld" ;
-    gsndesign:fileChecksum "3f2891612ae0b2ec14c6779c3a94afb525b15ca0ae49242ce476bdf14c310471" ;
+    gsndesign:fileChecksum "6744c2f9e5ac53c655bba098cdad36a1b1d7b8fb7f8a34d98c8ceda2a0debfde" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8208,7 +8146,7 @@ gsndesign:file-ontogsn-main-pruned-confidence-jsonld
 gsndesign:file-ontogsn-main-pruned-confidence-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-confidence.rdf" ;
-    gsndesign:fileChecksum "21963f642d409bbb3555c98889077cc46083c9e38eb763b75ddb70de1b4d840f" ;
+    gsndesign:fileChecksum "f5a356e63a98218e97bbc44b88884e46b506f4c814066ec901adba22f07228dd" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8216,16 +8154,16 @@ gsndesign:file-ontogsn-main-pruned-confidence-rdf
 gsndesign:file-ontogsn-main-pruned-confidence-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-confidence.ttl" ;
-    gsndesign:fileChecksum "fb88c35b4c5f5882c79917f01f560130a085defc8e5f3bdaf986f698e9041567" ;
+    gsndesign:fileChecksum "618ce58f322ea329d197ee63e1b485fb07b21c64163f73c8c85345422745070c" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-pruned-core-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-core.jsonld" ;
-    gsndesign:fileChecksum "25f405b48b7c0e79c6bc3ba6dfffc74f8c9d46b37d82aaa712032634af84a707" ;
+    gsndesign:fileChecksum "cb468755ec357ea1c0aeb663968baccd13183c9784bf73bdbfdba839c4c65d4a" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8233,7 +8171,7 @@ gsndesign:file-ontogsn-main-pruned-core-jsonld
 gsndesign:file-ontogsn-main-pruned-core-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-core.rdf" ;
-    gsndesign:fileChecksum "34ab2b9e48747ae3e786e224ba28fa3b1f56d0730756e1b85636cf434db01438" ;
+    gsndesign:fileChecksum "306108aca5d07156591ee464e0bbb8d93276b109c0c26b3689bd68dc6be6f05f" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8241,16 +8179,16 @@ gsndesign:file-ontogsn-main-pruned-core-rdf
 gsndesign:file-ontogsn-main-pruned-core-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-core.ttl" ;
-    gsndesign:fileChecksum "7b3fd17caec2de5f5dd57b33551fc0a61229c16181b33d60d0787c1fd1e0cde0" ;
+    gsndesign:fileChecksum "a89536bd9098003227bd791ab48ea391349c0549f8b35d0ae18343b5d38e68a8" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-pruned-dialectic-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-dialectic.jsonld" ;
-    gsndesign:fileChecksum "dddbafede61fce3e81c70dfb07f4a85aeb3e49b495c32c5d2eac3c210147e886" ;
+    gsndesign:fileChecksum "510862b3b2b95eec6c8de58017178913c1de11480af48894fb08091f35e277ee" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8258,7 +8196,7 @@ gsndesign:file-ontogsn-main-pruned-dialectic-jsonld
 gsndesign:file-ontogsn-main-pruned-dialectic-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-dialectic.rdf" ;
-    gsndesign:fileChecksum "e346671d5d695517d33a8ce8a437d34982c6f633f8f8b113cc371bb673d1700a" ;
+    gsndesign:fileChecksum "89429698ca45ce6d75de385ae12e5a471deec71f3442c39b5033a7c7b0b57011" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8266,16 +8204,16 @@ gsndesign:file-ontogsn-main-pruned-dialectic-rdf
 gsndesign:file-ontogsn-main-pruned-dialectic-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-dialectic.ttl" ;
-    gsndesign:fileChecksum "a221d11837aaae6b6bf97d99f02cd3f0a8d3de15357d7463dadc5ff2a59a0c61" ;
+    gsndesign:fileChecksum "d0a8b4f488b87ca90971d6181344d34566d29f9a25d705d620ebd8acf90733cb" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-pruned-modular-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-modular.jsonld" ;
-    gsndesign:fileChecksum "92abb2501b795e8ad14085a8f94ffaf562ddba2253cb7df79f52ccd35a5ec685" ;
+    gsndesign:fileChecksum "946799049c107cee232cbb088c1ff9115e624010b188670aef4e6fb47e97f03f" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8283,7 +8221,7 @@ gsndesign:file-ontogsn-main-pruned-modular-jsonld
 gsndesign:file-ontogsn-main-pruned-modular-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-modular.rdf" ;
-    gsndesign:fileChecksum "f22aa6613bf1d8217e94c0daf876e0bb4bf741698d91f37aa222ab7a0b7d3846" ;
+    gsndesign:fileChecksum "128450f0d6131006f5e206b7ad3b502b010f2071ef1ff2830c350926f98ee110" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8291,16 +8229,16 @@ gsndesign:file-ontogsn-main-pruned-modular-rdf
 gsndesign:file-ontogsn-main-pruned-modular-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-modular.ttl" ;
-    gsndesign:fileChecksum "621821004c6dbcc1a7538ea89db2495e2675a2986ff5cbb68c77083540936faf" ;
+    gsndesign:fileChecksum "0f69f4570c6f8d97cf1511959d182c4b1401814175810e1027c4b32fbf9e86d5" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-pruned-pattern-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-pattern.jsonld" ;
-    gsndesign:fileChecksum "187652f75302f85558a5d1f4e21578f104d2566995be227c5fdc811c2a4912be" ;
+    gsndesign:fileChecksum "2105081759a6ca6cac7169635bf1d4a7be37f75b001454a477ef9502009599c5" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8308,7 +8246,7 @@ gsndesign:file-ontogsn-main-pruned-pattern-jsonld
 gsndesign:file-ontogsn-main-pruned-pattern-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-pattern.rdf" ;
-    gsndesign:fileChecksum "a04ff89954638d6db281a958fe81d762efed10e704bd5f686ef9c4cf178bb26c" ;
+    gsndesign:fileChecksum "027b7455d1900a461c3a3edb43cc2d0d56160c5e70002a02c5570a82cd65a498" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8316,16 +8254,16 @@ gsndesign:file-ontogsn-main-pruned-pattern-rdf
 gsndesign:file-ontogsn-main-pruned-pattern-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned-pattern.ttl" ;
-    gsndesign:fileChecksum "dd0ff9249b8f713fe19c4cba445e0641de92171b059cf38467675b6b95a1c44a" ;
+    gsndesign:fileChecksum "2e6cbaaa10ff61065cf8672fc54a8b4eee283d1e9bec86dbbf7166e8fc827203" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-pruned-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned.jsonld" ;
-    gsndesign:fileChecksum "1c2d349d89d610edf8d80e3ca1e7b9e852fac8d65751d0bc3feefae2503d6140" ;
+    gsndesign:fileChecksum "470cbbb95a023212db0471d0e60d3a96997f19b2548c0cb172f4487076417212" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8333,7 +8271,7 @@ gsndesign:file-ontogsn-main-pruned-jsonld
 gsndesign:file-ontogsn-main-pruned-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned.rdf" ;
-    gsndesign:fileChecksum "4de93578ba79fa7ffc8e7303927cfd8d2312f73ef160c43cc6134890503ab536" ;
+    gsndesign:fileChecksum "7bdfb588879c807588a552f58de756a8af1dc3f4bf93fb4bc0356bbd530175f9" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8341,16 +8279,16 @@ gsndesign:file-ontogsn-main-pruned-rdf
 gsndesign:file-ontogsn-main-pruned-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-pruned.ttl" ;
-    gsndesign:fileChecksum "4d48d2ca5e556600ed9843a49231ab5b142cd3710e8434476a5f5fc702eccac5" ;
+    gsndesign:fileChecksum "c5385fc8bc44a978a394d334aeaa6a391fbf86687c60b0ffc3a39a565cca89f2" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-skeletal-confidence-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-confidence.jsonld" ;
-    gsndesign:fileChecksum "12788158bd461ee8702a455d5d28138596e21e829b874e7bc58e1c0029f96a30" ;
+    gsndesign:fileChecksum "231ab929735dffa209bced156d9f1603a4d3d4667684baa8af53c8c9f44a35fc" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8358,7 +8296,7 @@ gsndesign:file-ontogsn-main-skeletal-confidence-jsonld
 gsndesign:file-ontogsn-main-skeletal-confidence-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-confidence.rdf" ;
-    gsndesign:fileChecksum "330940ad4db7147fb21ad30a49a25d2e4f1ef0ce4685c7af83ac87cfdae0f6c9" ;
+    gsndesign:fileChecksum "6510d2c02145c51c65d7a755fc0965b964dd15504ac71d0936192506de866bcd" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8366,16 +8304,16 @@ gsndesign:file-ontogsn-main-skeletal-confidence-rdf
 gsndesign:file-ontogsn-main-skeletal-confidence-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-confidence.ttl" ;
-    gsndesign:fileChecksum "36490395129f95894208ab6dd4914135dddd8a809ce895778cfc482c8751aa7f" ;
+    gsndesign:fileChecksum "df008b86edf95b24face97db20aaf20bfac576bccc2dbc5367c09d6381db48af" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-skeletal-core-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-core.jsonld" ;
-    gsndesign:fileChecksum "58879fd94fbb47d42121f4346b22b743703019e5b25aca6427ba296edcfbc56e" ;
+    gsndesign:fileChecksum "c651242fe46c3c126c24db1f85d5bac36a50ef4400a065018faca6e7f96f31a7" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8383,7 +8321,7 @@ gsndesign:file-ontogsn-main-skeletal-core-jsonld
 gsndesign:file-ontogsn-main-skeletal-core-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-core.rdf" ;
-    gsndesign:fileChecksum "ba476099c44116cfebd61dc5f88f05421ce61bf6efecc0200826d486176272e7" ;
+    gsndesign:fileChecksum "e2d63b2cdbaa2fcde7c5b2251282caafefc7a5cfcaf3159e16a97ab0b9e2ab1e" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8391,16 +8329,16 @@ gsndesign:file-ontogsn-main-skeletal-core-rdf
 gsndesign:file-ontogsn-main-skeletal-core-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-core.ttl" ;
-    gsndesign:fileChecksum "a63d5f84b35416843384c0f53dfcb015c33cfe850c57b1031e7bee8376e943e2" ;
+    gsndesign:fileChecksum "65b8d51b5685142b81d9863649af78ca1cc84048707c8e283a4662c31baf0e58" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-skeletal-dialectic-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-dialectic.jsonld" ;
-    gsndesign:fileChecksum "bd9e01b5049fdf82e8986932015e13e6b703b2c1816a9c0e768e83db892ccd0e" ;
+    gsndesign:fileChecksum "87cb5559329afe95ccfc7b6e411ba80df6c060922306c52a6403ddcba5081872" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8408,7 +8346,7 @@ gsndesign:file-ontogsn-main-skeletal-dialectic-jsonld
 gsndesign:file-ontogsn-main-skeletal-dialectic-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-dialectic.rdf" ;
-    gsndesign:fileChecksum "a9a429caa4418bc9ef02638abb606daf5b495fb56af5626e560891e718bf9770" ;
+    gsndesign:fileChecksum "d683b9c2ac0e07e7bec2e5ae77c50b72ac1d0bd401d8dda11a02ac6f19b00553" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8416,16 +8354,16 @@ gsndesign:file-ontogsn-main-skeletal-dialectic-rdf
 gsndesign:file-ontogsn-main-skeletal-dialectic-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-dialectic.ttl" ;
-    gsndesign:fileChecksum "5a3afdb7025f8c61d04c79eb18008ad1ef797b0c0f25da72739ae794b8e934b8" ;
+    gsndesign:fileChecksum "031a9570163d588ab129d1423b2a51af2a70d367ac13d32b2100d429d7f5443f" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-skeletal-modular-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-modular.jsonld" ;
-    gsndesign:fileChecksum "3abb8a8585d45790e8c5b550efd4aea5f0bc5061ee0cf386359739663321000d" ;
+    gsndesign:fileChecksum "e37ce3921c403831a8b65a0b137298680b695620b27c1b5e070801c3fddc3421" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8433,7 +8371,7 @@ gsndesign:file-ontogsn-main-skeletal-modular-jsonld
 gsndesign:file-ontogsn-main-skeletal-modular-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-modular.rdf" ;
-    gsndesign:fileChecksum "8105d3784b0e07e2f83be77920f3102348b33218da47546fc89b76e8a2ff99c8" ;
+    gsndesign:fileChecksum "e3bce0a67bc29dd81c2b600e3fdf0d1711993c3c685cc6b66aa7ee6d52b1aca5" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8441,16 +8379,16 @@ gsndesign:file-ontogsn-main-skeletal-modular-rdf
 gsndesign:file-ontogsn-main-skeletal-modular-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-modular.ttl" ;
-    gsndesign:fileChecksum "98934d4600edc17a008e4bad704f24b8528d9fd47d116847770e6bfc419b1235" ;
+    gsndesign:fileChecksum "460eb0b05cf01487765fce63eb6c2d7e3786ebbef8f9c56bcbc844a170e381d5" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-skeletal-pattern-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-pattern.jsonld" ;
-    gsndesign:fileChecksum "94b3aa12b1d9e3b8a283eb1b92dddf3d05b350f97151b6f3d27857d7d30ed0fd" ;
+    gsndesign:fileChecksum "1857337d97b6a127f51edb094ee8631ed367d7c2b7929faf4d6e107bb77f5121" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8458,7 +8396,7 @@ gsndesign:file-ontogsn-main-skeletal-pattern-jsonld
 gsndesign:file-ontogsn-main-skeletal-pattern-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-pattern.rdf" ;
-    gsndesign:fileChecksum "be8f0e8b6f903e4e34f4bae756bf35873cc64d336018d9a39f56bfc64488b98e" ;
+    gsndesign:fileChecksum "3c4f16bf0f36c1b662389b22426e032de7ef6e062c9cc4d2e38e1b33e0bc9462" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8466,16 +8404,16 @@ gsndesign:file-ontogsn-main-skeletal-pattern-rdf
 gsndesign:file-ontogsn-main-skeletal-pattern-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal-pattern.ttl" ;
-    gsndesign:fileChecksum "6179afec3befe34aa455242d7add712b9c7895b60010f6bd9084364e61af2edc" ;
+    gsndesign:fileChecksum "a0ede7d35528c00e1de047f38266dc908f9f1361d76cdbf9f5b0057d0b6fb995" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:file-ontogsn-main-skeletal-jsonld
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal.jsonld" ;
-    gsndesign:fileChecksum "fe22f692ef7c5e390f7db21f1ce303ada78cef77ae2fbd81e47e16e3ea809569" ;
+    gsndesign:fileChecksum "a91b4eec790d8b048b7a28c9bdb1e58e0d0b05790ce9067ef95a4fbd03c7768a" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8483,7 +8421,7 @@ gsndesign:file-ontogsn-main-skeletal-jsonld
 gsndesign:file-ontogsn-main-skeletal-rdf
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal.rdf" ;
-    gsndesign:fileChecksum "72b94c732d86f73a6cd5f03d7b492fcd54827872efb8e99f264725da09c9ffde" ;
+    gsndesign:fileChecksum "78a86c5f0103ee47889cd5733b68be0eb89c34ffa904c0e6406816f80a432fe0" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated .
@@ -8491,11 +8429,11 @@ gsndesign:file-ontogsn-main-skeletal-rdf
 gsndesign:file-ontogsn-main-skeletal-ttl
     a gsndesign:File ;
     gsndesign:path "ontology/serializations/separated/ontogsn-main-skeletal.ttl" ;
-    gsndesign:fileChecksum "e3732039f3f166c66c385f47db3a39ee0ecc29b4f354a39167caf8fac4b39342" ;
+    gsndesign:fileChecksum "443554be78aea5ef5b4f0f97e105ac0f99898642e3435d87a9f8183981546d28" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/ontology> ;
     prov:wasGeneratedBy gsndesign:build-separated ;
-    gsndesign:declaredVersion "1.4.1" .
+    gsndesign:declaredVersion "1.5.0" .
 
 gsndesign:build-separated
     a prov:Activity ;
@@ -8566,7 +8504,7 @@ gsndesign:agent-build-separated-py
 gsndesign:file-ontogsn-augmentation-ttl
     a gsndesign:File ;
     gsndesign:path "augmentation/ontogsn-augmentation.ttl" ;
-    gsndesign:fileChecksum "e8373beabd4b2b881e51eab00bbf97d78a74c0c394923c2b41d629dcf4ad4b24" ;
+    gsndesign:fileChecksum "a171d66fce267484b44cc0d1c53c8db235eb9ca26a7c59944fc73ff894d67b20" ;
     gsndesign:declaredVersion "0.8.0" ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> .
 
@@ -8580,7 +8518,7 @@ gsndesign:file-ontogsn-augmentation-shapes-ttl
 gsndesign:file-ontogsn-augmentation-complete-jsonld
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-complete.jsonld" ;
-    gsndesign:fileChecksum "512f39d1f16b033f275d41903ba2243a60e86001d88e798eeab4f0f2a9620dc9" ;
+    gsndesign:fileChecksum "48757e808be92fd4816903e1368c260350f41090bc2aeecb1a1bb012b00e58a4" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     prov:wasGeneratedBy gsndesign:build-augmentation .
@@ -8588,7 +8526,7 @@ gsndesign:file-ontogsn-augmentation-complete-jsonld
 gsndesign:file-ontogsn-augmentation-complete-rdf
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-complete.rdf" ;
-    gsndesign:fileChecksum "6082aba582afafe42dcc0cfa782660e61c14270ebe245358519b108ca8c734c4" ;
+    gsndesign:fileChecksum "d9a93808414c93ab321fdf825c38fb67c40605a706f9348277bfd2c17ccf16a6" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     prov:wasGeneratedBy gsndesign:build-augmentation .
@@ -8596,7 +8534,7 @@ gsndesign:file-ontogsn-augmentation-complete-rdf
 gsndesign:file-ontogsn-augmentation-complete-ttl
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-complete.ttl" ;
-    gsndesign:fileChecksum "4acc8b77a56d0b7aaaeb2fc1b0becaac7a5983aa8c872c83d6bd46cd70a5d27a" ;
+    gsndesign:fileChecksum "648dfb572a470c3a9426e13d3fe2f5fbd52882c6d202837415fa2b19380480b8" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     prov:wasGeneratedBy gsndesign:build-augmentation .
@@ -8604,7 +8542,7 @@ gsndesign:file-ontogsn-augmentation-complete-ttl
 gsndesign:file-ontogsn-augmentation-pruned-jsonld
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-pruned.jsonld" ;
-    gsndesign:fileChecksum "8ad6ec80134059d56fbcc333441ff63a94104c2eef3943bc9685ff3fd17ee5b7" ;
+    gsndesign:fileChecksum "0461ba7306faa19995a5c2f071851afa72fc87dee298cfdc01919cdf06638b9e" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     prov:wasGeneratedBy gsndesign:build-augmentation .
@@ -8612,7 +8550,7 @@ gsndesign:file-ontogsn-augmentation-pruned-jsonld
 gsndesign:file-ontogsn-augmentation-pruned-rdf
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-pruned.rdf" ;
-    gsndesign:fileChecksum "6736642869fe0b617ccd6efd0e1fb25ecb61f4545c40a7b3969a84dd12f96607" ;
+    gsndesign:fileChecksum "95c415df6f228708a3ee4926a90ade84adf441607e939421e6481ab4b419c9fd" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     prov:wasGeneratedBy gsndesign:build-augmentation .
@@ -8620,7 +8558,7 @@ gsndesign:file-ontogsn-augmentation-pruned-rdf
 gsndesign:file-ontogsn-augmentation-pruned-ttl
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-pruned.ttl" ;
-    gsndesign:fileChecksum "8a9997f45b6a0cba204ebe18deb29d166aa69d6e44e2e3cd1ab223fe3880bc31" ;
+    gsndesign:fileChecksum "c6a4051df89f21260755c09dfeec6d1f03284e96176200c58c044e02ed1b7b92" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     prov:wasGeneratedBy gsndesign:build-augmentation .
@@ -8642,7 +8580,7 @@ gsndesign:file-ontogsn-augmentation-shapes-rdf
 gsndesign:file-ontogsn-augmentation-skeletal-jsonld
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-skeletal.jsonld" ;
-    gsndesign:fileChecksum "b7eb0fe3a03eb563c79e3d4076e988accfb8410b66271ab1dd3ca7312e3f3370" ;
+    gsndesign:fileChecksum "9774d61f88e27eee541c2138a8a92c247909046afc4f85c0ef48e30621a28c8d" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     prov:wasGeneratedBy gsndesign:build-augmentation .
@@ -8650,7 +8588,7 @@ gsndesign:file-ontogsn-augmentation-skeletal-jsonld
 gsndesign:file-ontogsn-augmentation-skeletal-rdf
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-skeletal.rdf" ;
-    gsndesign:fileChecksum "6756b3c2799812b7d83caaaa34449de3265f085750157df9494b149891956cd9" ;
+    gsndesign:fileChecksum "8cce8bfac851599729a96c23eb22d16a75e0176b62af601231aa753b861b26f8" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     prov:wasGeneratedBy gsndesign:build-augmentation .
@@ -8658,7 +8596,7 @@ gsndesign:file-ontogsn-augmentation-skeletal-rdf
 gsndesign:file-ontogsn-augmentation-skeletal-ttl
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-skeletal.ttl" ;
-    gsndesign:fileChecksum "cac27dae45f07bbb72e7e8e3f1678d63311bd9beb842133e790605f1a0c64aa2" ;
+    gsndesign:fileChecksum "ee0f972fac4820fc542f820c1dc0f6770114dfb261e4e686ee6f32a0b7264282" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     prov:wasGeneratedBy gsndesign:build-augmentation .
@@ -8666,7 +8604,7 @@ gsndesign:file-ontogsn-augmentation-skeletal-ttl
 gsndesign:file-ontogsn-augmentation-with-main-complete-jsonld
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-with-main-complete.jsonld" ;
-    gsndesign:fileChecksum "faed278dd33958a5df57b60b135033a07fbbbc097360fd36651dd021cd532ab0" ;
+    gsndesign:fileChecksum "74a6e34dc27464455f04f573d18e09b84f589237a00350e9104c3367025a2081" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ,
         gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
@@ -8675,7 +8613,7 @@ gsndesign:file-ontogsn-augmentation-with-main-complete-jsonld
 gsndesign:file-ontogsn-augmentation-with-main-complete-rdf
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-with-main-complete.rdf" ;
-    gsndesign:fileChecksum "77f5c7c0f4a8bf358fde5ab6992f347f9beaf6a672aed6db15c5becebf68497b" ;
+    gsndesign:fileChecksum "87de9e19dd03d401e1a43f7b7958e26efb149d486376bc783342df941f5674c0" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ,
         gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
@@ -8684,7 +8622,7 @@ gsndesign:file-ontogsn-augmentation-with-main-complete-rdf
 gsndesign:file-ontogsn-augmentation-with-main-complete-ttl
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-with-main-complete.ttl" ;
-    gsndesign:fileChecksum "a32c08cec9b685aa3a22ed022a6fa947799ef3247554834cac088b8d3b55390a" ;
+    gsndesign:fileChecksum "071c5c76b854978668eb4d62bdf60137e7a65ca27c523dd2b9e872dccbb161e8" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ,
         gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
@@ -8693,7 +8631,7 @@ gsndesign:file-ontogsn-augmentation-with-main-complete-ttl
 gsndesign:file-ontogsn-augmentation-with-main-pruned-jsonld
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-with-main-pruned.jsonld" ;
-    gsndesign:fileChecksum "4c0e9d3ee40c145cb57551202aa2f4c6e64d22a0abca7088dbf3aa0dedd3d6c9" ;
+    gsndesign:fileChecksum "58af2a6917db5f29e0ba3902fda2bf0aba0076243a8c9449277e24614495af5f" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ,
         gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
@@ -8702,7 +8640,7 @@ gsndesign:file-ontogsn-augmentation-with-main-pruned-jsonld
 gsndesign:file-ontogsn-augmentation-with-main-pruned-rdf
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-with-main-pruned.rdf" ;
-    gsndesign:fileChecksum "81d3d98e7220285c7692c8ffb2f75dd6eaf6a2a49bc7534e209cacd5fe6558a4" ;
+    gsndesign:fileChecksum "03489d88e14638354623fd604136151ae32f66f8dd616fda41733334e5f3033b" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ,
         gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
@@ -8711,7 +8649,7 @@ gsndesign:file-ontogsn-augmentation-with-main-pruned-rdf
 gsndesign:file-ontogsn-augmentation-with-main-pruned-ttl
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-with-main-pruned.ttl" ;
-    gsndesign:fileChecksum "c12eb194326ae15956d03f79b136b18a3c5042d013cbb060f91c886b0155e5fc" ;
+    gsndesign:fileChecksum "167beed0208b64df97420aa46eb3ef151ca8a609ffbf3a2bb8f78b9ff9d0c7f6" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ,
         gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
@@ -8744,7 +8682,7 @@ gsndesign:file-ontogsn-augmentation-with-main-shapes-ttl
 gsndesign:file-ontogsn-augmentation-with-main-skeletal-jsonld
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-with-main-skeletal.jsonld" ;
-    gsndesign:fileChecksum "6f36100e601ece7797da30e11586aa92967f7b1422175ef72b5e121cc1ff53ba" ;
+    gsndesign:fileChecksum "7248377dca7b4979532747247d0afcb91af1f13bf29acbcc26c5aed9cef6995e" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ,
         gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
@@ -8753,7 +8691,7 @@ gsndesign:file-ontogsn-augmentation-with-main-skeletal-jsonld
 gsndesign:file-ontogsn-augmentation-with-main-skeletal-rdf
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-with-main-skeletal.rdf" ;
-    gsndesign:fileChecksum "89f2bd3b2e1f017b3c6d7a2c2373ecad8e84b47774ee29ff09724885e0b65ea0" ;
+    gsndesign:fileChecksum "b81566184673efacb669afcda4c3a986a7526d2b364189e72e9c2dad83971ef9" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ,
         gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
@@ -8762,7 +8700,7 @@ gsndesign:file-ontogsn-augmentation-with-main-skeletal-rdf
 gsndesign:file-ontogsn-augmentation-with-main-skeletal-ttl
     a gsndesign:File ;
     gsndesign:path "augmentation/serializations/ontogsn-augmentation-with-main-skeletal.ttl" ;
-    gsndesign:fileChecksum "1c87ea9212755e7e69ed0d78ecf64aac5699a42224c5a732a7379e9e30472819" ;
+    gsndesign:fileChecksum "7733bbba2a9087030be0d84a577c32544acdca9c78a0790243b40c4e5800953f" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-augmentation-ttl ,
         gsndesign:file-ontogsn-main-ttl ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
@@ -8816,7 +8754,7 @@ gsndesign:file-ontogsn-design-coverage
 gsndesign:file-coverage-baseline
     a gsndesign:File ;
     gsndesign:path "development/dev_tools/testdata/coverage_baseline.txt" ;
-    gsndesign:fileChecksum "0b56dd97890f69ae4a507b02bad1c848ecafbd204470e4f4e6cc8129967d1ee0" ;
+    gsndesign:fileChecksum "8e8ea0a42739d3b3e560f30cf0840810b232689be0c42d8810b138d49382ab8c" ;
     prov:wasDerivedFrom gsndesign:file-ontogsn-design-coverage ,
         <https://w3id.org/OntoGSN/design/data> ;
     prov:wasGeneratedBy gsndesign:build-coverage-baseline .

@@ -131,7 +131,7 @@ gsn:undeveloped a owl:DatatypeProperty ;
             schema:url <https://www.fortiss.org/> ] ;
     dc:source "https://w3id.org/OntoGSN/ontology" ;
     dc:title "OntoGSN-Main: Core GSN"@en ;
-    terms:bibliographicCitation "Bueno Momčilović, T. (2026). OntoGSN-Main (Version 1.4.1) [Ontology]. In OntoGSN (Version 2026.12.0). https://doi.org/10.5281/zenodo.17808330" ;
+    terms:bibliographicCitation "Bueno Momčilović, T. (2026). OntoGSN-Main (Version 1.5.0) [Ontology]. In OntoGSN (Version 2026.12.0). https://doi.org/10.5281/zenodo.17808330" ;
     terms:created "2025-02-20"^^xsd:date ;
     terms:issued "2026-12-04"^^xsd:date ;
     terms:modified "2026-12-04"^^xsd:date ;
@@ -145,8 +145,8 @@ gsn:undeveloped a owl:DatatypeProperty ;
     schema:url "https://w3id.org/OntoGSN/"^^xsd:anyURI ;
     rdfs:seeAlso <https://doi.org/10.48550/arXiv.2506.11023> ;
     owl:priorVersion <https://w3id.org/OntoGSN/ontology/1.4.0> ;
-    owl:versionIRI <https://w3id.org/OntoGSN/ontology/1.4.1> ;
-    owl:versionInfo "1.4.1" ;
+    owl:versionIRI <https://w3id.org/OntoGSN/ontology/1.5.0> ;
+    owl:versionInfo "1.5.0" ;
     skos:definition "GSN is a graphical argument notation which can be used to document explicitly the elements and structure of an argument and the argument’s relationship to evidence."@en ;
     skos:scopeNote "A definition with the prefix [OntoGSN] has the wording of this ontology. A definition without the prefix has the wording of the GSN Community Standard. Each definition has a record in the design record under development/design/. The record names the passage that the definition rests on, or states that it rests on no passage."@en ;
     gsn:coreOrExtension "Core GSN"@en .
@@ -205,6 +205,15 @@ gsn:Justification a owl:Class ;
 
 gsn:challenges a owl:ObjectProperty .
 
+gsn:inScopeOf a owl:ObjectProperty ;
+    rdfs:label "in scope of"@en ;
+    rdfs:domain gsn:GSNElement ;
+    rdfs:range gsn:Context ;
+    skos:definition "[OntoGSN] Relates an element to a context that is in scope for it: the element is in the context of it, or the element is in the argument that supports an element in the context of it."@en ;
+    skos:note "Inferred, not asserted. It is derived by the rules Context Scope and Context Scope Inheritance."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:inferredOnly true .
+
 gsn:transitivelySupportedBy a owl:ObjectProperty,
         owl:TransitiveProperty ;
     rdfs:label "transitively supported by"@en ;
@@ -228,16 +237,6 @@ gsn:ArtefactReference a owl:Class ;
     rdfs:subClassOf gsn:GSNElement ;
     skos:definition "[OntoGSN] An element that makes no claim of its own and instead points at an artefact, such as a solution or a context expressed as a noun phrase."@en ;
     gsn:coreOrExtension "Core GSN"@en .
-
-gsn:Context a owl:Class ;
-    rdfs:label "Context"@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty gsn:statement ;
-            owl:someValuesFrom xsd:string ],
-        gsn:ArtefactReference ;
-    skos:definition "A context, rendered as shown left, presents a contextual artefact. This can be a reference to contextual information, or a statement."@en ;
-    gsn:coreOrExtension "Core GSN"@en ;
-    gsn:renderedAs "rounded rectangle"@en .
 
 gsn:relationshipType a owl:DatatypeProperty ;
     rdfs:label "relationship type"@en ;
@@ -282,6 +281,16 @@ gsn:Assumption a owl:Class ;
     gsn:coreOrExtension "Core GSN"@en ;
     gsn:renderedAs "oval"@en .
 
+gsn:Context a owl:Class ;
+    rdfs:label "Context"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty gsn:statement ;
+            owl:someValuesFrom xsd:string ],
+        gsn:ArtefactReference ;
+    skos:definition "A context, rendered as shown left, presents a contextual artefact. This can be a reference to contextual information, or a statement."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "rounded rectangle"@en .
+
 gsn:contains a owl:ObjectProperty ;
     rdfs:label "contains"@en ;
     rdfs:domain [ a owl:Class ;
@@ -290,8 +299,6 @@ gsn:contains a owl:ObjectProperty ;
             owl:unionOf ( gsn:Argument gsn:Artefact gsn:GSNElement gsn:Pattern ) ] ;
     skos:definition "[OntoGSN] Relates a container (e.g., an assurance case, argument, module, catalogue or pattern) to its components (e.g., elements, arguments, patterns or artefacts)."@en ;
     gsn:coreOrExtension "Core GSN"@en .
-
-gsnswrl:C a swrl:Variable .
 
 gsn:Argument a owl:Class ;
     rdfs:label "Argument"@en ;
@@ -349,23 +356,13 @@ gsn:valid a owl:DatatypeProperty ;
     skos:definition "[OntoGSN] Marks whether the element is determined (e.g., by a rule or a manual evaluation) to be consistent with the argument, or otherwise correct with respect to the GSN argument syntax."@en ;
     gsn:coreOrExtension "Core GSN"@en .
 
+gsnswrl:C a swrl:Variable .
+
 rdf:object a owl:ObjectProperty .
 
 rdf:subject a owl:ObjectProperty .
 
 gsn:Module a owl:Class .
-
-gsn:inContextOf a owl:AsymmetricProperty,
-        owl:IrreflexiveProperty,
-        owl:ObjectProperty ;
-    rdfs:label "in context of"@en ;
-    rdfs:domain [ a owl:Class ;
-            owl:unionOf ( gsn:Goal gsn:Module gsn:Strategy ) ] ;
-    rdfs:range [ a owl:Class ;
-            owl:unionOf ( gsn:Assumption gsn:Context gsn:Justification gsn:Module ) ] ;
-    skos:definition "InContextOf, rendered as a line with a hollow arrowhead, declares a contextual relationship."@en ;
-    gsn:coreOrExtension "Core GSN"@en ;
-    gsn:renderedAs "line with a hollow arrowhead" .
 
 gsn:true a owl:DatatypeProperty ;
     rdfs:label "true"@en ;
@@ -388,6 +385,18 @@ gsn:Relationship a owl:Class ;
         rdf:Statement ;
     skos:definition "[OntoGSN] A link between GSN elements that is an individual. It has its subject, object and type, so that the link can have decorators and a description."@en ;
     gsn:coreOrExtension "Core GSN"@en .
+
+gsn:inContextOf a owl:AsymmetricProperty,
+        owl:IrreflexiveProperty,
+        owl:ObjectProperty ;
+    rdfs:label "in context of"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( gsn:Goal gsn:Module gsn:Strategy ) ] ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( gsn:Assumption gsn:Context gsn:Justification gsn:Module ) ] ;
+    skos:definition "InContextOf, rendered as a line with a hollow arrowhead, declares a contextual relationship."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "line with a hollow arrowhead" .
 
 gsn:Goal a owl:Class ;
     rdfs:label "Goal"@en ;
@@ -836,6 +845,28 @@ gsnswrl:A a swrl:Variable .
             rdf:rest () ] ;
     gsn:coreOrExtension "Core GSN" .
 
+[] a swrl:Imp ;
+    rdfs:label "Context Scope Inheritance" ;
+    swrla:isRuleEnabled true ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnswrl:B ;
+                    swrl:argument2 gsnswrl:A ;
+                    swrl:propertyPredicate gsn:inScopeOf ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 gsnswrl:B ;
+                            swrl:argument2 gsnswrl:C ;
+                            swrl:propertyPredicate gsn:supportedBy ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnswrl:C ;
+                    swrl:argument2 gsnswrl:A ;
+                    swrl:propertyPredicate gsn:inScopeOf ] ;
+            rdf:rest () ] ;
+    gsn:coreOrExtension "Core GSN" .
+
 [] a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:hasValue true ;
@@ -931,6 +962,27 @@ gsnswrl:A a swrl:Variable .
                     swrl:argument1 gsnswrl:B ;
                     swrl:argument2 true ;
                     swrl:propertyPredicate gsn:true ] ;
+            rdf:rest () ] ;
+    gsn:coreOrExtension "Core GSN" .
+
+[] a swrl:Imp ;
+    rdfs:label "Context Scope" ;
+    swrla:isRuleEnabled true ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnswrl:B ;
+                    swrl:argument2 gsnswrl:A ;
+                    swrl:propertyPredicate gsn:inContextOf ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:ClassAtom ;
+                            swrl:argument1 gsnswrl:A ;
+                            swrl:classPredicate gsn:Context ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnswrl:B ;
+                    swrl:argument2 gsnswrl:A ;
+                    swrl:propertyPredicate gsn:inScopeOf ] ;
             rdf:rest () ] ;
     gsn:coreOrExtension "Core GSN" .
 

@@ -2,7 +2,7 @@
 
 [count]: <> (aug_rule_twins)
 
-Each of the 22 SWRL rules of [`ontogsn-augmentation.ttl`](../../ontogsn-augmentation.ttl) has a
+Each of the 19 SWRL rules of [`ontogsn-augmentation.ttl`](../../ontogsn-augmentation.ttl) has a
 twin in this folder: one SPARQL update with the same name. The twins are for a store with no
 reasoner. [`../README.md`](../README.md) describes what the rules do, and
 [`../HOW-TO.md`](../../HOW-TO.md) shows how to run them.
@@ -23,7 +23,7 @@ rule in a reasoner.
 
 [count]: <> (aug_rule_twins_exact aug_rule_twins_retracting aug_rule_twins_guarding)
 
-Of the twins, 5 draw exactly the conclusions of their rule, 12 have a retraction and 11 have a
+Of the twins, 3 draw exactly the conclusions of their rule, 11 have a retraction and 11 have a
 guard. No twin has node content, because no rule of the Augmentation makes a node.
 
 | Group | What its twins do, and the rule does not |
@@ -31,7 +31,7 @@ guard. No twin has node content, because no rule of the Augmentation makes a nod
 | `truth_from_report`, `validity_from_report` | A twin finds the newest report of each mechanism by itself, and it leaves out a struck report. The SWRL rule reads the link `gsnaug:currentReport`, which the derivation `RL-AUG-current_report` sets. A twin that confirms the truth also makes sure that no current report over the artefact or its parts fails. Each twin of `truth_from_report`, and each twin that writes `false` for the validity, deletes the old value first. A twin that confirms the validity writes only to a solution with no value of `gsn:valid`. |
 | `issue_goal` | A twin writes the statement and the contexts only to a goal that has none, so a text that a person wrote stays. |
 | `resolve_issue_defeats` | A twin deletes the old value of `gsn:defeated` before it writes `true`. |
-| `validity_propagation` | A twin that writes `gsn:valid false` deletes the old value first. The two twins that hand down a context draw exactly the conclusions of their rules. |
+| `validity_propagation` | A twin deletes the old value of `gsn:valid` before it writes `false`. |
 
 ## The rules
 
@@ -61,8 +61,5 @@ the text of the rule in `development/design/ontogsn-augmentation-design.ttl`.
 | [`RL-AUG-failing_part_report_invalidates_solution`](RL-AUG-failing_part_report_invalidates_solution.rq) | Failing Part Report Invalidates Solution | `validity_from_report` | narrower | guard, retraction |
 | [`RL-AUG-failing_report_invalidates_solution`](RL-AUG-failing_report_invalidates_solution.rq) | Failing Report Invalidates Solution | `validity_from_report` | narrower | guard, retraction |
 | [`RL-AUG-invalid_context`](RL-AUG-invalid_context.rq) | Invalid Context | `validity_propagation` | close | retraction |
-| [`RL-AUG-invalid_context_scope_goal`](RL-AUG-invalid_context_scope_goal.rq) | Invalid Context Scope Goal | `validity_propagation` | exact | none |
-| [`RL-AUG-invalid_context_scope_strategy`](RL-AUG-invalid_context_scope_strategy.rq) | Invalid Context Scope Strategy | `validity_propagation` | exact | none |
-| [`RL-AUG-invalid_context_solution`](RL-AUG-invalid_context_solution.rq) | Invalid Context Solution | `validity_propagation` | close | retraction |
 | [`RL-AUG-invalid_support`](RL-AUG-invalid_support.rq) | Invalid Support | `validity_propagation` | close | retraction |
 | [`RL-AUG-uninstantiated_invalid`](RL-AUG-uninstantiated_invalid.rq) | Uninstantiated Invalid | `validity_propagation` | close | retraction |
