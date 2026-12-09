@@ -4,6 +4,7 @@
     python development/dev_tools/release_check.py            # report, exit 1 on a disagreement
     python development/dev_tools/release_check.py --check    # the same, the form check_all.py calls
     python development/dev_tools/release_check.py --online   # after a release: also Zenodo and upstream
+    python development/dev_tools/release_check.py --online --no-upstream   # the same, without upstream
 
 It also makes sure that each CHANGELOG entry under the version protocol of
 development/README.md states the version part that it moves, and that the part agrees with
@@ -22,7 +23,9 @@ checklist in development/README.md, "Releases"). It asks Zenodo for the newest v
 record of the framework, and it compares that version with the version of the framework in
 docs/assets/versions/ontogsn-versions.ttl, if the release moves the major number of a
 component. It asks the two remotes of this clone, origin and upstream, for their branch
-main and their tags, and it compares them. It asks w3id.org for the version IRI of the
+main and their tags, and it compares them. With --no-upstream, it leaves this comparison
+out: the weekly job of reports.yml passes the option, because upstream can be behind origin
+between two releases. It asks w3id.org for the version IRI of the
 ontology and of the Augmentation, which answer when the tag of the version exists. It also
 asks for the IRI of each alignment file, which answers when its rule at w3id.org exists. check_all.py and the pre-commit hook do not pass
 --online, because a check of each commit must not depend on a network or on a release.
@@ -172,9 +175,15 @@ class Report:
             self.errors.append(line)
 
 
+def ontology_header(text):
+    """The block of the ontology node: from its declaration to the `.` before an empty line."""
+    match = re.search(r"^<https://w3id\.org/OntoGSN/ontology>\s+(?:rdf:type|a)\s+owl:Ontology\b"
+                      r".*?\.[ \t]*\r?\n(?=[ \t]*\r?\n|\Z)", text, re.M | re.S)
+    return match.group(0) if match else ""
+
+
 def check_ontology(report):
-    text = read(ONTOLOGY)
-    header = text.split("#################################################################")[0]
+    header = ontology_header(read(ONTOLOGY))
     version = first(r'owl:versionInfo\s+"([^"]+)"', header)
     issued = first(r'terms:issued\s+"([^"]+)"', header)
     modified = first(r'terms:modified\s+"([^"]+)"', header)
@@ -514,8 +523,14 @@ def main():
                     help="accepted for symmetry with the other checks; the script never writes")
     ap.add_argument("--online", action="store_true",
                     help="after a release: also compare the newest Zenodo version with the "
-                         "version of the framework, and the remote upstream with origin")
+                         "version of the framework, the remote upstream with origin, and "
+                         "the IRIs with what w3id.org answers")
+    ap.add_argument("--no-upstream", action="store_true",
+                    help="with --online: leave out the comparison of the remote upstream "
+                         "with origin")
     args = ap.parse_args()
+    if args.no_upstream and not args.online:
+        ap.error("--no-upstream needs --online")
 
     report = Report()
     version, issued = check_ontology(report)
@@ -526,7 +541,8 @@ def main():
     rules = check_rule_counts(report)
     if args.online:
         check_zenodo(report)
-        check_upstream(report)
+        if not args.no_upstream:
+            check_upstream(report)
         check_iris(report)
 
     for line in report.notes:

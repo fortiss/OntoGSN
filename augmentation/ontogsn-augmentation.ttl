@@ -18,7 +18,6 @@
 @prefix xsd:        <http://www.w3.org/2001/XMLSchema#> .
 @base <https://w3id.org/OntoGSN/augmentation> .
 
-
 <https://w3id.org/OntoGSN/augmentation> rdf:type owl:Ontology ;
     owl:imports <https://w3id.org/OntoGSN/ontology> ,
                 <http://www.w3.org/ns/prov-o> ;
@@ -49,9 +48,6 @@ gsnaug:augmentedOntoGSNVersion rdf:type owl:AnnotationProperty ;
     rdfs:label "augmented OntoGSN-Main version"@en ;
     rdfs:comment "The version of OntoGSN-Main this augmentation was written against."@en .
 
-#################################################################
-#    Classes
-#################################################################
 
 gsn:Artefact rdfs:subClassOf prov:Entity .
 
@@ -106,9 +102,6 @@ gsnaug:Role rdf:type owl:Class ;
     skos:definition "A role an agent holds in the auditing process."@en ;
     skos:scopeNote "One agent can hold several roles. A role stays when the agent that holds it changes."@en .
 
-#################################################################
-#    Reused terms
-#################################################################
 
 sh:ValidationReport rdf:type owl:Class ;
     rdfs:isDefinedBy <http://www.w3.org/ns/shacl#> ;
@@ -133,10 +126,6 @@ schema:url rdf:type owl:AnnotationProperty ;
     rdfs:label "url"@en ;
     skos:note "Reused on a gsn:Artefact for the place where its file is found, such as a path or a URL. gsnaug:storedIn names the system, and schema:url the place in it."@en .
 
-
-#################################################################
-#    Object Properties
-#################################################################
 
 gsnaug:retrievableWith rdf:type owl:ObjectProperty ;
     rdfs:domain gsn:Artefact ;
@@ -386,16 +375,12 @@ gsnaug:tag rdf:type owl:DatatypeProperty ;
     skos:definition "An informal keyword for adding custom metadata as literals."@en ;
     skos:note "Informal. Used for custom filtering and grouping."@en .
 
-
 gsnaug:implements rdf:type owl:AnnotationProperty ;
     rdfs:range gsnaug:Mechanism ;
     rdfs:label "implements"@en ;
     skos:definition "The mechanism that this shape, rule, query or other definition carries out."@en ;
     skos:note "The definition is a separate node from the mechanism, and it can be a blank node. On a SWRL rule, the link is an annotation of the rule, as its label is."@en .
 
-#################################################################
-#    Data properties
-#################################################################
 
 gsnaug:automated rdf:type owl:DatatypeProperty ;
     rdfs:domain gsnaug:Mechanism ;
@@ -437,9 +422,6 @@ gsnaug:issueType rdf:type owl:ObjectProperty ;
     rdfs:label "issue type"@en ;
     skos:definition "Which of the three asks this issue is: clarify, revise or resolve."@en .
 
-#################################################################
-#    Individuals
-#################################################################
 
 gsnaug:clarify rdf:type owl:NamedIndividual ;
     rdfs:label "clarify"@en ;
@@ -453,9 +435,6 @@ gsnaug:resolve rdf:type owl:NamedIndividual ;
     rdfs:label "resolve"@en ;
     skos:definition "An ask to address a defeat of the element."@en .
 
-#################################################################
-#    SWRL rules
-#################################################################
 
 gsnaugswrl:I  rdf:type swrl:Variable .
 gsnaugswrl:E  rdf:type swrl:Variable .
@@ -468,8 +447,6 @@ gsnaugswrl:R  rdf:type swrl:Variable .
 gsnaugswrl:C  rdf:type swrl:Variable .
 gsnaugswrl:D  rdf:type swrl:Variable .
 
-
-###  RL-AUG-revise_issue_challenges_goal
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Revise Issue Challenges Goal" ;
    rdfs:comment "IF Issue I is of type revise AND is raised against Goal E THEN I is a goal that challenges E, and is true"@en ;
@@ -524,8 +501,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-revise_issue_challenges_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Revise Issue Challenges Solution" ;
    rdfs:comment "IF Issue I is of type revise AND is raised against Solution E THEN I is a goal that challenges E, and is true"@en ;
@@ -580,8 +555,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-resolve_issue_defeats_goal
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Resolve Issue Defeats Goal" ;
    rdfs:comment "IF Issue I is of type resolve AND is raised against Goal E THEN I is a goal that challenges E, and E is defeated"@en ;
@@ -636,8 +609,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-resolve_issue_defeats_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Resolve Issue Defeats Solution" ;
    rdfs:comment "IF Issue I is of type resolve AND is raised against Solution E THEN I is a goal that challenges E, and E is defeated"@en ;
@@ -692,8 +663,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-part_inherits_checkable_with
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Part Inherits Checkable With" ;
    rdfs:comment "IF ArtefactPart P is part of Artefact A AND A is checkable with X THEN P is checkable with X"@en ;
@@ -735,7 +704,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-conforming_report_confirms_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Conforming Report Confirms Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides truth, AND a report R generated by M over A conforms AND R is the current report of A THEN S is true"@en ;
@@ -818,7 +786,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-failing_report_refutes_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Failing Report Refutes Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides truth, AND a report R generated by M over A does not conform AND R is the current report of A THEN S is not true"@en ;
@@ -901,7 +868,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-conforming_part_report_confirms_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Conforming Part Report Confirms Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides truth, AND a report R generated by M over P conforms AND R is the current report of P THEN S is true"@en ;
@@ -997,7 +963,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-failing_part_report_refutes_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Failing Part Report Refutes Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides truth, AND a report R generated by M over P does not conform AND R is the current report of P THEN S is not true"@en ;
@@ -1093,7 +1058,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-conforming_report_validates_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Conforming Report Validates Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides validity, AND a report R generated by M over A conforms AND R is the current report of A THEN S is valid"@en ;
@@ -1176,7 +1140,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-failing_report_invalidates_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Failing Report Invalidates Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides validity, AND a report R generated by M over A does not conform AND R is the current report of A THEN S is not valid"@en ;
@@ -1259,7 +1222,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-conforming_part_report_validates_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Conforming Part Report Validates Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides validity, AND a report R generated by M over P conforms AND R is the current report of P THEN S is valid"@en ;
@@ -1355,7 +1317,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-failing_part_report_invalidates_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Failing Part Report Invalidates Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides validity, AND a report R generated by M over P does not conform AND R is the current report of P THEN S is not valid"@en ;
@@ -1451,8 +1412,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-issue_goal_statement
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Issue Goal Statement" ;
    rdfs:comment "IF Issue I is a goal AND has a description D THEN D is the statement of I"@en ;
@@ -1487,8 +1446,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-issue_goal_context
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Issue Goal Context" ;
    rdfs:comment "IF Issue I is a goal AND challenges Goal E AND E is in context of C THEN I is in context of C"@en ;
@@ -1536,8 +1493,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-issue_goal_context_from_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Issue Goal Context From Solution" ;
    rdfs:comment "IF Issue I is a goal AND challenges Solution E AND E supports P AND P is in context of C THEN I is in context of C"@en ;
@@ -1592,7 +1547,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Uninstantiated Invalid" ;
    rdfs:comment "IF Element E is an instantiation of X AND E is uninstantiated THEN E is not valid"@en ;
@@ -1622,7 +1576,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Invalid Context" ;
    rdfs:comment "IF Context C is in scope for P AND C is not valid THEN P is not valid"@en ;
@@ -1651,7 +1604,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
                rdf:rest rdf:nil
              ]
  ] .
-
 
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Invalid Support" ;

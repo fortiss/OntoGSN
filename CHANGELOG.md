@@ -93,7 +93,7 @@ is the standard, and the layout is frozen from this release on.
   section hold six axiom annotations that they did not hold before.
 - `layout_check.py` is new. It fails when a component folder holds an entry that the standard
   does not name, or when an RDF file does not start with a prefix of its component.
-- In the design record of the Augmentation, the decision `dd-0125` and its reason name the
+- In the design record of the Augmentation, the decision `aug-dd-0125` and its reason name the
   four stored files of Everything and the files that are made on request.
 - `variants.py`, `browser_check.py` and the website script `docs/assets/js/og-generate.js` are
   new. `build_separated.py` and `build_full.py` are gone, and `build_augmentation.py` writes
@@ -239,8 +239,8 @@ passage holds them only where they differ from its statements.
 - The record holds the reasons that annotations of OntoGSN-Main and its shapes held before. 13
   statement records state the shorter annotation, `why-0212` no longer points at a comment, and
   `why-0213` takes the two sentences that the record did not hold. The records of the
-  Augmentation and of the alignment have 9 new rationales for the same reason: `why-0083` to
-  `why-0086` of the Augmentation, and `why-0079` to `why-0083` of the alignment.
+  Augmentation and of the alignment have 9 new rationales for the same reason: `aug-why-0083` to
+  `aug-why-0086` of the Augmentation, and `align-why-0079` to `align-why-0083` of the alignment.
 - The texts of the three records name the ontology OntoGSN-Main, as ontology 1.5.0 does. The
   release nodes of the record are `gsndesign:ontology-1.5.0` and `gsndesign:shapes-1.4.0`.
 - The record has the name OntoGSN-Design. The titles of its files start with that name, for
@@ -250,7 +250,7 @@ passage holds them only where they differ from its statements.
 - The texts of the three records and of the vocabulary have a plainer wording in more than 300
   places, and none changes its meaning, with one exception. Where a text said what a thing is
   and what it is not, it now says only what the thing is, unless the negative part is the fact
-  that a reader needs. An example is `dd-0004` of the record of the Augmentation, which was
+  that a reader needs. An example is `aug-dd-0004` of the record of the Augmentation, which was
   "modelled as a PROV software agent, not as a PROV activity". In the vocabulary, the
   description, 22 definitions, 43 notes and 4 scope notes changed. In the record of
   OntoGSN-Main, 31 rationales, 42 retirement reasons, 19 decision sentences and 6 comments
@@ -302,7 +302,7 @@ No term is renamed or removed.
 - The reasons that notes held are now in the record of the alignment only. The 16 `skos:note`
   values of the ARGO file that gave a reason are removed, and the 2 notes that say how to use
   the file stay. The record held the reason of 11 of them. The other 5 are the new rationales
-  `why-0079` to `why-0083`.
+  `align-why-0079` to `align-why-0083`.
 - `alignments/vendor/amo.ttl` is a copy of AMO 1.0.2, which its license CC BY 4.0 allows.
   `align_check.py` looks up the terms of ARGO and of AMO in the two copies. AIF states no
   license and is not copied.
@@ -311,7 +311,7 @@ No term is renamed or removed.
   for its notes, and the three new files start at 0.1.0.
 - `release_check.py` compares the version of each file with the design record. `doc_counts.py`
   counts the mappings. `graffoo_check.py` reads the ARGO file.
-- The record of the alignment gives the reasons in `dd-0028` to `dd-0085`. 39 of these decisions
+- The record of the alignment gives the reasons in `align-dd-0028` to `align-dd-0085`. 39 of these decisions
   have a statement, and 19 are decisions to represent nothing.
 - Each file is written against ontology 1.5.0, and its texts name the ontology OntoGSN-Main. The
   label of `gsnalign:alignedOntoGSNVersion` is "aligned OntoGSN-Main version".
@@ -375,7 +375,7 @@ an instance that is still uninstantiated, now gets `gsn:valid false` on more ele
 - The reasons that annotations held are now in the record of the Augmentation only. Of the 35
   `skos:note` values, 6 are removed, and 3 keep the sentences that say how to use the term. 18
   of the 22 `rdfs:comment` values of the shapes are removed. The record held the reason of 17
-  of the 27 values. The other 10 are in the new rationales `why-0083` to `why-0086`.
+  of the 27 values. The other 10 are in the new rationales `aug-why-0083` to `aug-why-0086`.
 - `augmentation/serializations/` is new. It holds the Augmentation alone, and the Augmentation
   together with OntoGSN-Main as one file, at the scopes complete, pruned and skeletal, each in
   Turtle, RDF/XML and JSON-LD. It also holds the shapes of OntoGSN-Main and of the Augmentation
@@ -388,11 +388,11 @@ an instance that is still uninstantiated, now gets `gsn:valid false` on more ele
 - The component has the name OntoGSN-Augmentation, with a hyphen. The title, the description and
   the citation of the header use it, and so does the title of the shapes file. The citation
   names the framework after the component, "In OntoGSN (Version 2026.12.0)".
-- The record of the Augmentation gives the reasons in `dd-0121` to `dd-0125`. `dd-0122`
-  supersedes `dd-0061`. `dd-0125` is the decision on the generated files.
+- The record of the Augmentation gives the reasons in `aug-dd-0121` to `aug-dd-0125`. `aug-dd-0122`
+  supersedes `aug-dd-0061`. `aug-dd-0125` is the decision on the generated files.
 - Four statement records of the record named terms that an earlier release renamed or removed:
-  `gsnaug:Answer`, `gsnaug:answers` and `gsnaug:StorageSystem`. `st-0037`, `st-0051` and `st-0071`
-  now state the vocabulary as it is. `dd-0060` is retired, and `dd-0079` supersedes it.
+  `gsnaug:Answer`, `gsnaug:answers` and `gsnaug:StorageSystem`. `aug-st-0037`, `aug-st-0051` and `aug-st-0071`
+  now state the vocabulary as it is. `aug-dd-0060` is retired, and `aug-dd-0079` supersedes it.
 - Eleven annotations have a plainer wording, and none changes its meaning. They are the
   definitions of `gsnaug:Requirement`, `gsnaug:ownedBy`, `gsnaug:ArtefactPart` and
   `gsnaug:heldBy`, the notes of `gsnaug:AuditCycle`, `gsnaug:decides`, `gsnaug:System`,

@@ -396,7 +396,7 @@ SELECT ?clause (COUNT(?decision) AS ?axioms) WHERE {
 
 | Prefix | Namespace |
 | :----- | :-------- |
-| `gsndesign:` | `https://w3id.org/OntoGSN/design#` |
+| `gsndesign:` | `https://w3id.org/OntoGSN/design#`. The three records share it. A name of the Augmentation record starts with `aug-`, for example `gsndesign:aug-dd-0027`, and a name of the alignment record starts with `align-` |
 | `gsn:` | `https://w3id.org/OntoGSN/ontology#` |
 | `gsnsh:` | `https://w3id.org/OntoGSN/shapes#` |
 | `prov:` | `http://www.w3.org/ns/prov#` |

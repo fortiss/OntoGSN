@@ -14,7 +14,6 @@
 @prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
 @base <https://w3id.org/OntoGSN/augmentation/shapes> .
 
-
 <https://w3id.org/OntoGSN/augmentation/shapes> rdf:type owl:Ontology ;
     dc:title "OntoGSN-Augmentation SHACL Shapes"@en ;
     dc:description """Constraints for OntoGSN-Augmentation vocabulary (https://w3id.org/OntoGSN/augmentation).
@@ -24,12 +23,11 @@ SHACL constrains. Every rdfs:domain and rdfs:range in the vocabulary is repeated
 because a domain or range infers a type rather than rejecting a wrong one: a value outside the
 range is silently retyped by a reasoner and reported by nothing. The shapes are what reject it.
 
-That applies twice over to gsnaug:raisedAgainst and gsnaug:linksTo, whose far ends are a six-way
-union covering everything in a case a reviewer can point at. The union is wide enough to be worth
-stating and wide enough that a node outside it is almost certainly a mistake."""@en ;
+That applies twice to the union of six classes, which covers each thing in a case that a reviewer
+can point at. The union is the far end of gsnaug:raisedAgainst and the near end of gsnaug:linksTo.
+A node outside the union is almost certainly a mistake."""@en ;
     dc:source "https://w3id.org/OntoGSN/augmentation" ;
     owl:versionInfo "0.8.0" .
-
 
 <https://w3id.org/OntoGSN/augmentation/shapes> sh:declare [
         sh:prefix "gsn" ;
@@ -49,11 +47,6 @@ stating and wide enough that a node outside it is almost certainly a mistake."""
     ] .
 
 
-#################################################################
-#    Issues
-#################################################################
-
-###  gsnaug:Issue
 gsnaugsh:IssueShape rdf:type sh:NodeShape ;
     rdfs:label "Issue shape"@en ;
     sh:targetClass gsnaug:Issue ;
@@ -125,7 +118,6 @@ gsnaugsh:IssueShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  gsnaug:Issue - an issue resolved without a response
 gsnaugsh:IssueClosureShape rdf:type sh:NodeShape ;
     rdfs:label "Issue closure shape"@en ;
     sh:targetClass gsnaug:Issue ;
@@ -142,7 +134,6 @@ gsnaugsh:IssueClosureShape rdf:type sh:NodeShape ;
     ] ;
     sh:severity sh:Warning .
 
-###  gsnaug:Issue - an issue may not supersede itself
 gsnaugsh:IssueSupersessionShape rdf:type sh:NodeShape ;
     rdfs:label "Issue self-supersession shape"@en ;
     sh:targetClass gsnaug:Issue ;
@@ -156,11 +147,6 @@ gsnaugsh:IssueSupersessionShape rdf:type sh:NodeShape ;
     sh:severity sh:Violation .
 
 
-#################################################################
-#    Responses
-#################################################################
-
-###  gsnaug:Response
 gsnaugsh:ResponseShape rdf:type sh:NodeShape ;
     rdfs:label "Response shape"@en ;
     sh:targetClass gsnaug:Response ;
@@ -175,11 +161,6 @@ gsnaugsh:ResponseShape rdf:type sh:NodeShape ;
     ] .
 
 
-#################################################################
-#    Artefacts and their parts
-#################################################################
-
-###  gsn:Artefact
 gsnaugsh:ArtefactShape rdf:type sh:NodeShape ;
     rdfs:label "Artefact augmentation shape"@en ;
     rdfs:comment "Targets a gsnaug:ArtefactPart as well, because a part may carry the eight provenance properties, declared by hand, or gsnaug:checkableWith inherited by RL-AUG-part_inherits_checkable_with. gsnaug:storedIn and gsnaug:replaces stay on the whole artefact."@en ;
@@ -250,7 +231,6 @@ gsnaugsh:ArtefactShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  gsnaug:ArtefactPart - a part belongs to an artefact, and only a part is part of one
 gsnaugsh:ArtefactPartShape rdf:type sh:NodeShape ;
     rdfs:label "Artefact part shape"@en ;
     sh:targetSubjectsOf gsnaug:partOf ;
@@ -265,7 +245,6 @@ gsnaugsh:ArtefactPartShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  gsn:Solution - the provenance belongs on the artefact, not on the reference to it
 gsnaugsh:SolutionProvenanceShape rdf:type sh:NodeShape ;
     rdfs:label "Solution provenance placement shape"@en ;
     sh:targetClass gsn:Solution ;
@@ -287,11 +266,6 @@ gsnaugsh:SolutionProvenanceShape rdf:type sh:NodeShape ;
     ] .
 
 
-#################################################################
-#    Mechanisms
-#################################################################
-
-###  Whether a mechanism runs without a person is a single boolean
 gsnaugsh:MechanismAutomationShape rdf:type sh:NodeShape ;
     rdfs:label "Mechanism automation shape"@en ;
     sh:targetSubjectsOf gsnaug:automated ;
@@ -304,7 +278,6 @@ gsnaugsh:MechanismAutomationShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  What a mechanism reads and writes, and the script it is
 gsnaugsh:MechanismInterfaceShape rdf:type sh:NodeShape ;
     rdfs:label "Mechanism interface shape"@en ;
     sh:targetSubjectsOf gsnaug:readsTerm , gsnaug:writesTerm , gsnaug:script ;
@@ -339,7 +312,6 @@ gsnaugsh:MechanismInterfaceShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  What a mechanism needs in order to run is a resource, not a literal
 gsnaugsh:MechanismRequirementShape rdf:type sh:NodeShape ;
     rdfs:label "Mechanism requirement shape"@en ;
     sh:targetClass gsnaug:Mechanism ;
@@ -351,7 +323,6 @@ gsnaugsh:MechanismRequirementShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  gsnaug:decides - a check decides truth, validity or both
 gsnaugsh:MechanismDecisionShape rdf:type sh:NodeShape ;
     rdfs:label "Mechanism decision shape"@en ;
     sh:targetSubjectsOf gsnaug:decides ;
@@ -366,7 +337,6 @@ gsnaugsh:MechanismDecisionShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  A mechanism that checks evidence says what its checks decide
 gsnaugsh:CheckingMechanismShape rdf:type sh:NodeShape ;
     rdfs:label "Checking mechanism shape"@en ;
     sh:targetObjectsOf gsnaug:checkableWith ;
@@ -378,7 +348,6 @@ gsnaugsh:CheckingMechanismShape rdf:type sh:NodeShape ;
         sh:severity sh:Warning ;
     ] .
 
-###  gsnaug:implements - what a definition carries out is a mechanism
 gsnaugsh:MechanismDefinitionShape rdf:type sh:NodeShape ;
     rdfs:label "Mechanism definition shape"@en ;
     sh:targetSubjectsOf gsnaug:implements ;
@@ -390,7 +359,6 @@ gsnaugsh:MechanismDefinitionShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  gsnaug:Mechanism - a mechanism is not its own shape, rule or query
 gsnaugsh:MechanismSelfDefinitionShape rdf:type sh:NodeShape ;
     rdfs:label "Mechanism self-definition shape"@en ;
     rdfs:comment "The derivations and the stored queries read a definition through gsnaug:implements only. A mechanism that is also typed as its own shape, rule or query gets no derived terms."@en ;
@@ -407,11 +375,6 @@ gsnaugsh:MechanismSelfDefinitionShape rdf:type sh:NodeShape ;
     sh:severity sh:Warning .
 
 
-#################################################################
-#    Agents and roles
-#################################################################
-
-###  Whatever is owned or reviewed is an artefact or an element, and the owner or reviewer is a named agent
 gsnaugsh:AccountabilityShape rdf:type sh:NodeShape ;
     rdfs:label "Accountability shape"@en ;
     sh:targetSubjectsOf gsnaug:ownedBy , gsnaug:reviewedBy ;
@@ -435,7 +398,6 @@ gsnaugsh:AccountabilityShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  The agent who reviews an element or artefact is not the agent who owns it
 gsnaugsh:IndependenceShape rdf:type sh:NodeShape ;
     rdfs:label "Independence shape"@en ;
     sh:targetSubjectsOf gsnaug:reviewedBy ;
@@ -447,7 +409,6 @@ gsnaugsh:IndependenceShape rdf:type sh:NodeShape ;
         sh:severity sh:Warning ;
     ] .
 
-###  Whoever holds a role is an agent, and what is held is a role
 gsnaugsh:AgentShape rdf:type sh:NodeShape ;
     rdfs:label "Agent shape"@en ;
     sh:targetSubjectsOf gsnaug:hasRole ;
@@ -464,11 +425,6 @@ gsnaugsh:AgentShape rdf:type sh:NodeShape ;
     ] .
 
 
-#################################################################
-#    What the links point at
-#################################################################
-
-###  What a case assures is a system, and only an argument, a case or a goal assures one
 gsnaugsh:AssuranceScopeShape rdf:type sh:NodeShape ;
     rdfs:label "Assurance scope shape"@en ;
     sh:targetSubjectsOf gsnaug:assures ;
@@ -483,7 +439,6 @@ gsnaugsh:AssuranceScopeShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  gsn:GSNElement - where an element came from, and what requires it
 gsnaugsh:ElementLinkShape rdf:type sh:NodeShape ;
     rdfs:label "Element link shape"@en ;
     sh:targetClass gsn:GSNElement ;
@@ -503,7 +458,6 @@ gsnaugsh:ElementLinkShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  gsn:InstantiationDataReference - the mechanism that turns the data into elements
 gsnaugsh:InstantiationMechanismShape rdf:type sh:NodeShape ;
     rdfs:label "Instantiation mechanism shape"@en ;
     sh:targetSubjectsOf gsnaug:instantiableWith , gsnaug:instantiatedWith ;
@@ -525,7 +479,6 @@ gsnaugsh:InstantiationMechanismShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  gsn:AssuranceCase - the rounds a case has been through
 gsnaugsh:AuditCoverageShape rdf:type sh:NodeShape ;
     rdfs:label "Audit coverage shape"@en ;
     sh:targetSubjectsOf gsnaug:coveredIn ;
@@ -540,7 +493,6 @@ gsnaugsh:AuditCoverageShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  gsnaug:linksTo - the near end is GSN, the far end is anything
 gsnaugsh:LinkShape rdf:type sh:NodeShape ;
     rdfs:label "Link shape"@en ;
     sh:targetSubjectsOf gsnaug:linksTo ;
@@ -554,11 +506,6 @@ gsnaugsh:LinkShape rdf:type sh:NodeShape ;
     sh:severity sh:Violation .
 
 
-#################################################################
-#    Reports
-#################################################################
-
-###  A report the rules read carries a timestamp
 gsnaugsh:ReportTimestampShape rdf:type sh:NodeShape ;
     rdfs:label "Report timestamp shape"@en ;
     sh:targetClass sh:ValidationReport ;
@@ -572,7 +519,6 @@ gsnaugsh:ReportTimestampShape rdf:type sh:NodeShape ;
         sh:severity sh:Warning ;
     ] .
 
-###  Two reports from one mechanism over one target that disagree are ordered in time
 gsnaugsh:ReportConflictShape rdf:type sh:NodeShape ;
     rdfs:label "Report conflict shape"@en ;
     rdfs:comment "Two unstruck reports from the same mechanism over the same target that disagree, and that no prov:generatedAtTime puts one after the other, both count for the rules of the group truth_from_report. The failing one wins, because a conforming report confirms a solution only while no current report fails, so the solution stays not true until the two are ordered or one is removed. Nothing on the solution says why; this shape names the two reports."@en ;
@@ -603,7 +549,6 @@ gsnaugsh:ReportConflictShape rdf:type sh:NodeShape ;
     ] ;
     sh:severity sh:Violation .
 
-###  A struck report names the activity that struck it
 gsnaugsh:ReportInvalidationShape rdf:type sh:NodeShape ;
     rdfs:label "Report invalidation shape"@en ;
     sh:targetClass sh:ValidationReport ;
@@ -612,7 +557,6 @@ gsnaugsh:ReportInvalidationShape rdf:type sh:NodeShape ;
     sh:message "A struck report names the activity that struck it in prov:wasInvalidatedBy, and that activity is a prov:Activity."@en ;
     sh:severity sh:Warning .
 
-###  The current report of an artefact is a report over that artefact
 gsnaugsh:CurrentReportShape rdf:type sh:NodeShape ;
     rdfs:label "Current report shape"@en ;
     rdfs:comment "The SWRL rules of the group truth_from_report and of the group validity_from_report read gsnaug:currentReport. A value that is not a validation report, or that is a report over another target, matches no rule, and no engine says so."@en ;

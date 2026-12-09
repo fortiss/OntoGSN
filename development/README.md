@@ -35,7 +35,7 @@ All texts (e.g., README's, website content, issues) should be human-readable, wi
 | :--- | :--- |
 | A README is as short as possible. | It says what the folder holds, what to load and how to run it. The reason for a design choice goes into the design record. |
 | A text has short sentences, the active voice and simple tenses. | Write one fact in one sentence. |
-| An ontology file has as few `#` comments as possible. | Add no `#` line to a Turtle file of a component. An annotation such as `rdfs:comment` should only exist when necessary to understand the element. A reason goes into the design record as a `gsndesign:Rationale`. A note on the use goes into the README of the folder. |
+| An ontology file has as few `#` comments as possible. | Add no `#` line to the source or to a shapes file of a component, and `layout_check.py` gates on one. A file in `example/` and a test data file can hold comments that say what a case shows. An annotation such as `rdfs:comment` should only exist when necessary to understand the element. A reason goes into the design record as a `gsndesign:Rationale`. A note on the use goes into the README of the folder. |
 | A change of wording goes into the release in progress. | It gets the version numbers of that release, while these versions have no tag. |
 
 
@@ -44,13 +44,18 @@ To change an annotation of a component, do these steps:
 1. Change the text in the Turtle source.
 2. Change the statement record of the annotation in the design record: the text, the key, the
    checksum and the decision sentence.
-3. Write the new `gsndesign:fileChecksum` of the file. `file_checksum` in
-   `development/dev_tools/matching.py` computes it.
-4. Add a fragment file with the item to `development/changelog.d/`. The README of that folder
+3. Add a fragment file with the item to `development/changelog.d/`. The README of that folder
    gives the format. `release.py prepare` joins the file into the open entry of `CHANGELOG.md`.
+
+The release writes the new `gsndesign:fileChecksum` of the file: `release.py prepare` writes
+the checksum of each release node of the three design records. Until then, `record_check.py`
+and `prov_check.py` report the checksum as stale, and it does not gate.
 
 The generated files and the record of the stored queries are then stale. Do not regenerate
 them: step 3 of "The steps of a release" does that one time for each release.
+
+To see if a change holds the words of annotations only, run
+`python development/dev_tools/diff_kind.py`. It ends with the exit code 0 for such a change.
 
 ## The layout of a component
 

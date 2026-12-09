@@ -8,7 +8,8 @@ The standard is the section "The layout of a component" of development/README.md
 is frozen since the framework release 2026.12.0: a tool, a redirect at w3id.org and a copy in
 another repository name these paths. This script fails when a component folder holds an entry
 that the standard does not name, or when an RDF file of a component does not start with a
-prefix of its component.
+prefix of its component. It also fails when a Turtle source or a shapes file of a component
+holds a `#` comment line, as the section "Texts" of development/README.md states.
 
 The script has a second part, and that part is temporary. The redirects at w3id.org that are
 live point to the paths of before the release 2026.12.0. OLD_PATHS lists these paths. Each one
@@ -45,6 +46,10 @@ COMPONENTS = {
 # the folders of a component whose files have names of their own
 FREE_NAMES = ("example/", "vendor/", "queries/")
 RDF = (".ttl", ".rdf", ".jsonld")
+# The folders whose Turtle files hold no # comment line, as the source of a component does.
+# The files in example/ are not in this list. The files in serializations/ are generated.
+COMMENT_FREE = ("shapes/",)
+IRI = re.compile(r'<[^<>"{}|^`\\\s]*>')
 # what a folder queries/ can hold beside its .rq files
 QUERY_ENTRIES = {"README.md", "registry.csv", "rules", "derivations"}
 
@@ -101,6 +106,56 @@ def layout():
     return findings
 
 
+def comment_lines(text):
+    """The numbers of the lines of a Turtle text that hold a `#` comment and nothing else.
+
+    A `#` inside an IRI or inside a string is no comment. That includes each line of a long
+    string, so the scan reads the text token by token.
+    """
+    found, line, start, index = [], 1, 0, 0
+    while index < len(text):
+        char = text[index]
+        if char == "\n":
+            line, start = line + 1, index + 1
+        elif char == "<":
+            match = IRI.match(text, index)
+            if match:
+                index = match.end()
+                continue
+        elif char in "\"'":
+            quote = char * 3 if text.startswith(char * 3, index) else char
+            index += len(quote)
+            while index < len(text) and not text.startswith(quote, index):
+                if text[index] == "\n":
+                    line, start = line + 1, index + 1
+                index += 2 if text[index] == "\\" else 1
+            index += len(quote)
+            continue
+        elif char == "#":
+            if not text[start:index].strip():
+                found.append(line)
+            end = text.find("\n", index)
+            index = len(text) if end < 0 else end
+            continue
+        index += 1
+    return found
+
+
+def comments():
+    """A finding for each `#` comment line in a Turtle source or a shapes file."""
+    findings = []
+    for path in files():
+        rest = path.partition("/")[2]
+        if path in OLD_PATHS or not path.endswith(".ttl") \
+                or not ("/" not in rest or rest.startswith(COMMENT_FREE)):
+            continue
+        text = read_bytes(path).decode("utf-8").replace("\r\n", "\n")
+        for line in comment_lines(text):
+            findings.append("{}:{}: a Turtle file of a component holds no # comment line".format(
+                path, line))
+    return findings
+
+
 def old_paths():
     """Temporary. The copies at the old paths that are missing or differ from their source."""
     findings = []
@@ -132,7 +187,7 @@ def main():
 
     if not args.check:
         print("{} copy(ies) at the old paths written".format(write_old_paths()))
-    findings = layout() + old_paths()
+    findings = layout() + comments() + old_paths()
     # A copy that differs is a stale generated file, and each other finding is a mistake.
     stale_only = bool(findings) and all(": the copy differs from " in line for line in findings)
     for line in findings:
