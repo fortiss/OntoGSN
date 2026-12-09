@@ -127,7 +127,7 @@ All messages carry `@en`, so translations can be added as extra `sh:message` val
 * `gsn:inContextOf` and `gsn:supportedBy` — `rdfs:domain` is `Goal ⊔ Strategy`, but `gsn:Module` carries `owl:allValuesFrom` restrictions on both properties; `gsn:Module` was added to the domain shapes.
 * `gsn:challenges` — `rdfs:range` is `GSNElement`, but `gsn:Goal` and `gsn:Solution` both restrict it to `GSNElement ⊔ Relationship`, and the standard states that a challenge may be directed at any part of an argument; `gsn:Relationship` was added to the range shape.
 
-**Placement note.** The axiom `Argument ⊑ (contains some ArtefactReference and contains some Goal) or (statement some string)` is asserted on the Core class `gsn:Argument`. Its axiom annotation is in the Confidence Argument Extension, by an entry of `ontogsn-design-sections.ttl`. The shape follows it, so `gsnsh:ArgumentContentShape` is in `ontogsn-main-shapes-confidence.ttl`.
+**Placement note.** The axiom `Argument ⊑ (contains some ArtefactReference and contains some Goal) or (statement some string)` is asserted on the Core class `gsn:Argument`. Its axiom annotation is in Core GSN with the class. The shape `gsnsh:ArgumentContentShape` is in the Confidence Argument Extension, by its entry in `ontogsn-design-sections.ttl`, so it is in `ontogsn-main-shapes-confidence.ttl`.
 
 ## Tests
 

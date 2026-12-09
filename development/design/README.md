@@ -158,7 +158,8 @@ reads the file and makes the file of one section.
 | The axiom annotations of one term and one property, if their section is not the section of the term | `owl:annotatedSource` and `owl:annotatedProperty` | `[ owl:annotatedSource gsn:Argument ; owl:annotatedProperty rdfs:subClassOf ; gsndesign:section gsndesign:sec-confidence ] .` |
 
 Two kinds of blank node have no entry. An axiom annotation has the section of the term that
-it annotates. A general class axiom is in Core GSN, and `variants.py` holds this rule.
+it annotates. A general class axiom is in Core GSN, and `variants.py` holds this rule. The file
+holds no entry of the fourth kind today.
 
 A new term, a new rule and a new shape each get one statement in the file. A new label of a
 rule changes the key of its entry. `variants.py --check` gates on both directions: each term,
