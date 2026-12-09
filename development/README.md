@@ -36,6 +36,39 @@ case" keep the name too.
 `development/dev_tools/release_check.py` makes sure that the header of the ontology has the title
 OntoGSN-Main. `docs/assets/versions/ontogsn-versions.ttl` states the components and their versions.
 
+## Texts
+
+The maintenance of this repository is AI-supported. A text of the repository shows no sign of
+it: it has no Claudism. A Claudism is a word or a pattern that is typical of an AI assistant.
+These rules apply to each README, each annotation and each record.
+
+| Rule | Detail |
+| :--- | :--- |
+| A README is as short as possible. | It says what the folder holds, what to load and how to run it. The reason for a design choice goes into the design record. |
+| A text has short sentences, the active voice and simple tenses. | Write one fact in one sentence. |
+| A text has no Claudism. | The next table gives the forms that the review of 2026-12-07 found. |
+| An ontology file has as few `#` comments as possible. | Add no `#` line to a Turtle file of a component: no banner, no heading and no explanation. An annotation such as `rdfs:comment` is a triple, and it stays. A reason goes into the design record as a `gsndesign:Rationale`. A note on the use goes into the README of the folder. |
+| A text of before 2026-08-05 does not change. | The maintainer wrote these texts. `524613f` is the first commit with an AI assistant as co-author. A quote of the GSN standard never changes. |
+| A change of wording goes into the release in progress. | It gets the version numbers of that release, while these versions have no tag. |
+
+| Write | Do not write |
+| :--- | :--- |
+| "has" | "carries" |
+| "created" or "defined" | "minted" |
+| Two sentences | Two clauses with a semicolon between them |
+| In a decision sentence, what a thing is: "modelled as a PROV software agent" | What a thing is not: "modelled as a PROV software agent, not as a PROV activity" |
+| For a derived property: "Inferred, not asserted." | "Inferred, never authored." |
+
+To change an annotation of a component, do these steps:
+
+1. Change the text in the Turtle source.
+2. Change the statement record of the annotation in the design record: the text, the key, the
+   checksum and the decision sentence.
+3. Write the new `gsndesign:fileChecksum` of the file. `file_checksum` in
+   `development/dev_tools/matching.py` computes it.
+4. Add an item to the open entry of `CHANGELOG.md`.
+5. Run `python development/dev_tools/check_all.py --fix --verify`.
+
 ## The layout of a component
 
 The three component folders `ontology/`, `augmentation/` and `alignments/` have one layout. The

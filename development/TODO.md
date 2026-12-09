@@ -10,6 +10,12 @@ Work for the time after the release 2026.12.0 and after the paper submission. Th
 | Reports to other projects | Defects of other projects that nobody reported yet |
 | Design work | Deferred ideas for OntoGSN-Main, the Augmentation, the alignments, the tooling and the website. Nothing of it is implemented |
 
+These rules apply to a row:
+
+- A task of another repository goes into the task file of that repository.
+- This file is public. A row names no person and no file that is not in the repository.
+- A closed row leaves the file, and the numbers of the other rows stay.
+
 ## Tooling
 
 Sections 4, 9 and 10 of the design work are tooling too, and so are the three checks of section 28.
