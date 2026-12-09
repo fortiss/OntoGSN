@@ -15,12 +15,17 @@ on:
   push:
     branches: [main]
     paths:
-      - ontology/serializations/ontogsn.ttl
-      - ontology/serializations/ontogsn.rdf
+      - ontology/ontogsn-main.ttl
+      - ontology/serializations/ontogsn-main.rdf
       - augmentation/ontogsn-augmentation.ttl
       - development/dev_tools/reports.py
       - development/dev_tools/oops_check.py
       - .github/workflows/reports.yml
+  # Each Monday. A report can become stale with no push: WIDOCO and FOOPS! depend on an IRI
+  # that starts to answer when a tag or a rule at w3id.org exists. reports.py --online asks
+  # these IRIs, and a run with nothing stale proposes nothing.
+  schedule:
+    - cron: '23 5 * * 1'
   workflow_dispatch:
     inputs:
       force:
@@ -62,7 +67,7 @@ jobs:
           java-version: '17'
       - name: document the ontology
         id: report
-        run: python development/dev_tools/reports.py widoco --fetch $FORCE
+        run: python development/dev_tools/reports.py widoco --fetch --online $FORCE
       - uses: actions/upload-artifact@v7
         with:
           name: widoco
@@ -120,7 +125,7 @@ jobs:
       # --wait gives the cache that long, and more, to serve this commit.
       - name: assess the published ontology
         id: report
-        run: python development/dev_tools/reports.py foops --fetch --wait 600 $FORCE
+        run: python development/dev_tools/reports.py foops --fetch --online --wait 600 $FORCE
       - uses: actions/upload-artifact@v7
         with:
           name: foops
@@ -146,7 +151,7 @@ jobs:
       # WIDOCO reads the import of OntoGSN-Main from the file of this checkout, as reports.py explains.
       - name: document the Augmentation
         id: report
-        run: python development/dev_tools/reports.py widoco-augmentation --fetch $FORCE
+        run: python development/dev_tools/reports.py widoco-augmentation --fetch --online $FORCE
       - uses: actions/upload-artifact@v7
         with:
           name: widoco-augmentation
@@ -202,7 +207,7 @@ jobs:
           java-version: '17'
       - name: assess the published Augmentation
         id: report
-        run: python development/dev_tools/reports.py foops-augmentation --fetch --wait 600 $FORCE
+        run: python development/dev_tools/reports.py foops-augmentation --fetch --online --wait 600 $FORCE
       - uses: actions/upload-artifact@v7
         with:
           name: foops-augmentation
@@ -292,10 +297,10 @@ jobs:
           commit-message: |
             Regenerate the website reports
 
-            From ontology/serializations/ontogsn.ttl and augmentation/ontogsn-augmentation.ttl at ${{ github.sha }}, by the reports workflow.
+            From ontology/ontogsn-main.ttl and augmentation/ontogsn-augmentation.ttl at ${{ github.sha }}, by the reports workflow.
           title: Regenerate the website reports
           body: |
-            The reports workflow regenerated the website reports from `ontology/serializations/ontogsn.ttl` and `augmentation/ontogsn-augmentation.ttl` at ${{ github.sha }}.
+            The reports workflow regenerated the website reports from `ontology/ontogsn-main.ttl` and `augmentation/ontogsn-augmentation.ttl` at ${{ github.sha }}.
 
             | Report | Folder | Result |
             | :--- | :--- | :--- |

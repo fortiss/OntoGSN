@@ -5,11 +5,12 @@
     python development/dev_tools/reports.py --fetch          # the same, getting a missing tool first
     python development/dev_tools/reports.py oops --force     # regenerate one, even if it is current
     python development/dev_tools/reports.py --check          # exit 1 if a report is stale; runs nothing
+    python development/dev_tools/reports.py --online         # also regenerate a report if an IRI that it depends on answers differently
 
     report               tool     written to                           made from
-    widoco               WIDOCO   docs/documentation/                  ontology/serializations/ontogsn.ttl
+    widoco               WIDOCO   docs/documentation/                  ontology/ontogsn-main.ttl
     widoco-augmentation  WIDOCO   docs/augmentation/                   augmentation/ontogsn-augmentation.ttl
-    oops                 OOPS!    docs/evaluation/oops/                ontology/serializations/ontogsn.rdf
+    oops                 OOPS!    docs/evaluation/oops/                ontology/serializations/ontogsn-main.rdf
     foops                FOOPS!   docs/evaluation/foops/               https://w3id.org/OntoGSN/ontology
     oops-augmentation    OOPS!    docs/evaluation/augmentation/oops/   OntoGSN-Main and the Augmentation, merged
     foops-augmentation   FOOPS!   docs/evaluation/augmentation/foops/  https://w3id.org/OntoGSN/augmentation
@@ -31,9 +32,19 @@ proposing a change: WIDOCO's page is byte-identical between runs, but the four c
 the ontology and the WebVOWL data it writes beside it are not - blank-node labels and key
 order move - so regenerating and diffing would always find a difference that means nothing.
 
+Two reports also depend on an IRI that is not their input. WIDOCO asks the IRI of the prior
+version for a changelog, and FOOPS! tests the version IRI of the published ontology. Such an
+IRI can start to answer with no change in this repository: a version IRI answers when the
+tag of the version exists, and an IRI of the Augmentation answers when its rule at w3id.org
+exists. A run records in build.json, under "resolves", if each of these IRIs answered. With
+--online, the script asks them again, and a report whose IRI answers differently is stale.
+Without --online, the script asks no host and does not compare the field. The reports
+workflow passes --online, and it also runs one time each week, so that such a report is
+proposed again with no push.
+
 What each tool is given, and why:
 
-WIDOCO documents ontology/serializations/ontogsn.ttl, the hand-maintained source. It always names its
+WIDOCO documents ontology/ontogsn-main.ttl, the hand-maintained source. It always names its
 page index-en.html, and a copy is saved as index.html so that /documentation/ serves it.
 WIDOCO 1.4.25 writes the heading "Release:" with the date of terms:created, which is the
 day the ontology was created. The run replaces that date with terms:issued, the date of the
@@ -50,7 +61,7 @@ folder is not inside docs/documentation/, because the report of OntoGSN-Main rep
 as a whole. WIDOCO also asks the IRI of the prior version for a changelog. While that IRI
 does not resolve, the page has no changelog section.
 
-OOPS! reads RDF/XML only. It is given ontology/serializations/ontogsn.rdf with the ontology node
+OOPS! reads RDF/XML only. It is given ontology/serializations/ontogsn-main.rdf with the ontology node
 retyped, by the function oops_check.py uses for the same reason: written the way rdflib
 writes it, that node makes OOPS! report P38 and P39 against an ontology that declares both.
 Its command line writes Turtle whose resource names are random UUIDs, so what is published
@@ -70,7 +81,7 @@ does the IRI resolve, does it negotiate content, does the version IRI resolve, i
 registered - and a file cannot answer them. The IRI serves main through
 raw.githubusercontent.com, which caches for five minutes, so the published copies are first
 compared with the files here, and the run waits (--wait) or stops rather than assess the
-version before this one. --file assesses ontology/serializations/ontogsn.ttl instead, 15 checks, to
+version before this one. --file assesses ontology/ontogsn-main.ttl instead, 15 checks, to
 preview a change that is not on main yet. --check accepts such a report as current, and says
 that it is from the file. What the published ontology scores also depends
 on things no build.json records - a registry entry, a licence URL that resolves - and
@@ -95,16 +106,16 @@ import ttl_model
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-ONTOLOGY_TTL = "ontology/serializations/ontogsn.ttl"
-ONTOLOGY_RDF = "ontology/serializations/ontogsn.rdf"
+ONTOLOGY_TTL = "ontology/ontogsn-main.ttl"
+ONTOLOGY_RDF = "ontology/serializations/ontogsn-main.rdf"
 ONTOLOGY_IRI = "https://w3id.org/OntoGSN/ontology"
 AUGMENTATION_TTL = "augmentation/ontogsn-augmentation.ttl"
 AUGMENTATION_IRI = "https://w3id.org/OntoGSN/augmentation"
 
 # what the IRI serves for each Accept header, and the file here it has to equal
-PUBLISHED = [("text/turtle", "ontology/serializations/ontogsn.ttl"),
-             ("application/rdf+xml", "ontology/serializations/ontogsn.rdf"),
-             ("application/ld+json", "ontology/serializations/ontogsn.jsonld")]
+PUBLISHED = [("text/turtle", "ontology/ontogsn-main.ttl"),
+             ("application/rdf+xml", "ontology/serializations/ontogsn-main.rdf"),
+             ("application/ld+json", "ontology/serializations/ontogsn-main.jsonld")]
 POLL_SECONDS = 30
 
 # Bump a tool's number when its page template or the content of its report changes, so that
@@ -429,6 +440,37 @@ def foops_inputs(report, from_file):
             "input_sha256": sha256_file(repo_path(subject["ttl"]))}
 
 
+def depends_on(report, from_file):
+    """The IRIs whose answer shapes a report, apart from its input. WIDOCO asks the prior
+    version for a changelog. FOOPS! tests the version IRI when it assesses the published
+    ontology, and not when it assesses the file."""
+    properties = {"widoco": "owl:priorVersion", "foops": "owl:versionIRI"}
+    if tool_of(report) not in properties or (tool_of(report) == "foops" and from_file):
+        return []
+    with open(repo_path(subject_of(report)["ttl"]), encoding="utf-8") as fh:
+        match = re.search(properties[tool_of(report)] + r"\s+<([^>]+)>", fh.read())
+    return [match.group(1)] if match else []
+
+
+def resolves(iri):
+    """Does the IRI answer 200, to a request for Turtle?"""
+    request = urllib.request.Request(iri, headers={"Accept": "text/turtle",
+                                                   "User-Agent": "reports.py"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return response.status == 200
+    except (OSError, ValueError):
+        return False
+
+
+def with_answers(record, report, from_file):
+    """The record with the answer of each IRI that the report depends on, asked now."""
+    answers = {iri: resolves(iri) for iri in depends_on(report, from_file)}
+    if answers:
+        record["resolves"] = answers
+    return record
+
+
 def build_record(report, tool_ref, inputs):
     """What a report is made from. Two runs with the same record make the same report."""
     tool = TOOLS[tool_of(report)]
@@ -462,12 +504,17 @@ def recorded(name):
         return None
 
 
-def stale_fields(name, from_file):
-    """The fields of build.json a run would change. Empty means the report is current."""
+def stale_fields(name, from_file, online=False):
+    """The fields of build.json a run would change. Empty means the report is current.
+    The field "resolves" is compared only with `online`, because it needs a host."""
     old = recorded(name)
     if old is None:
         return ["build.json, which is missing"]
     new = expected_record(name, from_file)
+    if online:
+        with_answers(new, name, from_file)
+    elif "resolves" in old:
+        new["resolves"] = old["resolves"]
     return sorted(key for key in set(old) | set(new) if old.get(key) != new.get(key))
 
 
@@ -564,7 +611,8 @@ def make_widoco(tools_dir, report):
     if not os.path.isfile(jar):
         raise not_fetched("widoco", jar)
     subject = subject_of(report)
-    record = build_record(report, TOOLS["widoco"]["ref"], widoco_inputs(report))
+    record = with_answers(build_record(report, TOOLS["widoco"]["ref"], widoco_inputs(report)),
+                          report, False)
     # an import that is a file of this repository is read from it, and not from its IRI
     imports = [part for path in subject.get("widoco_imports", [])
                for part in ("-import", repo_path(path))]
@@ -751,11 +799,11 @@ def make_oops(tools_dir, report):
     record = build_record(report, ref, oops_inputs(report, content))
     classpath = os.pathsep.join([os.path.join(webapp, "classes"), os.path.join(webapp, "lib", "*")])
     with tempfile.TemporaryDirectory() as tmp:
-        write_text(os.path.join(tmp, "ontogsn.rdf"), content)
+        write_text(os.path.join(tmp, "ontogsn-main.rdf"), content)
         # The command line has no option for where to write: it is always tstOut.model.ttl,
         # in the working directory.
         log = run([java()] + JAVA_OPTIONS + ["-cp", classpath, "es.upm.fi.oeg.oops.Cli",
-                                             "--input-file", "ontogsn.rdf"], cwd=tmp)
+                                             "--input-file", "ontogsn-main.rdf"], cwd=tmp)
         model = os.path.join(tmp, "tstOut.model.ttl")
         if not os.path.isfile(model):
             raise Failed(f"OOPS! wrote no tstOut.model.ttl:\n{last_lines(log)}")
@@ -868,7 +916,8 @@ def make_foops(tools_dir, report, from_file, wait):
     else:
         wait_for_publication(wait, subject)
         target = ["-ontURI", subject["iri"]]
-    record = build_record(report, TOOLS["foops"]["ref"], foops_inputs(report, from_file))
+    record = with_answers(build_record(report, TOOLS["foops"]["ref"],
+                                       foops_inputs(report, from_file)), report, from_file)
     with tempfile.TemporaryDirectory() as tmp:
         # The release JAR starts the FOOPS! web service. PropertiesLauncher starts its command
         # line instead, from the same JAR.
@@ -920,6 +969,9 @@ def main():
                              "this repository)")
     parser.add_argument("--file", action="store_true",
                         help="FOOPS!: assess the local Turtle file instead of the published one")
+    parser.add_argument("--online", action="store_true",
+                        help="also ask the IRIs that a report depends on, and count a changed "
+                             "answer as stale")
     parser.add_argument("--wait", type=int, default=0, metavar="SECONDS",
                         help="FOOPS!: how long to wait for the published ontology to match "
                              "the files here (default: 0)")
@@ -932,12 +984,12 @@ def main():
     tools_dir = os.path.abspath(args.tools_dir)
 
     if args.check:
-        stale = {name: stale_fields(name, args.file) for name in names}
+        stale = {name: stale_fields(name, args.file, args.online) for name in names}
         for name in names:
             # A FOOPS! report of a change that is not on main yet can only come from the
             # file. It is current for this commit, and the reports workflow assesses the
             # published ontology after the merge.
-            if stale[name] and tool_of(name) == "foops" and not stale_fields(name, True):
+            if stale[name] and tool_of(name) == "foops" and not stale_fields(name, True, args.online):
                 stale[name] = []
                 print(f"{name}: current, from the file. FOOPS! assesses the published one "
                       "after the merge to main")
@@ -955,7 +1007,7 @@ def main():
                 "foops": lambda report: make_foops(tools_dir, report, args.file, args.wait)}
     failures = []
     for name in names:
-        if not args.force and not stale_fields(name, args.file):
+        if not args.force and not stale_fields(name, args.file, args.online):
             report_summary(name, "current, not regenerated")
             continue
         try:
