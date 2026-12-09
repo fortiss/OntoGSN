@@ -47,7 +47,7 @@ notation, and `gsn:coreOrExtension` is the same value on every term inside a sec
 The three exist so that "does the rule layer help?" and "do the definitions earn their
 tokens?" can be asked separately.
 
-Every file, at every scope, declares its own IRI and `owl:versionInfo`, which is what lets
+Every file, at every scope, declares an ontology node with `owl:versionInfo`, which is what lets
 `prov_check.py` notice when it has gone stale. The previous pruned files carried no version
 at all, so nothing could tell.
 
@@ -85,9 +85,11 @@ datatype the section actually uses is declared. So each file parses on its own w
 dangling references. The stub says what kind of thing the name is; for its definition, load
 the section that owns it.
 
-Section files carry their own ontology IRI (`https://w3id.org/OntoGSN/ontology/core` and so
-on), mirroring [`ontology/shapes/`](../../shapes/README.md). Only the file with no module in its name uses the
-ontology's own IRI, because only that file is the whole ontology.
+No section has an IRI of its own. The file with no module in its name and the file of Core
+GSN use the IRI of OntoGSN-Main, because each extension builds on Core GSN. The file of an
+extension has a blank node as its ontology node. A tool can then load it beside the file of
+Core GSN: the OWL API refuses two files with one ontology IRI. A section file states
+`owl:versionInfo`, and it does not state `owl:versionIRI`.
 
 ## Three things the build reports
 

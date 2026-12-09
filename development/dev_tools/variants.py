@@ -78,16 +78,18 @@ SCOPES = ("complete", "pruned", "skeletal")
 SHAPES = "shapes"
 FORMATS = {"ttl": "turtle", "rdf": "xml", "jsonld": "json-ld"}
 
-# section key -> (the gsn:coreOrExtension value, the suffix of the section's ontology IRI)
+# section key -> the gsn:coreOrExtension value
 MODULES = [
-    ("core", "Core GSN", "core"),
-    ("pattern", "Argument Pattern Extension", "pattern"),
-    ("modular", "Modular Extension", "modular"),
-    ("confidence", "Confidence Argument Extension", "confidence"),
-    ("dialectic", "Dialectic Extension", "dialectic"),
+    ("core", "Core GSN"),
+    ("pattern", "Argument Pattern Extension"),
+    ("modular", "Modular Extension"),
+    ("confidence", "Confidence Argument Extension"),
+    ("dialectic", "Dialectic Extension"),
 ]
-SECTIONS = tuple(key for key, _, _ in MODULES)
-SECTION_VALUE = {key: value for key, value, _ in MODULES}
+SECTIONS = tuple(key for key, _ in MODULES)
+SECTION_VALUE = dict(MODULES)
+# The section that each other section builds on. Its file has the IRI of OntoGSN-Main.
+BASE = "core"
 
 GSN = Namespace("https://w3id.org/OntoGSN/ontology#")
 GSNAUG = Namespace("https://w3id.org/OntoGSN/augmentation#")
@@ -175,7 +177,7 @@ def assign(graph):
     The section of a subject is its gsn:coreOrExtension annotation. Every term, every rule
     and every owl:Axiom reification is supposed to carry one.
     """
-    sections = {value: set() for _, value, _ in MODULES}
+    sections = {value: set() for _, value in MODULES}
     unassigned = []
     for subject in set(graph.subjects()):
         if subject == ONTOLOGY:
@@ -281,44 +283,53 @@ def add_support(graph, triples):
 
 # --------------------------------------------------------------------------- OntoGSN-Main
 
-def main_header(graph, module, value, suffix, scope, version):
+def main_header(graph, module, value, scope, version):
     """The owl:Ontology node of a file of OntoGSN-Main.
 
+    The file with all sections has the IRI of OntoGSN-Main, and so has the file of Core GSN,
+    because each other section builds on it. The file of an extension has a blank node: it
+    is no ontology with a name of its own, and a tool can load it beside the file of Core
+    GSN. Two files with one ontology IRI do not load into one OWL API manager.
+
     'complete' carries the publication metadata. The other scopes carry only what
-    identifies the file: its IRI, its source and its version.
+    identifies the file: its source and its version.
     """
-    iri = ONTOLOGY if module == "full" else URIRef(
-        f"https://w3id.org/OntoGSN/ontology/{suffix}")
-    out = {(iri, RDF.type, OWL.Ontology),
-           (iri, OWL.versionInfo, Literal(version)),
-           (iri, DC.source, Literal(str(ONTOLOGY)))}
-    title = "OntoGSN-Main" if module == "full" else f"OntoGSN-Main: {value}"
-    out.add((iri, DC.title, Literal(title, lang="en")))
-    out.add((iri, DC.description, Literal(
+    whole = module == "full"
+    node = ONTOLOGY if whole or module == BASE else BNode(f"ontology-{module}")
+    out = {(node, RDF.type, OWL.Ontology),
+           (node, OWL.versionInfo, Literal(version)),
+           (node, DC.source, Literal(str(ONTOLOGY)))}
+    title = "OntoGSN-Main" if whole else f"OntoGSN-Main: {value}"
+    out.add((node, DC.title, Literal(title, lang="en")))
+    builds_on = "" if whole or module == BASE else (
+        f"The section uses terms of the {SECTION_VALUE[BASE]} section, and this file holds "
+        f"only their declarations. Load it together with the file of the "
+        f"{SECTION_VALUE[BASE]} section. ")
+    out.add((node, DC.description, Literal(
         f"The {scope} "
-        f"{'ontology' if module == 'full' else value + ' section'} of OntoGSN-Main. "
-        f"Generated from ontogsn-main.ttl by development/dev_tools/build_separated.py. "
-        f"{MAIN_CARRIES[scope]}", lang="en")))
-    if module != "full":
-        out.add((iri, GSN.coreOrExtension, Literal(value, lang="en")))
+        f"{'ontology' if whole else value + ' section'} of OntoGSN-Main. "
+        f"Generated from ontogsn-main.ttl by development/dev_tools/variants.py. "
+        f"{builds_on}{MAIN_CARRIES[scope]}", lang="en")))
+    if not whole:
+        out.add((node, GSN.coreOrExtension, Literal(value, lang="en")))
     if scope == "complete":
+        skip = {RDF.type, OWL.versionInfo, DC.title, DC.description, DC.source}
+        if not whole:
+            # a section is not the document of a version, and a blank node takes no
+            # version IRI
+            skip |= {OWL.versionIRI, OWL.priorVersion}
         for predicate, obj in graph.predicate_objects(ONTOLOGY):
-            if predicate in (RDF.type, OWL.versionInfo, DC.title, DC.description,
-                             DC.source):
+            if predicate in skip:
                 continue
-            out.add((iri, predicate, obj))
+            out.add((node, predicate, obj))
             # an agent node, such as the publisher with its name and URL
             if isinstance(obj, BNode):
                 out |= closure(graph, obj)
-    if module == "full":
-        for _, section_value, section_suffix in MODULES:
-            out.add((iri, RDFS.seeAlso,
-                     URIRef(f"https://w3id.org/OntoGSN/ontology/{section_suffix}")))
     return out
 
 
 def _partition(graph, version):
-    """-> ({module -> (triples, section value, suffix)}, notes).
+    """-> ({module -> (triples, section value)}, notes).
 
     The five sections and "full", their union. A note is a line for the person who builds:
     a subject with no section, or a declaration that no axiom uses. Both go to Core GSN.
@@ -336,15 +347,15 @@ def _partition(graph, version):
         sections["Core GSN"] |= set(unassigned)
 
     out = {}
-    for module, value, suffix in MODULES:
-        out[module] = (complete_section(graph, sections[value]), value, suffix)
+    for module, value in MODULES:
+        out[module] = (complete_section(graph, sections[value]), value)
     everything = set()
-    for module, _, _ in MODULES:
+    for module, _ in MODULES:
         everything |= out[module][0]
 
     # The sections hold what the axioms use, so a declaration that nothing references
     # reaches no section. It is in the source, so it travels with Core GSN.
-    trial = everything | main_header(graph, "full", "", "", "complete", version)
+    trial = everything | main_header(graph, "full", "", "complete", version)
     trial |= add_support(graph, trial)
     residual = {t for t in graph
                 if not any(isinstance(x, BNode) for x in t) and t[0] != ONTOLOGY} - trial
@@ -355,10 +366,10 @@ def _partition(graph, version):
             notes.append(f"    {graph.qname(triple[0]):26} declared "
                          f"{graph.qname(triple[2])}, referenced nowhere")
         core = out["core"]
-        out["core"] = (core[0] | residual, core[1], core[2])
+        out["core"] = (core[0] | residual, core[1])
         everything |= residual
 
-    out["full"] = (everything, "", "")
+    out["full"] = (everything, "")
     return out, notes
 
 
@@ -374,13 +385,13 @@ def _main_graph(text, scope, section):
     graph = _parse(text)
     out, _, version = _main_partition(text)
     module = section or "full"
-    triples, value, suffix = out[module]
+    triples, value = out[module]
     body = triples if scope == "complete" else prune(graph, triples)
     if scope == "skeletal":
         body = strip_prose(body)
     # The header comes before the support declarations, so that a vocabulary that only the
     # header uses, such as dc:contributor, is declared too.
-    body = body | main_header(graph, module, value, suffix, scope, version)
+    body = body | main_header(graph, module, value, scope, version)
     body = body | add_support(graph, body)
     return _as_graph(body, graph)
 
@@ -416,7 +427,7 @@ def augmentation_header(graph, scope, version, main_version, with_main):
                     f"{main_version}, which it extends. The file holds the terms of "
                     f"OntoGSN-Main, so it does not import that ontology. Generated from "
                     f"ontogsn-augmentation.ttl and ontogsn-main.ttl by "
-                    f"development/dev_tools/build_augmentation.py. {AUGMENTATION_CARRIES[scope]}",
+                    f"development/dev_tools/variants.py. {AUGMENTATION_CARRIES[scope]}",
                     lang="en"))}
     else:
         out |= {(iri, DC.title, Literal("OntoGSN-Augmentation", lang="en")),
@@ -424,7 +435,7 @@ def augmentation_header(graph, scope, version, main_version, with_main):
                     f"The {scope} OntoGSN-Augmentation {version}. The file imports "
                     f"OntoGSN-Main {main_version} and does not hold its terms. Generated "
                     f"from ontogsn-augmentation.ttl by "
-                    f"development/dev_tools/build_augmentation.py. {AUGMENTATION_CARRIES[scope]}",
+                    f"development/dev_tools/variants.py. {AUGMENTATION_CARRIES[scope]}",
                     lang="en"))}
     # an import is logic, not metadata, so each scope keeps the imports of the Augmentation
     # that the file does not hold
@@ -514,7 +525,7 @@ def shape_sections(graph):
     ontology node of the whole file carries none. A subject that breaks the rule would be in
     no section or in two, so it is an error.
     """
-    sections = {value: set() for _, value, _ in MODULES}
+    sections = {value: set() for _, value in MODULES}
     problems = []
     for subject in sorted({s for s in graph.subjects() if isinstance(s, URIRef)}, key=str):
         values = sorted({str(v) for v in graph.objects(subject, GSN.coreOrExtension)})
