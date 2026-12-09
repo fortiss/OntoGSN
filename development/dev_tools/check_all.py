@@ -9,7 +9,7 @@
     python development/dev_tools/check_all.py --fix --verify      # also execute the stored queries and record the result
     python development/dev_tools/check_all.py --fix --no-check    # regenerate only, and run no check
     python development/dev_tools/check_all.py --jobs 1            # one check at a time
-    python development/dev_tools/check_all.py --strict --fast     # without the three slow checks, which do not gate
+    python development/dev_tools/check_all.py --strict --fast     # without the four slow checks, which do not gate
     python development/dev_tools/check_all.py --strict --quiet    # one line for each check that passes
     python development/dev_tools/check_all.py --strict --no-store # run each check, also one that passed before
 
@@ -18,7 +18,8 @@ before run_check(), says what the inputs are. CI sets the variable CI, and then 
 runs.
 
 Without --fix, nothing regenerates anything here. This answers one question: is what is
-committed self-consistent? Five of the twenty-four checks are about derived files being current, one is
+committed self-consistent? Five of the twenty-six checks are about derived files being current, one is
+about the front page making the same files in Pyodide as Python does, one is
 about each file of a component being where the layout standard puts it, one is
 about every stored query having been verified against what is committed, one is about
 every file stating the same version and the same number of rules, one is about the
@@ -380,6 +381,25 @@ CHECKS = [
      "triggers": ("ontology/serializations/ontogsn-main.rdf", "ontology/ontogsn-main.ttl",
                   "augmentation/ontogsn-augmentation.ttl", "development/dev_tools/oops_check.py",
                   "development/dev_tools/reports.py")},
+    # The front page makes each file that the repository does not store: its script,
+    # docs/assets/js/og-generate.js, runs variants.py in Pyodide. This check runs the same
+    # script in Pyodide under Node, and it compares each file with the file that this Python
+    # makes. It wants Node and the package pyodide, it reports SKIPPED and exits 0 without
+    # them, it does not gate, and it stays out of the pre-commit hook: it takes about 50
+    # seconds, and the first run reads one package from a server.
+    {"name": "files made in the browser",
+     "command": ["development/dev_tools/browser_check.py", "--check"],
+     "gating": False,
+     "in_hook": False,
+     "slow": True,
+     "triggers": ("ontology/ontogsn-main.ttl", "augmentation/ontogsn-augmentation.ttl",
+                  "ontology/shapes/ontogsn-main-shapes.ttl",
+                  "augmentation/shapes/ontogsn-augmentation-shapes.ttl",
+                  "docs/assets/js/og-generate.js", "docs/assets/py/",
+                  "development/dev_tools/variants.py", "development/dev_tools/build.py",
+                  "development/dev_tools/browser_check.py",
+                  "development/dev_tools/browser_check.mjs",
+                  "development/dev_tools/constraints.txt")},
 ]
 
 
@@ -429,6 +449,7 @@ READS = {
     "separated serializations": ("ontology/",),
     "shapes files of the sections": ("ontology/",),
     "serializations of the Augmentation": ("ontology/", "augmentation/"),
+    "files made on request": ("ontology/", "augmentation/"),
     "layout of the components": ("ontology/", "augmentation/", "alignments/"),
     "stored queries verified": ("ontology/", "augmentation/", "development/design/",
                                 "docs/playground/"),
@@ -453,6 +474,8 @@ READS = {
     "OWL 2 DL profile (OWL API)": ("ontology/", "augmentation/"),
     "OWL-DL consistency (Pellet)": ("ontology/", "augmentation/", "alignments/"),
     "OOPS! pitfall scan": ("ontology/", "augmentation/"),
+    "files made in the browser": ("ontology/", "augmentation/", "docs/assets/js/",
+                                  "docs/assets/py/"),
 }
 ALWAYS_READ = ("development/dev_tools/",)
 NOT_INPUTS = {".git", "__pycache__", ".ruff_cache", ".mypy_cache", ".claude", "node_modules"}

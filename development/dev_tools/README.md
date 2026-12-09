@@ -79,8 +79,9 @@ git config core.hooksPath development/dev_tools/hooks
 The hook runs `check_all.py --strict --staged --quiet`, which selects checks by what the commit
 touches. `check_all.py` runs its checks at the same time, and prints them in a fixed order.
 The full run takes about 55 seconds on eight processors. `--jobs 1` runs one check at a
-time. `--fast` leaves out the profile check, the reasoner check and the OOPS! scan, which
-take the most time and do not gate, and the run then takes about 20 seconds. CI runs all
+time. `--fast` leaves out the profile check, the reasoner check, the OOPS! scan and the
+check of the files made in the browser, which take the most time and do not gate. The run
+then takes about 20 seconds. CI runs all
 checks. Editing a SHACL shape does not re-verify the RDF/XML, and a commit touching no
 derived artefact costs about a quarter of a second.
 
@@ -143,6 +144,13 @@ produce and re-derive, would become unverifiable if they were separated from it.
 | `development/design/ontogsn-design-inventory.ttl` | the repo, and the record it links into | `development/dev_tools/prov_inventory.py` |
 | `development/design/ontogsn-design-queries.ttl` | `ontology/queries/`, the ontology, the fixture | `development/dev_tools/query_check.py` |
 | `development/design/Design Documentation.xlsx` | the design record | `development/dev_tools/prov_to_workbook.py` |
+| `docs/playground/` | the OntoGSN Workbench at the commit in `docs/playground/VENDOR.json`, and `ontogsn-main.ttl` | `development/dev_tools/playground_sync.py` |
+| `docs/documentation/` | `ontogsn-main.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |
+| `docs/augmentation/` | `ontogsn-augmentation.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |
+| `docs/evaluation/oops/` | `ontogsn-main.rdf` | OOPS!, run by `development/dev_tools/reports.py` |
+| `docs/evaluation/foops/` | the published ontology | FOOPS!, run by `development/dev_tools/reports.py` |
+| `docs/evaluation/augmentation/oops/` | `ontogsn-main.ttl` and `ontogsn-augmentation.ttl` | OOPS!, run by `development/dev_tools/reports.py` |
+| `docs/evaluation/augmentation/foops/` | the published Augmentation | FOOPS!, run by `development/dev_tools/reports.py` |
 
 `variants.py` holds the rules for the scopes `complete`, `pruned` and `skeletal`, for the five
 sections and for the shapes of a section. `build_separated.py` and `build_augmentation.py` call
@@ -165,13 +173,21 @@ OntoGSN-Main, and the file of an extension has a blank node as its ontology node
 loads the file of an extension together with the file of Core GSN. The shapes follow the
 same rule. Each shapes file of a section also holds `<https://w3id.org/OntoGSN/shapes>` with
 the prefix declarations, because each SPARQL constraint reads its prefixes from that node.
-| `docs/playground/` | the OntoGSN Workbench at the commit in `docs/playground/VENDOR.json`, and `ontogsn-main.ttl` | `development/dev_tools/playground_sync.py` |
-| `docs/documentation/` | `ontogsn-main.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |
-| `docs/augmentation/` | `ontogsn-augmentation.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |
-| `docs/evaluation/oops/` | `ontogsn-main.rdf` | OOPS!, run by `development/dev_tools/reports.py` |
-| `docs/evaluation/foops/` | the published ontology | FOOPS!, run by `development/dev_tools/reports.py` |
-| `docs/evaluation/augmentation/oops/` | `ontogsn-main.ttl` and `ontogsn-augmentation.ttl` | OOPS!, run by `development/dev_tools/reports.py` |
-| `docs/evaluation/augmentation/foops/` | the published Augmentation | FOOPS!, run by `development/dev_tools/reports.py` |
+
+The front page of the website makes the same files in the browser. A visitor clicks a cell
+of the download table, and `docs/assets/js/og-generate.js` loads Pyodide, which is Python
+for a browser. Pyodide runs `variants.py` and `build.py` as they are in the repository, with
+the wheel of rdflib in `docs/assets/py/`. The page reads the four sources from the branch
+`main`, and it saves the file that the two scripts make. The wheel has the version that
+`constraints.txt` pins, because a different rdflib can write a different text.
+
+`browser_check.py --check` runs `og-generate.js` in Pyodide under Node. It makes each file,
+and it compares the SHA-256 of each one with the file that `variants.py` makes in Python.
+It needs Node 22 or later and the package `pyodide`, and it prints SKIPPED without them.
+The command `browser_check.py --install` installs the package in
+`development/dev_tools/node_modules/`, which git ignores. If you change the pin of rdflib,
+replace the wheel in `docs/assets/py/` and its name in `og-generate.js`. If you change the
+version of Pyodide in `og-generate.js`, run `browser_check.py --install` again.
 
 Every generator has a `--check` mode. CI and the hook run those checks. They never run a
 generator, with one exception: CI runs `reports.py` (see
@@ -224,6 +240,12 @@ profile_check.py   the ontology, and the ontology with the Augmentation, vs the 
                    checker of the OWL API (needs a JVM)
 oops_check.py      the ontology, and the ontology with the Augmentation, vs the OOPS! pitfall
                    scanner (needs a JVM and the build of OOPS!, except for P06)
+variants.py        make one file in a scope, a section and a format from the sources, as
+                   text; with --check, each file that it makes vs what its name says
+browser_check.py   the files that the front page makes in Pyodide vs the files that
+                   variants.py makes in Python, and the wheel of rdflib of the website vs
+                   the pin (needs Node and the package pyodide); browser_check.mjs is
+                   its part that runs under Node
 reports.py         regenerate the WIDOCO, OOPS! and FOOPS! reports the website publishes; with
                    --online, also a report whose IRI answers differently than at its last run
 playground_sync.py copy the OntoGSN Workbench into docs/playground/, and make sure that the copy is current

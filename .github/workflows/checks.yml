@@ -26,6 +26,18 @@ jobs:
       # nothing to do with the commit under review.
       - run: pip install -r development/dev_tools/requirements.txt -c development/dev_tools/constraints.txt
 
+      # Node and the package pyodide are for one check, "files made in the browser". It
+      # runs the script of the front page in Pyodide under Node, and it compares each file
+      # with the file that Python makes. The check does not gate, and the two steps do not
+      # stop the job: without them the check prints SKIPPED.
+      - uses: actions/setup-node@v4
+        continue-on-error: true
+        with:
+          node-version: '22'
+
+      - run: python development/dev_tools/browser_check.py --install
+        continue-on-error: true
+
       # --strict fails the build when a derived file is stale, or when a stored query has
       # not been verified against what is committed. The design-record report runs but does
       # not gate: it lists things needing human judgement - an axiom nobody has documented

@@ -397,10 +397,13 @@ $og-surface: #fff !default; // background of chips and cards
     }
   }
 
-  // A cell holds one link with no text, which is a small box of one color in the middle of
-  // the cell. The column says the format. The color is darker on hover and on keyboard
-  // focus, in each skin.
-  td a {
+  // A cell holds one link or one button with no text, which is a small box of one color in
+  // the middle of the cell. The column says the format. A link leads to a stored file. A
+  // button is a file that the repository does not store, and the browser makes it at a
+  // click. The two look the same. The color is darker on hover and on keyboard focus, in
+  // each skin.
+  td a,
+  td button {
     display: block;
     width: 2em;
     height: 1.1em;
@@ -416,6 +419,39 @@ $og-surface: #fff !default; // background of chips and cards
     &:focus-visible {
       outline: 2px solid $og-ink;
       outline-offset: 2px;
+    }
+  }
+
+  td button {
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+
+    // while the browser makes the file
+    &[aria-busy="true"] {
+      cursor: progress;
+      animation: og-matrix-busy 0.9s ease-in-out infinite alternate;
+    }
+
+    &.is-failed {
+      background: $danger-color;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    td button[aria-busy="true"] {
+      animation: none;
+      opacity: 0.5;
+    }
+  }
+
+  // one line below the table that says what the generator does
+  .og-matrix__status {
+    margin: 0.5em 0 0.25em;
+    font-size: $type-size-6;
+
+    &.is-failed {
+      color: $danger-color;
     }
   }
 
@@ -437,6 +473,16 @@ $og-surface: #fff !default; // background of chips and cards
   }
 }
 
+@keyframes og-matrix-busy {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.35;
+  }
+}
+
 /*
    A term with an explanation that shows on hover and on keyboard focus
    ========================================================================== */
@@ -453,7 +499,8 @@ $og-surface: #fff !default; // background of chips and cards
     left: 50%;
     transform: translateX(-50%);
     width: max-content;
-    max-width: min(24em, 80vw);
+    // as a string, because an old Sass refuses to compare em with vw and stops the build
+    max-width: #{"min(24em, 80vw)"};
     padding: 0.5em 0.75em;
     border-radius: $border-radius;
     background: $og-ink;
