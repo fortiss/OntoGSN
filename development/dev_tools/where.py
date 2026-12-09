@@ -31,7 +31,8 @@ What matches. The match is exact: gsn:Goal matches neither gsn:GoalStructure nor
 
 The groups, in the order of the output. A group with no place is not printed.
   declaration  the lines of the sources and of the shapes that state the term as a subject
-  sources      each other use in the sources of the components and in the alignment files
+  sources      each other use in the sources of the components and in the alignment files,
+               and each use in ontogsn-design-sections.ttl, the file of the sections
   shapes       the SHACL shapes
   queries      the stored queries and rules, and the rows of the registries
   data         the example cases and the test data

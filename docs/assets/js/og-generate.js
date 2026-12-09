@@ -15,8 +15,15 @@ export const PYODIDE_VERSION = "314.0.8";
 export const RDFLIB_WHEEL = "rdflib-7.6.0-py3-none-any.whl";
 const PYODIDE = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 
-// The Python files that make a file, as paths in the repository.
-export const MODULES = ["development/dev_tools/build.py", "development/dev_tools/variants.py"];
+// The Python files that make a file, as paths in the repository. sections.py reads the
+// design file development/design/ontogsn-design-sections.ttl, which states the section of each
+// term, rule and shape. That file is one of the sources of variants.py, as og_needs() gives
+// them.
+export const MODULES = [
+  "development/dev_tools/build.py",
+  "development/dev_tools/sections.py",
+  "development/dev_tools/variants.py",
+];
 
 export const TYPES = {
   ttl: "text/turtle",

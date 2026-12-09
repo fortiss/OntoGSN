@@ -23,7 +23,8 @@ re-run for a query nothing has touched.
 The header of a query is at the top of the file, and it holds only what a tool reads. A
 stored query has one line, '# expect:'. A rule file has two: '# name:' and '# expect:'.
 The file name is the ID of the query, <KIND>-<SCOPE>-<slug>, so it gives the operation,
-and the section of a rule is on the SWRL rule in the ontology. The question that a query
+and the section of a rule is in development/design/ontogsn-design-sections.ttl, under the
+label of the SWRL rule. The question that a query
 answers is in ontology/queries/registry.csv. A description of a query is in the README of
 its folder, and the reason for a choice is in the design record.
 
@@ -57,6 +58,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import matching
 import prov_ttl
 import registry
+import sections
 import ttl_model
 from prov_ttl import Lit
 from rdflib import RDF, RDFS, URIRef
@@ -483,8 +485,7 @@ def main():
     graph = ttl_model.load()
     known_terms = {ttl_model.ln(s) for s in graph.subjects()
                    if str(s).startswith(ONTOLOGY_NS)}
-    core_or_extension = URIRef(ONTOLOGY_NS + "coreOrExtension")
-    known_rules = {str(o): str(graph.value(s, core_or_extension) or "")
+    known_rules = {str(o): sections.load().rule(o)
                    for s, o in graph.subject_objects(RDFS.label)
                    if (s, RDF.type, SWRL_IMP) in graph}
     check_static(queries, known_terms, known_rules)

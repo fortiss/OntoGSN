@@ -208,9 +208,11 @@ gsndesign:part rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
 
 ###  https://w3id.org/OntoGSN/design#section
 gsndesign:section rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
-    rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( gsndesign:DesignDecision gsndesign:StandardStatement ) ] ;
     rdfs:range gsndesign:StandardSection ;
-    rdfs:label "section"@en .
+    rdfs:label "section"@en ;
+    skos:definition "The section of the GSN Community Standard v3 that a design decision, a statement of the standard, or a term, a SWRL rule or a shape of OntoGSN-Main belongs to."@en ;
+    skos:note "The property has no rdfs:domain. It applies to a gsndesign:DesignDecision and to a gsndesign:StandardStatement. In ontogsn-design-sections.ttl it applies to a term, a SWRL rule and a shape of OntoGSN-Main, and these have no common class to name. With a domain, a reasoner infers that each of them is a member of it."@en ;
+    skos:scopeNote "ontogsn-design-sections.ttl names a term and a shape by its IRI. A SWRL rule is a blank node in OntoGSN-Main, so that file names it by a blank node with the rdfs:label of the rule."@en .
 
 ###  https://w3id.org/OntoGSN/design#inGraph
 gsndesign:inGraph rdf:type owl:ObjectProperty , owl:FunctionalProperty ;

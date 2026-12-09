@@ -247,6 +247,7 @@ produce and re-derive, would become unverifiable if they were separated from it.
 | `development/design/ontogsn-design.ttl` | the design-record vocabulary |
 | `development/design/ontogsn-design-data.ttl` | **the design record** — ~36,000 words of quoted standard passages, rationale and prose that exist nowhere else |
 | `development/design/ontogsn-design-coverage.ttl` | the statements of the GSN standard that the record is measured against, each with its kind |
+| `development/design/ontogsn-design-sections.ttl` | the section of the GSN standard of each term, each rule and each shape of OntoGSN-Main |
 | `development/design/requirements.csv` | the initial requirements R1 to R7 |
 | `ontology/queries/registry.csv`, `augmentation/queries/registry.csv` | the ID, the question and the order of each query and rule |
 | `ontology/queries/*.rq` | the stored CRUD queries, one per competency question |
@@ -271,7 +272,9 @@ produce and re-derive, would become unverifiable if they were separated from it.
 | `docs/evaluation/augmentation/foops/` | the published Augmentation | FOOPS!, run by `development/dev_tools/reports.py` |
 
 `variants.py` holds the rules for the scopes `complete`, `pruned` and `skeletal`, for the five
-sections and for the shapes of a section. The repository stores no pruned file, no skeletal
+sections and for the shapes of a section. It reads the section of a term, a rule and a shape
+from `development/design/ontogsn-design-sections.ttl`, through `sections.py`. OntoGSN-Main and
+its shapes do not state the section. The repository stores no pruned file, no skeletal
 file, no file of a section and no shapes file in RDF/XML or JSON-LD. `build_augmentation.py`
 calls `variants.py` and writes the four files of Everything. The command line of
 `variants.py` makes each other file:
@@ -285,8 +288,10 @@ python development/dev_tools/variants.py --check    # each file is what its name
 `--check` reads what the module makes, and no stored file. It makes sure that the complete
 files hold each triple of their sources, that a pruned file loses only the rule layer, and that
 a skeletal file loses only the rule layer and the prose. It makes sure that the five section
-files hold each triple of the file with all sections, and that each shape is in exactly one
-section. It reads each file again in each format, and it compares the result with the graph.
+files hold each triple of the file with all sections. It makes sure that each term, each rule
+and each shape of OntoGSN-Main has exactly one section in `ontogsn-design-sections.ttl`, and
+that each entry of that file names something that exists. It reads each file again in each
+format, and it compares the result with the graph.
 
 No section of OntoGSN-Main has an IRI of its own. The file of Core GSN has the IRI of
 OntoGSN-Main, and the file of an extension has a blank node as its ontology node. A person
@@ -296,9 +301,9 @@ the prefix declarations, because each SPARQL constraint reads its prefixes from 
 
 The front page of the website makes the same files in the browser. A visitor clicks a cell
 of the download table, and `docs/assets/js/og-generate.js` loads Pyodide, which is Python
-for a browser. Pyodide runs `variants.py` and `build.py` as they are in the repository, with
-the wheel of rdflib in `docs/assets/py/`. The page reads the four sources from the branch
-`main`, and it saves the file that the two scripts make. The wheel has the version that
+for a browser. Pyodide runs `variants.py`, `sections.py` and `build.py` as they are in the repository, with
+the wheel of rdflib in `docs/assets/py/`. The page reads the sources of the file from the branch
+`main`, of five sources in all, and it saves the file that the scripts make. The wheel has the version that
 `constraints.txt` pins, because a different rdflib can write a different text.
 
 `browser_check.py --check` runs `og-generate.js` in Pyodide under Node. It makes each file,
@@ -376,7 +381,11 @@ profile_check.py   the ontology, and the ontology with the Augmentation, vs the 
 oops_check.py      the ontology, and the ontology with the Augmentation, vs the OOPS! pitfall
                    scanner (needs a JVM and the build of OOPS!, except for P06)
 variants.py        make one file in a scope, a section and a format from the sources, as
-                   text; with --check, each file that it makes vs what its name says
+                   text; with --check, each file that it makes vs what its name says, and
+                   the sections file vs the terms, the rules and the shapes of OntoGSN-Main
+sections.py        read development/design/ontogsn-design-sections.ttl: the section of each
+                   term, each rule and each shape of OntoGSN-Main; variants.py, ttl_model.py
+                   and shapes_model.py call it
 browser_check.py   the files that the front page makes in Pyodide vs the files that
                    variants.py makes in Python, and the wheel of rdflib of the website vs
                    the pin (needs Node and the package pyodide); browser_check.mjs is
@@ -544,7 +553,8 @@ The other facts about a query are in one place each:
 | :--- | :--- |
 | The ID, and so the kind, the scope and the operation | The file name, see [The ID of a query or a rule](#the-id-of-a-query-or-a-rule) |
 | The question, the role, the order of a rule, and the IDs that the ID replaced | The registry of the component: `ontology/queries/registry.csv` or `augmentation/queries/registry.csv` |
-| The section of a rule, and the SWRL rule itself | `ontology/ontogsn-main.ttl` |
+| The SWRL rule itself | `ontology/ontogsn-main.ttl` |
+| The section of a rule | `development/design/ontogsn-design-sections.ttl`, under the `rdfs:label` of the rule |
 | What a query returns, its parameters, and what to do before a run | The README of its folder |
 | Why a query is written the way it is | The design record: `ontogsn-design-data.ttl` for the core, `ontogsn-augmentation-design.ttl` for the Augmentation |
 

@@ -106,9 +106,11 @@ Version part: minor. Shapes: minor.
 **Not breaking.** One property and two rules are new, and they derive only the new property.
 The ontology has the name OntoGSN-Main. The name OntoGSN now stands for the framework:
 OntoGSN-Main with its shapes, the Augmentation, the alignments and the design record. No other
-term changes, and no rule of 1.4.0 changes. Three axioms that another axiom entails are removed.
-Seven annotations and one shape are new, and one shape that the ontology entails is removed. The
-number 1.4.1 was never released: the work on this version started as a patch.
+term that a reasoner reads changes, and no rule of 1.4.0 changes. Three axioms that another axiom entails are removed.
+One annotation and one shape are new, and one shape that the ontology entails is removed. The
+annotation property `gsn:coreOrExtension` is removed, and a file of the design record states the
+section of each term. The number 1.4.1 was never released: the work on this version started as
+a patch.
 
 - `gsn:inScopeOf` is new. It relates an element to each context that is in scope for it. The
   standard states that a context is connected to the entirety of the argument that supports the
@@ -136,10 +138,6 @@ number 1.4.1 was never released: the work on this version started as a patch.
 - `gsn:offDiagram` has the annotation `gsn:renderedAs`, with the preferred symbol of clause
   1:2.2.20 of the standard: a shaded triangle that spans nominally one-third of the edge in the
   direction of the off-diagram link. It was the one decorator of Core GSN with no rendering.
-- Six axiom annotations have the annotation `gsn:coreOrExtension` with the value "Core GSN".
-  Each one holds a definition from the standard on a subclass axiom of `gsn:Assumption`,
-  `gsn:Context`, `gsn:Goal`, `gsn:Justification`, `gsn:Solution` or `gsn:Strategy`. They had
-  no section, so no file of one section held them.
 - Shapes 1.4.0: the new shape `gsnsh:FinalArgumentIsDevelopedShape` warns on a goal or a strategy
   of an argument with `gsn:final` true, if it is undeveloped or if nothing supports it. It
   follows clause 0:3.1: "Ultimately, claims should be supported by reference to evidence." A case

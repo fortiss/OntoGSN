@@ -6,7 +6,7 @@ to that same granularity:
 
   * simple triples on a named subject          -> gsn:Goal rdfs:subClassOf gsn:GSNElement .
   * class expressions hanging off a subject    -> gsn:Goal rdfs:subClassOf [ inContextOf only (...) ] .
-  * owl:Axiom reifications                     -> <Argument subClassOf ...> coreOrExtension "..."
+  * owl:Axiom reifications                     -> <Argument subClassOf ...> definition "..."
   * general class axioms (anonymous subject)   -> (Goal and not ...) EquivalentTo top value "true"
   * SWRL rules                                 -> Goal(?A) ^ supportedBy(?A, ?B) -> top(?A, false)
 
@@ -17,6 +17,8 @@ import os
 import re
 
 from rdflib import Graph, RDF, RDFS, OWL, BNode, URIRef, Literal, Namespace
+
+import sections
 
 GSN = Namespace("https://w3id.org/OntoGSN/ontology#")
 SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
@@ -42,7 +44,7 @@ PRED_KEY = {
     str(RDFS.domain): "domain", str(RDFS.range): "range", str(RDFS.comment): "comment",
     str(SKOS.definition): "definition", str(SKOS.altLabel): "altLabel",
     str(SKOS.note): "note", str(SKOS.prefLabel): "prefLabel",
-    str(GSN.coreOrExtension): "coreOrExtension", str(GSN.renderedAs): "renderedAs",
+    str(GSN.renderedAs): "renderedAs",
     str(OWL.equivalentClass): "EquivalentTo",
     str(OWL.propertyDisjointWith): "propertyDisjointWith",
     str(OWL.disjointWith): "disjointWith", str(OWL.inverseOf): "inverseOf",
@@ -153,7 +155,7 @@ def statements(g):
     """Every axiom the design document could plausibly have a row for."""
     out = []
     # a rule is one design decision, reported whole by rules(); its own triples
-    # (label, comment, isRuleEnabled, coreOrExtension) are not separate axioms
+    # (label, comment, isRuleEnabled) are not separate axioms
     skip = set(g.subjects(RDF.type, SWRL.Variable)) | set(g.subjects(RDF.type, SWRL.Imp))
 
     for s, p, o in g:
@@ -242,13 +244,14 @@ def rules(g):
         body = [_atom(g, a) for a in rdf_list(g, g.value(imp, SWRL.body))]
         head = [_atom(g, a) for a in rdf_list(g, g.value(imp, SWRL.head))]
         label = g.value(imp, RDFS.label)
-        # a rule is a blank node (Protege cannot read a named one from Turtle), so its
-        # section travels with the record rather than being looked up by IRI later
-        section = g.value(imp, GSN.coreOrExtension)
+        # a rule is a blank node (Protege cannot read a named one from Turtle), so the
+        # design file names its section by its label, and the section travels with the
+        # record. A rule of another ontology has no entry there, and it gets no section.
+        section = sections.load().rule(label) if label else ""
         out.append({"dl": " ^ ".join(body) + " -> " + " ^ ".join(head),
                     "body": frozenset(body), "head": frozenset(head),
                     "label": str(label) if label else "", "node": imp,
-                    "section": str(section) if section else ""})
+                    "section": section})
     return out
 
 

@@ -19,9 +19,11 @@ lists those of a shapes file. The lists are fixed, and they are strict:
 - an existing triple only. The view keeps the subject, the predicate, the language and the
   datatype, and it replaces the words with one constant. So a new annotation and a removed
   annotation change the view, and the number of triples stays what it is.
-- rdfs:label, skos:altLabel, gsn:coreOrExtension and gsn:renderedAs of a source are not in
-  the list. A stored query selects rdfs:label, a rule file names the label of its rule, and
-  variants.py puts a term in a section by gsn:coreOrExtension.
+- rdfs:label, skos:altLabel and gsn:renderedAs of a source are not in the list. A stored
+  query selects rdfs:label, and a rule file names the label of its rule. The design file
+  development/design/ontogsn-design-sections.ttl also names a rule by its label, and
+  variants.py puts the rule in a section by it. That file has no view: check_all.py takes
+  its bytes.
 
 The canonical form. A Turtle file names most blank nodes with [ ... ], and a parser gives
 each one a new name on each run. Here a blank node gets the checksum of its outgoing
@@ -71,6 +73,8 @@ SHAPE_WORDS = frozenset({SH.message, SH.name, SH.description, RDFS.label}) | WOR
 # What a shape or a rule must not name, for the view to be safe.
 GUARDED = SHAPE_WORDS | {SH.resultMessage}
 # The annotations of a source that a tool reads as data. diff_kind.py reports them apart.
+# gsn:coreOrExtension left OntoGSN-Main and its shapes with 1.5.0. It stays here, and in
+# kind_of(), for a comparison with a version that holds it.
 LABELS = frozenset({RDFS.label, SKOS.prefLabel, SKOS.altLabel, GSN.coreOrExtension,
                     GSN.renderedAs, GSN.inferredOnly, OWL.deprecated})
 VERSION = frozenset({OWL.versionInfo, OWL.versionIRI, OWL.priorVersion,

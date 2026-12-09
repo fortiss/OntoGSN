@@ -201,13 +201,16 @@ CHECKS = [
     # store these files: a pruned file, a skeletal file, the file of a section and the
     # other formats of a shapes file. So this check reads what the module makes, and no
     # stored file: each scope holds what its name says, the sections cover the ontology,
-    # each shape is in one section, and each file parses back to its graph.
+    # each shape is in one section, and each file parses back to its graph. The design file
+    # ontogsn-design-sections.ttl states the sections: each term, each rule and each shape of
+    # OntoGSN-Main has one section there, and each entry names something that exists.
     {"name": "files made on request",
      "command": ["development/dev_tools/variants.py", "--check"],
      "gating": True,
      "triggers": ("ontology/ontogsn-main.ttl", "augmentation/ontogsn-augmentation.ttl",
                   "ontology/shapes/ontogsn-main-shapes.ttl",
                   "augmentation/shapes/ontogsn-augmentation-shapes.ttl",
+                  "development/design/ontogsn-design-sections.ttl",
                   "development/dev_tools/variants.py", "development/dev_tools/build.py")},
     # Each file of a component is where the standard of development/README.md puts it. Until the
     # new rules are live at w3id.org, the same script keeps a copy of 4 files at their old paths,
@@ -237,7 +240,9 @@ CHECKS = [
                   "ontology/ontogsn-main.ttl",
                   "development/design/ontogsn-design-queries.ttl",
                   "augmentation/queries/", "augmentation/queries/rules/",
-                  "augmentation/queries/derivations/", "docs/playground/assets/data/queries/")},
+                  "augmentation/queries/derivations/", "docs/playground/assets/data/queries/",
+                  # the section of a rule
+                  "development/design/ontogsn-design-sections.ttl")},
     # docs/playground/ is a copy of the OntoGSN Workbench with the ontology of this branch.
     # The check needs no Workbench: it compares each copied file with its recorded checksum
     # and the ontology copy with its source. --fix copies the ontology again. A copied file
@@ -331,6 +336,9 @@ CHECKS = [
      "triggers": ("ontology/shapes/", "ontology/queries/rules/", "ontology/example/",
                   "ontology/queries/registry.csv",
                   "ontology/ontogsn-main.ttl", "development/dev_tools/testdata/",
+                  # run_rules.py reads the section of a rule, and the names of the sections
+                  "development/design/ontogsn-design-sections.ttl",
+                  "development/design/ontogsn-design.ttl",
                   "development/dev_tools/shacl_check.py")},
     # The same question for the Augmentation: its files parse, its rules reach a fixpoint,
     # each SWRL rule has a SPARQL twin, and its shapes validate its fixture before and after
@@ -467,6 +475,7 @@ CHECKS = [
      "triggers": ("ontology/ontogsn-main.ttl", "augmentation/ontogsn-augmentation.ttl",
                   "ontology/shapes/ontogsn-main-shapes.ttl",
                   "augmentation/shapes/ontogsn-augmentation-shapes.ttl",
+                  "development/design/ontogsn-design-sections.ttl",
                   "docs/assets/js/og-generate.js", "docs/assets/py/",
                   "development/dev_tools/variants.py", "development/dev_tools/build.py",
                   "development/dev_tools/browser_check.py",
@@ -565,9 +574,13 @@ for _check in CHECKS:
 # A check with no entry reads the whole repository, which is the safe answer for a new
 # check.
 EVERYTHING = ("",)
+# The design file with the section of each term, rule and shape of OntoGSN-Main. sections.py
+# reads it for variants.py, ttl_model.py and shapes_model.py, so a check with one of these
+# modules can read it. The checks whose result depends on a section name it as a trigger.
+_SECTIONS = "development/design/ontogsn-design-sections.ttl"
 READS = {
     "derived serializations": (),
-    "files of Everything": (),
+    "files of Everything": (_SECTIONS,),
     "files made on request": (),
     # it lists the folders, so each file of a component is an input
     "layout of the components": ("ontology/", "augmentation/", "alignments/"),
@@ -583,16 +596,16 @@ READS = {
     "links of the website": EVERYTHING,
     "fixtures validate against the shapes": (),
     "Augmentation runs and validates": (),
-    "design records of the Augmentation and the alignment": (),
+    "design records of the Augmentation and the alignment": (_SECTIONS,),
     "design record": (),
     "generated design record": ("augmentation/serializations/", "augmentation/shapes/"),
     "workbook of the design record": (),
     "coverage of the standard": (),
-    "website reports current": (),
+    "website reports current": (_SECTIONS,),
     "OWL 2 DL profile (OWL API)": (),
     # the JVM also loads the alignment with ARGO and the copy of ARGO
-    "OWL-DL consistency (Pellet)": ("alignments/",),
-    "OOPS! pitfall scan": ("development/dev_tools/testdata/oops_baseline",),
+    "OWL-DL consistency (Pellet)": ("alignments/", _SECTIONS),
+    "OOPS! pitfall scan": ("development/dev_tools/testdata/oops_baseline", _SECTIONS),
     "files made in the browser": (),
 }
 NOT_INPUTS = {".git", "__pycache__", ".ruff_cache", ".mypy_cache", ".claude", "node_modules"}

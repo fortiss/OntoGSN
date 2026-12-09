@@ -70,7 +70,6 @@ ANNOTATION_SENTENCE = {
     "altLabel": "{S} is also known as “{v}”.",
     "note": "Note on {S}: “{v}”",
     "comment": "Comment on {S}: “{v}”",
-    "coreOrExtension": "{S} belongs to {v}.",
     "description": "{S} is described as: “{v}”",
 }
 
@@ -273,8 +272,6 @@ def sentence(key, labels):
     if s.startswith("<") and s.endswith(">"):        # an annotation on another axiom
         inner = s[1:-1].split(" ", 2)
         rule = sentence(tuple(inner), labels).rstrip(".") if len(inner) == 3 else s
-        if p == "coreOrExtension":
-            return f"The rule “{rule}” belongs to {o}."
         return f"Explanation of the rule “{rule}”: “{o}”"
     subj_label = labels.get(s, s)
     S = f"‘{subj_label}’" if s and s[:1].islower() else _noun(s).capitalize() \
@@ -300,8 +297,6 @@ def sentence(key, labels):
         return f"The ontology's {_label(labels, p)} is “{o}”."
 
     if p in ANNOTATION_SENTENCE:
-        if p == "coreOrExtension":
-            return f"{S} belongs to {o}."
         return ANNOTATION_SENTENCE[p].format(S=S, v=o)
     if p == "renderedAs":
         who = _a(_noun(s)) if s in CLASS_NOUN else S

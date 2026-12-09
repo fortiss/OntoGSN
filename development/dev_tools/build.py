@@ -19,6 +19,7 @@ is not part of this toolchain. Use the Turtle, RDF/XML or JSON-LD files instead.
 """
 import argparse
 import hashlib
+import io
 import json
 import os
 import pathlib
@@ -28,6 +29,7 @@ from xml.etree import ElementTree
 
 from rdflib import RDF, BNode, Graph, URIRef
 from rdflib.compare import to_isomorphic
+from rdflib.plugins.serializers.turtle import TurtleSerializer
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # (source, folder of the derived files, {derived file -> rdflib serializer})
@@ -120,7 +122,37 @@ def _stable_json(node, ordered=False):
     return node
 
 
+class _Turtle(TurtleSerializer):
+    """The Turtle serializer of rdflib, with one other order of the subjects.
+
+    rdflib writes a blank node with one reference inside its parent, as [ ... ] or as an
+    item of ( ... ). It writes a blank node with two references as a subject of its own,
+    after each blank node with one reference. A blank node below it is then not written
+    yet, and rdflib writes it as a subject too, in the order of the labels. If a later cell
+    of a list comes before the first cell, rdflib writes the item of that cell as [ ... ]
+    and then names the same item by its label inside ( ... ). The file then holds one cell
+    more than the graph, and an item with no content. The target of an axiom annotation is
+    such a blank node with two references.
+
+    Here a blank node with two references comes before each blank node with one reference.
+    Each blank node below it is then written inside it. A graph with no such blank node
+    gets the same text as before.
+    """
+
+    def orderSubjects(self):
+        ordered = super().orderSubjects()
+
+        def late(subject):
+            return isinstance(subject, BNode) and self._references[subject] == 1
+
+        return [s for s in ordered if not late(s)] + [s for s in ordered if late(s)]
+
+
 def serialize(graph, fmt):
+    if fmt == "turtle":
+        stream = io.BytesIO()
+        _Turtle(graph).serialize(stream, encoding="utf-8")
+        return stream.getvalue().decode("utf-8")
     kwargs = {"format": fmt}
     if fmt == "json-ld":
         kwargs.update(indent=2, auto_compact=False)

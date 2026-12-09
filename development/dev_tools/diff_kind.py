@@ -25,7 +25,8 @@ The kinds, from the one that changes least:
                                    rdfs:label or rdfs:comment of a shapes file
     annotation added or removed    one version has the annotation, and the other has not
     label                          rdfs:label, skos:altLabel, skos:prefLabel,
-                                   gsn:coreOrExtension, gsn:renderedAs, gsn:inferredOnly
+                                   gsn:renderedAs, gsn:inferredOnly, and
+                                   gsn:coreOrExtension of a version before OntoGSN-Main 1.5.0
     header                         a triple of the ontology node: a version, a date, a text
     fixture                        a file of an example
     shape constraint               each other triple of a shapes file

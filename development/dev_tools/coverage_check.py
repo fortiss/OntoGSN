@@ -154,8 +154,8 @@ class Record:
 
     def is_annotation(self, decision):
         """True if the decision produced an annotation: a label, a definition, a note, a
-        rendering or a section tag, an annotation on an axiom, or the declaration or the
-        domain of an annotation property. A reasoner reads none of these."""
+        rendering, an annotation on an axiom, or the declaration or the domain of an
+        annotation property. A reasoner reads none of these."""
         subject, predicate, obj = (self.key(decision).split("|", 2) + ["", ""])[:3]
         if subject.startswith("<") or subject in self.annotation_properties:
             return True

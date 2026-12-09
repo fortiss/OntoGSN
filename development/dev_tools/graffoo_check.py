@@ -24,7 +24,8 @@ The diagrams follow three conventions, and the checks follow them too:
     on the Core page is the core view of a restriction that also names gsn:Module. The
     member it leaves out must then appear on some other page of the same ontology, so the
     pages together still show the whole axiom.
-  * A term is drawn on the page of the section its gsn:coreOrExtension names.
+  * A term is drawn on the page of the section that the design file
+    development/design/ontogsn-design-sections.ttl names for it.
 
 ACCEPTED lists the differences that are known and deliberate, each with its reason. An
 entry that no longer matches anything is reported, so the list cannot outlive its reason.
@@ -39,6 +40,7 @@ import xml.etree.ElementTree as ET
 from rdflib import Graph, RDF, RDFS, OWL, URIRef, Literal, BNode, Namespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sections  # noqa: E402
 import ttl_model as tm  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -280,9 +282,11 @@ class Ontology:
             for s in g.subjects(RDF.type, t):
                 if isinstance(s, URIRef):
                     self.terms[self.qn(s)] = k
-        for s, o in g.subject_objects(GSN.coreOrExtension):
-            if isinstance(s, URIRef):
-                self.section[self.qn(s)] = str(o)
+        # only OntoGSN-Main has sections. A term of another file has no entry
+        placed = sections.load()
+        for s in set(g.subjects()):
+            if isinstance(s, URIRef) and placed.term(s):
+                self.section[self.qn(s)] = placed.term(s)
         for s, o in g.subject_objects(GSN.inferredOnly):
             if isinstance(o, Literal) and o.toPython() is True:
                 self.inferred.add(self.qn(s))

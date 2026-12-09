@@ -228,6 +228,8 @@ These rules apply to the protocol:
 - While a component is at 0.x, a major change moves the minor number, as at Augmentation 0.4.0.
 - A new shape of severity Violation is minor if it reports what the standard or the axioms
   already forbid. It is major if it rejects a use that an earlier version documented as valid.
+- The removal of an annotation property that no axiom, no rule and no shape constraint reads is
+  minor. A reasoner derives the same triples, and the shapes report the same results.
 - A change that alters what a reasoner derives keeps the label "Breaking for reasoners" in the
   CHANGELOG. The label describes the effect, and the part gives the number.
 - The first line under the heading of each CHANGELOG entry states the part, for example

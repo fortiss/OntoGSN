@@ -2,7 +2,7 @@
 
 SHACL shapes for validating assurance-case *data* expressed with the [OntoGSN-Main ontology](../ontogsn-main.ttl). They are derived from that file: class axioms, `rdfs:domain`/`rdfs:range`, `owl:oneOf` enumerations, property characteristics and the general class axioms.
 
-Every shape carries `gsn:coreOrExtension`, exactly as the ontology terms do, so the graph can be sliced back into its GSN Community Standard v3 sections at any time.
+The shapes file does not state the section of a shape. [`development/design/ontogsn-design-sections.ttl`](../../development/design/ontogsn-design-sections.ttl) states the section of the GSN Community Standard v3 of each shape, as it does for each term and each rule of OntoGSN-Main.
 
 ## Where the rationale lives
 
@@ -37,7 +37,7 @@ python development/dev_tools/variants.py --row main --scope shapes --section cor
 
 The name of a file is `ontogsn-main-shapes[-<section>].<format>`. The sections and the
 formats are those of the [files of OntoGSN-Main](../serializations/README.md). The script
-puts each shape into the file of the section that its `gsn:coreOrExtension` names.
+puts each shape into the file of the section that `ontogsn-design-sections.ttl` states for it.
 
 No section has an IRI of its own. Each SPARQL constraint reads its prefixes from the node `https://w3id.org/OntoGSN/shapes`, so each section file holds that node with the three prefix declarations. In the file of Core GSN, that node is the ontology node. In the file of an extension, the ontology node is a blank node, so that a tool can load the file together with the file of Core GSN.
 
@@ -47,20 +47,20 @@ A shape is in the file of the section of the element that it targets with `sh:ta
 
 ## Slicing by section
 
-Because every shape is annotated, the full graph can also be split at query time:
+Load the shapes file together with `ontogsn-design-sections.ttl`. A query then gives the shapes of one section:
 
 ```sparql
-PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
+PREFIX gsndesign: <https://w3id.org/OntoGSN/design#>
 PREFIX sh:  <http://www.w3.org/ns/shacl#>
 
 DESCRIBE ?shape
 WHERE {
     ?shape a sh:NodeShape ;
-           gsn:coreOrExtension "Modular Extension"@en .
+           gsndesign:section gsndesign:sec-modular .
 }
 ```
 
-The five section values are `"Core GSN"`, `"Argument Pattern Extension"`, `"Modular Extension"`, `"Confidence Argument Extension"` and `"Dialectic Extension"`.
+The five sections are `gsndesign:sec-core`, `gsndesign:sec-pattern`, `gsndesign:sec-modular`, `gsndesign:sec-confidence` and `gsndesign:sec-dialectic`.
 
 ## Running the validation
 
@@ -127,7 +127,7 @@ All messages carry `@en`, so translations can be added as extra `sh:message` val
 * `gsn:inContextOf` and `gsn:supportedBy` — `rdfs:domain` is `Goal ⊔ Strategy`, but `gsn:Module` carries `owl:allValuesFrom` restrictions on both properties; `gsn:Module` was added to the domain shapes.
 * `gsn:challenges` — `rdfs:range` is `GSNElement`, but `gsn:Goal` and `gsn:Solution` both restrict it to `GSNElement ⊔ Relationship`, and the standard states that a challenge may be directed at any part of an argument; `gsn:Relationship` was added to the range shape.
 
-**Placement note.** The axiom `Argument ⊑ (contains some ArtefactReference and contains some Goal) or (statement some string)` is asserted on the Core class `gsn:Argument` but annotated `coreOrExtension "Confidence Argument Extension"`. The annotation was honoured, so the shape lives in `ontogsn-main-shapes-confidence.ttl` as `gsnsh:ArgumentContentShape`.
+**Placement note.** The axiom `Argument ⊑ (contains some ArtefactReference and contains some Goal) or (statement some string)` is asserted on the Core class `gsn:Argument`. Its axiom annotation is in the Confidence Argument Extension, by an entry of `ontogsn-design-sections.ttl`. The shape follows it, so `gsnsh:ArgumentContentShape` is in `ontogsn-main-shapes-confidence.ttl`.
 
 ## Tests
 

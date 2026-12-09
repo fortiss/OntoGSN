@@ -136,8 +136,9 @@ Everything else that changes flags is a rule — see below.
 `rules/` has one file per SWRL rule, named `RL-GSN-<slug>.rq`, where the slug comes from the
 name of the rule. Each file starts with two lines that tools read: the rule name (`# name:`)
 and the expected result of a run (`# expect:`). The name is the `rdfs:label` of the SWRL rule
-in the ontology, so the file and the rule can be read side by side. The section of a rule is on the SWRL rule
-too, as `gsn:coreOrExtension`.
+in the ontology, so the file and the rule can be read side by side. The section of a rule is in
+[`development/design/ontogsn-design-sections.ttl`](../../development/design/ontogsn-design-sections.ttl),
+under the `rdfs:label` of the SWRL rule.
 
 Run them with:
 

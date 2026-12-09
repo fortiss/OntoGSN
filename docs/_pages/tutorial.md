@@ -113,7 +113,7 @@ The script reports which rules fired:
 ```text
 reached a fixpoint after 4 pass(es)
 
-11 of 63 rules fired; 4,222 -> 4,278 triples
+11 of 63 rules fired; 4,074 -> 4,130 triples
   ...
   RL-GSN-goal_top_flag                                   fired in 1 pass(es)
   RL-GSN-solution_propagation_false                      fired in 1 pass(es)

@@ -8,7 +8,8 @@
 
 The functions graph() and make() take the Turtle text of the sources and return one graph or
 the text of one file. They read no file and they write no file. The build scripts call them,
-and a browser can call them too, because the module needs only rdflib and build.py.
+and a browser can call them too, because the module needs only rdflib, build.py and
+sections.py.
 
 A file has four coordinates.
 
@@ -28,7 +29,7 @@ comparison between two scopes has one variable:
     pruned     complete without the rule layer and without the publication metadata. The
                rule layer is the SWRL rules and the properties flagged gsn:inferredOnly. The
                annotations of the terms stay: rdfs:label, skos:definition, skos:note,
-               skos:altLabel, gsn:renderedAs and gsn:coreOrExtension.
+               skos:altLabel and gsn:renderedAs.
     skeletal   pruned without all prose. Declarations and logical axioms only. The terms
                keep their IRIs, their declarations and each axiom that they take part in.
     shapes     The SHACL shapes of the row, not the ontology.
@@ -39,10 +40,13 @@ SECTION - a section of the GSN Community Standard. Only the row main has section
     pattern     Argument Pattern Extension     dialectic   Dialectic Extension
     modular     Modular Extension
 
-A term or a shape belongs to the section that its gsn:coreOrExtension annotation names.
-Everything that a term reaches through blank nodes travels with it, so a class keeps its
-restrictions and a rule keeps its atoms. The five sections partition the ontology: their
-union is the whole.
+A term, a rule or a shape belongs to the section that the design file
+development/design/ontogsn-design-sections.ttl states for it. OntoGSN-Main and its shapes do
+not state the section. The header of sections.py gives the keys of that file. An axiom
+annotation is in the section of the term that it annotates, if the design file gives it no
+other section. A general class axiom is in Core GSN. Everything that a term reaches through
+blank nodes travels with it, so a class keeps its restrictions and a rule keeps its atoms.
+The five sections partition the ontology: their union is the whole.
 
 FORMAT - ttl (Turtle), rdf (RDF/XML) or jsonld (JSON-LD). build.py gives each blank node a
 label from its own structure and sorts the output, so the same sources give the same bytes.
@@ -62,6 +66,7 @@ from rdflib.namespace import OWL
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import build                                  # canonical(), serialize()
+import sections as design_file                # the section of a term, a rule and a shape
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -71,6 +76,8 @@ SOURCES = {
     "augmentation": "augmentation/ontogsn-augmentation.ttl",
     "main-shapes": "ontology/shapes/ontogsn-main-shapes.ttl",
     "augmentation-shapes": "augmentation/shapes/ontogsn-augmentation-shapes.ttl",
+    # the section of each term, rule and shape of OntoGSN-Main
+    "sections": design_file.PATH,
 }
 
 ROWS = ("main", "augmentation", "everything")
@@ -78,14 +85,8 @@ SCOPES = ("complete", "pruned", "skeletal")
 SHAPES = "shapes"
 FORMATS = {"ttl": "turtle", "rdf": "xml", "jsonld": "json-ld"}
 
-# section key -> the gsn:coreOrExtension value
-MODULES = [
-    ("core", "Core GSN"),
-    ("pattern", "Argument Pattern Extension"),
-    ("modular", "Modular Extension"),
-    ("confidence", "Confidence Argument Extension"),
-    ("dialectic", "Dialectic Extension"),
-]
+# section key -> the name of the section
+MODULES = design_file.MODULES
 SECTIONS = tuple(key for key, _ in MODULES)
 SECTION_VALUE = dict(MODULES)
 # The section that each other section builds on. Its file has the IRI of OntoGSN-Main.
@@ -104,11 +105,10 @@ SHAPES_IRI = URIRef("https://w3id.org/OntoGSN/shapes")
 AUGMENTATION = URIRef("https://w3id.org/OntoGSN/augmentation")
 
 # Everything that `skeletal` drops: the words, as opposed to the logic. gsn:renderedAs
-# describes the diagram notation. gsn:coreOrExtension is the same value on every term of a
-# section file. A reasoner needs neither.
+# describes the diagram notation. A reasoner does not need it.
 PROSE = {RDFS.label, RDFS.comment, SKOS.definition, SKOS.note, SKOS.altLabel,
          SKOS.prefLabel, SKOS.example, SCHEMA.description, DC.description,
-         GSN.renderedAs, GSN.coreOrExtension}
+         GSN.renderedAs}
 # the Augmentation also uses skos:scopeNote for prose
 AUGMENTATION_PROSE = PROSE | {SKOS.scopeNote}
 # what an axiom annotation holds besides its annotation
@@ -175,12 +175,22 @@ def is_swrl(graph, node):
     return any(str(t).startswith(str(SWRL)) for t in graph.objects(node, RDF.type))
 
 
-def assign(graph):
+def _entries(text):
+    """The entries of the design file, from its Turtle text."""
+    return _cached(("sections", text), lambda: design_file.read(text))
+
+
+# the predicates of a general class axiom, which has a class expression as its subject
+GENERAL_AXIOM = (RDFS.subClassOf, OWL.equivalentClass, OWL.disjointWith)
+
+
+def assign(graph, entries):
     """-> ({section value -> set of subject nodes}, [subjects with no section]).
 
-    The section of a subject is its gsn:coreOrExtension annotation. Every term, every rule
-    and every axiom annotation is supposed to carry one. An axiom annotation with none goes
-    to the section of the term that it annotates.
+    `entries` is the design file, as sections.read() gives it. A term has the section of
+    its IRI there, and a rule has the section of its rdfs:label. An axiom annotation has the
+    section that the design file states for its term and its property. With no such entry,
+    it has the section of the term that it annotates. A general class axiom is in Core GSN.
     """
     sections = {value: set() for _, value in MODULES}
     unassigned = []
@@ -193,25 +203,88 @@ def assign(graph):
             continue
         if isinstance(subject, URIRef) and (subject, RDF.type, SWRL.Variable) in graph:
             continue                              # travels with the rules that use it
-        values = [str(v) for v in graph.objects(subject, GSN.coreOrExtension)]
-        if isinstance(subject, BNode) and not values:
-            if (subject, RDF.type, OWL.Axiom) in graph:
-                # nothing leads to an axiom annotation, so no closure brings it
-                values = [str(v) for annotated in graph.objects(subject, OWL.annotatedSource)
-                          for v in graph.objects(annotated, GSN.coreOrExtension)]
-            elif not (set(graph.objects(subject, OWL.equivalentClass))
-                      or set(graph.objects(subject, OWL.disjointWith))):
-                # part of the expression of another subject, which the closure brings
-                continue
+        if isinstance(subject, URIRef):
+            values = entries.terms.get(subject, [])
+        elif (subject, RDF.type, SWRL.Imp) in graph:
+            values = [value for label in graph.objects(subject, RDFS.label)
+                      for value in entries.rules.get(str(label), [])]
+        elif (subject, RDF.type, OWL.Axiom) in graph:
+            # nothing leads to an axiom annotation, so no closure brings it
+            annotated = [(source, annotation)
+                         for source in graph.objects(subject, OWL.annotatedSource)
+                         for annotation in graph.objects(subject, OWL.annotatedProperty)]
+            values = [value for key in annotated for value in entries.annotations.get(key, [])]
+            if not values:
+                values = [value for source, _ in annotated
+                          for value in entries.terms.get(source, [])]
+        elif any((subject, predicate, None) in graph for predicate in GENERAL_AXIOM):
+            values = [design_file.GENERAL]
+        else:
+            # part of the expression of another subject, which the closure brings
+            continue
         if not values:
             unassigned.append(subject)
             continue
         for value in values:
-            if value in sections:
-                sections[value].add(subject)
-            else:
-                unassigned.append(subject)
+            sections[value].add(subject)
     return sections, unassigned
+
+
+def section_problems(sources):
+    """Each difference between the design file and the two sources of OntoGSN-Main.
+
+    Each term and each rule of OntoGSN-Main and each shape has exactly one section in the
+    design file, and each entry of the design file names something that exists. `sources`
+    holds the keys main, main-shapes and sections.
+    """
+    main, shapes = _parse(sources["main"]), _parse(sources["main-shapes"])
+    entries = _entries(sources["sections"])
+    where = SOURCES["sections"]
+    problems = [f"{where}: {line}" for line in entries.problems]
+
+    def one(name, values):
+        if len(values) != 1:
+            problems.append(f"{name} has {' and '.join(values) or 'no section'} in {where}, "
+                            "and it must have exactly one section")
+
+    terms = {s for s in main.subjects()
+             if isinstance(s, URIRef) and str(s).startswith(str(GSN))
+             and (s, RDF.type, SWRL.Variable) not in main}
+    for term in sorted(terms):
+        one(main.qname(term), entries.terms.get(term, []))
+    labels = {}
+    for rule in main.subjects(RDF.type, SWRL.Imp):
+        found = sorted(str(label) for label in main.objects(rule, RDFS.label))
+        if len(found) != 1:
+            problems.append(f"{SOURCES['main']}: a SWRL rule has {len(found)} values of "
+                            "rdfs:label, and the label is its key in " + where)
+        for label in found:
+            labels[label] = labels.get(label, 0) + 1
+    for label in sorted(labels):
+        if labels[label] > 1:
+            problems.append(f"{SOURCES['main']}: {labels[label]} SWRL rules have the label "
+                            f"{label!r}, and the label is the key of a rule in {where}")
+        one(f"the rule {label!r}", entries.rules.get(label, []))
+    shape_names = {s for s in shapes.subjects()
+                   if isinstance(s, URIRef) and (s, RDF.type, OWL.Ontology) not in shapes}
+    for shape in sorted(shape_names):
+        one(shapes.qname(shape), entries.terms.get(shape, []))
+
+    for term in sorted(set(entries.terms) - terms - shape_names):
+        problems.append(f"{where} has an entry for {term}, which is no term of "
+                        f"{SOURCES['main']} and no shape of {SOURCES['main-shapes']}")
+    for label in sorted(set(entries.rules) - set(labels)):
+        problems.append(f"{where} has an entry for the rule {label!r}, and {SOURCES['main']} "
+                        "has no SWRL rule with this label")
+    annotated = {(main.value(a, OWL.annotatedSource), main.value(a, OWL.annotatedProperty))
+                 for a in main.subjects(RDF.type, OWL.Axiom)}
+    for key in sorted(entries.annotations):
+        one(f"the entry for the axiom annotations of {main.qname(key[0])} and "
+            f"{main.qname(key[1])}", entries.annotations[key])
+        if key not in annotated:
+            problems.append(f"{where} has an entry for the axiom annotations of {key[0]} and "
+                            f"{key[1]}, and {SOURCES['main']} has no such axiom annotation")
+    return problems
 
 
 def inferred_only(graph):
@@ -338,8 +411,6 @@ def main_header(graph, module, value, scope, version):
         f"{'ontology' if whole else value + ' section'} of OntoGSN-Main. "
         f"Generated from ontogsn-main.ttl by development/dev_tools/variants.py. "
         f"{builds_on}{MAIN_CARRIES[scope]}", lang="en")))
-    if not whole:
-        out.add((node, GSN.coreOrExtension, Literal(value, lang="en")))
     if scope == "complete":
         skip = {RDF.type, OWL.versionInfo, DC.title, DC.description, DC.source}
         if not whole:
@@ -356,17 +427,19 @@ def main_header(graph, module, value, scope, version):
     return out
 
 
-def _partition(graph, version):
+def _partition(graph, version, entries):
     """-> ({module -> (triples, section value)}, notes).
 
     The five sections and "full", their union. A note is a line for the person who builds:
-    a subject with no section, or a declaration that no axiom uses. Both go to Core GSN.
+    a subject with no section, or a declaration that no axiom uses. Both go to Core GSN, so
+    that a file with all sections holds the whole source. check() fails on a subject with
+    no section.
     """
     notes = []
-    sections, unassigned = assign(graph)
+    sections, unassigned = assign(graph, entries)
     if unassigned:
-        notes.append(f"  {len(unassigned)} subjects carry no gsn:coreOrExtension and are "
-                     f"placed in Core GSN:")
+        notes.append(f"  {len(unassigned)} subjects have no section in "
+                     f"{SOURCES['sections']} and are placed in Core GSN:")
         for subject in sorted(unassigned, key=str):
             name = str(subject).split("#")[-1] if isinstance(subject, URIRef) \
                 else "a general class axiom"
@@ -401,17 +474,17 @@ def _partition(graph, version):
     return out, notes
 
 
-def _main_partition(text):
+def _main_partition(text, sections_text):
     def compute():
         graph = _parse(text)
         version = str(graph.value(ONTOLOGY, OWL.versionInfo) or "unknown")
-        return _partition(graph, version) + (version,)
-    return _cached(("partition", text), compute)
+        return _partition(graph, version, _entries(sections_text)) + (version,)
+    return _cached(("partition", text, sections_text), compute)
 
 
-def _main_graph(text, scope, section):
+def _main_graph(text, sections_text, scope, section):
     graph = _parse(text)
-    out, _, version = _main_partition(text)
+    out, _, version = _main_partition(text, sections_text)
     module = section or "full"
     triples, value = out[module]
     body = triples if scope == "complete" else prune(graph, triples)
@@ -545,30 +618,30 @@ def _union(texts):
     return out
 
 
-def shape_sections(graph):
+def shape_sections(graph, entries):
     """-> {section value -> set of subjects} of a shapes graph.
 
-    Each named subject carries exactly one gsn:coreOrExtension value, and the value names a
-    section. The ontology node of the file carries none. A subject that breaks the rule
-    would be in no section or in two, so it is an error.
+    Each named subject has exactly one section in the design file, which `entries` holds.
+    The ontology node of the file has none. A subject that breaks the rule would be in no
+    section or in two, so it is an error.
     """
     sections = {value: set() for _, value in MODULES}
     problems = []
     for subject in sorted({s for s in graph.subjects() if isinstance(s, URIRef)}, key=str):
-        values = sorted({str(v) for v in graph.objects(subject, GSN.coreOrExtension)})
-        if not values and (subject, RDF.type, OWL.Ontology) in graph:
+        if (subject, RDF.type, OWL.Ontology) in graph:
             continue
-        if len(values) != 1 or values[0] not in sections:
-            problems.append(f"{subject} carries {values or 'no value'}")
+        values = entries.terms.get(subject, [])
+        if len(values) != 1:
+            problems.append(f"{subject} has {' and '.join(values) or 'no section'}")
             continue
         sections[values[0]].add(subject)
     if problems:
-        raise ValueError("gsn:coreOrExtension must name exactly one section: "
-                         + "; ".join(problems))
+        raise ValueError(f"{SOURCES['sections']} must state exactly one section for each "
+                         "shape: " + "; ".join(problems))
     return sections
 
 
-def _shapes_section(text, section):
+def _shapes_section(text, sections_text, section):
     """The shapes of one section, cut from the file with all sections.
 
     Each SPARQL constraint reads its prefixes from the node of the shapes file, so that node
@@ -578,7 +651,8 @@ def _shapes_section(text, section):
     """
     graph = _parse(text)
     value = SECTION_VALUE[section]
-    subjects = _cached(("shape sections", text), lambda: shape_sections(graph))[value]
+    subjects = _cached(("shape sections", text, sections_text),
+                       lambda: shape_sections(graph, _entries(sections_text)))[value]
     triples = set()
     for subject in subjects:
         triples |= closure(graph, subject)
@@ -596,8 +670,7 @@ def _shapes_section(text, section):
                 (node, DC.description, Literal(
                     f"The shapes of the {value} section of OntoGSN-Main. Generated from "
                     f"ontogsn-main-shapes.ttl by development/dev_tools/variants.py.",
-                    lang="en")),
-                (node, GSN.coreOrExtension, Literal(value, lang="en"))}
+                    lang="en"))}
     for predicate in (DC.source, OWL.versionInfo):
         for obj in graph.objects(whole, predicate):
             triples.add((node, predicate, obj))
@@ -619,12 +692,13 @@ def _checked(row, scope, section):
 
 def needs(row, scope):
     """The keys of SOURCES that a file of this row and scope is made from."""
+    # only the row main has sections, so only its files need the design file
     if scope == SHAPES:
-        return {"main": ("main-shapes",), "augmentation": ("augmentation-shapes",),
+        return {"main": ("main-shapes", "sections"), "augmentation": ("augmentation-shapes",),
                 "everything": ("main-shapes", "augmentation-shapes")}[row]
     # the Augmentation alone needs OntoGSN-Main too: for its version, and for the
     # inferred-only flags that `pruned` reads
-    return ("main",) if row == "main" else ("main", "augmentation")
+    return ("main", "sections") if row == "main" else ("main", "augmentation")
 
 
 def graph(sources, row, scope, section=None):
@@ -633,17 +707,18 @@ def graph(sources, row, scope, section=None):
     if scope == SHAPES:
         if row == "main":
             text = sources["main-shapes"]
-            return _parse(text) if section is None else _shapes_section(text, section)
+            return _parse(text) if section is None else \
+                _shapes_section(text, sources["sections"], section)
         return _union([sources[key] for key in needs(row, scope)])
     if row == "main":
-        return _main_graph(sources["main"], scope, section)
+        return _main_graph(sources["main"], sources["sections"], scope, section)
     return _augmentation_graph(sources, scope, with_main=(row == "everything"))
 
 
 def notes(sources):
     """What the cut of OntoGSN-Main reports: the subjects with no section and the
     declarations that no axiom uses."""
-    return list(_main_partition(sources["main"])[1])
+    return list(_main_partition(sources["main"], sources["sections"])[1])
 
 
 def canonical(sources, row, scope, section=None):
@@ -786,6 +861,17 @@ def check(sources):
                 problems.append(f"{label} holds {len(words)} triple(s) of prose: "
                                 + _show(g, words))
 
+    # each term, each rule and each shape has one section, and each entry names something
+    section_problems_found = section_problems(sources)
+    problems += section_problems_found
+    entries = _entries(sources["sections"])
+    lines.append(f"{SOURCES['sections']}: "
+                 + ("each term, each rule and each shape of OntoGSN-Main has one section, "
+                    f"and each of the {len(entries.terms) + len(entries.rules)} entries and "
+                    f"{len(entries.annotations)} entries for axiom annotations names "
+                    "something that exists" if not section_problems_found
+                    else f"{len(section_problems_found)} problems"))
+
     # OntoGSN-Main: the five sections cover the ontology, at each scope
     for scope in SCOPES:
         whole = graph(sources, "main", scope)
@@ -847,9 +933,11 @@ def check(sources):
     # the shapes: each shape is in exactly one section, and the cuts cover the file
     shapes = _parse(sources["main-shapes"])
     try:
-        shape_sections(shapes)
+        shape_sections(shapes, entries)
     except ValueError as error:
-        problems.append(f"{SOURCES['main-shapes']}: {error}")
+        # section_problems() named each shape
+        if not section_problems_found:
+            problems.append(f"{SOURCES['main-shapes']}: {error}")
     else:
         wholes = nodes(shapes)
         union, count = set(), 0
