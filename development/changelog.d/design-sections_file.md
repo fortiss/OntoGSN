@@ -3,7 +3,8 @@
   of each term, each SWRL rule and each shape of OntoGSN-Main with `gsndesign:section`: 74 terms,
   63 rules and 87 shapes. A rule has its `rdfs:label` as the key. An axiom annotation has the
   section of the term that it annotates. So the annotation on the subclass axiom of `gsn:Argument`
-  moves from the Confidence Argument Extension to Core GSN. `variants.py` reads the file and makes
+  moves from the Confidence Argument Extension to Core GSN, and the shape
+  `gsnsh:ArgumentContentShape` moves with it. `variants.py` reads the file and makes
   the file of one section. Its ontology IRI is `https://w3id.org/OntoGSN/design/sections`,
   and it has no rule at w3id.org.
 - `gsndesign:section` has no `rdfs:domain`. It applies to a decision, to a statement of the
