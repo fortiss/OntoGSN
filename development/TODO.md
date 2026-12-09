@@ -28,7 +28,7 @@ Sections 4, 9 and 10 of the design work are tooling too, and so are the three ch
 
 ## Speed of development
 
-Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 commits before that day. The numbers of the rows are fixed. Row 14 extends a row of the part "Tooling". Rows 2, 10, 13, 20 and 21 are closed. For row 2, one script does the work: `dev_tools/new_query.py` starts a query or a rule. A row that changes a rule file or a name waits for the paper, as lesson 4 of `development/README.md` states.
+Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 commits before that day. The numbers of the rows are fixed. Row 14 extends a row of the part "Tooling". Rows 2, 7, 10, 13, 19, 20 and 21 are closed. For row 2, one script does the work: `dev_tools/new_query.py` starts a query or a rule. For rows 7 and 19, `check_all.py --changed` selects the checks from the files that differ from the last commit, and a local hook of the agent runs it when a turn ends. A row that changes a rule file or a name waits for the paper, as lesson 4 of `development/README.md` states.
 
 | # | Item | Why | Status |
 | :--- | :--- | :--- | :--- |
@@ -37,7 +37,6 @@ Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 co
 | 4 | Generate the list of the scripts and the tables of the checks in `dev_tools/README.md` from the tables `CHECKS` and `READS` of `check_all.py`, with the marker `[table]` | `dev_tools/README.md` changed in 42 of the 300 commits, mostly to follow the scripts | Open. Medium |
 | 5 | `prov_add.py` prints the five statements of the coverage file that are nearest to a new axiom | A person still selects the passage. The search in the standard is the slow step | Open. Medium |
 | 6 | Split `design/ontogsn-design-data.ttl`, which has about 29,000 lines, into one file for each section | Smaller differences in a commit, and shorter reads | Open. Medium. First find out which IRI at w3id.org points to the file |
-| 7 | A mode `--changed` of `check_all.py`, which selects the checks from the working tree, and not only from the staged files | A person or an agent selects the script for each changed file by hand. The row on the kind of the change in "Tooling" builds on the same selection | Open. Small |
 | 8 | A stored expected output for each rule, as lesson 8 states | `query_check.py` passes a rule with `expect: insert` for any change. With an expected output, a wrong rule fails here, and not in an evaluation of the RSC audit hub | Open. Medium |
 | 9 | Unit tests for the scripts, and `ruff` and `mypy` as checks of `check_all.py` | The scripts have about 15,000 lines and no test. A refactoring relies on the generated files alone | Open. Medium |
 | 11 | Build the Jekyll site in CI | An error in a Liquid tag shows only after the merge | Open. Small |
@@ -47,7 +46,6 @@ Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 co
 | 16 | A CI job, which a person starts by hand, that runs the short tests of the RSC audit hub and of the Workbench against a release branch | A break shows before the tag, and not after another repository copied the commit (lessons 3 and 4) | Open. Medium |
 | 17 | `release.py publish` opens the pull request that updates the copy of OntoGSN in the RSC audit hub and in the Workbench | A person updates each copy by hand | Open. Medium |
 | 18 | Skills for an agent: "add a rule", "add a query", "add a decision" and "release" | A skill loads its procedure only when a task needs it, so the standing instructions of the agent get shorter | Open. Small |
-| 19 | A hook of the agent that runs the check of row 7 after each edit | The agent sees a failure at once | Open. Small. Needs row 7 |
 | 22 | A dev container with Python, a JVM, Maven and draw.io | All checks then run on any machine and in a cloud session. It also answers flaw 5 | Open. Medium |
 
 ## Flaws
