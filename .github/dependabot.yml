@@ -1,0 +1,26 @@
+# Dependabot proposes a new version of a pinned package or of an action as a pull request.
+# The workflow checks.yml runs on that pull request. A new version of rdflib can change the
+# text of a generated file, and the checks then fail. In that case, check out the branch of the
+# pull request, run `python development/dev_tools/check_all.py --fix`, read the difference,
+# and commit it to that branch.
+#
+# GitHub reads this file from the default branch only.
+version: 2
+updates:
+  # The pins are in development/dev_tools/constraints.txt. requirements.txt gives lower
+  # bounds only. `increase-if-necessary` changes a requirement only if it excludes the new
+  # version, so a pin moves and a lower bound stays.
+  - package-ecosystem: pip
+    directory: /development/dev_tools
+    schedule:
+      interval: monthly
+    versioning-strategy: increase-if-necessary
+
+  # One pull request for all actions of the two workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
