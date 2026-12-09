@@ -47,6 +47,7 @@ Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 co
 | 17 | `release.py publish` opens the pull request that updates the copy of OntoGSN in the RSC audit hub and in the Workbench | A person updates each copy by hand | Open. Medium |
 | 18 | Skills for an agent: "add a rule", "add a query", "add a decision" and "release" | A skill loads its procedure only when a task needs it, so the standing instructions of the agent get shorter | Open. Small |
 | 22 | A dev container with Python, a JVM, Maven and draw.io | All checks then run on any machine and in a cloud session. It also answers flaw 5 | Open. Medium |
+| 23 | `check_all.py --fix` also runs `prov_inventory.py` | The design inventory holds the checksum of each generated file. `--fix` writes those files, but only `--fix --verify` writes the inventory again. After `--fix` alone, the check "generated design record" reports a stale inventory, and a person runs the script by hand | Open. Small |
 
 ## Flaws
 
