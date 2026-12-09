@@ -84,6 +84,11 @@ take the most time and do not gate, and the run then takes about 20 seconds. CI 
 checks. Editing a SHACL shape does not re-verify the RDF/XML, and a commit touching no
 derived artefact costs about a quarter of a second.
 
+`check_all.py --strict --changed --quiet` selects the checks in the same way, but from each
+file that differs from the last commit: a staged file, a file that is not staged, and a new
+file that git does not ignore. Run it while you work, before you stage. `--changed` leaves
+out no check, so pass `--fast` with it to leave out the slow checks.
+
 `check_all.py` keeps the result of each check that passed in a file of the git folder, the
 result store. A check does not run again while its inputs are the same: the command, the
 versions of Python and of the packages, and the content of each file that the check can

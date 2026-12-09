@@ -4,6 +4,7 @@
     python development/dev_tools/check_all.py                     # report
     python development/dev_tools/check_all.py --strict            # exit 1 if a derived file is stale
     python development/dev_tools/check_all.py --strict --staged   # only the checks the commit affects
+    python development/dev_tools/check_all.py --strict --changed  # only the checks the working tree affects
     python development/dev_tools/check_all.py --fix               # regenerate the derived files, then check
     python development/dev_tools/check_all.py --fix --verify      # also execute the stored queries and record the result
     python development/dev_tools/check_all.py --fix --no-check    # regenerate only, and run no check
@@ -58,6 +59,12 @@ them. That is fine in CI and far too slow for a pre-commit hook, so the hook che
 what the commit touches: editing a shape does not require re-verifying the RDF/XML. The
 reasoner and OOPS! checks never run in the hook at all - eleven seconds and a run of a
 second JVM tool are not what a commit should cost - which is what "in_hook" below says.
+
+--changed selects the checks as --staged does, but from each file that differs from the
+last commit: a staged file, a file that is not staged, and a new file that git does not
+ignore. It is for the time before a commit, when a person or an agent wants the checks of
+the files in work. It leaves out no check, so pass --fast with it to leave out the slow
+checks.
 
 --fix runs eight scripts before the checks: the four generators build.py,
 build_separated.py, build_full.py and build_augmentation.py, layout_check.py, which writes the
@@ -382,6 +389,18 @@ def staged_paths():
     return [line.strip() for line in result.stdout.splitlines() if line.strip()]
 
 
+def changed_paths():
+    """Each path that differs from the last commit: staged, not staged, or new."""
+    # --no-renames gives the old path of a moved file also, because a check can read it.
+    # The second command lists the new files that git does not ignore.
+    paths = set()
+    for command in (["git", "diff", "--name-only", "--no-renames", "HEAD"],
+                    ["git", "ls-files", "--others", "--exclude-standard"]):
+        result = subprocess.run(command, cwd=REPO, capture_output=True, text=True)
+        paths.update(line.strip() for line in result.stdout.splitlines() if line.strip())
+    return sorted(paths)
+
+
 def run_check(check):
     """Run one check, and return its exit code, its output and its duration.
 
@@ -530,6 +549,9 @@ def main():
                     help="exit 1 if any derived file is out of date")
     ap.add_argument("--staged", action="store_true",
                     help="only run the checks affected by the staged changes")
+    ap.add_argument("--changed", action="store_true",
+                    help="only run the checks affected by the files that differ from the "
+                         "last commit: staged, not staged, or new")
     ap.add_argument("--fix", action="store_true",
                     help="regenerate the derived files first: build.py, "
                          "build_separated.py, build_full.py and build_augmentation.py, write the copies "
@@ -555,6 +577,8 @@ def main():
                          "processors, 8 at most). The scripts of --fix and --verify always "
                          "run one after another")
     args = ap.parse_args()
+    if args.staged and args.changed:
+        ap.error("--staged and --changed select the checks in two ways. Pass one of them")
 
     checks = [c for c in CHECKS if not (args.fast and c.get("slow"))]
     if args.staged:
@@ -563,6 +587,12 @@ def main():
                   if c.get("in_hook", True) and any(p.startswith(c["triggers"]) for p in paths)]
         if not checks:
             print(f"{len(paths)} staged file(s), none affecting a derived artefact")
+            return
+    elif args.changed:
+        paths = changed_paths()
+        checks = [c for c in checks if any(p.startswith(c["triggers"]) for p in paths)]
+        if not checks:
+            print(f"{len(paths)} changed file(s), none affecting a derived artefact")
             return
 
     # The order is: the generators, then the --verify scripts, then the fixes that read
