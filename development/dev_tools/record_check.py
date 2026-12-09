@@ -2,7 +2,7 @@
 """Check the structure of the design records of the Augmentation and of the alignment.
 
     python development/dev_tools/record_check.py            # report
-    python development/dev_tools/record_check.py --check    # CI: exit 1 on any finding
+    python development/dev_tools/record_check.py --check    # CI: exit 1 on a finding, 3 if only a checksum is stale
     python development/dev_tools/record_check.py -v         # also list the notes in full
 
 prov_check.py reads the record of the ontology, three files in development/design/. It
@@ -39,6 +39,13 @@ now. An entry is a statement record that still describes a term that a later rel
 renamed or removed, where the repair is a change of the decision and not of a link. The
 report counts the accepted findings, and an entry that no longer applies is a finding.
 
+A recorded checksum of step 6 that differs from its file is of two kinds. The checksum of a
+release node, gsndesign:FormalGraph, is a recorded value: release.py prepare writes it
+again. So it is printed as STALE, and with --check the script ends with the code 3 if it is
+the one finding. check_all.py gates on that code only with --release. The checksum of a
+cited artefact names the file that a decision cites, for example the copy of ARGO, so a
+difference there is a finding, and the code is 1.
+
 Everything here is pure Python over files of this repository. The check gates in
 check_all.py, because each finding is a broken link or a missing text, and not a decision
 that waits for a person.
@@ -59,6 +66,11 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 P = Namespace("https://w3id.org/OntoGSN/design#")
 PROV = Namespace("http://www.w3.org/ns/prov#")
+
+# The exit code of --check if the one finding is a recorded checksum of a release node that
+# differs from its file. check_all.py states the same number, and it gates on this code
+# only with --release.
+STALE = 3
 
 RECORDS = [
     {"name": "Augmentation",
@@ -128,7 +140,7 @@ def current_version(path):
     return match.group(1) if match else None
 
 
-def check_record(record, terms, findings, notes, accepted):
+def check_record(record, terms, findings, notes, accepted, stale):
     ns = record["namespace"]
     path = record["path"]
 
@@ -249,8 +261,14 @@ def check_record(record, terms, findings, notes, accepted):
             continue    # the node of an earlier version of the file
         actual = matching.file_checksum(os.path.join(REPO, file_path))
         if str(recorded) != actual:
-            finding("{} records the checksum {}... for {}, and the file has {}...".format(
-                name, str(recorded)[:12], file_path, actual[:12]))
+            text = "{} records the checksum {}... for {}, and the file has {}...".format(
+                name, str(recorded)[:12], file_path, actual[:12])
+            if node in graphs and node not in artefacts:
+                # the checksum of a release node: release.py prepare writes it
+                if "{}: {}".format(path, text) not in stale:
+                    stale.append("{}: {}".format(path, text))
+            else:
+                finding(text)
 
     # 7: the terms that the current statement records name
     newest = {}
@@ -324,10 +342,12 @@ def main():
     parser.add_argument("-v", "--verbose", action="store_true", help="print each note in full")
     args = parser.parse_args()
 
-    findings, notes, accepted = [], [], set()
+    # stale: a gsndesign:fileChecksum of a release node that differs from its file. The
+    # release writes it, so it is a recorded value that waits, and no broken record.
+    findings, notes, accepted, stale = [], [], set(), []
     terms = declared_terms()
     for record in RECORDS:
-        counts = check_record(record, terms, findings, notes, accepted)
+        counts = check_record(record, terms, findings, notes, accepted, stale)
         if counts:
             print("{:<13} {decisions:>4} decisions, {retired:>3} retired, {statements:>4} statement "
                   "records, {rationales:>3} rationales, {passages:>3} passages".format(
@@ -339,10 +359,17 @@ def main():
                         "longer finds it. Remove the entry".format(statement, record, term))
     for line in findings:
         print("  FINDING: " + line)
-    print("\n{} record(s), {} finding(s), {} accepted and listed in ACCEPTED, {} note(s)".format(
-        len(RECORDS), len(findings), len(accepted), len(notes)))
+    for line in stale:
+        print("  STALE: " + line)
+    print("\n{} record(s), {} finding(s), {} stale checksum(s), {} accepted and listed in "
+          "ACCEPTED, {} note(s)".format(len(RECORDS), len(findings), len(stale), len(accepted),
+                                        len(notes)))
+    if stale:
+        print("release.py prepare writes each gsndesign:fileChecksum of a release node again.")
     if findings and args.check:
         sys.exit(1)
+    if stale and args.check:
+        sys.exit(STALE)
 
 
 if __name__ == "__main__":

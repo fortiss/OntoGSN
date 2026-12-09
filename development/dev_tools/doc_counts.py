@@ -3,6 +3,7 @@
 
     python development/dev_tools/doc_counts.py            # rewrite the stale numbers
     python development/dev_tools/doc_counts.py --check    # exit 1 if a number is stale
+    python development/dev_tools/doc_counts.py --no-cache # count each part again
 
 Several READMEs and website pages state a count: the decisions of the design record, the
 statements of the standard that the record covers, the stored queries, the classes of the
@@ -67,6 +68,8 @@ those, and it writes nothing, because a version is a decision and not a count.
 import argparse
 import functools
 import glob
+import hashlib
+import importlib.metadata
 import io
 import json
 import os
@@ -469,13 +472,11 @@ def baseline_counts():
 def tutorial_counts():
     """What run_rules.py prints for the case of the Tutorial: the passes, the rules that fired,
     all rules, and the triples before and after the run."""
-    case = re.search(TUTORIAL_CASE, read(TUTORIAL), re.M | re.S)
-    if not case:
-        sys.exit(TUTORIAL + ": no Turtle block holds the case")
+    case = tutorial_case()
     with tempfile.TemporaryDirectory() as folder:
         path = os.path.join(folder, "my-case.ttl")
         with io.open(path, "w", encoding="utf-8", newline="") as handle:
-            handle.write(case.group(1))
+            handle.write(case)
         run = subprocess.run([sys.executable, path_of(RUN_RULES), path, "--quiet"],
                              capture_output=True, text=True, encoding="utf-8")
     result = re.search(RUN_RESULT, run.stdout)
@@ -485,17 +486,115 @@ def tutorial_counts():
     return dict(zip(RUN_COUNTS, (int(value.replace(",", "")) for value in result.groups())))
 
 
-def counts():
-    """Each value that a text states, by name."""
-    found = {}
-    for part in (design_counts, coverage_counts, file_counts, vocabulary_counts, report_counts,
-                 twin_counts, baseline_counts, tutorial_counts):
-        found.update(part())
-    return found
+# --- the store of the counts --------------------------------------------------------
+# Four parts take almost all the time of a run, and a document changes none of them. So
+# each part is kept in a file of the git folder, with a key: a checksum of the files that
+# the part reads, of the scripts that compute it and of the versions of the packages. A
+# part is computed again when its key changes. --no-cache computes each part, and so does a
+# run with the variable CI or ONTOGSN_NO_STORE, which check_all.py --no-store sets. The
+# other counts take 0.2 seconds together, and they are computed each time.
+#
+# part -> the files and the folders that it reads. The case of the Tutorial is a part of
+# its key as a text, so that another sentence of the page does not start the rules again.
+STORE = "ontogsn-count-store.json"
+STORE_FORMAT = 1
+SCRIPTS = ("development/dev_tools/doc_counts.py", "development/dev_tools/coverage_check.py",
+           "development/dev_tools/registry.py")
+REGISTRIES = tuple(path for path, _ in registry.REGISTRIES.values())
+PARTS = {
+    "design": (RECORD, GENERATED, ALIGNMENT_RECORD),
+    "coverage": (RECORD, coverage_check.COVERAGE),
+    "twins": (RECORD, GENERATED, VOCABULARY) + REGISTRIES,
+    "tutorial": (RUN_RULES, ONTOLOGY, CORE_RULES) + REGISTRIES,
+}
+USE_STORE = True
 
 
-def tables():
-    """Each table that this script writes, by name, as its lines."""
+def store_path():
+    found = subprocess.run(["git", "rev-parse", "--git-path", STORE], cwd=REPO,
+                           capture_output=True, text=True)
+    return os.path.join(REPO, found.stdout.strip()) if found.returncode == 0 else None
+
+
+def part_key(name, extra=""):
+    """The checksum of all that a part reads."""
+    files = []
+    for source in SCRIPTS + PARTS[name]:
+        if os.path.isdir(path_of(source)):
+            files += sorted(os.path.join(folder, one) for folder, _, names
+                            in os.walk(path_of(source)) for one in names)
+        else:
+            files.append(path_of(source))
+    digest = hashlib.sha256()
+    packages = [importlib.metadata.version(package) for package in ("rdflib", "pyoxigraph")]
+    digest.update(json.dumps([name, STORE_FORMAT, sys.version, packages, extra]).encode("utf-8"))
+    for path in files:
+        digest.update(os.path.relpath(path, REPO).replace(os.sep, "/").encode("utf-8") + b"\0")
+        try:
+            with open(path, "rb") as handle:
+                digest.update(hashlib.sha256(handle.read()).digest())
+        except OSError:
+            digest.update(b"-")
+    return digest.hexdigest()
+
+
+@functools.lru_cache(maxsize=None)
+def part(name, extra=""):
+    """What a part computes, from the store if its sources are the same."""
+    compute = {"design": design_counts, "coverage": coverage_part, "twins": twins_part,
+               "tutorial": tutorial_counts}[name]
+    path = store_path() if USE_STORE else None
+    if not path:
+        return compute()
+    stored = {}
+    try:
+        with io.open(path, encoding="utf-8") as handle:
+            stored = json.load(handle)
+    except (OSError, ValueError):
+        pass
+    key = part_key(name, extra)
+    entry = stored.get(name) if isinstance(stored, dict) else None
+    if isinstance(entry, dict) and entry.get("key") == key:
+        return entry["value"]
+    value = compute()
+    try:
+        # read again: a second run can write another part at the same time
+        try:
+            with io.open(path, encoding="utf-8") as handle:
+                stored = json.load(handle)
+        except (OSError, ValueError):
+            stored = {}
+        stored = stored if isinstance(stored, dict) else {}
+        stored[name] = {"key": key, "value": value}
+        with io.open(path + ".tmp", "w", encoding="utf-8") as handle:
+            json.dump(stored, handle)
+        os.replace(path + ".tmp", path)
+    except OSError:
+        pass                    # the store saves time only
+    # the same form as a value from the store, so a run does not depend on where it is from
+    return json.loads(json.dumps(value))
+
+
+def tutorial_case():
+    case = re.search(TUTORIAL_CASE, read(TUTORIAL), re.M | re.S)
+    if not case:
+        sys.exit(TUTORIAL + ": no Turtle block holds the case")
+    return case.group(1)
+
+
+def coverage_part():
+    """All that comes from the measure of coverage_check.py."""
+    found = coverage()
+    return {"counts": coverage_counts(),
+            "tables": {"coverage_by_section": coverage_check.completeness_table(found),
+                       "coverage_forms": coverage_check.forms_table(found),
+                       "coverage_faithfulness": coverage_check.faithfulness_table(found)},
+            "problems": [coverage_check.COVERAGE + ": " + line
+                         for line in coverage_check.problems(*coverage_inputs())]}
+
+
+def twins_part():
+    """The counts and the two tables of the SPARQL twins of the rules."""
     lines = ["| Rule and its SPARQL update | Name | Section | Level | Differs by |",
              "| :--- | :--- | :--- | :--- | :--- |"]
     for twin in rule_twins():
@@ -508,12 +607,23 @@ def tables():
         augmentation.append("| [`{rule}`]({file}) | {name} | {section} | {level} | {by} |".format(
             level=level(twin["differences"]), by=", ".join(twin["differences"]) or "none",
             **twin))
-    found = coverage()
-    return {"core_rule_twins": lines,
-            "augmentation_rule_twins": augmentation,
-            "coverage_by_section": coverage_check.completeness_table(found),
-            "coverage_forms": coverage_check.forms_table(found),
-            "coverage_faithfulness": coverage_check.faithfulness_table(found)}
+    return {"counts": twin_counts(),
+            "tables": {"core_rule_twins": lines, "augmentation_rule_twins": augmentation}}
+
+
+def counts():
+    """Each value that a text states, by name."""
+    found = {}
+    for values in (part("design"), part("coverage")["counts"], file_counts(),
+                   vocabulary_counts(), report_counts(), part("twins")["counts"],
+                   baseline_counts(), part("tutorial", tutorial_case())):
+        found.update(values)
+    return found
+
+
+def tables():
+    """Each table that this script writes, by name, as its lines."""
+    return dict(part("twins")["tables"], **part("coverage")["tables"])
 
 
 def read(relative):
@@ -533,8 +643,7 @@ def catalogue_gaps():
             + [QUERY_README + ": the row " + name + " has no file in " + QUERY_DIR
                for name in sorted(listed - files)]
             + registry.problems()
-            + [coverage_check.COVERAGE + ": " + line
-               for line in coverage_check.problems(*coverage_inputs())])
+            + part("coverage")["problems"])
 
 
 def anchor(heading):
@@ -719,7 +828,12 @@ def main():
     ap.add_argument("--check", action="store_true",
                     help="write nothing, and exit 1 if a number is stale. Exit 3 if only a "
                          "table or the data file of the website is stale")
+    ap.add_argument("--no-cache", action="store_true",
+                    help="compute each count again, also a part whose sources are the same "
+                         "as in the last run")
     args = ap.parse_args()
+    global USE_STORE
+    USE_STORE = not (args.no_cache or os.environ.get("CI") or os.environ.get("ONTOGSN_NO_STORE"))
 
     count, table = counts(), tables()
     # stale: a number in a text that a person wrote. generated: a table or a file that

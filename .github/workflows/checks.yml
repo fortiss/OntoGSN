@@ -58,5 +58,9 @@ jobs:
       # request into main and for a run on main. On a release branch and on each other pull
       # request, a stale generated file is a report: release.py prepare regenerates the
       # derived files one time for each release.
+      #
+      # --no-store runs each check, and doc_counts.py counts each part again: CI takes no
+      # result from a store. check_all.py does the same when the variable CI is set, which
+      # GitHub sets. The flag states it here, so that the step does not depend on that.
       - name: derived files current, queries verified, record consistent, ontology reasons
-        run: python development/dev_tools/check_all.py --strict ${{ (github.base_ref == 'main' || github.ref == 'refs/heads/main') && '--release' || '' }}
+        run: python development/dev_tools/check_all.py --strict --no-store ${{ (github.base_ref == 'main' || github.ref == 'refs/heads/main') && '--release' || '' }}

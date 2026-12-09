@@ -377,8 +377,9 @@ def prepare(args):
         # from the files, because the published IRIs serve main until the merge
         run("reports.py", "--file")
         run("doc_counts.py")
-    # --release: a stale generated file is a failure here, and only here and for main
-    run("check_all.py", "--strict", "--release")
+    # --release: a stale generated file is a failure here, and only here and for main.
+    # --no-store: a release runs each check, and takes no result from the result store.
+    run("check_all.py", "--strict", "--release", "--no-store")
     print("\nOntoGSN {} is prepared with the date {}. Read the diff, commit, and open the "
           "pull request to main.".format(framework, args.date))
 

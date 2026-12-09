@@ -1,5 +1,6 @@
 #!/bin/sh
-# Refuse a push to the branch main of fortiss/OntoGSN.
+# Refuse a push to the branch main of fortiss/OntoGSN, and refuse a push while a check that
+# gates fails.
 #
 # main changes only through a pull request, so that the checks run before a change is on
 # main. development/README.md states the rules in "Branches". A push of main to another
@@ -12,16 +13,36 @@
 #     ONTOGSN_ALLOW_MAIN=1 git push ...
 
 case "$2" in
-    *fortiss/OntoGSN*) ;;
-    *) exit 0 ;;
+    *fortiss/OntoGSN*) guard_main=1 ;;
+    *) guard_main=0 ;;
 esac
 
 while read -r local_ref local_commit remote_ref remote_commit; do
-    if [ "$remote_ref" = "refs/heads/main" ] && [ "$ONTOGSN_ALLOW_MAIN" != "1" ]; then
+    if [ "$guard_main" = "1" ] && [ "$remote_ref" = "refs/heads/main" ] \
+            && [ "$ONTOGSN_ALLOW_MAIN" != "1" ]; then
         echo "This push changes the branch main of fortiss/OntoGSN."
         echo "main changes only through a pull request. Push the branch, and open one."
         echo "The rules and the one exception are in development/README.md, \"Branches\"."
         exit 1
     fi
 done
+
+# Then run each check that needs no JVM and no Node, on the files of the working tree. The
+# commit hook runs only the checks of the staged files, so this is the first run of all
+# of them before CI. It takes about 20 seconds, and about 2 seconds if the result store
+# holds the results: a check does not run again while its inputs are the same. A stale
+# generated file does not gate here. The release regenerates the derived files.
+#
+# The checks read the working tree, and not the commits of the push. Commit or set aside a
+# change that is not part of the push, if it makes a check fail.
+#
+# To push anyway:  git push --no-verify
+cd "$(git rev-parse --show-toplevel)" || exit 1
+python development/dev_tools/check_all.py --strict --fast --quiet || {
+    echo
+    echo "A check that gates fails, so the push stops. Repair what the check reports, commit,"
+    echo "and push again. To see the full output of each check, run:"
+    echo "    python development/dev_tools/check_all.py --strict --fast"
+    exit 1
+}
 exit 0

@@ -36,6 +36,14 @@ The record is the point. --check does not execute anything: it recomputes the ke
 compares, so CI answers "is every query verified against what is committed?" in
 milliseconds. A stale key is not a failing query, it is an unverified one, and the fix is
 to run this script without --check and commit what it writes.
+
+The exit codes of --check:
+
+    0   each query is verified against what is committed
+    1   a query has a static problem, a SPARQL file holds a comment, or the record states
+        that a query fails. This holds also if a key is stale at the same time
+    3   the one finding is a stale key: a query, the ontology or a fixture changed since
+        the last run, and nothing else is wrong. check_all.py gates on it with --release
 """
 import argparse
 import glob
@@ -523,13 +531,15 @@ def main():
             elif not previous:
                 query.outcome = "unverified"
                 query.detail = "not in the record - run development/dev_tools/query_check.py"
-            elif previous.get("gsndesign:verificationKey") != current_key:
+            elif previous.get("gsndesign:verificationOutcome") != "passed":
+                # The record states that the query fails. That stays a failure until a
+                # run without --check records another outcome, also if the key is stale.
+                query.outcome = "failed"
+                query.detail = previous.get("skos:note", "recorded as not passing")
+            else:
                 query.outcome = "unverified"
                 query.detail = "the query, the ontology or the fixture changed since it " \
                                "was last verified - run development/dev_tools/query_check.py"
-            else:
-                query.outcome = previous.get("gsndesign:verificationOutcome", "failed")
-                query.detail = previous.get("skos:note", "recorded as not passing")
             continue
 
         if up_to_date and not args.all:
@@ -548,9 +558,11 @@ def main():
 
         query.outcome, query.detail, query.facts = run(query, pyoxigraph)
 
-    # a query with a static problem is not verified, whatever the execution said
+    # A query with a static problem fails, whatever the execution or the record said. This
+    # holds for an unverified query too: a stale key waits for a run, and a query that names
+    # a term that does not exist is a mistake.
     for query in queries:
-        if query.problems and query.outcome == "passed":
+        if query.problems and query.outcome != "failed":
             query.outcome = "failed"
             query.detail = query.problems[0]
 
@@ -597,10 +609,13 @@ def main():
         print(f"  FAIL  {problem}")
 
     if failed or elsewhere:
+        # a static problem, a comment in a SPARQL file, or a query that the record states
+        # as failing: the code is 1, also if a key is stale at the same time
         sys.exit(1)
     if unverified:
-        # An unverified query is a record that waits, and no query failed. check_all.py
-        # reads the code 3: such a result gates only with --release.
+        # Each unverified query here has a stale key and nothing else: the record waits
+        # for a run, and no query failed. check_all.py reads the code 3: such a result
+        # gates only with --release.
         sys.exit(STALE if args.check else 1)
     if not args.check and not args.only:
         print(f"record: {rel(RECORD)}")

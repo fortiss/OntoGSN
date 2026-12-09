@@ -10,6 +10,9 @@ python development/dev_tools/check_all.py --strict   # exit 1 if a check that ga
 python development/dev_tools/check_all.py --strict --release   # a stale generated file is a failure too
 python development/dev_tools/check_all.py --fix      # regenerate the derived files, then check
 python development/dev_tools/check_all.py --fix --verify   # also execute the stored queries and record the result
+python development/dev_tools/check_all.py --strict --fast --quiet   # the checks that need no JVM and no Node
+python development/dev_tools/check_all.py --strict --changed --fast --quiet   # the checks of the files in work
+python development/dev_tools/diff_kind.py            # what kind of change do the Turtle files have?
 ```
 
 The derived files are regenerated one time for each release, in step 3 of "The steps of a
@@ -62,42 +65,95 @@ The data file and a table under a `[table]` marker are generated. If they are th
 stale items, `doc_counts.py --check` ends with the exit code 3, and `check_all.py` gates on
 it only with `--release`. A stale number in a text gates each time.
 
+Four parts take almost all the time of a run: the counts of the design record, the measure of
+the coverage, the tables of the rule twins and the run of the Tutorial. A document changes
+none of them. So `doc_counts.py` keeps each part in a file of the git folder, with a checksum
+of the files that the part reads, of the scripts and of the versions of the packages. A part
+is computed again when its checksum changes. A run takes about 7 seconds with no stored part,
+and about 1 second with each part stored. The table `PARTS` in the script names the sources
+of each part. `--no-cache` computes each part. So does a run with the variable `CI`, and a
+run from `check_all.py --no-store`. The output and the exit codes are the same with and
+without the stored parts.
+
 ## Automation
 
-`.github/workflows/checks.yml` runs `check_all.py --strict` on every push to `main` or to a
-branch `release/**`, and on every pull request. It verifies; it never regenerates. Regeneration stays a deliberate act
+`.github/workflows/checks.yml` runs `check_all.py --strict --no-store` on every push to `main` or to a
+branch `release/**`, and on every pull request. `--no-store` runs each check, so CI takes no
+result from a store. It verifies; it never regenerates. Regeneration stays a deliberate act
 by a person, because a build that silently rewrites the ontology's derived files would hide
 exactly the drift this is meant to surface.
 
-Nine checks compare a generated file with what its source gives now: the serializations, the
-files of Everything, the copies at the old paths, the ontology copy of the Playground, the
-data file and the tables of `doc_counts.py`, the generated part of the design record, the
-workbook, the picture of the version graph and the record of the stored queries. The table gives where a stale generated file gates. Each other finding of these
+Ten checks compare a generated file or a recorded value with what its source gives now: the
+serializations, the files of Everything, the copies at the old paths, the ontology copy of
+the Playground, the data file and the tables of `doc_counts.py`, the generated part of the
+design record, the workbook, the picture of the version graph, the record of the stored
+queries, and the `gsndesign:fileChecksum` of each release node in the records of the
+Augmentation and of the alignment, which `release.py prepare` writes. The table gives where a stale generated file gates. Each other finding of these
 checks gates in each place, for example a file that does not parse, an entry that the layout
 does not name, or a stale number in a text.
 
 | Place | Command | A stale generated file |
 | :--- | :--- | :--- |
-| `release.py prepare` | `check_all.py --strict --release` | Gates |
-| CI: a pull request into `main`, a push to `main` | `check_all.py --strict --release` | Gates |
-| CI: a push to a branch `release/**`, each other pull request | `check_all.py --strict` | Report |
+| `release.py prepare` | `check_all.py --strict --release --no-store` | Gates |
+| CI: a pull request into `main`, a push to `main` | `check_all.py --strict --no-store --release` | Gates |
+| CI: a push to a branch `release/**`, each other pull request | `check_all.py --strict --no-store` | Report |
+| The pre-push hook | `check_all.py --strict --fast --quiet` | Report |
 | The pre-commit hook | `check_all.py --strict --staged --quiet` | Report |
-| The Stop hook of the agent, `--changed` | `check_all.py --strict --changed --fast --quiet` | Report |
+| The Stop hook of the agent | `check_all.py --strict --changed --fast --gating --skip-words --quiet` | Report |
 
 The generated part of the design record and the workbook do not gate with `--release` either,
-as before. The script of each of the seven checks ends with the exit code 3 if its one
-finding is a stale generated file, and with 1 for each other finding.
+as before. The script of each of the ten checks ends with the exit code 3 if its one
+finding is a stale generated file or a stale recorded value, and with 1 for each other
+finding. For `query_check.py --check`, the one finding with the code 3 is a stale key. A
+query with a static problem, a comment in a SPARQL file, and a query that the record states
+as failing end with the code 1, also if a key is stale at the same time.
+
+The table gives which checks each place runs, from the smallest run.
+
+| Place | Which checks | Time |
+| :--- | :--- | :--- |
+| The Stop hook of the agent | The checks that gate, selected from the files that differ from the last commit. No JVM, no Node | 1 to 20 s |
+| The pre-commit hook | The checks that the staged files select, also those that do not gate | 1 to 20 s |
+| The pre-push hook | Each check that needs no JVM and no Node | 2 to 20 s |
+| CI | Each check, with no store | 1 to 2 min |
 
 `.github/workflows/reports.yml` regenerates the reports that the website publishes about
 the ontology. It runs when the ontology changes on `main`, and opens a pull request with the
 new reports. A person merges it. See [The website reports](#the-website-reports).
+
+The same workflow has the job `online`. It runs each Monday, and when a person starts the
+workflow. It runs `link_check.py --online`, `release_check.py --online --no-upstream` and
+`align_check.py --online`, each one also if the one before it fails. If a check fails, the job
+opens the issue "The weekly online checks fail" with the output of each failed check. If an
+open issue has that title, the job adds a comment to it and opens no second issue. Close the
+issue when the cause is gone. The job ends green after it wrote the issue, so the issue is
+the one signal. The job fails only if a step itself fails, for example if it cannot write
+the issue. This job does not stop the reports. It runs on `main`, so it tests the last
+release. `--no-upstream` leaves out the comparison of the remote `upstream` with `origin`,
+because `upstream` can be behind `origin` between two releases. One finding needs no repair in
+this repository: the IRI of an alignment file answers only after its rule at w3id.org exists.
+
+`.github/workflows/site.yml` builds the website from `docs/`. It runs on a pull request and
+on a push to `main` or to a branch `release/**`, if a file under `docs/` or the workflow
+changes. GitHub Pages builds the site only for `main`, so without this workflow an error in
+a Liquid tag or in a style rule shows only after the merge. The workflow runs the container
+image of the action `actions/jekyll-build-pages`, which is the build of GitHub Pages: Jekyll
+in safe mode with the gem `github-pages`. The workflow names the tag of the image. If the
+action gets a new version, change the tag. The workflow fails if the build fails, if the
+output has no `index.html`, or if the log of the build has a line with `Liquid Warning:`. It
+deploys nothing. `docs/_config.yml` sets no `liquid:` option, so the public build stops at a
+tag that it cannot read, and it only warns about a tag that it reads with a correction. It
+does not stop at an unknown filter or an unknown variable, and the workflow does not either.
 
 `.github/dependabot.yml` lets Dependabot propose a new version of a pin in `constraints.txt`
 or of an action, one time each month, as a pull request. The checks run on that pull request.
 If a new version changes the text of a generated file, the checks fail. Then check out the
 branch of the pull request, run `check_all.py --fix`, read the difference and commit it.
 
-A pre-commit hook runs the checks that gate before a commit. Enable it once per clone:
+A pre-commit hook runs the checks of the staged files before a commit. A pre-push hook
+refuses a push to the branch `main`, and it runs each check that needs no JVM and no Node
+before a push. [`hooks/README.md`](hooks/README.md) describes the two hooks. Enable them once
+per clone:
 
 ```bash
 git config core.hooksPath development/dev_tools/hooks
@@ -120,15 +176,50 @@ file that differs from the last commit: a staged file, a file that is not staged
 file that git does not ignore. Run it while you work, before you stage. `--changed` leaves
 out no check, so pass `--fast` with it to leave out the slow checks.
 
-`check_all.py` keeps the result of each check that passed in a file of the git folder, the
-result store. A check does not run again while its inputs are the same: the command, the
-versions of Python and of the packages, and the content of each file that the check can
-read. The table `READS` in `check_all.py` names the folders that each check reads. A second
-full run with no change takes about 2 seconds. A stored result is used for one day. A check
-that fails, a check that reports a stale generated file, and a check that prints SKIPPED, is
-not stored. So a stored result is the same with and without `--release`. `--no-store` runs each check,
-and CI does the same, because GitHub sets the variable `CI`. If you add a check, give it an
-entry in `READS`. A check with no entry is taken to read the whole repository.
+A check runs under `--staged` or `--changed` if a path starts with one of its triggers in the
+table `CHECKS`. A trigger that starts with `*` is the end of a path: `*.md` is each Markdown
+file. The triggers of a check also hold its script and each module of this repository that
+the script imports. `check_all.py` reads the import statements, so nobody lists the modules
+by hand. A change of `ttl_model.py` selects each check that imports it.
+
+`--gating` leaves out the checks that do not gate: the design record, its generated part, the
+workbook, the coverage of the standard and the website reports. Each one is a report for a
+person. The Stop hook of the agent reads the exit code only, so it passes `--gating`. The
+pre-commit hook, the pre-push hook and CI run these checks.
+
+`check_all.py` keeps the result of each check in a file of the git folder, the result store.
+A check does not run again while its inputs are the same: the command, the versions of
+Python and of the packages, and the content of each file that the check can read. These
+files are the triggers of the check and its entry in the table `READS`, which names what the
+check reads and no trigger names. A second full run with no change takes about 2 seconds. A
+stored result is used for one day. The store keeps a result that passed and a result with a
+stale generated file, each one with its exit code, and the line of the check then says
+`stored`. A stored stale result is a report without `--release` and a failure with it. A
+check that fails, and a check that prints SKIPPED, is not stored. `--no-store` runs each
+check, and it tells `doc_counts.py` to count each part again. CI passes `--no-store`. The
+variable `CI`, which GitHub sets, has the same effect. If you add a check, give it an entry
+in `READS`. A check with no entry is taken to read the whole repository.
+
+Four checks do not read the words of an annotation: the fixtures against the shapes, the run
+of the Augmentation, the counts in the documents and the files made on request. For a Turtle
+source, the input of such a check is the view of `views.py`: the graph of the file, with one
+constant in the place of the words of each `skos:definition`, `skos:note`, `skos:scopeNote`,
+`skos:example` and `rdfs:comment` of a term, and of each `sh:message`, `sh:name`,
+`sh:description`, `rdfs:label` and `rdfs:comment` of a shapes file. So new words in such an
+annotation, another order of the lines and another blank line do not run these checks again.
+A new annotation, a removed annotation, a label of a term, the header and each axiom, rule
+and constraint change the view. The table `VIEWS` in `check_all.py` names the files of each
+check that have a view.
+
+The view has a guard. If a shape or a rule that the check runs names one of these predicates,
+or has a variable as a predicate, or is not SPARQL that rdflib reads, the check can read the
+words. Its input is then the bytes of each file. The same holds for a file that does not
+parse and for a file whose blank nodes have a cycle.
+
+For the check "files made on request", the view counts only with `--skip-words`, which the
+Stop hook of the agent passes. That check reads each literal back from three formats, so new
+words can change its result. The pre-commit hook, the pre-push hook and CI run it after new
+words.
 
 `--quiet` prints one line for each check and each script that passes, one line for a check
 that reports a stale generated file, and the full output only for one that fails.
@@ -138,7 +229,8 @@ files of OntoGSN-Main takes about 30 seconds, because the script compares each n
 with the source by isomorphism. The comparisons run at the same time, each in a process of
 its own, and a file is written only after every comparison agrees.
 
-`git commit --no-verify` bypasses it.
+`git commit --no-verify` bypasses the pre-commit hook, and `git push --no-verify` bypasses the
+pre-push hook.
 
 This is a build system, not a library. `nl.py` hardcodes 41 OntoGSN-Main terms; `variants.py`
 encodes OntoGSN-Main's section structure. None of it transfers to another
@@ -225,7 +317,15 @@ before committing.
 ## The scripts
 
 ```
-check_all.py       every check, one command
+check_all.py       every check, one command. It selects the checks of the files in work,
+                   and it keeps the result of a check while its inputs are the same
+views.py           a Turtle file without the words of its annotations, as a checksum, and
+                   the kinds of the triples that differ between two versions of a file. A
+                   module: check_all.py and diff_kind.py use it
+diff_kind.py       the kind of the change of a Turtle file since the last commit: annotation
+                   words only, or also a label, the header, an axiom, a SWRL rule or a shape
+                   constraint. It says if the evaluations of the RSC audit hub run again. The
+                   exit code is 0 for annotation words only, and 10, 11 or 12 otherwise
 release.py         the steps of a release that need no decision: prepare writes the release
                    date and the checksums, regenerates the derived files and the reports, and
                    runs every check; publish creates the tags and updates upstream;
@@ -237,12 +337,14 @@ release_check.py   every place that states a version or a rule count vs the onto
                    and the version part of each CHANGELOG entry vs its version step; with
                    --online, after a release, also the newest Zenodo version vs the version
                    of the framework, the remote upstream vs origin, and the version IRIs
-                   and the IRIs of the alignment files vs what w3id.org answers
+                   and the IRIs of the alignment files vs what w3id.org answers. With
+                   --online --no-upstream, it leaves out the remote upstream
 link_check.py      each link of a website page vs the working tree and the pages; with
                    --online, vs the answer of its host. It also notes what the website
                    must offer and no page links to
 layout_check.py    each file of a component folder vs the section "The layout of a component"
-                   of development/README.md; without --check, it also writes the copies at
+                   of development/README.md, and each source and shapes file vs the rule
+                   that it holds no # comment line; without --check, it also writes the copies at
                    the old paths, which stay until the new rules are live at w3id.org
 version_graph.py   the version graph (docs/assets/versions/ontogsn-versions.ttl) vs the
                    headers of the component files; without --check, it also draws the SVG
@@ -259,6 +361,8 @@ coverage_check.py  the design record vs the statements of the GSN standard: how 
 registry.py        the registries of the queries and rules vs the files and the ID standard
 new_query.py       start a stored query or a rule: its file with the header lines, and its
                    row in the registry
+where.py           each place of a term, of a query or rule ID, or of a node of the design
+                   record, in groups and as path:line; it reads only
 align_check.py     the alignment files vs the catalog, and each term that a mapping names vs
                    OntoGSN-Main, the Augmentation and the local copy of the aligned model
 ontology/example/run_rules.py   apply ontology/queries/rules/ to a case until nothing more is derived (user-facing, so it lives in ontology/example/)
@@ -288,7 +392,9 @@ graffoo_edit.py    layout-preserving edits to the diagram, and the rebuild of
                    "All Extensions" from the four extension pages
 record_check.py    the records of the Augmentation and of the alignment: each link leads
                    to a node that the record defines, and each node has its text. Each
-                   SWRL rule of the Augmentation has one statement record with its text
+                   SWRL rule of the Augmentation has one statement record with its text. A
+                   gsndesign:fileChecksum of a release node that differs from its file is
+                   stale, with the exit code 3: release.py prepare writes it
 graffoo_combined.py  Core GSN and the four extensions on one portrait page, as SVG (A4 and
                    compact), vs the five diagram pages they combine (needs Pillow and Arial)
 graffoo_augmented.py  the Augmentation on one page with four panels, as SVG, vs the diagram
@@ -309,11 +415,25 @@ workbook_io.py     one definition of the spreadsheet's columns and styling
 
 ## The working loop
 
-**Added an axiom to `ontogsn-main.ttl`?**
+**Changing a term, a query or a decision?** Start with `where.py`. It prints each place of the
+name as `path:line`: the declaration, the other uses in the sources, the shapes, the queries,
+the data, the nodes of the design record, the coverage, the tools and the documents.
 
 ```bash
-python development/dev_tools/build.py            # refresh the derived formats
-python development/dev_tools/build_augmentation.py  # refresh the files of Everything
+python development/dev_tools/where.py gsn:Goal                  # a term, exact: not gsn:GoalStructure
+python development/dev_tools/where.py "Context Scope" --count   # a rule by its name: the counts only
+python development/dev_tools/where.py dd-0125 --group record    # a decision, with its statement and rationale
+```
+
+It leaves out the generated files and the copies, and `--all` lists them. `--help` states the
+forms of a name that it accepts, and what matches.
+
+**Added an axiom to `ontogsn-main.ttl`?**
+
+The derived formats and the files of Everything stay stale until the release. Do not run
+`build.py` or `build_augmentation.py` for the change.
+
+```bash
 python development/dev_tools/prov_add.py                  # see what is undocumented
 python development/dev_tools/prov_add.py --write          # draft the decisions
 ```
@@ -332,8 +452,25 @@ python development/dev_tools/prov_retire.py dd-0680 --reason "..." --superseded-
 
 **Changed one?** `prov_check.py` reports it three ways: `statement-unmatched` (the recorded
 axiom is gone), `undocumented` (the new one has no decision), and `release-edited-in-place`
-(the file's checksum moved while `owl:versionInfo` did not). Fix the record, then update
-`gsndesign:fileChecksum` on the `gsndesign:FormalGraph` node, or bump the ontology version.
+(the file's checksum moved while `owl:versionInfo` did not). Fix the record. `release.py
+prepare` writes `gsndesign:fileChecksum` on the `gsndesign:FormalGraph` node at the release.
+
+**Does the hub need a new evaluation?** A change of a rule, a query or a shape constraint
+means that the evaluations of the RSC audit hub run again. `diff_kind.py` judges the change
+of each Turtle file since the last commit from the graphs of the two versions.
+
+```bash
+python development/dev_tools/diff_kind.py                             # each changed file
+python development/dev_tools/diff_kind.py ontology/ontogsn-main.ttl    # one file
+python development/dev_tools/diff_kind.py --old a.ttl --new b.ttl      # two files
+```
+
+| Exit code | Meaning | The evaluations |
+| :--- | :--- | :--- |
+| 0 | Annotation words only: the words of an existing annotation, or the format of the file | Do not run again |
+| 10 | A rule, a query, a shape constraint or an axiom changed | Run again |
+| 11 | In doubt: a label, the header, a fixture, or an annotation that came or went | Run again |
+| 12 | No answer: a file does not parse, or its blank nodes have a cycle | Run again |
 
 ## The coverage of the standard
 
@@ -485,11 +622,12 @@ To add a query or a rule:
 3. Save the file as `<ID>.rq` in the folder of its kind and scope.
 4. Add the lines at the top of the file.
 5. Add a row with its text to the registry of its component. For a rule, give it an order.
-6. Run `python development/dev_tools/check_all.py --verify`. It executes the stored queries,
-   records the result, and rebuilds the generated part of the design record, which holds
-   the node of the query.
-7. Run `python development/dev_tools/doc_counts.py`. It corrects the counts of the queries
-   in the documents.
+6. Run `python development/dev_tools/query_check.py --only <slug>`. It executes the new query
+   against the example case, and it writes no file. The record of the stored queries and the
+   generated part of the design record wait for the release.
+7. If the check "counts in the documents" fails for a number in a text, run
+   `python development/dev_tools/doc_counts.py`. It corrects the counts of the queries in the
+   documents.
 
 `new_query.py` does steps 3 to 5. It takes the ID of a read or a write, or the name of a rule:
 

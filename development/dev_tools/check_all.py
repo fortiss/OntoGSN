@@ -11,19 +11,43 @@
     python development/dev_tools/check_all.py --fix --no-check    # regenerate only, and run no check
     python development/dev_tools/check_all.py --jobs 1            # one check at a time
     python development/dev_tools/check_all.py --strict --fast     # without the four slow checks, which do not gate
+    python development/dev_tools/check_all.py --strict --gating   # only the checks that gate
     python development/dev_tools/check_all.py --strict --quiet    # one line for each check that passes
     python development/dev_tools/check_all.py --strict --no-store # run each check, also one that passed before
+    python development/dev_tools/check_all.py --strict --changed --fast --gating --skip-words --quiet
+                                                                  # the run at the end of a turn of an agent
 
-A check that passed does not run again while its inputs are the same: the result store,
-before run_check(), says what the inputs are. CI sets the variable CI, and then each check
-runs.
+A check does not run again while its inputs are the same: the result store, before the
+class Store, says what the inputs are. The store keeps a result that passed and a result
+with a stale generated file. CI passes --no-store, and then each check runs. The variable
+CI, which GitHub sets, has the same effect.
+
+Four checks do not read the words of an annotation: the fixtures against the shapes, the
+run of the Augmentation, the counts in the documents and the files made on request. For a
+Turtle source, the key of such a check is the checksum of the view of views.py, which is
+the graph with one constant in the place of the words. So new words in a skos:definition or
+in an sh:message do not run these checks again. The table VIEWS, before the class Store,
+names the files and the guard of each check. For "files made on request" the view counts
+only with --skip-words, which the run at the end of a turn passes: that check reads each
+literal back from three formats, so the commit hook, the push hook and CI run it after new
+words.
+
+The places that run the checks, from the smallest run:
+
+    the end of a turn of an agent   --strict --changed --fast --gating --skip-words --quiet
+    the commit hook                 --strict --staged --quiet
+    the push hook                   --strict --fast --quiet
+    CI                              --strict --no-store, and --release for main
+    release.py prepare              --strict --release --no-store
 
 The derived files are regenerated one time for each release, in step 3 of "The steps of a
 release" in development/README.md. Between two releases, a change of a source makes a
-generated file stale, and that is no mistake. So seven checks have the field "derived" in
+generated file stale, and that is no mistake. So ten checks have the field "derived" in
 CHECKS: the serializations, the files of Everything, the copies at the old paths, the
-ontology copy of the Playground, the data file and the tables that doc_counts.py writes,
-the generated part of the design record and the workbook. The script of such a check ends
+record of the stored queries, the ontology copy of the Playground, the picture of the
+version graph, the data file and the tables that doc_counts.py writes, the checksums of the
+release nodes in the records of the Augmentation and of the alignment, the generated part
+of the design record and the workbook. The script of such a check ends
 with the code 3 if its one finding is a generated file that differs from what its source
 gives now. Without --release, this result is a report: the summary names the check as
 "stale, regenerate at the release", and the exit code does not change. With --release, the
@@ -31,6 +55,10 @@ result is a failure, as each other finding of the script always is: a file that 
 parse, a file that the layout does not name, a number in a text that differs from its
 source. release.py prepare passes --release, and CI passes it for a pull request into main
 and for a push to main. The hooks and --changed do not.
+
+query_check.py --check ends with the code 3 only if the one finding is a stale key. A query
+with a static problem, a comment in a SPARQL file, and a query that the record states as
+failing end with the code 1, also if a key is stale at the same time.
 
 Without --fix, nothing regenerates anything here. This answers one question: is what is
 committed self-consistent? Three of the twenty-three checks are about derived files being current, one is
@@ -50,7 +78,7 @@ covering the standard as the recorded baseline says, one is about the website re
 commit, and the last three ask the OWL 2 DL profile checker, an OWL-DL reasoner and the
 OOPS! pitfall scanner what they make of the ontology and the Augmentation as they now stand.
 
-Only the first fifteen gate. The design-record report lists things a person has to judge - an
+Only the first fourteen gate. The design-record report lists things a person has to judge - an
 axiom nobody has documented, a sentence that needs rewriting - and a build should not fail
 because a human decision is outstanding. The
 generated part of the record, ontogsn-design-inventory.ttl, is rebuilt by
@@ -80,6 +108,14 @@ last commit: a staged file, a file that is not staged, and a new file that git d
 ignore. It is for the time before a commit, when a person or an agent wants the checks of
 the files in work. It leaves out no check, so pass --fast with it to leave out the slow
 checks.
+
+The triggers of a check also hold its script and each module of this repository that the
+script imports: modules(), after CHECKS, reads the import statements. So a change of
+ttl_model.py selects each check that imports it.
+
+--gating leaves out the checks that do not gate. Such a check is a report for a person.
+The run at the end of a turn of an agent reads the exit code only, so it passes --gating.
+The commit hook, the push hook and CI run these checks, and print their reports.
 
 --fix runs six scripts before the checks: the two generators build.py and
 build_augmentation.py, layout_check.py, which writes the
@@ -116,6 +152,7 @@ doc_counts.py reads the same numbers. It gates on a document that states a stale
 and on a list of statements that breaks its rule.
 """
 import argparse
+import ast
 import hashlib
 import importlib.metadata
 import json
@@ -132,7 +169,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # the checks with "derived" below state the same number.
 STALE = 3
 
-# a check runs under --staged when a staged path starts with one of its triggers
+# A check runs under --staged or --changed when a path starts with one of its triggers. A
+# trigger that starts with "*" is the end of a path: "*.md" is each Markdown file.
 #
 # "derived": the script of the check ends with the code STALE for a stale generated file.
 # Without --release, such a result is a report, and it does not gate. With --release, it
@@ -258,7 +296,12 @@ CHECKS = [
      # it reads the generated design record, so it runs after the --verify scripts
      "fix_last": True,
      "gating": True,
-     "triggers": ("development/design/", "alignments/", "augmentation/README.md",
+     # ontogsn-main.ttl: the classes and the properties, and the triples of the Tutorial.
+     # CHANGELOG.md: the tables of the Releases page.
+     # "*.md": a marker of a count can be in each Markdown file.
+     "triggers": ("ontology/ontogsn-main.ttl", "CHANGELOG.md", "*.md",
+                  "docs/_includes/", "docs/_layouts/",
+                  "development/design/", "alignments/", "augmentation/README.md",
                   "augmentation/ontogsn-augmentation.ttl", "augmentation/shapes/",
                   "augmentation/queries/registry.csv", "augmentation/queries/", "augmentation/queries/rules/",
                   "augmentation/queries/derivations/", "development/dev_tools/registry.py",
@@ -286,6 +329,7 @@ CHECKS = [
      "command": ["development/dev_tools/shacl_check.py", "--check"],
      "gating": True,
      "triggers": ("ontology/shapes/", "ontology/queries/rules/", "ontology/example/",
+                  "ontology/queries/registry.csv",
                   "ontology/ontogsn-main.ttl", "development/dev_tools/testdata/",
                   "development/dev_tools/shacl_check.py")},
     # The same question for the Augmentation: its files parse, its rules reach a fixpoint,
@@ -295,19 +339,28 @@ CHECKS = [
      "command": ["development/dev_tools/augmentation_check.py"],
      "gating": True,
      "triggers": ("augmentation/", "ontology/shapes/", "ontology/queries/rules/",
-                  "ontology/ontogsn-main.ttl",
+                  "ontology/queries/registry.csv", "ontology/ontogsn-main.ttl",
                   "development/dev_tools/augmentation_check.py")},
     # The records of the Augmentation and of the alignment, which prov_check.py does not
     # read. It asks whether each record holds together: each link leads to a node that the
     # record defines, each node has its text, and each recorded checksum of a current file
     # is right. It gates because a finding is a broken link, not a decision that waits.
+    # A gsndesign:fileChecksum of a release node is a recorded value: release.py prepare
+    # writes it. If the one finding is such a checksum that differs from its file, the
+    # script ends with STALE.
     {"name": "design records of the Augmentation and the alignment",
+     "derived": True,
      "command": ["development/dev_tools/record_check.py", "--check"],
      "gating": True,
      "triggers": ("development/design/ontogsn-augmentation-design.ttl",
                   "development/design/ontogsn-align-design.ttl", "augmentation/", "alignments/",
                   "ontology/ontogsn-main.ttl", "ontology/shapes/",
                   "development/dev_tools/record_check.py")},
+    # A report for a person, and no verdict: prov_check.py runs without --strict here, so
+    # it ends with 0 for each finding. A finding is a decision that waits, for example an
+    # axiom that nobody documented. Read the report without --quiet, or run the script. It
+    # still fails if the record does not parse. --gating leaves it out, so it does not run
+    # when a turn of an agent ends.
     {"name": "design record",
      "command": ["development/dev_tools/prov_check.py"],
      "gating": False,
@@ -326,6 +379,7 @@ CHECKS = [
      "verify": ["development/dev_tools/prov_inventory.py"],
      "gating": False,
      "triggers": ("development/design/", "ontology/serializations/", "ontology/shapes/",
+                  "ontology/ontogsn-main.ttl", "augmentation/ontogsn-augmentation.ttl",
                   "ontology/queries/", "augmentation/queries/", "augmentation/queries/rules/",
                   "augmentation/queries/derivations/", "augmentation/queries/registry.csv",
                   "development/dev_tools/testdata/coverage_baseline.txt",
@@ -421,6 +475,13 @@ CHECKS = [
 ]
 
 
+def touches(path, entries):
+    """Is a path under one of the entries? An entry is the start of a path, or with "*" at
+    its start the end of a path."""
+    return any(path.endswith(entry[1:]) if entry.startswith("*") else path.startswith(entry)
+               for entry in entries)
+
+
 def staged_paths():
     result = subprocess.run(["git", "diff", "--cached", "--name-only"],
                             cwd=REPO, capture_output=True, text=True)
@@ -439,7 +500,7 @@ def changed_paths():
     return sorted(paths)
 
 
-def run_check(check):
+def run_check(check, environment=None):
     """Run one check, and return its exit code, its output and its duration.
 
     The output of the script and its errors are one stream, in the order the script wrote
@@ -447,73 +508,156 @@ def run_check(check):
     """
     start = time.time()
     result = subprocess.run([sys.executable] + list(check["command"]), cwd=REPO,
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                            env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     return result.returncode, result.stdout, time.time() - start
+
+
+# --- the modules of a check -----------------------------------------------------
+# A check also depends on each module of this repository that its script imports. The
+# triggers above name the files that a person lists. modules() reads the import statements
+# of the script, also the ones inside a function, and follows each module that it finds.
+TOOLS = "development/dev_tools/"
+MODULE_FOLDERS = (TOOLS, "ontology/example/")
+
+
+def modules(script, found=None):
+    """Each module of this repository that a script imports, directly or through a module."""
+    found = set() if found is None else found
+    try:
+        with open(os.path.join(REPO, script), encoding="utf-8") as handle:
+            tree = ast.parse(handle.read())
+    except (OSError, SyntaxError):
+        return found            # the check itself reports a script that does not parse
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            names.add(node.module.split(".")[0])
+    for name in sorted(names):
+        for folder in MODULE_FOLDERS:
+            path = folder + name + ".py"
+            if path not in found and os.path.isfile(os.path.join(REPO, path)):
+                found.add(path)
+                modules(path, found)
+    return found
+
+
+for _check in CHECKS:
+    _own = [part for part in _check["command"] if part.endswith(".py")]
+    _check["triggers"] = tuple(dict.fromkeys(
+        tuple(_check["triggers"]) + tuple(_own)
+        + tuple(sorted(m for script in _own for m in modules(script)))))
 
 
 # --- the result store ---------------------------------------------------------
 # A check that passed is not run again while its inputs are the same. The store keeps the
-# output of the check with a key, and the key is a checksum of the inputs: the command,
-# the versions of Python and of the packages, and the content of each file that the check
-# can read. A check that fails, and a check that prints SKIPPED, is never stored.
+# output of the check and its exit code with a key, and the key is a checksum of the inputs:
+# the command, the versions of Python and of the packages, and the content of each file that
+# the check can read. A result with the code 0 or with the code STALE is stored. A check
+# that fails, and a check that prints SKIPPED, is never stored.
 #
-# The triggers of a check do not name every file that it reads, so READS names the folders.
-# The names come from a record of the files that each check opened. Every check also reads
-# development/dev_tools/. A check with no entry reads the whole repository, which is the
-# safe answer for a new check.
+# The inputs of a check are its triggers, which hold its script and each module that the
+# script imports, and the entries of READS. READS names what a check reads and no trigger
+# names. The entries come from a record of the files that each check opened, and a person
+# added the files that pyoxigraph, a JVM or Node opens, which that record does not see. An
+# entry has the form of a trigger. A folder where files come and go is an entry as a whole.
+# A check with no entry reads the whole repository, which is the safe answer for a new
+# check.
 EVERYTHING = ("",)
 READS = {
-    "derived serializations": ("ontology/", "augmentation/"),
-    "files of Everything": ("ontology/", "augmentation/"),
-    "files made on request": ("ontology/", "augmentation/"),
+    "derived serializations": (),
+    "files of Everything": (),
+    "files made on request": (),
+    # it lists the folders, so each file of a component is an input
     "layout of the components": ("ontology/", "augmentation/", "alignments/"),
-    "stored queries verified": ("ontology/", "augmentation/", "development/design/",
-                                "docs/playground/"),
-    "Playground copy": ("ontology/", "docs/"),
-    "version fields and rule counts agree": EVERYTHING,
-    "alignment files name terms that exist": ("ontology/", "augmentation/", "alignments/"),
-    "version graph": ("ontology/", "augmentation/", "alignments/", "development/design/",
-                      "docs/assets/"),
-    "counts in the documents": EVERYTHING,
+    "stored queries verified": (),
+    "Playground copy": (),
+    "version fields and rule counts agree": ("docs/_data/counts.json", "docs/assets/versions/"),
+    "alignment files name terms that exist": (),
+    "version graph": (),
+    # each Markdown file of the repository, each page of the website, and what it counts in
+    "counts in the documents": ("docs/", "ontology/", "augmentation/", "alignments/",
+                                "CITATION.cff", "development/dev_tools/testdata/"),
+    # a link can lead to each path of the working tree
     "links of the website": EVERYTHING,
-    "fixtures validate against the shapes": ("ontology/",),
-    "Augmentation runs and validates": ("ontology/", "augmentation/"),
-    "design records of the Augmentation and the alignment": (
-        "ontology/", "augmentation/", "alignments/", "development/design/"),
-    "design record": ("ontology/", "development/design/"),
-    "generated design record": ("ontology/", "augmentation/", "development/design/"),
-    "workbook of the design record": ("development/design/",),
-    "coverage of the standard": ("development/design/",),
-    "website reports current": ("ontology/", "augmentation/", "docs/augmentation/",
-                                "docs/documentation/", "docs/evaluation/"),
-    "OWL 2 DL profile (OWL API)": ("ontology/", "augmentation/"),
-    "OWL-DL consistency (Pellet)": ("ontology/", "augmentation/", "alignments/"),
-    "OOPS! pitfall scan": ("ontology/", "augmentation/"),
-    "files made in the browser": ("ontology/", "augmentation/", "docs/assets/js/",
-                                  "docs/assets/py/"),
+    "fixtures validate against the shapes": (),
+    "Augmentation runs and validates": (),
+    "design records of the Augmentation and the alignment": (),
+    "design record": (),
+    "generated design record": ("augmentation/serializations/", "augmentation/shapes/"),
+    "workbook of the design record": (),
+    "coverage of the standard": (),
+    "website reports current": (),
+    "OWL 2 DL profile (OWL API)": (),
+    # the JVM also loads the alignment with ARGO and the copy of ARGO
+    "OWL-DL consistency (Pellet)": ("alignments/",),
+    "OOPS! pitfall scan": ("development/dev_tools/testdata/oops_baseline",),
+    "files made in the browser": (),
 }
-ALWAYS_READ = ("development/dev_tools/",)
 NOT_INPUTS = {".git", "__pycache__", ".ruff_cache", ".mypy_cache", ".claude", "node_modules"}
 PACKAGES = ("rdflib", "pyparsing", "pyshacl", "pyoxigraph", "owlready2", "openpyxl")
 # A stored result is used for one day. A check can depend on something that is not a file
 # of the repository, for example the date or a JVM.
 STORE_SECONDS = 24 * 60 * 60
 
+# --- the views ------------------------------------------------------------------
+# Four checks read a Turtle source and do not read the words of an annotation. For such a
+# file, the key of the check holds the checksum of the view of views.py, which is the graph
+# with one constant in the place of the words, and not the checksum of the bytes. So new
+# words in a skos:definition or in an sh:message are no new input, and the stored result
+# stays. Each other input of the check counts with its bytes.
+#
+#   "files"      the Turtle files of the check that have a view
+#   "guard"      the shapes files and the folders of the rules that the check runs. If one
+#                of them names a predicate of the words, or has a variable as a predicate,
+#                the check can read the words, and its key holds the bytes of each file.
+#   "words_flag" True: the view counts only with --skip-words. "files made on request"
+#                reads each literal back from three formats, so new words can change its
+#                result. The run at the end of a turn passes the flag. The commit hook, the
+#                push hook and CI do not, so they run the check after new words.
+_MAIN, _AUGMENTATION = "ontology/ontogsn-main.ttl", "augmentation/ontogsn-augmentation.ttl"
+_SHAPES = "ontology/shapes/ontogsn-main-shapes.ttl"
+_AUGMENTATION_SHAPES = "augmentation/shapes/ontogsn-augmentation-shapes.ttl"
+_RULES = "ontology/queries/rules/"
+_AUGMENTATION_RULES = ("augmentation/queries/rules/", "augmentation/queries/derivations/")
+VIEWS = {
+    "fixtures validate against the shapes": {
+        "files": (_MAIN, _SHAPES), "guard": (_SHAPES, _RULES)},
+    "Augmentation runs and validates": {
+        "files": (_MAIN, _AUGMENTATION, _AUGMENTATION_SHAPES),
+        "guard": (_SHAPES, _AUGMENTATION_SHAPES, _RULES) + _AUGMENTATION_RULES},
+    "counts in the documents": {
+        "files": (_MAIN, _AUGMENTATION, _AUGMENTATION_SHAPES),
+        "guard": (_RULES,)},
+    "files made on request": {
+        "files": (_MAIN, _AUGMENTATION, _SHAPES, _AUGMENTATION_SHAPES),
+        "guard": (), "words_flag": True},
+}
+# how many checksums of views and verdicts of the guard the store keeps
+KEPT = 200
+
 
 class Store:
-    """The results of the checks that passed, in a file of the git folder."""
+    """The results of the checks, in a file of the git folder."""
 
     def __init__(self):
         found = subprocess.run(["git", "rev-parse", "--git-path", "ontogsn-check-store.json"],
                                cwd=REPO, capture_output=True, text=True)
         self.path = os.path.join(REPO, found.stdout.strip()) if found.returncode == 0 else None
-        self.results = {}
+        self.data = {}
         if self.path and os.path.exists(self.path):
             try:
                 with open(self.path, encoding="utf-8") as handle:
-                    self.results = json.load(handle)
+                    self.data = json.load(handle)
             except (OSError, ValueError):
-                self.results = {}
+                self.data = {}
+        if not isinstance(self.data, dict) or self.data.get("format") != 2:
+            self.data = {"format": 2}
+        self.results = self.data.setdefault("results", {})
+        # the checksum of a view by the checksum of the bytes, and the verdicts of the guard
+        self.views = self.data.setdefault("views", {})
+        self.guards = self.data.setdefault("guards", {})
         self.files = None
         self.checksums = {}
         self.environment = [sys.version] + [self.version(name) for name in PACKAGES]
@@ -535,37 +679,104 @@ class Store:
                     self.files.append(relative.replace(os.sep, "/"))
         return self.files
 
+    def read(self, relative):
+        try:
+            with open(os.path.join(REPO, relative), "rb") as handle:
+                return handle.read()
+        except OSError:
+            return None
+
     def checksum(self, relative):
         if relative not in self.checksums:
-            try:
-                with open(os.path.join(REPO, relative), "rb") as handle:
-                    self.checksums[relative] = hashlib.sha256(handle.read()).hexdigest()
-            except OSError:
-                self.checksums[relative] = "-"
+            content = self.read(relative)
+            self.checksums[relative] = "-" if content is None \
+                else hashlib.sha256(content).hexdigest()
         return self.checksums[relative]
 
-    def key(self, check):
-        """The checksum of all that the check can read. Call it before the check runs."""
-        # A document in development/dev_tools/ is no input of a script, so a change of the
-        # README there does not make each check run again.
+    def inputs(self, check):
+        """Each file that the check can read: its triggers and its entries in READS."""
         reads = tuple(check["triggers"]) + READS.get(check["name"], EVERYTHING)
-        inputs = [(f, self.checksum(f)) for f in self.all_files()
-                  if f.startswith(reads)
-                  or (f.startswith(ALWAYS_READ) and not f.endswith(".md"))]
-        text = json.dumps([check["command"], self.environment, inputs])
-        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+        return [f for f in self.all_files() if touches(f, reads)]
 
-    def get(self, check, key):
-        """The stored output of the check, or None if the check has to run."""
+    @staticmethod
+    def keep(table, name, value):
+        table.pop(name, None)
+        table[name] = value
+        while len(table) > KEPT:
+            del table[next(iter(table))]
+
+    def view(self, relative):
+        """The checksum of the view of a Turtle file, or of its bytes if it has no view."""
+        import views
+        name = views.family(relative) + " " + self.checksum(relative)
+        if name not in self.views:
+            content = self.read(relative)
+            found = None
+            if content is not None:
+                try:
+                    found = views.checksum(content.decode("utf-8"), relative)
+                except UnicodeDecodeError:
+                    found = None
+            self.keep(self.views, name, found)
+        return "view " + self.views[name] if self.views[name] else self.checksum(relative)
+
+    def guard(self, check):
+        """None if the views of the check are safe, or the reason why they are not."""
+        import views
+        entries = VIEWS[check["name"]]["guard"]
+        if not entries:
+            return None
+        files = [f for f in self.all_files()
+                 if f.startswith(entries) and f.endswith((".rq", ".ttl"))]
+        text = json.dumps([[f, self.checksum(f)] for f in files])
+        name = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        if name not in self.guards:
+            texts = {}
+            for f in files:
+                content = self.read(f)
+                texts[f] = "" if content is None else content.decode("utf-8", "replace")
+            self.keep(self.guards, name, views.guard(texts))
+        return self.guards[name]
+
+    def keys(self, check):
+        """{"bytes": the checksum of all that the check can read, "view": the same with the
+        view of each file that VIEWS names, or None}. Call it before the check runs."""
+        inputs = self.inputs(check)
+
+        def key(checksum_of):
+            text = json.dumps([check["command"], self.environment,
+                               [(f, checksum_of(f)) for f in inputs]])
+            return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+        found = {"bytes": key(self.checksum), "view": None}
+        table = VIEWS.get(check["name"])
+        if table and self.guard(check) is None:
+            found["view"] = key(lambda f: self.view(f) if f in table["files"]
+                                else self.checksum(f))
+        return found
+
+    @staticmethod
+    def kind(check, skip_words):
+        """Which key decides for this check in this run: "view" or "bytes"."""
+        table = VIEWS.get(check["name"])
+        if table and (skip_words or not table.get("words_flag")):
+            return "view"
+        return "bytes"
+
+    def get(self, check, keys, kind):
+        """(exit code, stored output) of the check, or None if the check has to run."""
         entry = self.results.get(check["name"])
-        if entry and entry["key"] == key and time.time() - entry["time"] < STORE_SECONDS:
-            return entry["output"].encode("utf-8", "surrogateescape")
+        key = keys.get(kind) or keys["bytes"]
+        if entry and key in (entry["keys"].get(kind), entry["keys"]["bytes"]) \
+                and time.time() - entry["time"] < STORE_SECONDS:
+            return entry["code"], entry["output"].encode("utf-8", "surrogateescape")
         return None
 
-    def put(self, check, key, returncode, output):
-        if returncode == 0 and b"SKIPPED" not in output:
+    def put(self, check, keys, returncode, output):
+        if returncode in (0, STALE) and b"SKIPPED" not in output \
+                and (returncode == 0 or check.get("derived")):
             self.results[check["name"]] = {
-                "key": key, "time": time.time(),
+                "keys": keys, "time": time.time(), "code": returncode,
                 "output": output.decode("utf-8", "surrogateescape")}
         else:
             self.results.pop(check["name"], None)
@@ -575,7 +786,7 @@ class Store:
             return
         try:
             with open(self.path + ".tmp", "w", encoding="utf-8") as handle:
-                json.dump(self.results, handle)
+                json.dump(self.data, handle)
             os.replace(self.path + ".tmp", self.path)
         except OSError:
             pass                    # the store saves time only, so a run without it is correct
@@ -604,6 +815,14 @@ def main():
     ap.add_argument("--verify", action="store_true",
                     help="execute the stored queries and record the outcome first: "
                          "query_check.py, then prov_inventory.py")
+    ap.add_argument("--gating", action="store_true",
+                    help="only run the checks that gate. A check that does not gate is a "
+                         "report for a person, and the run at the end of a turn of an "
+                         "agent does not read it")
+    ap.add_argument("--skip-words", action="store_true",
+                    help="do not run the check 'files made on request' again if only the "
+                         "words of an annotation changed in a source. For the run at the "
+                         "end of a turn. The commit hook, the push hook and CI run it")
     ap.add_argument("--fast", action="store_true",
                     help="leave out the profile check, the reasoner check and the OOPS! "
                          "scan. They take the most time, and they do not gate")
@@ -612,7 +831,8 @@ def main():
                          "full output only for one that fails")
     ap.add_argument("--no-store", action="store_true",
                     help="run each check, also one that passed before with the same "
-                         "inputs. This is the default if the variable CI is set")
+                         "inputs, and tell doc_counts.py to count again. This is the "
+                         "default if the variable CI is set")
     ap.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 1),
                     help="how many checks run at the same time (default: the number of "
                          "processors, 8 at most). The scripts of --fix and --verify always "
@@ -621,17 +841,18 @@ def main():
     if args.staged and args.changed:
         ap.error("--staged and --changed select the checks in two ways. Pass one of them")
 
-    checks = [c for c in CHECKS if not (args.fast and c.get("slow"))]
+    checks = [c for c in CHECKS if not (args.fast and c.get("slow"))
+              and not (args.gating and not c["gating"])]
     if args.staged:
         paths = staged_paths()
         checks = [c for c in checks
-                  if c.get("in_hook", True) and any(p.startswith(c["triggers"]) for p in paths)]
+                  if c.get("in_hook", True) and any(touches(p, c["triggers"]) for p in paths)]
         if not checks:
             print(f"{len(paths)} staged file(s), none affecting a derived artefact")
             return
     elif args.changed:
         paths = changed_paths()
-        checks = [c for c in checks if any(p.startswith(c["triggers"]) for p in paths)]
+        checks = [c for c in checks if any(touches(p, c["triggers"]) for p in paths)]
         if not checks:
             print(f"{len(paths)} changed file(s), none affecting a derived artefact")
             return
@@ -679,21 +900,26 @@ def main():
     # The keys of the store are made here, after the scripts of --fix and --verify and
     # before a check starts, so that a key is of the files that the check reads.
     #
-    # The store keeps a result with the exit code 0 only. Such a result is the same with
-    # and without --release, so the key does not hold the flag.
+    # The store keeps a result with the exit code 0 or STALE, with its code. The script
+    # gives the same code with and without --release, so the key does not hold the flag:
+    # a stored STALE is a report without --release and a failure with it.
     failures, stale, regenerate = [], [], False
     start = time.time()
-    store = None if args.no_store or os.environ.get("CI") else Store()
-    keys = {c["name"]: store.key(c) for c in checks} if store else {}
-    stored = {c["name"]: store.get(c, keys[c["name"]]) for c in checks} if store else {}
+    no_store = args.no_store or bool(os.environ.get("CI"))
+    store = None if no_store else Store()
+    # doc_counts.py keeps its counts in a store of its own, and this variable turns it off
+    environment = dict(os.environ, ONTOGSN_NO_STORE="1") if no_store else None
+    keys = {c["name"]: store.keys(c) for c in checks} if store else {}
+    stored = {c["name"]: store.get(c, keys[c["name"]], store.kind(c, args.skip_words))
+              for c in checks} if store else {}
     reused = 0
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         results = [None if stored.get(check["name"]) is not None
-                   else pool.submit(run_check, check) for check in checks]
+                   else pool.submit(run_check, check, environment) for check in checks]
         for check, future in zip(checks, results):
             name = check["name"]
             if future is None:
-                returncode, output, took = 0, stored[name], "stored"
+                (returncode, output), took = stored[name], "stored"
                 reused += 1
             else:
                 returncode, output, seconds = future.result()
