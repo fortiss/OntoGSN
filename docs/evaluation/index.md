@@ -64,6 +64,10 @@ Pellet rejects two test files that are wrong on purpose. One closes a cycle of `
 
 Each check compares its result with a baseline in [`development/dev_tools/testdata/`](https://github.com/fortiss/OntoGSN/tree/main/development/dev_tools/testdata), and it fails when the result changes.
 
+## Reasoners
+
+The [reasoner evaluation](reasoners/) runs the SWRL rules of OntoGSN in four rule engines, and their SPARQL form in Oxigraph. It links to the replication package.
+
 ## Databases
 
 The [database evaluation](databases/) compares rdflib, Oxigraph and GraphDB on one task: a complete run of an audit process on an OntoGSN assurance case.
