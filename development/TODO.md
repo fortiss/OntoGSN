@@ -5,6 +5,7 @@ Work for the time after the release 2026.12.0 and after the paper submission. Th
 | Part | Content |
 | :--- | :--- |
 | Tooling | Improvements to the tools and the design record in `development/`. A workflow file under `.github/workflows/` that only runs these scripts counts as part of this folder |
+| Speed of development | Ideas that make the development and the maintenance quicker. Most of them are tooling |
 | Flaws | Flaws of the repository that need a change outside `development/` |
 | Reports to other projects | Defects of other projects that nobody reported yet |
 | Design work | Deferred ideas for OntoGSN-Main, the Augmentation, the alignments, the tooling and the website. Nothing of it is implemented |
@@ -18,6 +19,33 @@ Sections 4, 9 and 10 of the design work are tooling too, and so are the three ch
 | A workflow that a person starts by hand, which runs `check_all.py --fix` and opens a pull request with the result | `.github/workflows/`, in the style of `reports.yml` | A contributor without Python can then get current derived files. A person starts the job and a person merges the pull request, so CI still never regenerates a file by itself. A job that pushes a commit to the branch is not an option: it cannot push to a fork, and a commit from a bot does not start the checks again. | Open. Wait until outside contributions need it. |
 | Checks that follow the kind of the change. The mode `--staged` of `check_all.py`, which the commit hook uses, selects the checks by the path of each staged file. It does not know what changed in the file | `dev_tools/check_all.py`, `dev_tools/hooks/` | A change of a text, for example an annotation in an ontology file or a rationale in a record, most likely does not need most checks, such as the fixtures and the rule runs. Today it starts the same checks as a change of an axiom. | Open. First find out which check depends on which kind of change. Then let a run select the checks from the difference of each file, and keep the full run for CI and for a release. |
 | Generated files as assets of a release, not as files of the repository. A generated file stays in the repository only if an IRI at w3id.org points to it. A workflow builds the others at the tag of a framework release and attaches them to the GitHub release, and the download table of the front page links to `releases/latest/download/<name>` | `.github/workflows/`, `dev_tools/build_separated.py`, `dev_tools/build_full.py`, `dev_tools/build_augmentation.py`, `dev_tools/check_all.py`, `dev_tools/link_check.py`, `docs/index.html` | The repository holds about 90 generated files, 8.6 MB beside 272 KB of source, and each change of the source rewrites them. A redirect to a version goes to the raw file at a git tag, so a file with an IRI must stay in the tree. Nothing can generate a file at the moment of a request, because the website is static and w3id.org only redirects | Open, for the first release after the paper. First settle which IRIs have a redirect. The layout of `development/README.md` does not change: `serializations/` then holds fewer files at the same paths |
+
+## Speed of development
+
+Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 commits before that day. The numbers of the rows are fixed. Rows 13 and 14 extend a row of the part "Tooling". Rows 20 and 21 are closed: they changed the configuration of an agent, and three READMEs got the rules that only the notes of the agent held. A row that changes a rule file or a name waits for the paper, as lesson 4 of `development/README.md` states.
+
+| # | Item | Why | Status |
+| :--- | :--- | :--- | :--- |
+| 1 | Generate the SPARQL form of a rule from its SWRL form. A person writes by hand only a rule whose two forms differ on purpose | The 61 rules have two forms, and a person writes both. Lesson 2 asks for one specification, and section 28 plans only the comparison | Open. Large. After the paper, because it changes rule files |
+| 2 | Scripts `new_query.py` and `new_rule.py` in `dev_tools/`, which make the file, its header lines, the row of the registry and the fixture | The six steps of "To add a query or a rule" in `dev_tools/README.md` become one command | Open. Small |
+| 3 | One changelog fragment file for each change, which `release.py prepare` joins into `CHANGELOG.md` | `CHANGELOG.md` changed in 53 of the 300 commits, so it is the first file to conflict between two branches. Section 4 is a second route | Open. Small |
+| 4 | Generate the list of the scripts and the tables of the checks in `dev_tools/README.md` from the tables `CHECKS` and `READS` of `check_all.py`, with the marker `[table]` | `dev_tools/README.md` changed in 42 of the 300 commits, mostly to follow the scripts | Open. Medium |
+| 5 | `prov_add.py` prints the five statements of the coverage file that are nearest to a new axiom | A person still selects the passage. The search in the standard is the slow step | Open. Medium |
+| 6 | Split `design/ontogsn-design-data.ttl`, which has about 29,000 lines, into one file for each section | Smaller differences in a commit, and shorter reads | Open. Medium. First find out which IRI at w3id.org points to the file |
+| 7 | A mode `--changed` of `check_all.py`, which selects the checks from the working tree, and not only from the staged files | A person or an agent selects the script for each changed file by hand. The row on the kind of the change in "Tooling" builds on the same selection | Open. Small |
+| 8 | A stored expected output for each rule, as lesson 8 states | `query_check.py` passes a rule with `expect: insert` for any change. With an expected output, a wrong rule fails here, and not in an evaluation of the RSC audit hub | Open. Medium |
+| 9 | Unit tests for the scripts, and `ruff` and `mypy` as checks of `check_all.py` | The scripts have about 15,000 lines and no test. A refactoring relies on the generated files alone | Open. Medium |
+| 10 | Run `checks.yml` on each push to a branch `release/**` | CI runs on `main` and on a pull request only, so a release branch gets its first CI result late | Open. Small |
+| 11 | Build the Jekyll site in CI | An error in a Liquid tag shows only after the merge | Open. Small |
+| 12 | Run `link_check.py --online`, `release_check.py --online` and `align_check.py --online` in the weekly job of `reports.yml`, and open an issue when one fails | Only `reports.py --online` runs each week. A person starts the other three | Open. Small |
+| 13 | Dependabot for `constraints.txt` and for the actions of the workflows | A person moves the pins by hand, and the two workflows use different versions of `actions/checkout`. CI then shows if a new rdflib changes a generated file | Open. Small |
+| 14 | Take `Design Documentation.xlsx` out of the repository first, as step one of the row on the assets of a release in "Tooling" | The file is binary, and it changed in 46 of the 300 commits | Open. Small. With the row in "Tooling" |
+| 15 | A check that each source Turtle file has one canonical order | A save from Protégé and an edit by hand then give the same difference | Open. Medium |
+| 16 | A CI job, which a person starts by hand, that runs the short tests of the RSC audit hub and of the Workbench against a release branch | A break shows before the tag, and not after another repository copied the commit (lessons 3 and 4) | Open. Medium |
+| 17 | `release.py publish` opens the pull request that updates the copy of OntoGSN in the RSC audit hub and in the Workbench | A person updates each copy by hand | Open. Medium |
+| 18 | Skills for an agent: "add a rule", "add a query", "add a decision" and "release" | A skill loads its procedure only when a task needs it, so the standing instructions of the agent get shorter | Open. Small |
+| 19 | A hook of the agent that runs the check of row 7 after each edit | The agent sees a failure at once | Open. Small. Needs row 7 |
+| 22 | A dev container with Python, a JVM, Maven and draw.io | All checks then run on any machine and in a cloud session. It also answers flaw 5 | Open. Medium |
 
 ## Flaws
 
