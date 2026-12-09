@@ -1,0 +1,27 @@
+#!/bin/sh
+# Refuse a push to the branch main of fortiss/OntoGSN.
+#
+# main changes only through a pull request, so that the checks run before a change is on
+# main. development/README.md states the rules in "Branches". A push of main to another
+# remote, for example to upstream after a release, is not refused.
+#
+# git gives the name and the address of the remote as arguments, and one line for each
+# reference on the standard input: <local ref> <local commit> <remote ref> <remote commit>.
+#
+# For the exception of "Branches":
+#     ONTOGSN_ALLOW_MAIN=1 git push ...
+
+case "$2" in
+    *fortiss/OntoGSN*) ;;
+    *) exit 0 ;;
+esac
+
+while read -r local_ref local_commit remote_ref remote_commit; do
+    if [ "$remote_ref" = "refs/heads/main" ] && [ "$ONTOGSN_ALLOW_MAIN" != "1" ]; then
+        echo "This push changes the branch main of fortiss/OntoGSN."
+        echo "main changes only through a pull request. Push the branch, and open one."
+        echo "The rules and the one exception are in development/README.md, \"Branches\"."
+        exit 1
+    fi
+done
+exit 0

@@ -17,12 +17,14 @@ A disagreement fails the check. A note does not: it marks a place that legitimat
 behind a release, such as the alignment, which a person checks again after each ontology
 release, and the website pages that show the output of a report.
 
-With --online, the script also asks two hosts, as the last step of a release (see the
+With --online, the script also asks three hosts, as the last step of a release (see the
 checklist in development/README.md, "Releases"). It asks Zenodo for the newest version of the
 record of the framework, and it compares that version with the version of the framework in
 docs/assets/versions/ontogsn-versions.ttl, if the release moves the major number of a
 component. It asks the two remotes of this clone, origin and upstream, for their branch
-main and their tags, and it compares them. check_all.py and the pre-commit hook do not pass
+main and their tags, and it compares them. It asks w3id.org for the version IRI of the
+ontology and of the Augmentation, which answer when the tag of the version exists. It also
+asks for the IRI of each alignment file, which answers when its rule at w3id.org exists. check_all.py and the pre-commit hook do not pass
 --online, because a check of each commit must not depend on a network or on a release.
 
 The fields are single header lines, so the script reads them with regular expressions, as
@@ -41,14 +43,14 @@ import urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-ONTOLOGY = "ontology/serializations/ontogsn.ttl"
+ONTOLOGY = "ontology/ontogsn-main.ttl"
 # the name of the ontology of the GSN standard; "OntoGSN" alone is the framework
 MAIN_NAME = "OntoGSN-Main"
-SHAPES_FULL = "ontology/shapes/ontogsn-shapes_0_full.ttl"
+SHAPES_FULL = "ontology/shapes/ontogsn-main-shapes.ttl"
 SHAPES = sorted("ontology/shapes/" + name for name in (
-    "ontogsn-shapes_0_full.ttl", "ontogsn-shapes_1_core.ttl", "ontogsn-shapes_2_pattern.ttl",
-    "ontogsn-shapes_3_modular.ttl", "ontogsn-shapes_4_confidence.ttl",
-    "ontogsn-shapes_5_dialectic.ttl"))
+    "ontogsn-main-shapes.ttl", "ontogsn-main-shapes-core.ttl", "ontogsn-main-shapes-pattern.ttl",
+    "ontogsn-main-shapes-modular.ttl", "ontogsn-main-shapes-confidence.ttl",
+    "ontogsn-main-shapes-dialectic.ttl"))
 AUGMENTATION = "augmentation/ontogsn-augmentation.ttl"
 AUGMENTATION_SHAPES = "augmentation/shapes/ontogsn-augmentation-shapes.ttl"
 AUGMENTATION_README = "augmentation/README.md"
@@ -403,11 +405,11 @@ def framework_version():
     return releases[0][0] if releases else None
 
 
-def framework_releases():
+def framework_releases(text=None):
     """[(version of the framework, {name in the CHANGELOG: version of the component})], newest
-    first, from the version graph."""
+    first, from the version graph, or from the text of another revision of it."""
     found = []
-    for block in re.split(r"\n\s*\n", read(VERSION_GRAPH)):
+    for block in re.split(r"\n\s*\n", read(VERSION_GRAPH) if text is None else text):
         version = first(r"^ver:ontogsn-(\d{4}\.\d+\.\d+)\b", block, re.M)
         if not version:
             continue
@@ -490,6 +492,31 @@ def check_upstream(report):
                     "the remote " + RELEASE_REMOTE)
 
 
+def answers(iri):
+    """Does the IRI answer 200, to a request for Turtle?"""
+    request = urllib.request.Request(iri, headers={"Accept": "text/turtle",
+                                                   "User-Agent": "release_check"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as answer:
+            return answer.status == 200
+    except (OSError, ValueError):
+        return False
+
+
+def check_iris(report):
+    """After a release, the version IRI of the ontology and of the Augmentation answers,
+    because the tag of the version exists. The IRI of each alignment file answers, because
+    its rule at w3id.org exists."""
+    for path in (ONTOLOGY, AUGMENTATION):
+        iri = first(r"owl:versionIRI\s+<([^>]+)>", read(path))
+        report.holds(iri is not None and answers(iri),
+                     "{}: the version IRI {} does not answer 200".format(path, iri))
+    for path in ALIGNMENT_PARTS:
+        iri = first(r"^<(https://w3id\.org/OntoGSN/alignment/[^>]+)>", read(path), re.M)
+        report.holds(iri is not None and answers(iri),
+                     "{}: the ontology IRI {} does not answer 200".format(path, iri))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true",
@@ -509,6 +536,7 @@ def main():
     if args.online:
         check_zenodo(report)
         check_upstream(report)
+        check_iris(report)
 
     for line in report.notes:
         print("note: " + line)
