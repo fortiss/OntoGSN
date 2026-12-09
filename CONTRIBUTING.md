@@ -36,6 +36,8 @@ A list of the statements of the standard shows which statements have a decision.
 
 The file name of a stored query or a rule is its ID, and each file has a row in the registry of its component. The section ["The ID of a query or a rule"](development/dev_tools/README.md#the-id-of-a-query-or-a-rule) of `development/dev_tools/README.md` gives the form of the ID, the folder of the file and the columns of the registry.
 
+To ask for a query or a rule, open an issue with the form "New query" or "New rule". The forms are in `.github/ISSUE_TEMPLATE/`, and they ask for the fields that `development/dev_tools/new_query.py` needs.
+
 ## Run checks
 
 ```bash

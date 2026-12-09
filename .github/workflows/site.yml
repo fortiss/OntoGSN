@@ -1,0 +1,75 @@
+name: site
+
+# Does the website build? GitHub Pages builds docs/ only for the branch main, after the merge.
+# An error in a Liquid tag, or a style rule that the Sass compiler refuses, then shows on the
+# public site. This workflow builds the site before the merge. It builds only. It deploys
+# nothing, and the build of GitHub Pages for main stays as it is.
+on:
+  push:
+    branches: [main, 'release/**']
+    paths:
+      - docs/**
+      - .github/workflows/site.yml
+  pull_request:
+    paths:
+      - docs/**
+      - .github/workflows/site.yml
+  workflow_dispatch:
+
+# a newer push to the same branch or pull request supersedes a build that is still going
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # The repository uses the build "Deploy from a branch" of GitHub Pages, with the folder
+      # docs/ of main. That build runs the action actions/jekyll-build-pages: Jekyll in safe
+      # mode, with the gem github-pages and its Sass compiler. The action gives no file with
+      # the log of Jekyll, and the next step needs that log. So this step runs the container
+      # image of the action directly, with the variables that the action sets, and it keeps
+      # the log. IMAGE is the image that action.yml of the action names. If the action gets
+      # a new version, change the tag here. The build does not read docs/Gemfile.
+      - name: build the site as GitHub Pages builds it
+        env:
+          IMAGE: ghcr.io/actions/jekyll-build-pages:v1.0.13
+          INPUT_SOURCE: ./docs
+          INPUT_DESTINATION: ./_site
+          INPUT_VERBOSE: 'false'
+          INPUT_FUTURE: 'false'
+          INPUT_BUILD_REVISION: ${{ github.sha }}
+          INPUT_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/github/workspace" \
+            --workdir /github/workspace \
+            -e GITHUB_WORKSPACE=/github/workspace -e GITHUB_REPOSITORY -e GITHUB_API_URL \
+            -e INPUT_SOURCE -e INPUT_DESTINATION -e INPUT_VERBOSE -e INPUT_FUTURE \
+            -e INPUT_BUILD_REVISION -e INPUT_TOKEN \
+            "$IMAGE" 2>&1 | tee "$RUNNER_TEMP/jekyll.log"
+
+      # Jekyll can end with no error and write no front page, for example if a wrong value
+      # of the source gives it an empty folder.
+      - name: the site has a front page
+        run: test -s _site/index.html
+
+      # docs/_config.yml sets no `liquid:` option, so Liquid reads a tag in the mode `warn`.
+      # For a tag that it reads only with a correction, Jekyll prints a line with
+      # "Liquid Warning:" and builds the page. The public build has the same setting, so
+      # this step makes the warning a failure only here. An error that stops the build
+      # prints "Liquid Exception:", and the build step then fails.
+      - name: the log has no Liquid warning
+        run: |
+          if grep -n "Liquid Warning:" "$RUNNER_TEMP/jekyll.log"; then
+            echo "::error::The build log has a Liquid warning. The lines above name the file and the line."
+            exit 1
+          fi

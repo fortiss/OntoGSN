@@ -1,0 +1,78 @@
+name: New rule
+description: Ask for a new rule, a SWRL rule with its SPARQL form or a derivation.
+title: "New rule: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form gives the fields that `development/dev_tools/new_query.py --rule` needs. The section ["The ID of a query or a rule"](https://github.com/fortiss/OntoGSN/blob/main/development/dev_tools/README.md#the-id-of-a-query-or-a-rule) of `development/dev_tools/README.md` gives the standard of the ID and the procedure.
+
+        The ID of the rule comes from its label. For example, the label "Inferential Relation (Goal)" in OntoGSN-Main gives the ID `RL-GSN-inferential_relation_goal`.
+
+        A new rule means that the evaluations of the RSC audit hub run again.
+  - type: input
+    id: label
+    attributes:
+      label: Label of the rule
+      description: The `rdfs:label` of the SWRL rule, or the name of the derivation.
+      placeholder: Context Inheritance
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: A rule that Part 0 or Part 1 of the GSN standard states goes to OntoGSN-Main. Each other rule goes to OntoGSN-Augmentation, also if it names only terms of OntoGSN-Main.
+      options:
+        - "OntoGSN-Main (scope GSN)"
+        - "OntoGSN-Augmentation (scope AUG)"
+    validations:
+      required: true
+  - type: dropdown
+    id: form
+    attributes:
+      label: Form
+      description: A derivation is possible only in OntoGSN-Augmentation.
+      options:
+        - A rule with a SWRL form and a SPARQL form
+        - A derivation with no SWRL form
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: The passage of the GSN standard, with its part, its section and its page. For another source, give the reference and the passage.
+      placeholder: "GSN Community Standard v3, Part ..., section ..., page ...: ..."
+    validations:
+      required: true
+  - type: textarea
+    id: body
+    attributes:
+      label: The rule in words
+      description: Write the rule in the form "If ..., then ...". Name the classes and the properties if you know them.
+      placeholder: "If ..., then ..."
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: A small case
+      description: The smallest case that fires the rule, and what the rule derives from it. Use Turtle or words. If you can, give also a case that the rule must not fire on.
+    validations:
+      required: true
+  - type: input
+    id: group
+    attributes:
+      label: Group
+      description: The name of the family of rules that this rule belongs to, for example `validity_propagation`. Leave the field empty if the rule belongs to no family.
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Each other fact that the work needs, for example a rule that must run before this one.
+    validations:
+      required: false

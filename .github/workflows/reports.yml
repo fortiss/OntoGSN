@@ -23,7 +23,8 @@ on:
       - .github/workflows/reports.yml
   # Each Monday. A report can become stale with no push: WIDOCO and FOOPS! depend on an IRI
   # that starts to answer when a tag or a rule at w3id.org exists. reports.py --online asks
-  # these IRIs, and a run with nothing stale proposes nothing.
+  # these IRIs, and a run with nothing stale proposes nothing. The job `online` runs the
+  # three other checks that ask a host, and it opens an issue if one fails.
   schedule:
     - cron: '23 5 * * 1'
   workflow_dispatch:
@@ -213,6 +214,87 @@ jobs:
           name: foops-augmentation
           path: docs/evaluation/augmentation/foops/
           if-no-files-found: error
+
+  # The three checks that ask a host: each link of the website, the places of a release
+  # (Zenodo and the IRIs at w3id.org) and the terms of AIF. No other job needs this one, so
+  # it does not stop the reports. The job runs each Monday and when a person starts the
+  # workflow. It does not run on a push. A check that fails gives an issue, and the job
+  # then ends green. The job fails only if a step itself fails, for example the step that
+  # writes the issue.
+  online:
+    if: ${{ github.repository == 'fortiss/OntoGSN' && github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    env:
+      TITLE: The weekly online checks fail
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -c development/dev_tools/constraints.txt rdflib
+
+      # Each check runs, also after a failure of the one before it. The step itself does
+      # not fail: it gives the names of the failed checks to the next step.
+      #
+      # release_check.py gets --no-upstream. A checkout of GitHub has no remote upstream, and
+      # that remote can be behind origin between two releases.
+      - name: ask the hosts
+        id: checks
+        run: |
+          failed=""
+          : > "$RUNNER_TEMP/report.md"
+          for check in link_check release_check align_check; do
+            options="--online"
+            if [ "$check" = release_check ]; then options="--online --no-upstream"; fi
+            echo "::group::$check.py $options"
+            # no quotation marks at $options: the two options are two words
+            if python "development/dev_tools/$check.py" $options > "$RUNNER_TEMP/$check.log" 2>&1; then
+              result=passes
+            else
+              result=fails
+              failed="$failed $check.py"
+              {
+                printf '### `%s.py %s`\n\n```text\n' "$check" "$options"
+                tail -c 15000 "$RUNNER_TEMP/$check.log"
+                printf '\n```\n\n'
+              } >> "$RUNNER_TEMP/report.md"
+            fi
+            cat "$RUNNER_TEMP/$check.log"
+            echo "::endgroup::"
+            echo "$check.py $options $result"
+          done
+          echo "failed=${failed# }" >> "$GITHUB_OUTPUT"
+
+      # One issue holds the failures of all weeks. If an open issue has the title, the step
+      # adds a comment to it. If not, it opens the issue. A person closes the issue when
+      # the cause is gone.
+      - name: open an issue, or add a comment to the open issue
+        if: ${{ steps.checks.outputs.failed != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FAILED: ${{ steps.checks.outputs.failed }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -o pipefail
+          {
+            printf 'These online checks failed: %s.\n\n' "$FAILED"
+            printf 'The run: %s\n\n' "$RUN_URL"
+            printf 'Each part shows the end of the output of one check. '
+            printf 'Close this issue when the checks pass again.\n\n'
+            cat "$RUNNER_TEMP/report.md"
+          } > "$RUNNER_TEMP/body.md"
+          number=$(gh issue list --state open --limit 1000 --json number,title \
+            | jq -r --arg title "$TITLE" '[.[] | select(.title == $title) | .number] | first // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+          fi
 
   propose:
     needs: [widoco, oops, foops, widoco-augmentation, oops-augmentation, foops-augmentation]

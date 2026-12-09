@@ -1,0 +1,103 @@
+name: New query
+description: Ask for a new stored SPARQL query, a read or a write.
+title: "New query: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form gives the fields that `development/dev_tools/new_query.py` needs. The section ["The ID of a query or a rule"](https://github.com/fortiss/OntoGSN/blob/main/development/dev_tools/README.md#the-id-of-a-query-or-a-rule) of `development/dev_tools/README.md` gives the standard of the ID and the procedure.
+
+        The ID of the query has the form `<KIND>-<SCOPE>-<slug>`, for example `RQ-GSN-goal_owner`.
+
+        A new query means that the evaluations of the RSC audit hub run again.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      description: A read answers a question and changes nothing. A write carries out an action on a case.
+      options:
+        - "RQ: a read"
+        - "WQ: a write"
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      description: A query that names at least one `gsnaug:` term has the scope `AUG`. A query that names none has the scope `GSN`.
+      options:
+        - "GSN: OntoGSN-Main"
+        - "AUG: OntoGSN-Augmentation"
+    validations:
+      required: true
+  - type: input
+    id: slug
+    attributes:
+      label: Slug
+      description: Lowercase words, joined with `_`. Use five words or fewer. For a read, name what the query returns. For a write, start with `create`, `update` or `delete`.
+      placeholder: goal_owner
+    validations:
+      required: true
+  - type: input
+    id: text
+    attributes:
+      label: Question or operation
+      description: One sentence. It is the question of a read or the operation of a write. It goes into the column `text` of the registry.
+      placeholder: Which person owns each goal?
+    validations:
+      required: true
+  - type: input
+    id: parameters
+    attributes:
+      label: Parameters
+      description: The parameters in the `VALUES` block of the query. Leave the field empty if the query has none.
+      placeholder: "?goalId"
+    validations:
+      required: false
+  - type: dropdown
+    id: expect
+    attributes:
+      label: Result on the example case
+      description: What a run on the example case gives. It is the line `# expect:` of the file, and `query_check.py` tests it. A read gives one of the first two values. A write gives one of the last four.
+      options:
+        - "rows: the read returns at least one row"
+        - "empty: the read returns no row"
+        - "insert: the write adds triples"
+        - "delete: the write removes triples"
+        - "change: the write removes triples and adds triples"
+        - "none: the write changes nothing"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What the query returns or changes
+      description: The columns of a read, or the triples that a write adds or removes. Give one example row if you can. This text goes into the README of the folder.
+    validations:
+      required: true
+  - type: input
+    id: role
+    attributes:
+      label: Role
+      description: The role that asks the question in the compliance process. Leave the field empty if no role applies.
+    validations:
+      required: false
+  - type: dropdown
+    id: origin
+    attributes:
+      label: Origin
+      description: Select `rsc-audit` only for a question of the RSC audit procedure.
+      options:
+        - core
+        - rsc-audit
+      default: 0
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Reason
+      description: Why the query is needed, and who uses its result. Name the source if one exists, for example a passage of the GSN standard or a step of a procedure.
+    validations:
+      required: true
