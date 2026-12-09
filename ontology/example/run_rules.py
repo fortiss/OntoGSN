@@ -34,7 +34,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RULE_DIR = os.path.join(REPO, "ontology", "queries", "rules")
 REGISTRY = os.path.join(REPO, "ontology", "queries", "registry.csv")
-ONTOLOGY = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
+ONTOLOGY = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
 EXAMPLE = os.path.join(REPO, "ontology", "example", "example_case.ttl")
 RULE_FIXTURE = os.path.join(REPO, "development", "dev_tools", "testdata", "rule_cases.ttl")
 

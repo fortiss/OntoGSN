@@ -22,7 +22,7 @@ Three kinds of file are in docs/playground/:
 
 The script changes a copied file in two cases. It removes the comments from a SPARQL file,
 because query_check.py allows no comment in a SPARQL file of this repository. It replaces
-the ontology of the Workbench with ontology/serializations/ontogsn.ttl of this branch.
+the ontology of the Workbench with ontology/ontogsn-main.ttl of this branch.
 
 docs/playground/VENDOR.json records the commit and the checksum of each copied file.
 --check needs no Workbench. It fails when the ontology copy differs from its source, when a
@@ -42,7 +42,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 DEST = "docs/playground"
 MANIFEST = "VENDOR.json"
-ONTOLOGY_SOURCE = "ontology/serializations/ontogsn.ttl"
+ONTOLOGY_SOURCE = "ontology/ontogsn-main.ttl"
+# the name of the file in the Workbench, which the Workbench decides
 ONTOLOGY_COPY = "data/ontologies/ontogsn.ttl"
 
 # What the Playground takes from the Workbench. The folders of the Workbench are at the

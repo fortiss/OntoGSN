@@ -48,7 +48,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 ALIGNMENTS = "alignments"
 ROOT = "alignments/ontogsn-align.ttl"
 CATALOG = "alignments/catalog-v001.xml"
-ONTOLOGY = "ontology/serializations/ontogsn.ttl"
+ONTOLOGY = "ontology/ontogsn-main.ttl"
 AUGMENTATION = "augmentation/ontogsn-augmentation.ttl"
 
 GSN = "https://w3id.org/OntoGSN/ontology#"

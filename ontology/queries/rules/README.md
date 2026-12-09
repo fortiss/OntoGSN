@@ -2,7 +2,7 @@
 
 [count]: <> (rule_twins)
 
-Each of the 61 SWRL rules of [`ontogsn.ttl`](../../serializations/ontogsn.ttl) has a twin in this
+Each of the 61 SWRL rules of [`ontogsn-main.ttl`](../../ontogsn-main.ttl) has a twin in this
 folder: one SPARQL update with the same name. The twins are for a store with no reasoner.
 [`run_rules.py`](../../example/run_rules.py) applies them until no update changes the case. See
 [`../README.md`](../README.md#rules) for the commands.

@@ -1,12 +1,12 @@
 # Stored queries
 
 CRUD SPARQL for a graph database holding an assurance case built on
-[`ontology/serializations/ontogsn.ttl`](../serializations/ontogsn.ttl). One file per competency
+[`ontology/ontogsn-main.ttl`](../ontogsn-main.ttl). One file per competency
 question. [`registry.csv`](registry.csv) gives the question of each file, and the IDs that
 its ID replaced.
 
 [`rules/`](rules/) holds all 61 SWRL rules of
-[`ontology/serializations/ontogsn.ttl`](../serializations/ontogsn.ttl) as SPARQL updates, for stores
+[`ontology/ontogsn-main.ttl`](../ontogsn-main.ttl) as SPARQL updates, for stores
 with no reasoner attached.
 
 ## File names

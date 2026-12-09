@@ -97,14 +97,14 @@ gsnaugdesign:augmentation-derivations-0.8.0
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     rdfs:label "OntoGSN-Augmentation SPARQL derivations 0.8.0"@en ;
     owl:versionInfo "0.8.0" ;
-    gsndesign:path "augmentation/derivations/" .
+    gsndesign:path "augmentation/queries/derivations/" .
 
 gsnaugdesign:augmentation-rules-0.8.0
     a gsndesign:FormalGraph ;
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     rdfs:label "OntoGSN-Augmentation SPARQL rules 0.8.0"@en ;
     owl:versionInfo "0.8.0" ;
-    gsndesign:path "augmentation/rules/" .
+    gsndesign:path "augmentation/queries/rules/" .
 
 #  The 0.7.0 graphs are kept because the decisions retired at 0.8.0 point at them.
 
@@ -139,7 +139,7 @@ gsnaugdesign:augmentation-rules-0.5.1
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     rdfs:label "OntoGSN-Augmentation SPARQL rules 0.5.1"@en ;
     owl:versionInfo "0.5.1" ;
-    gsndesign:path "augmentation/rules/" .
+    gsndesign:path "augmentation/queries/rules/" .
 
 #  The 0.5.0 vocabulary and rules graphs are kept because a decision retired at 0.5.1
 #  points at each.
@@ -157,7 +157,7 @@ gsnaugdesign:augmentation-rules-0.5.0
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     rdfs:label "OntoGSN-Augmentation SPARQL rules 0.5.0"@en ;
     owl:versionInfo "0.5.0" ;
-    gsndesign:path "augmentation/rules/" .
+    gsndesign:path "augmentation/queries/rules/" .
 
 #  The 0.4.0 query and derivation graphs are kept because a decision retired at 0.4.0
 #  points at each.
@@ -174,7 +174,7 @@ gsnaugdesign:augmentation-derivations-0.4.0
     prov:specializationOf <https://w3id.org/OntoGSN/augmentation> ;
     rdfs:label "OntoGSN-Augmentation SPARQL derivations 0.4.0"@en ;
     owl:versionInfo "0.4.0" ;
-    gsndesign:path "augmentation/derivations/" .
+    gsndesign:path "augmentation/queries/derivations/" .
 
 #  0.3.1 is kept because two decisions were retired at the Response rename.
 
@@ -404,7 +404,7 @@ gsnaugdesign:src-0018
     prov:specializationOf gsnaugdesign:ontogsn-shapes ;
     gsndesign:quotedText """A goal should carry a statement expressing its claim, written as a complete sentence.
 A goal should be placed in at least one context."""@en ;
-    gsnaugdesign:locator "ontology/shapes/ontogsn-shapes_1_core.ttl, gsnsh:GoalShape, both at sh:Warning" ;
+    gsnaugdesign:locator "ontology/shapes/ontogsn-main-shapes-core.ttl, gsnsh:GoalShape, both at sh:Warning" ;
     skos:note "The text of shapes 1.2.0. Since shapes 1.3.0, gsnsh:GoalInScopeOfContextShape gives the second warning. It still fires on the goal of an issue, because no element supports that goal."@en .
 
 gsnaugdesign:fincomp-process
@@ -658,7 +658,7 @@ gsnaugdesign:why-0023
     gsndesign:rationaleText """Without this axiom, the three PROV subproperties have the domain gsn:Artefact, and their
 superproperties have the domain prov:Entity. The properties of an artefact are then not visible to a
 PROV-aware consumer. The axiom is asserted in this file and not in
-ontology/serializations/ontogsn.ttl. The reason is the one that the alignment gives for its two gsn:
+ontology/ontogsn-main.ttl. The reason is the one that the alignment gives for its two gsn:
 axioms. OntoGSN-Main renders the GSN Community Standard v3 faithfully. The standard makes no claim
 about PROV-O. A GSN-only consumer must not get PROV in its closure."""@en .
 
@@ -895,7 +895,7 @@ self-reference for every mechanism that is its own specification. Because the pr
 withdrawn, the list of formalisms is in the query that reads the type. This is the correct place for
 a list of what the tooling knows. The shape reports an undeclared term as a warning. A term that is
 absent from the loaded ontologies is a withdrawn term, or its ontology was not loaded. The shape
-cannot tell which of the two is true. The three derivations in augmentation/derivations/ derive the
+cannot tell which of the two is true. The three derivations in augmentation/queries/derivations/ derive the
 terms from a SHACL shape or a SWRL rule, and why-0045 explains them. Since 0.4.0, a mechanism is no
 longer typed as its own shape, rule or query. The definition is a separate node that names the
 mechanism with gsnaug:implements, and why-0059 explains the reason."""@en .
@@ -1891,7 +1891,7 @@ gsnaugdesign:st-0025
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0025 ;
     gsndesign:inGraph gsnaugdesign:augmentation-rules-0.8.0 ;
-    gsndesign:statementText "augmentation/rules/RL-AUG-*.rq - one per SWRL rule, each named by the ID of its rule, count asserted by development/dev_tools/augmentation_check.py." .
+    gsndesign:statementText "augmentation/queries/rules/RL-AUG-*.rq - one per SWRL rule, each named by the ID of its rule, count asserted by development/dev_tools/augmentation_check.py." .
 
 
 #################################################################
@@ -2195,7 +2195,7 @@ gsnaugdesign:st-0049
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0049 ;
     gsndesign:inGraph gsnaugdesign:augmentation-rules-0.8.0 ;
-    gsndesign:statementText "augmentation/rules/RL-AUG-resolve_issue_defeats_goal and RL-AUG-resolve_issue_defeats_solution: DELETE/INSERT of gsn:defeated guarded on the target, then INSERT of gsn:challenges guarded on the pair." .
+    gsndesign:statementText "augmentation/queries/rules/RL-AUG-resolve_issue_defeats_goal and RL-AUG-resolve_issue_defeats_solution: DELETE/INSERT of gsn:defeated guarded on the target, then INSERT of gsn:challenges guarded on the pair." .
 
 
 #################################################################
@@ -2479,7 +2479,7 @@ gsnaugdesign:st-0065
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0065 ;
     gsndesign:inGraph gsnaugdesign:augmentation-derivations-0.4.0 ;
-    gsndesign:statementText "augmentation/derivations/RL-AUG-shape_mechanism_reads.rq: a gsnaug:Mechanism typed sh:NodeShape or sh:PropertyShape readsTerm every IRI reached by sh:targetClass, sh:targetSubjectsOf, sh:targetObjectsOf, sh:class and sh:path (unwrapping sh:inversePath, sh:zeroOrMorePath, sh:oneOrMorePath, sh:zeroOrOnePath, sh:alternativePath and sequence lists) on itself and on shapes reached by sh:property, sh:node, sh:not, sh:and, sh:or, sh:xone. RL-AUG-rule_mechanism_reads.rq: a gsnaug:Mechanism typed swrl:Imp readsTerm every IRI swrl:classPredicate or swrl:propertyPredicate in its swrl:body. RL-AUG-rule_mechanism_writes.rq: the same over swrl:head, into gsnaug:writesTerm." ;
+    gsndesign:statementText "augmentation/queries/derivations/RL-AUG-shape_mechanism_reads.rq: a gsnaug:Mechanism typed sh:NodeShape or sh:PropertyShape readsTerm every IRI reached by sh:targetClass, sh:targetSubjectsOf, sh:targetObjectsOf, sh:class and sh:path (unwrapping sh:inversePath, sh:zeroOrMorePath, sh:oneOrMorePath, sh:zeroOrOnePath, sh:alternativePath and sequence lists) on itself and on shapes reached by sh:property, sh:node, sh:not, sh:and, sh:or, sh:xone. RL-AUG-rule_mechanism_reads.rq: a gsnaug:Mechanism typed swrl:Imp readsTerm every IRI swrl:classPredicate or swrl:propertyPredicate in its swrl:body. RL-AUG-rule_mechanism_writes.rq: the same over swrl:head, into gsnaug:writesTerm." ;
     gsndesign:aboutTerm gsnaug:readsTerm ;
     gsndesign:mentionsTerm gsnaug:Mechanism , gsnaug:readsTerm , gsnaug:writesTerm .
 
@@ -2516,7 +2516,7 @@ gsnaugdesign:st-0067
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0067 ;
     gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
-    gsndesign:statementText "RL-AUG-part_inherits_checkable_with: ArtefactPart(?P) ^ partOf(?P, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?X) -> checkableWith(?P, ?X). SPARQL twin in augmentation/rules/RL-AUG-part_inherits_checkable_with." ;
+    gsndesign:statementText "RL-AUG-part_inherits_checkable_with: ArtefactPart(?P) ^ partOf(?P, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?X) -> checkableWith(?P, ?X). SPARQL twin in augmentation/queries/rules/RL-AUG-part_inherits_checkable_with." ;
     gsndesign:mentionsTerm gsn:Artefact , gsnaug:ArtefactPart , gsnaug:partOf ,
         gsnaug:checkableWith .
 
@@ -2554,7 +2554,7 @@ gsnaugdesign:st-0069
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0069 ;
     gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
-    gsndesign:statementText "RL-AUG-conforming_report_confirms_solution: Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?A) ^ conforms(?R, true) ^ decides(?M, \"truth\") ^ currentReport(?A, ?R) -> true(?S, true). SPARQL twin in augmentation/rules/RL-AUG-conforming_report_confirms_solution." ;
+    gsndesign:statementText "RL-AUG-conforming_report_confirms_solution: Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?A) ^ conforms(?R, true) ^ decides(?M, \"truth\") ^ currentReport(?A, ?R) -> true(?S, true). SPARQL twin in augmentation/queries/rules/RL-AUG-conforming_report_confirms_solution." ;
     gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:true , gsnaug:checkableWith , prov:used , prov:wasGeneratedBy , sh:ValidationReport , sh:conforms .
 
 gsnaugdesign:dd-0070
@@ -2570,7 +2570,7 @@ gsnaugdesign:st-0070
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0070 ;
     gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
-    gsndesign:statementText "RL-AUG-failing_report_refutes_solution: Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?A) ^ conforms(?R, false) ^ decides(?M, \"truth\") ^ currentReport(?A, ?R) -> true(?S, false). SPARQL twin in augmentation/rules/RL-AUG-failing_report_refutes_solution." ;
+    gsndesign:statementText "RL-AUG-failing_report_refutes_solution: Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?A) ^ conforms(?R, false) ^ decides(?M, \"truth\") ^ currentReport(?A, ?R) -> true(?S, false). SPARQL twin in augmentation/queries/rules/RL-AUG-failing_report_refutes_solution." ;
     gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:true , gsnaug:checkableWith , prov:used , prov:wasGeneratedBy , sh:ValidationReport , sh:conforms .
 
 gsnaugdesign:dd-0071
@@ -2739,7 +2739,7 @@ gsnaugdesign:st-0080
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0080 ;
     gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
-    gsndesign:statementText "RL-AUG-conforming_part_report_confirms_solution: Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ ArtefactPart(?P) ^ partOf(?P, ?A) ^ checkableWith(?P, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?P) ^ conforms(?R, true) ^ decides(?M, \"truth\") ^ currentReport(?P, ?R) -> true(?S, true). SPARQL twin in augmentation/rules/RL-AUG-conforming_part_report_confirms_solution." ;
+    gsndesign:statementText "RL-AUG-conforming_part_report_confirms_solution: Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ ArtefactPart(?P) ^ partOf(?P, ?A) ^ checkableWith(?P, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?P) ^ conforms(?R, true) ^ decides(?M, \"truth\") ^ currentReport(?P, ?R) -> true(?S, true). SPARQL twin in augmentation/queries/rules/RL-AUG-conforming_part_report_confirms_solution." ;
     gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:true , gsnaug:ArtefactPart ,
         gsnaug:partOf , gsnaug:checkableWith , prov:used ,
         prov:wasGeneratedBy , sh:ValidationReport , sh:conforms .
@@ -2757,7 +2757,7 @@ gsnaugdesign:st-0081
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0081 ;
     gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
-    gsndesign:statementText "RL-AUG-failing_part_report_refutes_solution: Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ ArtefactPart(?P) ^ partOf(?P, ?A) ^ checkableWith(?P, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?P) ^ conforms(?R, false) ^ decides(?M, \"truth\") ^ currentReport(?P, ?R) -> true(?S, false). SPARQL twin in augmentation/rules/RL-AUG-failing_part_report_refutes_solution." ;
+    gsndesign:statementText "RL-AUG-failing_part_report_refutes_solution: Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ ArtefactPart(?P) ^ partOf(?P, ?A) ^ checkableWith(?P, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?P) ^ conforms(?R, false) ^ decides(?M, \"truth\") ^ currentReport(?P, ?R) -> true(?S, false). SPARQL twin in augmentation/queries/rules/RL-AUG-failing_part_report_refutes_solution." ;
     gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:true , gsnaug:ArtefactPart ,
         gsnaug:partOf , gsnaug:checkableWith , prov:used ,
         prov:wasGeneratedBy , sh:ValidationReport , sh:conforms .
@@ -2797,7 +2797,7 @@ gsnaugdesign:st-0083
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0083 ;
     gsndesign:inGraph gsnaugdesign:augmentation-rules-0.5.0 ;
-    gsndesign:statementText "augmentation/rules/RL-AUG-conforming_report_confirms_solution, RL-AUG-failing_report_refutes_solution, RL-AUG-conforming_part_report_confirms_solution, RL-AUG-failing_part_report_refutes_solution: FILTER NOT EXISTS on a report from the same mechanism over the same target with a later prov:generatedAtTime; in RL-AUG-conforming_report_confirms_solution and RL-AUG-conforming_part_report_confirms_solution two more FILTER NOT EXISTS on a current failing report, one over the artefact and one over a part of it that counts for the solution, each starting from the artefact; DELETE { ?S gsn:true ?old } before INSERT. Each file marks the guards as not in the SWRL. The SWRL rules are unchanged." ;
+    gsndesign:statementText "augmentation/queries/rules/RL-AUG-conforming_report_confirms_solution, RL-AUG-failing_report_refutes_solution, RL-AUG-conforming_part_report_confirms_solution, RL-AUG-failing_part_report_refutes_solution: FILTER NOT EXISTS on a report from the same mechanism over the same target with a later prov:generatedAtTime; in RL-AUG-conforming_report_confirms_solution and RL-AUG-conforming_part_report_confirms_solution two more FILTER NOT EXISTS on a current failing report, one over the artefact and one over a part of it that counts for the solution, each starting from the artefact; DELETE { ?S gsn:true ?old } before INSERT. Each file marks the guards as not in the SWRL. The SWRL rules are unchanged." ;
     gsndesign:mentionsTerm gsn:true , gsnaug:partOf , gsnaug:checkableWith ,
         prov:generatedAtTime , sh:ValidationReport , sh:conforms .
 
@@ -2845,7 +2845,7 @@ gsnaugdesign:st-0086
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0086 ;
     gsndesign:inGraph gsnaugdesign:augmentation-rules-0.8.0 ;
-    gsndesign:statementText "augmentation/rules/RL-AUG-conforming_report_confirms_solution, RL-AUG-failing_report_refutes_solution, RL-AUG-conforming_part_report_confirms_solution, RL-AUG-failing_part_report_refutes_solution: FILTER NOT EXISTS { ?R prov:invalidatedAtTime|prov:wasInvalidatedBy ?struck } on the report read, on every candidate for a newer report, and in RL-AUG-conforming_report_confirms_solution and RL-AUG-conforming_part_report_confirms_solution on the failing reports of the composition guard." ;
+    gsndesign:statementText "augmentation/queries/rules/RL-AUG-conforming_report_confirms_solution, RL-AUG-failing_report_refutes_solution, RL-AUG-conforming_part_report_confirms_solution, RL-AUG-failing_part_report_refutes_solution: FILTER NOT EXISTS { ?R prov:invalidatedAtTime|prov:wasInvalidatedBy ?struck } on the report read, on every candidate for a newer report, and in RL-AUG-conforming_report_confirms_solution and RL-AUG-conforming_part_report_confirms_solution on the failing reports of the composition guard." ;
     gsndesign:mentionsTerm prov:invalidatedAtTime ,
         prov:wasInvalidatedBy , sh:ValidationReport .
 
@@ -2958,7 +2958,7 @@ gsnaugdesign:st-0093
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0093 ;
     gsndesign:inGraph gsnaugdesign:augmentation-derivations-0.8.0 ;
-    gsndesign:statementText "augmentation/derivations/RL-AUG-shape_mechanism_reads.rq: a sh:NodeShape or sh:PropertyShape that gsnaug:implements a gsnaug:Mechanism gives the mechanism readsTerm every IRI reached by sh:targetClass, sh:targetSubjectsOf, sh:targetObjectsOf, sh:class and sh:path (unwrapping sh:inversePath, sh:zeroOrMorePath, sh:oneOrMorePath, sh:zeroOrOnePath, sh:alternativePath and sequence lists) on the shape and on shapes reached by sh:property, sh:node, sh:not, sh:and, sh:or, sh:xone. RL-AUG-rule_mechanism_reads.rq: a swrl:Imp that gsnaug:implements a gsnaug:Mechanism gives the mechanism readsTerm every IRI swrl:classPredicate or swrl:propertyPredicate in its swrl:body. RL-AUG-rule_mechanism_writes.rq: the same over swrl:head, into gsnaug:writesTerm." ;
+    gsndesign:statementText "augmentation/queries/derivations/RL-AUG-shape_mechanism_reads.rq: a sh:NodeShape or sh:PropertyShape that gsnaug:implements a gsnaug:Mechanism gives the mechanism readsTerm every IRI reached by sh:targetClass, sh:targetSubjectsOf, sh:targetObjectsOf, sh:class and sh:path (unwrapping sh:inversePath, sh:zeroOrMorePath, sh:oneOrMorePath, sh:zeroOrOnePath, sh:alternativePath and sequence lists) on the shape and on shapes reached by sh:property, sh:node, sh:not, sh:and, sh:or, sh:xone. RL-AUG-rule_mechanism_reads.rq: a swrl:Imp that gsnaug:implements a gsnaug:Mechanism gives the mechanism readsTerm every IRI swrl:classPredicate or swrl:propertyPredicate in its swrl:body. RL-AUG-rule_mechanism_writes.rq: the same over swrl:head, into gsnaug:writesTerm." ;
     gsndesign:aboutTerm gsnaug:readsTerm ;
     gsndesign:mentionsTerm gsnaug:Mechanism , gsnaug:implements , gsnaug:readsTerm , gsnaug:writesTerm .
 
@@ -3048,7 +3048,7 @@ gsnaugdesign:st-0098
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0098 ;
     gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
-    gsndesign:statementText "RL-AUG-conforming_report_validates_solution: Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?A) ^ conforms(?R, true) ^ decides(?M, \"validity\") ^ currentReport(?A, ?R) -> valid(?S, true). RL-AUG-failing_report_invalidates_solution: the same with conforms(?R, false) -> valid(?S, false). RL-AUG-conforming_part_report_validates_solution and RL-AUG-failing_part_report_invalidates_solution: the same over ArtefactPart(?P) ^ partOf(?P, ?A) ^ checkableWith(?P, ?M) and used(?R, ?P). SPARQL twins in augmentation/rules/RL-AUG-conforming_report_validates_solution to RL-AUG-failing_part_report_invalidates_solution." ;
+    gsndesign:statementText "RL-AUG-conforming_report_validates_solution: Solution(?S) ^ refersTo(?S, ?A) ^ Artefact(?A) ^ checkableWith(?A, ?M) ^ ValidationReport(?R) ^ wasGeneratedBy(?R, ?M) ^ used(?R, ?A) ^ conforms(?R, true) ^ decides(?M, \"validity\") ^ currentReport(?A, ?R) -> valid(?S, true). RL-AUG-failing_report_invalidates_solution: the same with conforms(?R, false) -> valid(?S, false). RL-AUG-conforming_part_report_validates_solution and RL-AUG-failing_part_report_invalidates_solution: the same over ArtefactPart(?P) ^ partOf(?P, ?A) ^ checkableWith(?P, ?M) and used(?R, ?P). SPARQL twins in augmentation/queries/rules/RL-AUG-conforming_report_validates_solution to RL-AUG-failing_part_report_invalidates_solution." ;
     gsndesign:aboutTerm gsn:valid ;
     gsndesign:mentionsTerm gsn:Artefact , gsn:Solution , gsn:refersTo , gsn:valid , gsnaug:ArtefactPart ,
         gsnaug:checkableWith , gsnaug:decides , gsnaug:partOf , prov:used , prov:wasGeneratedBy ,
@@ -3066,7 +3066,7 @@ gsnaugdesign:st-0099
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0099 ;
     gsndesign:inGraph gsnaugdesign:augmentation-rules-0.8.0 ;
-    gsndesign:statementText "augmentation/rules/, the rules of the group validity_from_report: the struck-report and newest-report guards of the group truth_from_report; RL-AUG-conforming_report_validates_solution and RL-AUG-conforming_part_report_validates_solution INSERT gsn:valid true only under FILTER NOT EXISTS { ?S gsn:valid ?any }, with no DELETE and no composition guard; RL-AUG-failing_report_invalidates_solution and RL-AUG-failing_part_report_invalidates_solution DELETE the old value and INSERT false. In RL-AUG-conforming_report_confirms_solution and RL-AUG-conforming_part_report_confirms_solution, the composition guard counts only a failing report of a mechanism that decides truth." ;
+    gsndesign:statementText "augmentation/queries/rules/, the rules of the group validity_from_report: the struck-report and newest-report guards of the group truth_from_report; RL-AUG-conforming_report_validates_solution and RL-AUG-conforming_part_report_validates_solution INSERT gsn:valid true only under FILTER NOT EXISTS { ?S gsn:valid ?any }, with no DELETE and no composition guard; RL-AUG-failing_report_invalidates_solution and RL-AUG-failing_part_report_invalidates_solution DELETE the old value and INSERT false. In RL-AUG-conforming_report_confirms_solution and RL-AUG-conforming_part_report_confirms_solution, the composition guard counts only a failing report of a mechanism that decides truth." ;
     gsndesign:aboutTerm gsn:valid ;
     gsndesign:mentionsTerm gsn:true , gsn:valid , gsnaug:decides , sh:ValidationReport .
 
@@ -3127,7 +3127,7 @@ gsnaugdesign:st-0102
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0102 ;
     gsndesign:inGraph gsnaugdesign:augmentation-rules-0.8.0 ;
-    gsndesign:statementText "augmentation/rules/RL-AUG-issue_goal_statement, RL-AUG-issue_goal_context, RL-AUG-issue_goal_context_from_solution: INSERT from a nested SELECT DISTINCT under FILTER NOT EXISTS { ?I gsn:statement ?any } or FILTER NOT EXISTS { ?I gsn:inContextOf ?any }. augmentation/README.md marks the guard as not in the SWRL." ;
+    gsndesign:statementText "augmentation/queries/rules/RL-AUG-issue_goal_statement, RL-AUG-issue_goal_context, RL-AUG-issue_goal_context_from_solution: INSERT from a nested SELECT DISTINCT under FILTER NOT EXISTS { ?I gsn:statement ?any } or FILTER NOT EXISTS { ?I gsn:inContextOf ?any }. augmentation/README.md marks the guard as not in the SWRL." ;
     gsndesign:mentionsTerm gsn:statement , gsn:inContextOf .
 
 gsnaugdesign:dd-0103
@@ -3142,7 +3142,7 @@ gsnaugdesign:st-0103
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0103 ;
     gsndesign:inGraph gsnaugdesign:augmentation-rules-0.8.0 ;
-    gsndesign:statementText "augmentation/rules/RL-AUG-conforming_part_report_confirms_solution, RL-AUG-failing_part_report_refutes_solution, RL-AUG-conforming_part_report_validates_solution, RL-AUG-failing_part_report_invalidates_solution: FILTER(EXISTS { ?S gsn:refersTo ?P } || NOT EXISTS { ?S gsn:refersTo ?namedPart . ?namedPart gsnaug:partOf ?A }) on the part read; RL-AUG-conforming_report_confirms_solution and RL-AUG-conforming_part_report_confirms_solution: the same test on the part in the composition guard. The SWRL rules are unchanged." ;
+    gsndesign:statementText "augmentation/queries/rules/RL-AUG-conforming_part_report_confirms_solution, RL-AUG-failing_part_report_refutes_solution, RL-AUG-conforming_part_report_validates_solution, RL-AUG-failing_part_report_invalidates_solution: FILTER(EXISTS { ?S gsn:refersTo ?P } || NOT EXISTS { ?S gsn:refersTo ?namedPart . ?namedPart gsnaug:partOf ?A }) on the part read; RL-AUG-conforming_report_confirms_solution and RL-AUG-conforming_part_report_confirms_solution: the same test on the part in the composition guard. The SWRL rules are unchanged." ;
     gsndesign:aboutTerm gsnaug:partOf ;
     gsndesign:mentionsTerm gsn:refersTo , gsnaug:ArtefactPart , gsnaug:partOf , gsn:Artefact .
 
@@ -3179,7 +3179,7 @@ gsnaugdesign:st-0105
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0105 ;
     gsndesign:inGraph gsnaugdesign:augmentation-rules-0.5.1 ;
-    gsndesign:statementText "augmentation/rules/RL-AUG-conforming_report_confirms_solution, RL-AUG-failing_report_refutes_solution, RL-AUG-conforming_part_report_confirms_solution, RL-AUG-failing_part_report_refutes_solution: FILTER NOT EXISTS on a report from the same mechanism over the same target with a later prov:generatedAtTime; in RL-AUG-conforming_report_confirms_solution and RL-AUG-conforming_part_report_confirms_solution two more FILTER NOT EXISTS on a current failing report, one over every ?A2 with ?S gsn:refersTo ?A2 and one over a part of such an ?A2 that counts for the solution; DELETE { ?S gsn:true ?old } before INSERT. QUERY-COMMENTS.md marks the guards as not in the SWRL. The SWRL rules are unchanged." ;
+    gsndesign:statementText "augmentation/queries/rules/RL-AUG-conforming_report_confirms_solution, RL-AUG-failing_report_refutes_solution, RL-AUG-conforming_part_report_confirms_solution, RL-AUG-failing_part_report_refutes_solution: FILTER NOT EXISTS on a report from the same mechanism over the same target with a later prov:generatedAtTime; in RL-AUG-conforming_report_confirms_solution and RL-AUG-conforming_part_report_confirms_solution two more FILTER NOT EXISTS on a current failing report, one over every ?A2 with ?S gsn:refersTo ?A2 and one over a part of such an ?A2 that counts for the solution; DELETE { ?S gsn:true ?old } before INSERT. QUERY-COMMENTS.md marks the guards as not in the SWRL. The SWRL rules are unchanged." ;
     gsndesign:mentionsTerm gsn:true , gsn:refersTo , gsnaug:partOf , gsnaug:checkableWith ,
         prov:generatedAtTime , sh:ValidationReport , sh:conforms .
 
@@ -3270,7 +3270,7 @@ gsnaugdesign:st-0108
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0108 ;
     gsndesign:inGraph gsnaugdesign:augmentation-derivations-0.8.0 ;
-    gsndesign:statementText "augmentation/derivations/RL-AUG-current_report.rq: INSERT { ?target gsnaug:currentReport ?report } for an unstruck sh:ValidationReport with prov:wasGeneratedBy ?mechanism and prov:used ?target, while no unstruck report of the same mechanism over the same target has a later prov:generatedAtTime; DELETE { ?target gsnaug:currentReport ?stale } for a link whose report is no longer such a report." ;
+    gsndesign:statementText "augmentation/queries/derivations/RL-AUG-current_report.rq: INSERT { ?target gsnaug:currentReport ?report } for an unstruck sh:ValidationReport with prov:wasGeneratedBy ?mechanism and prov:used ?target, while no unstruck report of the same mechanism over the same target has a later prov:generatedAtTime; DELETE { ?target gsnaug:currentReport ?stale } for a link whose report is no longer such a report." ;
     gsndesign:aboutTerm gsnaug:currentReport ;
     gsndesign:mentionsTerm gsnaug:currentReport , prov:generatedAtTime , prov:invalidatedAtTime ,
         prov:wasInvalidatedBy , prov:wasGeneratedBy , prov:used , sh:ValidationReport .
@@ -3303,7 +3303,7 @@ gsnaugdesign:st-0110
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0110 ;
     gsndesign:inGraph gsnaugdesign:augmentation-rules-0.8.0 ;
-    gsndesign:statementText "augmentation/rules/RL-AUG-failing_report_refutes_solution, RL-AUG-failing_part_report_refutes_solution: FILTER NOT EXISTS on a report from the same mechanism over the same target with a later prov:generatedAtTime. augmentation/rules/RL-AUG-conforming_report_confirms_solution, RL-AUG-conforming_part_report_confirms_solution: a subquery with MAX(prov:generatedAtTime) GROUP BY mechanism and target gives the current reports, in a UNION with the reports that have no timestamp; the rule joins on the conforming ones; two MINUS blocks on the failing ones, one over every ?A2 with ?S gsn:refersTo ?A2 and one over a part of such an ?A2 that counts for the solution. All four: DELETE { ?S gsn:true ?old } before INSERT. augmentation/README.md marks the guards as not in the SWRL." ;
+    gsndesign:statementText "augmentation/queries/rules/RL-AUG-failing_report_refutes_solution, RL-AUG-failing_part_report_refutes_solution: FILTER NOT EXISTS on a report from the same mechanism over the same target with a later prov:generatedAtTime. augmentation/queries/rules/RL-AUG-conforming_report_confirms_solution, RL-AUG-conforming_part_report_confirms_solution: a subquery with MAX(prov:generatedAtTime) GROUP BY mechanism and target gives the current reports, in a UNION with the reports that have no timestamp; the rule joins on the conforming ones; two MINUS blocks on the failing ones, one over every ?A2 with ?S gsn:refersTo ?A2 and one over a part of such an ?A2 that counts for the solution. All four: DELETE { ?S gsn:true ?old } before INSERT. augmentation/README.md marks the guards as not in the SWRL." ;
     gsndesign:mentionsTerm gsn:true , gsn:refersTo , gsnaug:partOf , gsnaug:checkableWith ,
         prov:generatedAtTime , sh:ValidationReport , sh:conforms .
 
@@ -3473,7 +3473,7 @@ gsnaugdesign:st-0115
     a gsndesign:StatementRecord ;
     prov:wasGeneratedBy gsnaugdesign:dd-0115 ;
     gsndesign:inGraph gsnaugdesign:augmentation-rules-0.8.0 ;
-    gsndesign:statementText "augmentation/rules/RL-AUG-issue_goal_statement, RL-AUG-issue_goal_context, RL-AUG-issue_goal_context_from_solution: INSERT { ... } WHERE { { SELECT DISTINCT ... WHERE { ... FILTER NOT EXISTS { ... } } } }" ;
+    gsndesign:statementText "augmentation/queries/rules/RL-AUG-issue_goal_statement, RL-AUG-issue_goal_context, RL-AUG-issue_goal_context_from_solution: INSERT { ... } WHERE { { SELECT DISTINCT ... WHERE { ... FILTER NOT EXISTS { ... } } } }" ;
     gsndesign:mentionsTerm gsn:statement , gsn:inContextOf .
 
 #################################################################

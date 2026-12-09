@@ -46,7 +46,7 @@ DRAWIO = os.path.join(REPO, "development", "design", "Graffoo Diagram.drawio")
 GSN = Namespace("https://w3id.org/OntoGSN/ontology#")
 SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
 
-ONTOGSN = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
+ONTOGSN = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
 # the page "OntoGSN-Aligned" draws the alignment with ARGO, which declares the bridge terms
 ALIGN = os.path.join(REPO, "alignments", "ontogsn-align-argo.ttl")
 AUGMENT = os.path.join(REPO, "augmentation", "ontogsn-augmentation.ttl")

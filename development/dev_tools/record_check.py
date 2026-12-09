@@ -75,8 +75,8 @@ RECORDS = [
 
 # the namespaces whose terms step 7 looks up, and the files that declare them
 TERM_FILES = {
-    "https://w3id.org/OntoGSN/ontology#": ["ontology/serializations/ontogsn.ttl"],
-    "https://w3id.org/OntoGSN/shapes#": ["ontology/shapes/ontogsn-shapes_0_full.ttl"],
+    "https://w3id.org/OntoGSN/ontology#": ["ontology/ontogsn-main.ttl"],
+    "https://w3id.org/OntoGSN/shapes#": ["ontology/shapes/ontogsn-main-shapes.ttl"],
     "https://w3id.org/OntoGSN/augmentation#": ["augmentation/ontogsn-augmentation.ttl"],
     "https://w3id.org/OntoGSN/augmentation/shapes#": ["augmentation/shapes/ontogsn-augmentation-shapes.ttl"],
     "https://w3id.org/OntoGSN/alignment#": "alignments/",

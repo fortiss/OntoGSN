@@ -34,6 +34,72 @@ not the wording of the standard, and the IRIs of the two properties
 `development/dev_tools/release_check.py` makes sure that the header of the ontology has the title
 OntoGSN-Main. `docs/assets/versions/ontogsn-versions.ttl` states the components and their versions.
 
+## The layout of a component
+
+The three component folders `ontology/`, `augmentation/` and `alignments/` have one layout. The
+layout is frozen since the framework release 2026.12.0, because the redirects at w3id.org, the
+tools of this repository and the copies in other repositories name these paths. A folder holds
+only the entries of this table.
+
+| Entry | Contents | In |
+| :--- | :--- | :--- |
+| `README.md` | What the folder holds and how to use it. | All three |
+| `ontogsn-<component>.ttl` | The source in Turtle. A person edits this file. The alignments have one more file for each model, `ontogsn-align-<model>.ttl`. | All three |
+| `serializations/` | Generated files only: the source in other formats and in parts. | `ontology/`, `augmentation/` |
+| `shapes/` | The SHACL shapes, `ontogsn-<component>-shapes*.ttl`. | `ontology/`, `augmentation/` |
+| `queries/` | The stored queries as `.rq` files, with `registry.csv`. The SPARQL forms of the rules are in `queries/rules/`, and the updates with no SWRL form are in `queries/derivations/`. | `ontology/`, `augmentation/` |
+| `example/` | Example cases and example data. | `ontology/`, `augmentation/` |
+| `catalog-v001.xml` | The local file for each IRI that the source imports. | `augmentation/`, `alignments/` |
+| `HOW-TO.md` | The manual of the Augmentation. | `augmentation/` |
+| `vendor/` | Copies of the models of other parties. | `alignments/` |
+
+These rules apply to the names:
+
+- The name of an RDF file starts with the prefix of its component: `ontogsn-main`,
+  `ontogsn-augmentation` or `ontogsn-align`. The files in `example/`, `vendor/` and `queries/`
+  have names of their own.
+- The parts of a file name join with a hyphen, and a name has no number, for example
+  `ontogsn-main-complete-core.ttl`. A file with all sections has no section in its name, for
+  example `ontogsn-main-shapes.ttl`.
+- The folder of OntoGSN-Main is `ontology/`, as its IRI is `https://w3id.org/OntoGSN/ontology`. A
+  folder `main/` has the name of the branch `main`, and git then cannot tell the two apart.
+- The design record stays in `development/design/`.
+
+`development/dev_tools/layout_check.py` makes sure that the folders agree with this section, and
+it gates. A change of the layout is a change of this section, of that script, of the rules at
+w3id.org and of the copies in the Workbench and in the hub. Make such a change only with a
+framework release.
+
+The redirects that are live at w3id.org point to the paths of before 2026.12.0. Until the new
+rules are live, 14 files have a copy at their old path, for example
+`ontology/serializations/ontogsn.ttl`. `layout_check.py` writes the copies and keeps each one
+equal to its source. Its header says what to delete when the new rules are live.
+
+## Branches
+
+Each change starts on a branch that is not `main`. The branch `main` holds the last release, and
+it changes only through a pull request, so that the checks run before the change is on `main`.
+
+| Branch | What it holds | How it reaches `main` |
+| :--- | :--- | :--- |
+| A work branch, with any other name | Work in progress. Start it from the release branch that the work is planned for, or from `main`. | Work that is planned for a release: merge the branch into the release branch. Work that changes no component file, for example the website or the tooling: open a pull request into `main`. |
+| `release/{version}` | The next release of the framework, for example `release/2026.12.0`. The version is the one in `docs/assets/versions/ontogsn-versions.ttl`. | A pull request into `main`, when the release is ready. The merge is the release. |
+| `reports/regenerate` | The website reports that the reports workflow proposes. | A pull request into `main`, which the workflow opens and a person merges. |
+
+These rules apply:
+
+- Make no commit on `main`, and push no commit to `main` of `origin`. The hooks `pre-commit` and
+  `pre-push` refuse both.
+- A change to a component file reaches `main` only through a release branch. The component files
+  are the ontology, the shapes, the Augmentation, the alignments and the design record.
+- `release.py prepare` runs only on the branch `release/{version}` of the version graph.
+- One exception exists: a defect that cannot wait for a pull request, for example a security
+  issue. Set `ONTOGSN_ALLOW_MAIN=1` for that one command. Then merge `main` into each open release
+  branch.
+
+The hooks apply to one clone. The setting "Require a pull request before merging" for `main`, in
+the branch rules of the repository on GitHub, applies the same rule to each clone.
+
 ## Releases
 
 The repository has two kinds of version. A component has a semantic version, for example
@@ -42,7 +108,7 @@ calendar version of the form `year.month.counter`, for example 2026.12.0. The co
 in each month. A release is a new version of the framework, and it holds one version of each
 component. `docs/assets/versions/ontogsn-versions.ttl` states which.
 
-The version of the ontology is `owl:versionInfo` in `ontology/serializations/ontogsn.ttl`. The
+The version of the ontology is `owl:versionInfo` in `ontology/ontogsn-main.ttl`. The
 kind of change decides the tags of a release:
 
 | Change | Example | Git tag |
@@ -80,23 +146,37 @@ releases, `upstream` can be behind `origin`. Do not push a work branch to `upstr
 
 ### The steps of a release
 
-Do the steps in this order. A step with a check is done when the check passes.
+Do the steps in this order. A step with a check is done when the check passes. The work is on
+the branch `release/{version}`, as the section "Branches" states. `release.py` does the steps
+that need no decision, and it runs on the machine of the person who starts it.
 
-| # | Step | Check |
-| :--- | :--- | :--- |
-| 1 | Set the version of the framework and of each component that moved in `docs/assets/versions/ontogsn-versions.ttl`, and add the release to `docs/_pages/releases.md` | `version_graph.py --check` |
-| 2 | Set the release date of each component that moved to the day of the merge: the header of its file, its CHANGELOG heading, `CITATION.cff`, and its row on the Releases page. Then update `gsndesign:fileChecksum` of its release node | `release_check.py` |
-| 3 | Regenerate the derived files, the counts and the website reports: `check_all.py --fix --verify`, then `reports.py` | `check_all.py --strict` |
-| 4 | Open the pull request from the release branch to `main` of `origin`, and merge it when CI passes | CI on the pull request |
-| 5 | Create the tags of the table above on the merge commit, and push them to `origin` | `git ls-remote --tags origin` |
-| 6 | Merge the pull request of the reports workflow, which assesses the published files | `reports.py --check` |
-| 7 | If the release has a new IRI, open the pull request for its rule at w3id.org. The section "The w3id redirects" gives the form | The IRI answers 200 |
-| 8 | Push `main` and the tags to `upstream` | `release_check.py --online` |
-| 9 | If a component moved its major number, add a new version to the Zenodo record 17808330 from the tag `ontogsn-{year.month.counter}`, with the version of the framework | `release_check.py --online` |
+| # | Step | Who | Check |
+| :--- | :--- | :--- | :--- |
+| 1 | Set the version of the framework and of each component that moved in `docs/assets/versions/ontogsn-versions.ttl`. Write the CHANGELOG entry of each component, and the cells "Breaking" and "Summary" of its row in `docs/_pages/releases.md` | A person | `version_graph.py --check`, `doc_counts.py --check` |
+| 2 | Set the release date of each component that moved to the day of the merge, and write the checksum of each release node | `release.py prepare --date {day}` | `release_check.py` |
+| 3 | Regenerate the derived files, the counts and the website reports | The same command | `check_all.py --strict` |
+| 4 | Read the diff and commit. Open the pull request from the release branch to `main` of `origin`, and merge it when CI passes | A person | CI on the pull request |
+| 5 | Create the tags of the table above on the commit of `main`, and push them to `origin` | `release.py publish --push` | `git ls-remote --tags origin` |
+| 6 | Push `main` and the tags to `upstream` | The same command | `release_check.py --online` |
+| 7 | Merge the pull request of the reports workflow, which assesses the published files | A person | `reports.py --check` |
+| 8 | If the release has a new IRI, open the pull request for its rule at w3id.org. The section "The w3id redirects" gives the form | A person | The IRI answers 200 |
+| 9 | If a component moved its major number, add a new version to the Zenodo record 17808330 from the tag `ontogsn-{year.month.counter}`, with the version of the framework | A person | `release_check.py --online` |
+| 10 | Make sure that each link of the website answers | `link_check.py --online` | The same command |
 
-`release_check.py --online` is the last step. It asks Zenodo for the newest version of the
-record and compares it with the version of the framework. It also compares the branch `main`
-and the tags of `upstream` with `origin`. It needs a network, so `check_all.py` does not run it.
+`release.py prepare` finds the components that moved: it compares the entries of the CHANGELOG
+with the last tag of the framework. It commits nothing. `release.py publish` reads the versions
+from `main` of `origin`, and without `--push` it only says what it would do. It never moves a tag.
+
+Three things happen with no command after the merge. The reports workflow assesses the
+published files and proposes the reports. It runs again each Monday, and it proposes a report
+again when an IRI that the report depends on starts to answer, for example a version IRI
+after its tag exists. `doc_counts.py` keeps the tables of the Releases page current: the
+dates, the versions and the links come from the CHANGELOG and from the version graph.
+
+`release_check.py --online` is the last check. It asks Zenodo for the newest version of the
+record and compares it with the version of the framework. It compares the branch `main` and
+the tags of `upstream` with `origin`. It asks w3id.org for the version IRIs and for the IRIs of
+the alignment files. It needs a network, so `check_all.py` does not run it.
 
 ### Which number moves
 
@@ -142,10 +222,15 @@ Volunteers maintain that repository, so change the rules only in these two cases
 
 - You register a new ontology IRI, for example a new extension with its own `owl:Ontology`.
 - You correct a defect in a rule.
+- A path changes. The section "The layout of a component" freezes the paths, so this case needs
+  a framework release.
 
 A new version of the ontology is not such a case. The rule for `/ontology/{x.y.z}` redirects
-to the file at the git tag `v{x.y.z}`, so the tag is the only step. In the same way, the rule
-for `/augmentation/{x.y.z}` redirects to the file at the git tag `augmentation-v{x.y.z}`. A tag with a build suffix,
+to the file at the git tag `v{x.y.z}`, so the tag is the only step. The tags up to `v1.4.0` hold
+the files at the paths of before the release 2026.12.0, so these versions have rules of their own. In the same way, the rule
+for `/augmentation/{x.y.z}` redirects to the file at the git tag `augmentation-v{x.y.z}`. The IRIs
+of OntoGSN-Main and of the Augmentation answer in Turtle, RDF/XML and JSON-LD. The other IRIs
+answer in Turtle only. A tag with a build suffix,
 such as `v1.3.0+1`, has no IRI. A path without a rule answers 404.
 
 ## Lessons

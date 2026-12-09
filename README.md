@@ -1,9 +1,9 @@
 # OntoGSN
 
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
-[![Format: RDF/XML](https://img.shields.io/badge/Format-RDF%2FXML-blue.svg)](https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/ontogsn.rdf)
-[![Format: TTL](https://img.shields.io/badge/Format-Turtle-blue.svg)](https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/ontogsn.ttl)
-[![Format: JSON-LD](https://img.shields.io/badge/Format-JSON--LD-blue.svg)](https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/ontogsn.jsonld)
+[![Format: RDF/XML](https://img.shields.io/badge/Format-RDF%2FXML-blue.svg)](https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/ontogsn-main.rdf)
+[![Format: TTL](https://img.shields.io/badge/Format-Turtle-blue.svg)](https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/ontogsn-main.ttl)
+[![Format: JSON-LD](https://img.shields.io/badge/Format-JSON--LD-blue.svg)](https://raw.githubusercontent.com/fortiss/OntoGSN/main/ontology/serializations/ontogsn-main.jsonld)
 
 - **Workbench**: https://github.com/fortiss/ontogsn_workbench
 - **Website**: https://fortiss.github.io/OntoGSN/
@@ -27,7 +27,7 @@ Many thanks to:
 See our website for more information: https://fortiss.github.io/OntoGSN/
 
 ## Serializations
-`ontology/serializations/ontogsn.ttl` is the full ontology. The RDF/XML and JSON-LD serializations are generated from the TTL file:
+`ontology/ontogsn-main.ttl` is the full ontology. The RDF/XML and JSON-LD serializations are generated from the TTL file:
 
 ```bash
 python development/dev_tools/build.py

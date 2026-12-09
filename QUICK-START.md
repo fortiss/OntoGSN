@@ -12,7 +12,7 @@ Any triple store works, and you do not need a reasoner. Choose one of these thre
 | A graph database, for example Ontotext GraphDB | the database | you run the SPARQL updates in `ontology/queries/rules/` |
 | Stanford Protégé (v5.6.3) | Protégé, with the ROWL Protege 5.0+ Plugin and the Pellet Reasoner Plug-in | Pellet applies the SWRL form of the rules |
 
-1. Clone this repository, or download `ontology/serializations/ontogsn.ttl` (or `ontogsn.rdf`).
+1. Clone this repository, or download `ontology/ontogsn-main.ttl` (or `ontogsn-main.rdf`).
 2. If you use a database or an editor, import the file into it.
 
 ## Static assurance case
@@ -33,8 +33,8 @@ CRUD queries in `ontology/queries/`.
 6. Validate the result with the SHACL shapes:
 
    ```bash
-   pyshacl -s ontology/shapes/ontogsn-shapes_0_full.ttl \
-           -e ontology/serializations/ontogsn.ttl \
+   pyshacl -s ontology/shapes/ontogsn-main-shapes.ttl \
+           -e ontology/ontogsn-main.ttl \
            -a -f human \
            my-case-materialised.ttl
    ```
@@ -119,7 +119,7 @@ PROV = Namespace("http://www.w3.org/ns/prov#")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 
 g = Graph()
-for path in ["ontology/serializations/ontogsn.ttl",
+for path in ["ontology/ontogsn-main.ttl",
              "augmentation/ontogsn-augmentation.ttl", sys.argv[1]]:
     g.parse(path)
 
@@ -150,7 +150,7 @@ for artefact, mechanism in list(g.subject_objects(AUG.checkableWith)):
 
 # 2. Apply the core rules and the augmentation rules until nothing changes.
 rules = [open(path, encoding="utf-8").read()
-         for folder in ("ontology/queries/rules", "augmentation/rules")
+         for folder in ("ontology/queries/rules", "augmentation/queries/rules")
          for path in sorted(glob.glob(folder + "/*.rq"))]
 for _ in range(20):
     before = set(g)
@@ -190,7 +190,7 @@ the script in a scheduled job, or after each change to the system.
   rules read the newest report of each mechanism.
 - The script applies the rules as SPARQL updates. A reasoner that runs the SWRL forms needs
   the link `gsnaug:currentReport` on each artefact. The update
-  `augmentation/derivations/RL-AUG-current_report.rq` sets it.
+  `augmentation/queries/derivations/RL-AUG-current_report.rq` sets it.
 - A check that is a script, a query or an interview writes no report by itself. Write the
   report by hand in the same form, or let a wrapper around the script write it.
 - A solution can also get `gsn:valid` from a check, and a part of an artefact can have its own

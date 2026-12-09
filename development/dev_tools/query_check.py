@@ -15,7 +15,7 @@ exist? That last one is the failure this directory was rewritten to fix - a quer
 gsn:Evidence or gsn:Model returns nothing at all, silently and forever, and no amount of
 running it will say so. Static checks are cheap and always run.
 
-The DYNAMIC check loads ontology/serializations/ontogsn.ttl and the example ABox into an in-memory
+The DYNAMIC check loads ontology/ontogsn-main.ttl and the example ABox into an in-memory
 Oxigraph store and executes the query against it: reads must return rows, writes must
 change the store in the direction they claim. That is the expensive part, so it is not
 re-run for a query nothing has touched.
@@ -60,14 +60,14 @@ QUERY_DIR = os.path.join(REPO, "ontology", "queries")
 TESTDATA = os.path.join(REPO, "development", "dev_tools", "testdata")
 FIXTURE = os.path.join(REPO, "ontology", "example", "example_case.ttl")
 RULE_FIXTURE = os.path.join(TESTDATA, "rule_cases.ttl")
-ONTOLOGY = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
+ONTOLOGY = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
 RECORD = os.path.join(REPO, "development", "design", "ontogsn-design-queries.ttl")
 # every SPARQL file of the repository, not only the stored queries, must hold no comment
 # other than its header lines
 SPARQL_DIRS = [os.path.join(REPO, *d.split("/")) for d in
                ("ontology/queries", "augmentation", "docs/playground/assets/data/queries")]
 CORE_RULE_DIR = "ontology/queries/rules/"
-RULE_DIRS = (CORE_RULE_DIR, "augmentation/rules/", "augmentation/derivations/")
+RULE_DIRS = (CORE_RULE_DIR, "augmentation/queries/rules/", "augmentation/queries/derivations/")
 
 FIXTURES = [FIXTURE, RULE_FIXTURE]
 FIXTURE_LABELS = ["example assurance case ABox",
@@ -413,7 +413,7 @@ def write_record(path, queries, ontology_sum, fixture_sums, engine):
     ]))
 
     for query in sorted(queries, key=lambda q: q.name):
-        used = [f"gsndesign:query-{query.identifier}", "gsndesign:file-ontogsn-ttl",
+        used = [f"gsndesign:query-{query.identifier}", "gsndesign:file-ontogsn-main-ttl",
                 "gsndesign:file-example-case"]
         if query.is_rule:
             used.append("gsndesign:file-rule-cases")

@@ -9,4 +9,4 @@ RDF/XML and in JSON-LD, and one file with the shapes of the Augmentation and of 
 together.
 
 `development/dev_tools/augmentation_check.py` makes sure that each shape reports the wrong
-node that [`../testdata/example_violations.ttl`](../testdata/README.md) has for it.
+node that [`../testdata/example_violations.ttl`](../example/README.md) has for it.

@@ -1,6 +1,6 @@
 # OntoGSN SHACL Shapes
 
-SHACL shapes for validating assurance-case *data* expressed with the [OntoGSN-Main ontology](../serializations/ontogsn.ttl). They are derived from that file: class axioms, `rdfs:domain`/`rdfs:range`, `owl:oneOf` enumerations, property characteristics and the general class axioms.
+SHACL shapes for validating assurance-case *data* expressed with the [OntoGSN-Main ontology](../ontogsn-main.ttl). They are derived from that file: class axioms, `rdfs:domain`/`rdfs:range`, `owl:oneOf` enumerations, property characteristics and the general class axioms.
 
 Every shape carries `gsn:coreOrExtension`, exactly as the ontology terms do, so the graph can be sliced back into its GSN Community Standard v3 sections at any time.
 
@@ -24,16 +24,16 @@ record, so the executable shape stays executable.
 
 | File | Section | Ontology IRI |
 | :--- | :------ | :----------- |
-| `ontogsn-shapes_0_full.ttl` | Everything (generated) | `https://w3id.org/OntoGSN/shapes` |
-| `ontogsn-shapes_1_core.ttl` | Core GSN | `https://w3id.org/OntoGSN/shapes/core` |
-| `ontogsn-shapes_2_pattern.ttl` | Argument Pattern Extension | `https://w3id.org/OntoGSN/shapes/pattern` |
-| `ontogsn-shapes_3_modular.ttl` | Modular Extension | `https://w3id.org/OntoGSN/shapes/modular` |
-| `ontogsn-shapes_4_confidence.ttl` | Confidence Argument Extension | `https://w3id.org/OntoGSN/shapes/confidence` |
-| `ontogsn-shapes_5_dialectic.ttl` | Dialectic Extension | `https://w3id.org/OntoGSN/shapes/dialectic` |
+| `ontogsn-main-shapes.ttl` | Everything (generated) | `https://w3id.org/OntoGSN/shapes` |
+| `ontogsn-main-shapes-core.ttl` | Core GSN | `https://w3id.org/OntoGSN/shapes/core` |
+| `ontogsn-main-shapes-pattern.ttl` | Argument Pattern Extension | `https://w3id.org/OntoGSN/shapes/pattern` |
+| `ontogsn-main-shapes-modular.ttl` | Modular Extension | `https://w3id.org/OntoGSN/shapes/modular` |
+| `ontogsn-main-shapes-confidence.ttl` | Confidence Argument Extension | `https://w3id.org/OntoGSN/shapes/confidence` |
+| `ontogsn-main-shapes-dialectic.ttl` | Dialectic Extension | `https://w3id.org/OntoGSN/shapes/dialectic` |
 
 The naming mirrors [`ontology/serializations/separated/`](../serializations/separated/README.md).
 
-The five per-section files are the source of truth. `ontogsn-shapes_0_full.ttl` is **generated** by concatenating them — regenerate it after any edit:
+The five per-section files are the source of truth. `ontogsn-main-shapes.ttl` is **generated** by concatenating them — regenerate it after any edit:
 
 ```sh
 python development/dev_tools/build_full.py
@@ -41,7 +41,7 @@ python development/dev_tools/build_full.py
 
 Each of the six files also exists in RDF/XML (`.rdf`) and in JSON-LD (`.jsonld`), with the same name. The same script generates these 12 files from the Turtle files. Do not edit them by hand.
 
-Each section file is a standalone, self-sufficient shapes graph: load only `ontogsn-shapes_1_core.ttl` to validate a core-only assurance case, or load any combination.
+Each section file is a standalone, self-sufficient shapes graph: load only `ontogsn-main-shapes-core.ttl` to validate a core-only assurance case, or load any combination.
 
 ## Slicing by section
 
@@ -67,8 +67,8 @@ The shapes use `sh:class`, which walks `rdfs:subClassOf*`. **The ontology must t
 With [pySHACL](https://github.com/RDFLib/pySHACL):
 
 ```sh
-pyshacl -s ontology/shapes/ontogsn-shapes_0_full.ttl \
-        -e ontology/serializations/ontogsn.ttl \
+pyshacl -s ontology/shapes/ontogsn-main-shapes.ttl \
+        -e ontology/ontogsn-main.ttl \
         -a -f human \
         my-assurance-case.ttl
 ```
@@ -77,7 +77,7 @@ pyshacl -s ontology/shapes/ontogsn-shapes_0_full.ttl \
 * `-a` enables the SHACL advanced features (the SPARQL-based constraints).
 * Add `--allow-warnings` to treat `sh:Warning` and `sh:Info` results as conforming.
 
-In GraphDB, load a section file into a named graph under the SHACL shapes graph; in TopBraid, the `owl:imports` in `ontogsn-shapes_0_full.ttl` resolve the five sections.
+In GraphDB, load a section file into a named graph under the SHACL shapes graph; in TopBraid, the `owl:imports` in `ontogsn-main-shapes.ttl` resolve the five sections.
 
 ## Severity policy
 
@@ -125,7 +125,7 @@ All messages carry `@en`, so translations can be added as extra `sh:message` val
 * `gsn:inContextOf` and `gsn:supportedBy` — `rdfs:domain` is `Goal ⊔ Strategy`, but `gsn:Module` carries `owl:allValuesFrom` restrictions on both properties; `gsn:Module` was added to the domain shapes.
 * `gsn:challenges` — `rdfs:range` is `GSNElement`, but `gsn:Goal` and `gsn:Solution` both restrict it to `GSNElement ⊔ Relationship`, and the standard states that a challenge may be directed at any part of an argument; `gsn:Relationship` was added to the range shape.
 
-**Placement note.** The axiom `Argument ⊑ (contains some ArtefactReference and contains some Goal) or (statement some string)` is asserted on the Core class `gsn:Argument` but annotated `coreOrExtension "Confidence Argument Extension"`. The annotation was honoured, so the shape lives in `ontogsn-shapes_4_confidence.ttl` as `gsnsh:ArgumentContentShape`.
+**Placement note.** The axiom `Argument ⊑ (contains some ArtefactReference and contains some Goal) or (statement some string)` is asserted on the Core class `gsn:Argument` but annotated `coreOrExtension "Confidence Argument Extension"`. The annotation was honoured, so the shape lives in `ontogsn-main-shapes-confidence.ttl` as `gsnsh:ArgumentContentShape`.
 
 ## Tests
 

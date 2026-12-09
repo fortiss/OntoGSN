@@ -14,14 +14,14 @@ python development/dev_tools/build_separated.py --check    # verify they are cur
 
 ## Filename structure
 
-`ontogsn-<scope>_<n>_<module>.<format>`
+`ontogsn-main-<scope>-<module>.<format>`, and `ontogsn-main-<scope>.<format>` for the file with all modules
 
 ### Scope
 
 Three levels, with exactly one thing removed at each step, so that a comparison between
 any two of them has a single variable in it.
 
-| Scope | Contents | `0_full` size |
+| Scope | Contents | Size with all modules |
 | :--- | :--- | ---: |
 | `complete` | Declarations, logical axioms, annotations, SWRL rules | ~160 KB |
 | `pruned` | **minus the SWRL rules**, the inferred-only properties and the ontology's publication metadata | ~35 KB |
@@ -55,25 +55,25 @@ at all, so nothing could tell.
 
 | Module | Section |
 | :--- | :--- |
-| `0_full` | Everything |
-| `1_core` | Core GSN |
-| `2_pattern` | Argument Pattern Extension |
-| `3_modular` | Modular Extension |
-| `4_confidence` | Confidence Argument Extension |
-| `5_dialectic` | Dialectic Extension |
+| none | Everything |
+| `core` | Core GSN |
+| `pattern` | Argument Pattern Extension |
+| `modular` | Modular Extension |
+| `confidence` | Confidence Argument Extension |
+| `dialectic` | Dialectic Extension |
 
 A term belongs to the module its `gsn:coreOrExtension` annotation names — the same
 annotation the SHACL shapes are sliced by. Everything reachable from a term through blank
 nodes travels with it, so a class keeps its restrictions and a rule keeps its atoms.
 
-`0_full` is assembled from the five sections, and the build refuses to write anything
-unless every named triple of `ontogsn.ttl` survives into it. That is what guarantees the
+The file with no module in its name is assembled from the five sections, and the build refuses to write anything
+unless every named triple of `ontogsn-main.ttl` survives into it. That is what guarantees the
 five modules between them account for the whole ontology.
 
 ### Format
 
 `ttl` (Turtle), `rdf` (RDF/XML) and `jsonld` (JSON-LD). All three are canonicalised the same way
-`development/dev_tools/build.py` canonicalises `ontogsn.rdf` and `ontogsn.jsonld`: blank nodes are
+`development/dev_tools/build.py` canonicalises `ontogsn-main.rdf` and `ontogsn-main.jsonld`: blank nodes are
 relabelled from their own structure and the output is sorted, so an unchanged ontology
 produces byte-identical files and git shows only real changes.
 
@@ -86,12 +86,12 @@ dangling references. The stub says what kind of thing the name is; for its defin
 the section that owns it.
 
 Section files carry their own ontology IRI (`https://w3id.org/OntoGSN/ontology/core` and so
-on), mirroring [`ontology/shapes/`](../../shapes/README.md). Only `0_full` uses the ontology's own
-IRI, because only `0_full` is the whole ontology.
+on), mirroring [`ontology/shapes/`](../../shapes/README.md). Only the file with no module in its name uses the
+ontology's own IRI, because only that file is the whole ontology.
 
 ## Three things the build reports
 
-These are properties of `ontogsn.ttl`, not of the build, and are printed on every run
+These are properties of `ontogsn-main.ttl`, not of the build, and are printed on every run
 rather than silently patched:
 
 * **`gsn:TriGoalConflict` carries no `gsn:coreOrExtension`.** It is the one SWRL rule of 51

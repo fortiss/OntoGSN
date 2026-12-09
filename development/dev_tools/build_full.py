@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate ontogsn-shapes_0_full.ttl from the five per-section shape modules.
+"""Regenerate ontogsn-main-shapes.ttl from the five per-section shape modules.
 
 The per-section files are the source of truth; the full file is a plain
 concatenation of their shapes with a single ontology header. Run this after
@@ -23,14 +23,14 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 HERE = os.path.join(REPO, "ontology", "shapes")
 
 MODULES = [
-    ("ontogsn-shapes_1_core.ttl", "Core GSN"),
-    ("ontogsn-shapes_2_pattern.ttl", "Argument Pattern Extension"),
-    ("ontogsn-shapes_3_modular.ttl", "Modular Extension"),
-    ("ontogsn-shapes_4_confidence.ttl", "Confidence Argument Extension"),
-    ("ontogsn-shapes_5_dialectic.ttl", "Dialectic Extension"),
+    ("ontogsn-main-shapes-core.ttl", "Core GSN"),
+    ("ontogsn-main-shapes-pattern.ttl", "Argument Pattern Extension"),
+    ("ontogsn-main-shapes-modular.ttl", "Modular Extension"),
+    ("ontogsn-main-shapes-confidence.ttl", "Confidence Argument Extension"),
+    ("ontogsn-main-shapes-dialectic.ttl", "Dialectic Extension"),
 ]
 
-OUT = "ontogsn-shapes_0_full.ttl"
+OUT = "ontogsn-main-shapes.ttl"
 
 # the formats that are made from each Turtle file
 FORMATS = {"rdf": "xml", "jsonld": "json-ld"}
@@ -51,11 +51,11 @@ HEADER = '''@prefix sh:     <http://www.w3.org/ns/shacl#> .
 # GENERATED FILE - DO NOT EDIT BY HAND.
 # Regenerate with:  python development/dev_tools/build_full.py
 # Edit the per-section modules instead:
-#   ontogsn-shapes_1_core.ttl        Core GSN
-#   ontogsn-shapes_2_pattern.ttl     Argument Pattern Extension
-#   ontogsn-shapes_3_modular.ttl     Modular Extension
-#   ontogsn-shapes_4_confidence.ttl  Confidence Argument Extension
-#   ontogsn-shapes_5_dialectic.ttl   Dialectic Extension
+#   ontogsn-main-shapes-core.ttl        Core GSN
+#   ontogsn-main-shapes-pattern.ttl     Argument Pattern Extension
+#   ontogsn-main-shapes-modular.ttl     Modular Extension
+#   ontogsn-main-shapes-confidence.ttl  Confidence Argument Extension
+#   ontogsn-main-shapes-dialectic.ttl   Dialectic Extension
 # ###########################################################################
 
 <https://w3id.org/OntoGSN/shapes> rdf:type owl:Ontology ;

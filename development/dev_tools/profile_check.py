@@ -14,7 +14,7 @@ That is what this asks, of the OWL 2 DL profile checker of the OWL API
 
 Two graphs are checked:
 
-    ontogsn        ontology/serializations/ontogsn.ttl alone
+    ontogsn        ontology/ontogsn-main.ttl alone
     augmentation   augmentation/ontogsn-augmentation.ttl and OntoGSN-Main, which it imports
 
 The Augmentation is not a standalone ontology. It imports OntoGSN-Main, and the checker reads the
@@ -69,7 +69,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ONTOLOGY = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
+ONTOLOGY = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
 AUGMENTATION = os.path.join(REPO, "augmentation", "ontogsn-augmentation.ttl")
 TESTDATA = os.path.join(REPO, "development", "dev_tools", "testdata")
 BASELINE = os.path.join(TESTDATA, "profile_baseline.txt")
@@ -81,7 +81,7 @@ JAVA_MEMORY = "2000"
 
 # name, description, the file to check, the files of the ontologies that it imports
 GRAPHS = [
-    ("ontogsn", "ontology/serializations/ontogsn.ttl alone", ONTOLOGY, []),
+    ("ontogsn", "ontology/ontogsn-main.ttl alone", ONTOLOGY, []),
     ("augmentation", "augmentation/ontogsn-augmentation.ttl and OntoGSN-Main, which it imports",
      AUGMENTATION, [ONTOLOGY]),
 ]

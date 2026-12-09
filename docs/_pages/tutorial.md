@@ -23,9 +23,9 @@ cd OntoGSN
 pip install rdflib pyshacl pyoxigraph
 ```
 
-The ontology is in `ontology/serializations/ontogsn.ttl`. Its permanent IRI is `https://w3id.org/OntoGSN/ontology`. The front page also has RDF/XML, JSON-LD, and one file for each section of the standard.
+The ontology is in `ontology/ontogsn-main.ttl`. Its permanent IRI is `https://w3id.org/OntoGSN/ontology`. The front page also has RDF/XML, JSON-LD, and one file for each section of the standard.
 
-If you prefer an editor, open `ontogsn.ttl` in [Protégé](https://protege.stanford.edu/). If you prefer a graph store, load it into a store such as [GraphDB](https://graphdb.ontotext.com/). The steps below use plain files and Python, so that you can follow them without a store.
+If you prefer an editor, open `ontogsn-main.ttl` in [Protégé](https://protege.stanford.edu/). If you prefer a graph store, load it into a store such as [GraphDB](https://graphdb.ontotext.com/). The steps below use plain files and Python, so that you can follow them without a store.
 
 ## 2. Write the case
 
@@ -129,8 +129,8 @@ In Protégé, a reasoner that supports SWRL, for example Pellet, applies the SWR
 The SHACL shapes in `ontology/shapes/` check the case against the standard. Run the validation on the output of step 3, because some shapes expect the facts that the rules add.
 
 ```sh
-pyshacl -s ontology/shapes/ontogsn-shapes_0_full.ttl \
-        -e ontology/serializations/ontogsn.ttl \
+pyshacl -s ontology/shapes/ontogsn-main-shapes.ttl \
+        -e ontology/ontogsn-main.ttl \
         -a -f human \
         my-case-materialised.ttl
 ```
@@ -211,7 +211,7 @@ The [design record](https://github.com/fortiss/OntoGSN/tree/main/development/des
 
 | Artifact | Format | Folder |
 | :--- | :--- | :--- |
-| Ontology | [OWL 2](https://www.w3.org/TR/owl2-overview/), in Turtle, RDF/XML and JSON-LD | [`ontology/serializations/`](https://github.com/fortiss/OntoGSN/tree/main/ontology/serializations) |
+| Ontology | [OWL 2](https://www.w3.org/TR/owl2-overview/), in Turtle, RDF/XML and JSON-LD | [`ontology/ontogsn-main.ttl`](https://github.com/fortiss/OntoGSN/blob/main/ontology/ontogsn-main.ttl), [`ontology/serializations/`](https://github.com/fortiss/OntoGSN/tree/main/ontology/serializations) |
 | Rules | [SWRL](https://www.w3.org/submissions/SWRL/) in the ontology, and [SPARQL 1.1](https://www.w3.org/TR/sparql11-update/) updates | [`ontology/queries/rules/`](https://github.com/fortiss/OntoGSN/tree/main/ontology/queries/rules) |
 | Shapes | [SHACL](https://www.w3.org/TR/shacl/) | [`ontology/shapes/`](https://github.com/fortiss/OntoGSN/tree/main/ontology/shapes) |
 | Stored queries | SPARQL 1.1 | [`ontology/queries/`](https://github.com/fortiss/OntoGSN/tree/main/ontology/queries) |

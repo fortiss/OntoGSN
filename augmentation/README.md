@@ -15,11 +15,11 @@ domain or range.
 | `shapes/ontogsn-augmentation-shapes.ttl` | 26 SHACL shapes |
 | `serializations/` | the vocabulary alone, and together with OntoGSN-Main as one file: complete, pruned and skeletal, each in Turtle, RDF/XML and JSON-LD. Also the shapes of the two as one file, and the shapes of the Augmentation in RDF/XML and JSON-LD. Generated. [`serializations/README.md`](serializations/README.md) describes the files |
 | `HOW-TO.md` | the manual: how to use the vocabulary on a case, for what the vocabulary does not enforce |
-| `rules/*.rq` | a SPARQL twin of each SWRL rule, runnable without a reasoner. [`rules/README.md`](rules/README.md) lists how each twin differs from its rule |
-| `derivations/*.rq` | four SPARQL updates with no SWRL form: the terms that a mechanism reads and writes, and the current report of an artefact. [`derivations/README.md`](derivations/README.md) describes each one |
+| `queries/rules/*.rq` | a SPARQL twin of each SWRL rule, runnable without a reasoner. [`queries/rules/README.md`](queries/rules/README.md) lists how each twin differs from its rule |
+| `queries/derivations/*.rq` | four SPARQL updates with no SWRL form: the terms that a mechanism reads and writes, and the current report of an artefact. [`queries/derivations/README.md`](queries/derivations/README.md) describes each one |
 | `queries/*.rq` | one SPARQL query for each competency question of the compliance process. [`queries/README.md`](queries/README.md) lists them with their parameters |
-| `testdata/example_issues.ttl` | a minimal case exercising every rule branch |
-| `testdata/example_violations.ttl` | a deliberately wrong case, one node per shape |
+| `example/example_issues.ttl` | a minimal case exercising every rule branch |
+| `example/example_violations.ttl` | a deliberately wrong case, one node per shape |
 | `development/dev_tools/augmentation_check.py` | parses, runs each shape mechanism and keeps its report, runs the rules to a fixpoint, and validates both fixtures |
 
 ```bash
@@ -166,7 +166,7 @@ the report by hand. The fixture has one of each.
 A SWRL rule cannot find the newest report, because SWRL has no maximum and no negation. So the
 SWRL forms of the groups `truth_from_report` and `validity_from_report` read `gsnaug:currentReport`, a link from an artefact or a part to the
 newest report of each mechanism over it that is not struck. The derivation
-`derivations/RL-AUG-current_report.rq` sets the link from the reports in the graph, and removes a
+`queries/derivations/RL-AUG-current_report.rq` sets the link from the reports in the graph, and removes a
 link that no longer holds. Run it after each new report and before a reasoner reads the case. A
 writer of reports can also set the link itself. A graph without the link gives no value under
 the SWRL forms. `gsnaugsh:CurrentReportShape` reports a link that names something other than a
@@ -211,7 +211,7 @@ This is why the file carries one axiom whose subject is a `gsn:` term:
 gsn:Artefact rdfs:subClassOf prov:Entity .
 ```
 
-Asserted here and never in `ontology/serializations/ontogsn.ttl` — same call, for the same reason, as the two
+Asserted here and never in `ontology/ontogsn-main.ttl` — same call, for the same reason, as the two
 `gsn:` axioms in `alignments/ontogsn-align-argo.ttl`. Without it the three subproperties have a domain of
 `gsn:Artefact` under superproperties whose domain is `prov:Entity`, and a PROV-aware consumer sees
 nothing.

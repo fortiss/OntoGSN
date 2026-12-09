@@ -9,7 +9,7 @@
 
 Two subjects are scanned, each against its own baseline:
 
-    ontogsn        ontology/serializations/ontogsn.rdf       testdata/oops_baseline.txt
+    ontogsn        ontology/serializations/ontogsn-main.rdf       testdata/oops_baseline.txt
     augmentation   OntoGSN-Main and the Augmentation, merged      testdata/oops_baseline_augmentation.txt
 
 The Augmentation is not a standalone ontology: it imports OntoGSN-Main and extends it. It is
@@ -76,8 +76,8 @@ import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ONTOLOGY_RDF = os.path.join(REPO, "ontology", "serializations", "ontogsn.rdf")
-ONTOLOGY_TTL = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
+ONTOLOGY_RDF = os.path.join(REPO, "ontology", "serializations", "ontogsn-main.rdf")
+ONTOLOGY_TTL = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
 AUGMENTATION_TTL = os.path.join(REPO, "augmentation", "ontogsn-augmentation.ttl")
 TESTDATA = os.path.join(REPO, "development", "dev_tools", "testdata")
 BASELINE = os.path.join(TESTDATA, "oops_baseline.txt")
@@ -178,12 +178,12 @@ def scan(content, tools_dir):
     classpath = os.pathsep.join([os.path.join(webapp, "classes"),
                                  os.path.join(webapp, "lib", "*")])
     with tempfile.TemporaryDirectory() as tmp:
-        with open(os.path.join(tmp, "ontogsn.rdf"), "w", encoding="utf-8", newline="\n") as fh:
+        with open(os.path.join(tmp, "ontogsn-main.rdf"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(content)
         try:
             log = reports.run([java] + reports.JAVA_OPTIONS
                               + ["-cp", classpath, "es.upm.fi.oeg.oops.Cli",
-                                 "--input-file", "ontogsn.rdf"], cwd=tmp)
+                                 "--input-file", "ontogsn-main.rdf"], cwd=tmp)
         except reports.Failed as error:
             skip(f"OOPS! did not run: {error}")
         model = os.path.join(tmp, "tstOut.model.ttl")
@@ -232,9 +232,9 @@ def ontology_graph():
 # name: (what is scanned, for the baseline header; the graph for P06; the content OOPS! is
 # given; the baseline)
 SUBJECTS = {
-    "ontogsn": ("ontology/serializations/ontogsn.rdf",
+    "ontogsn": ("ontology/serializations/ontogsn-main.rdf",
                 ontology_graph, normalised_ontology, BASELINE),
-    "augmentation": ("ontology/serializations/ontogsn.ttl and\n"
+    "augmentation": ("ontology/ontogsn-main.ttl and\n"
                      "# augmentation/ontogsn-augmentation.ttl, merged, with the import of PROV-O",
                      augmentation_graph, augmentation_content, AUGMENTATION_BASELINE),
 }

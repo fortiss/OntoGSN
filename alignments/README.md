@@ -55,8 +55,7 @@ the OWL API. The tool then resolves the four alignment files and ARGO to the loc
 Nothing in this repository does that automatically. There is no build step here.
 
 Each of the four files has an ontology IRI under `https://w3id.org/OntoGSN/alignment/`, for
-example `https://w3id.org/OntoGSN/alignment/aif`. No redirect is registered for these IRIs yet.
-Until one is, a tool needs the catalog to follow the imports of `ontogsn-align.ttl`.
+example `https://w3id.org/OntoGSN/alignment/aif`. Each IRI redirects to its file.
 
 Only the ARGO file states OWL axioms over the terms of its model, so only that file imports its
 model. The three other files state SKOS mappings and name the terms of the other model by IRI.
@@ -165,7 +164,7 @@ gsn:supportedBy rdfs:subPropertyOf argo:isSupportedBy .
 gsn:challenges  rdfs:subPropertyOf argo:opposes .
 ```
 
-The alignment graph asserts them. The file `ontology/serializations/ontogsn.ttl` never does. OntoGSN-Main is
+The alignment graph asserts them. The file `ontology/ontogsn-main.ttl` never does. OntoGSN-Main is
 a representation of the GSN Community Standard v3 and is the source of truth for it. A
 claim about ARGO is not a claim that the standard makes. There is a second reason. A consumer
 that uses only GSN never loads BFO and CCO, because nothing in the repository imports this

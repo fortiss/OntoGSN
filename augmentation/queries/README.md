@@ -1,7 +1,7 @@
 # The stored queries of the Augmentation
 
 Each file in this folder is one SPARQL query that answers one competency question of a
-compliance process. [`../registry.csv`](../registry.csv) gives the question of each file, the
+compliance process. [`registry.csv`](registry.csv) gives the question of each file, the
 role that asks it, and the IDs that its ID replaced. The questions that OntoGSN-Main alone can answer
 have their queries in [`ontology/queries/`](../../ontology/queries/README.md), among them seven
 questions of the same process.

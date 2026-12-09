@@ -126,7 +126,7 @@ only when the newest report of each one conforms. One failing check is enough.
 
 If you run the rules in a reasoner and not as SPARQL updates, the reasoner cannot find the
 newest report. It reads `gsnaug:currentReport`, a link from the artefact to the newest report
-of each mechanism. Run `augmentation/derivations/RL-AUG-current_report.rq` after each new report
+of each mechanism. Run `augmentation/queries/derivations/RL-AUG-current_report.rq` after each new report
 and before the reasoner. It sets the link and removes a link to a report that no longer counts.
 Without the link, the reasoner gives the solution no status. The SPARQL rules do not need it.
 

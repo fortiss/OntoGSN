@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Read ontology/shapes/ontogsn-shapes_[1-5]*.ttl as a flat inventory of constraints.
+"""Read the five section files ontology/shapes/ontogsn-main-shapes-<section>.ttl as a flat inventory of constraints.
 
 The design workbook records one row per decision, so the shapes are flattened to the
 same granularity: a named node shape, one `sh:property` block, or one `sh:sparql`
@@ -18,7 +18,10 @@ GSNSH = Namespace("https://w3id.org/OntoGSN/shapes#")
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHAPES_DIR = os.path.join(REPO, "ontology", "shapes")
-SOURCES = sorted(glob.glob(os.path.join(SHAPES_DIR, "ontogsn-shapes_[1-5]*.ttl")))
+# the five sections, in the order of the standard; the sixth file, ontogsn-main-shapes.ttl, is their union
+SECTIONS = ("core", "pattern", "modular", "confidence", "dialectic")
+SOURCES = [os.path.join(SHAPES_DIR, "ontogsn-main-shapes-{}.ttl".format(section))
+           for section in SECTIONS]
 
 PREFIXES = {
     str(SH): "sh:", str(GSN): "gsn:", str(GSNSH): "gsnsh:",

@@ -15,7 +15,7 @@ The point is to make the chains explicit and therefore checkable:
 
     requirement -> competency question -> query -> the ontology terms it names
                                                -> the axioms it rests on or translates
-    ontogsn.ttl -> build.py -> ontogsn.rdf, ontogsn.jsonld
+    ontogsn-main.ttl -> build.py -> ontogsn-main.rdf, ontogsn-main.jsonld
     ontogsn-design-coverage.ttl -> coverage_check.py -> coverage_baseline.txt
 
 The second query chain reaches into the hand-maintained record: a query points at the
@@ -55,7 +55,7 @@ CORE_RULE_DIR = "ontology/queries/rules/"
 # and the folder of their SPARQL twins
 AUGMENTATION_RECORD = os.path.join(REPO, "development", "design",
                                    "ontogsn-augmentation-design.ttl")
-AUGMENTATION_RULE_DIR = "augmentation/rules/"
+AUGMENTATION_RULE_DIR = "augmentation/queries/rules/"
 
 PROV_NS = "https://w3id.org/OntoGSN/design#"
 # the structural keys that declare a term to exist, as opposed to constraining one that
@@ -216,7 +216,7 @@ def statement_index():
 
     Both are looked up in the hand-maintained record rather than recomputed from the
     ontology, because the point of the link is to reach a design decision. A statement
-    record is what carries one; the axiom in ontogsn.ttl does not.
+    record is what carries one; the axiom in ontogsn-main.ttl does not.
 
     The declaring axiom is the one that says a term exists at all - 'Goal a Class',
     'supportedBy a ObjectProperty'. Everything else said about a term constrains
@@ -337,7 +337,7 @@ def main():
         "version also after the file is gone. gsndesign:fileChecksum shows that the file\n"
         "changed.\n\n"
         "Two properties link a query to the ontology. gsndesign:translatesStatement joins each\n"
-        "file under ontology/queries/rules/ and augmentation/rules/ to the SWRL rule that it\n"
+        "file under ontology/queries/rules/ and augmentation/queries/rules/ to the SWRL rule that it\n"
         "expresses for a store with no reasoner. The join is the name of the rule. The\n"
         "statement of a rule of the Augmentation is in the record of the Augmentation,\n"
         "ontogsn-augmentation-design.ttl. gsndesign:differsBy says where the\n"
@@ -404,26 +404,36 @@ def main():
         "augmentation/serializations/ is here with its sources and its activity. The\n"
         "activity tells a reader how to build the file again."))
 
-    source_ttl = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
-    blocks.append(file_block("gsndesign:file-ontogsn-ttl", source_ttl, [
+    source_ttl = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
+    blocks.append(file_block("gsndesign:file-ontogsn-main-ttl", source_ttl, [
         ("gsndesign:declaredVersion", [Lit(declared_version(source_ttl) or "unknown")]),
         ("prov:specializationOf", ["<https://w3id.org/OntoGSN/ontology>"]),
     ]))
 
     derived = []
-    for name in ("ontogsn.rdf", "ontogsn.jsonld"):
+    for name in ("ontogsn-main.rdf", "ontogsn-main.jsonld"):
         path = os.path.join(REPO, "ontology", "serializations", name)
         iri = "gsndesign:file-" + slug(name)
         derived.append(iri)
         blocks.append(file_block(iri, path, [
-            ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-ttl"]),
+            ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-main-ttl"]),
             ("prov:specializationOf", ["<https://w3id.org/OntoGSN/ontology>"]),
+            ("prov:wasGeneratedBy", ["gsndesign:build-serializations"]),
+        ]))
+    # build.py writes the same two formats of the Augmentation
+    for name in ("ontogsn-augmentation.rdf", "ontogsn-augmentation.jsonld"):
+        path = os.path.join(REPO, "augmentation", "serializations", name)
+        iri = "gsndesign:file-" + slug(name)
+        derived.append(iri)
+        blocks.append(file_block(iri, path, [
+            ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-augmentation-ttl"]),
+            ("prov:specializationOf", ["<https://w3id.org/OntoGSN/augmentation>"]),
             ("prov:wasGeneratedBy", ["gsndesign:build-serializations"]),
         ]))
     blocks.append(("gsndesign:build-serializations", [
         ("a", ["prov:Activity"]),
         ("rdfs:label", [Lit("development/dev_tools/build.py", lang="en")]),
-        ("prov:used", ["gsndesign:file-ontogsn-ttl"]),
+        ("prov:used", ["gsndesign:file-ontogsn-main-ttl", "gsndesign:file-ontogsn-augmentation-ttl"]),
         ("prov:generated", derived),
         ("prov:wasAssociatedWith", ["gsndesign:agent-build-py"]),
     ]))
@@ -433,18 +443,19 @@ def main():
         ("gsndesign:path", [Lit("development/dev_tools/build.py")]),
     ]))
 
-    sections = sorted(glob.glob(os.path.join(REPO, "ontology", "shapes",
-                                             "ontogsn-shapes_[1-5]*.ttl")))
+    # the five section files, in the order of the standard
+    sections = [os.path.join(REPO, "ontology", "shapes", "ontogsn-main-shapes-{}.ttl".format(name))
+                for name in ("core", "pattern", "modular", "confidence", "dialectic")]
     section_iris = []
     for path in sections:
         iri = "gsndesign:file-" + slug(os.path.basename(path)[:-4])
         section_iris.append(iri)
         blocks.append(file_block(iri, path, [
             ("gsndesign:declaredVersion", [Lit(declared_version(path) or "unknown")]),
-            ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-ttl"]),
+            ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-main-ttl"]),
         ]))
-    full = os.path.join(REPO, "ontology", "shapes", "ontogsn-shapes_0_full.ttl")
-    blocks.append(file_block("gsndesign:file-ontogsn-shapes-0-full", full, [
+    full = os.path.join(REPO, "ontology", "shapes", "ontogsn-main-shapes.ttl")
+    blocks.append(file_block("gsndesign:file-ontogsn-main-shapes", full, [
         ("gsndesign:declaredVersion", [Lit(declared_version(full) or "unknown")]),
         ("prov:wasDerivedFrom", section_iris),
         ("prov:wasGeneratedBy", ["gsndesign:build-shapes"]),
@@ -467,7 +478,7 @@ def main():
         ("a", ["prov:Activity"]),
         ("rdfs:label", [Lit("development/dev_tools/build_full.py", lang="en")]),
         ("prov:used", section_iris),
-        ("prov:generated", ["gsndesign:file-ontogsn-shapes-0-full"] + shape_formats),
+        ("prov:generated", ["gsndesign:file-ontogsn-main-shapes"] + shape_formats),
         ("prov:wasAssociatedWith", ["gsndesign:agent-build-full-py"]),
     ]))
     blocks.append(("gsndesign:agent-build-full-py", [
@@ -480,19 +491,20 @@ def main():
     # of it and owe it their version number. The shapes above are a different graph with
     # a version of their own, which is why they are derived from the ontology but not
     # specializations of it.
+    # "ontogsn-main-" leaves out the copies at the old paths, see layout_check.py
     slices = sorted(glob.glob(os.path.join(REPO, "ontology", "serializations", "separated",
-                                           "*.ttl")) +
+                                           "ontogsn-main-*.ttl")) +
                     glob.glob(os.path.join(REPO, "ontology", "serializations", "separated",
-                                           "*.jsonld")) +
+                                           "ontogsn-main-*.jsonld")) +
                     glob.glob(os.path.join(REPO, "ontology", "serializations", "separated",
-                                           "*.rdf")))
+                                           "ontogsn-main-*.rdf")))
     slice_iris = []
     for path in slices:
         version = declared_version(path)
         iri = "gsndesign:file-" + slug(os.path.basename(path).rsplit(".", 1)[0] + "-" +
                                      path.rsplit(".", 1)[1])
         slice_iris.append(iri)
-        extra = [("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-ttl"]),
+        extra = [("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-main-ttl"]),
                  ("prov:specializationOf", ["<https://w3id.org/OntoGSN/ontology>"]),
                  ("prov:wasGeneratedBy", ["gsndesign:build-separated"])]
         if version:
@@ -501,7 +513,7 @@ def main():
     blocks.append(("gsndesign:build-separated", [
         ("a", ["prov:Activity"]),
         ("rdfs:label", [Lit("development/dev_tools/build_separated.py", lang="en")]),
-        ("prov:used", ["gsndesign:file-ontogsn-ttl"]),
+        ("prov:used", ["gsndesign:file-ontogsn-main-ttl"]),
         ("prov:generated", slice_iris),
         ("prov:wasAssociatedWith", ["gsndesign:agent-build-separated-py"]),
     ]))
@@ -531,14 +543,16 @@ def main():
     augmented_iris = []
     for path in augmented:
         base, extension = os.path.basename(path).rsplit(".", 1)
+        if base == "ontogsn-augmentation":
+            continue    # written by build.py, see above
         iri = "gsndesign:file-" + slug(base + "-" + extension)
         augmented_iris.append(iri)
         shapes = base.endswith("-shapes")
         sources = ["gsndesign:file-ontogsn-augmentation-shapes-ttl" if shapes
                    else "gsndesign:file-ontogsn-augmentation-ttl"]
         if "-with-main-" in base:
-            sources.append("gsndesign:file-ontogsn-shapes-0-full" if shapes
-                           else "gsndesign:file-ontogsn-ttl")
+            sources.append("gsndesign:file-ontogsn-main-shapes" if shapes
+                           else "gsndesign:file-ontogsn-main-ttl")
         extra = [("prov:wasDerivedFrom", sources)]
         if not shapes:
             extra.append(("prov:specializationOf", ["<https://w3id.org/OntoGSN/augmentation>"]))
@@ -549,7 +563,7 @@ def main():
         ("rdfs:label", [Lit("development/dev_tools/build_augmentation.py", lang="en")]),
         ("prov:used", ["gsndesign:file-ontogsn-augmentation-ttl",
                        "gsndesign:file-ontogsn-augmentation-shapes-ttl",
-                       "gsndesign:file-ontogsn-ttl", "gsndesign:file-ontogsn-shapes-0-full"]),
+                       "gsndesign:file-ontogsn-main-ttl", "gsndesign:file-ontogsn-main-shapes"]),
         ("prov:generated", augmented_iris),
         ("prov:wasAssociatedWith", ["gsndesign:agent-build-augmentation-py"]),
     ]))

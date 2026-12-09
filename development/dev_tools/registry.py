@@ -2,7 +2,7 @@
 """The registries of the stored queries and rules, and the test that keeps them in step with the files.
 
     ontology/queries/registry.csv   the queries and rules of OntoGSN-Main, scope GSN
-    augmentation/registry.csv       the queries, rules and derivations of the Augmentation, scope AUG
+    augmentation/queries/registry.csv       the queries, rules and derivations of the Augmentation, scope AUG
 
 The file name of a query or a rule is its ID, <KIND>-<SCOPE>-<slug>. The section "Stored
 queries" of development/dev_tools/README.md gives the standard. doc_counts.py reports what
@@ -18,8 +18,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # scope -> (registry, the folders whose .rq files it lists)
 REGISTRIES = {
     "GSN": ("ontology/queries/registry.csv", ("ontology/queries",)),
-    "AUG": ("augmentation/registry.csv",
-            ("augmentation/queries", "augmentation/rules", "augmentation/derivations")),
+    "AUG": ("augmentation/queries/registry.csv",
+            ("augmentation/queries", "augmentation/queries/rules", "augmentation/queries/derivations")),
 }
 COLUMNS = ("id", "file", "text", "parameters", "role", "origin", "group", "order", "replaces")
 ORIGINS = ("core", "rsc-audit")

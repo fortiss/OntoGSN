@@ -29,7 +29,7 @@ it. "Consistent" is the wrong expectation for that graph; "inconsistent, for thi
 and nothing else changed" is the right one.
 
 The Augmentation is not a standalone ontology. It extends OntoGSN-Main, so its three graphs hold
-OntoGSN-Main too. augmentation/testdata/example_violations.ttl is wrong on purpose, one node for
+OntoGSN-Main too. augmentation/example/example_violations.ttl is wrong on purpose, one node for
 each SHACL shape. One of its issues supersedes itself, and gsnaug:supersedes is irreflexive,
 so the reasoner rejects that graph for the same kind of reason. The import of PROV-O is not
 followed (--ignore-imports), as for OntoGSN-Main.
@@ -63,12 +63,12 @@ import sys
 import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ONTOLOGY = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
+ONTOLOGY = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
 TESTDATA = os.path.join(REPO, "development", "dev_tools", "testdata")
 FIXTURE = os.path.join(REPO, "ontology", "example", "example_case.ttl")
 AUGMENTATION = os.path.join(REPO, "augmentation", "ontogsn-augmentation.ttl")
-AUGMENTATION_CASE = os.path.join(REPO, "augmentation", "testdata", "example_issues.ttl")
-AUGMENTATION_VIOLATIONS = os.path.join(REPO, "augmentation", "testdata", "example_violations.ttl")
+AUGMENTATION_CASE = os.path.join(REPO, "augmentation", "example", "example_issues.ttl")
+AUGMENTATION_VIOLATIONS = os.path.join(REPO, "augmentation", "example", "example_violations.ttl")
 ALIGNMENT_ARGO = os.path.join(REPO, "alignments", "ontogsn-align-argo.ttl")
 ARGO = os.path.join(REPO, "alignments", "vendor", "argo.ttl")
 RULE_FIXTURE = os.path.join(TESTDATA, "rule_cases.ttl")
@@ -92,14 +92,14 @@ ONTOLOGY_RULES = _ontology_rules()
 JAVA_MEMORY = "2000"
 
 SCENARIOS = [
-    ("ontology", "ontology/serializations/ontogsn.ttl alone - the TBox"),
+    ("ontology", "ontology/ontogsn-main.ttl alone - the TBox"),
     ("well-formed case", "the ontology and example_case.ttl up to the malformed section"),
     ("rule triggers", "the ontology and rule_cases.ttl"),
     ("whole fixture", "the ontology and all of example_case.ttl, malformed tail included"),
     ("augmentation", "the ontology and augmentation/ontogsn-augmentation.ttl - the TBox"),
-    ("augmentation case", "the ontology, the Augmentation and augmentation/testdata/example_issues.ttl"),
+    ("augmentation case", "the ontology, the Augmentation and augmentation/example/example_issues.ttl"),
     ("augmentation violations", "the ontology, the Augmentation and "
-                                "augmentation/testdata/example_violations.ttl"),
+                                "augmentation/example/example_violations.ttl"),
     ("alignment with ARGO", "the ontology, alignments/ontogsn-align-argo.ttl and "
                             "alignments/vendor/argo.ttl - the TBox"),
 ]

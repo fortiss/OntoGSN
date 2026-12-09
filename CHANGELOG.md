@@ -5,8 +5,8 @@ framework: all components of this repository together. These are the current ver
 
 | Component | Version | File |
 | :--- | :--- | :--- |
-| Ontology | 1.4.1 | `ontology/serializations/ontogsn.ttl` |
-| SHACL shapes | 1.4.0 | `ontology/shapes/ontogsn-shapes_0_full.ttl` |
+| Ontology | 1.4.1 | `ontology/ontogsn-main.ttl` |
+| SHACL shapes | 1.4.0 | `ontology/shapes/ontogsn-main-shapes.ttl` |
 | Augmentation, and its shapes | 0.8.0 | `augmentation/ontogsn-augmentation.ttl` |
 | Alignment | 0.2.0 | `alignments/ontogsn-align.ttl` |
 | Design record | 2.0.0 | `development/design/ontogsn-design.ttl` |
@@ -43,6 +43,34 @@ ontology:
 
 ---
 
+## File names and folders (2026-12-09)
+
+**Breaking for a tool that reads a file by its path.** The files of OntoGSN-Main have the prefix
+`ontogsn-main`, and the three component folders have one layout. No triple changes, so no
+component moves its version. The section "The layout of a component" of `development/README.md`
+is the standard, and the layout is frozen from this release on.
+
+- The source of OntoGSN-Main is `ontology/ontogsn-main.ttl`, at the root of its folder. It was
+  `ontology/serializations/ontogsn.ttl`. The folder `serializations/` holds only generated files:
+  `ontogsn-main.rdf`, `ontogsn-main.jsonld` and the folder `separated/`.
+- A file of `separated/` has the name `ontogsn-main-<scope>-<section>`, for example
+  `ontogsn-main-complete-core.ttl`. It was `ontogsn-complete_1_core.ttl`. A shapes file has the
+  name `ontogsn-main-shapes-<section>.ttl`. It was `ontogsn-shapes_1_core.ttl`. The numbers are
+  gone from both. The file with all sections has no section in its name, for example
+  `ontogsn-main-shapes.ttl`, which was `ontogsn-shapes_0_full.ttl`.
+- In the Augmentation, the SPARQL rules, the derivations and the registry are under `queries/`:
+  `augmentation/queries/rules/`, `augmentation/queries/derivations/` and
+  `augmentation/queries/registry.csv`. The folder `augmentation/testdata/` is
+  `augmentation/example/`.
+- The IRIs under `https://w3id.org/OntoGSN` do not change. Until the new rules are live at
+  w3id.org, 14 files have a copy at their old path, and `development/dev_tools/layout_check.py`
+  keeps each copy equal to its source. The copies are not part of the layout.
+- The tags up to `v1.4.0` and `augmentation-v0.7.0` keep the old paths.
+- In the design record, the nodes of two files have new names:
+  `gsndesign:file-ontogsn-main-ttl` and `gsndesign:file-ontogsn-main-shapes`.
+- `layout_check.py` is new. It fails when a component folder holds an entry that the standard
+  does not name, or when an RDF file does not start with the prefix of its component.
+
 ## Ontology 1.4.1 — 2026-12-04 — shapes 1.4.0
 
 Version part: patch. Shapes: minor.
@@ -53,7 +81,7 @@ No term and no rule changes. Three axioms that another axiom entails are removed
 derives the same triples. One annotation and one shape are new, and one shape that the
 ontology entails is removed.
 
-- The header of `ontogsn.ttl`: `dc:title` is "OntoGSN-Main", `dc:description` starts with
+- The header of `ontogsn-main.ttl`: `dc:title` is "OntoGSN-Main", `dc:description` starts with
   "OntoGSN-Main is an ontology", and `terms:bibliographicCitation` names OntoGSN-Main 1.4.1,
   and then the framework, "In OntoGSN (Version 2026.12.0)".
   `owl:priorVersion` names 1.4.0.
@@ -178,11 +206,11 @@ passage holds them only where they differ from its statements.
   of the two generated files changed in the same way.
 - Each read query now has a question as its text, and each write query has an operation. The
   texts of 31 queries in `ontology/queries/registry.csv` and of 8 queries in
-  `augmentation/registry.csv` changed, and the two README files of the queries with them.
+  `augmentation/queries/registry.csv` changed, and the two README files of the queries with them.
 - The record states how each SPARQL twin of the Augmentation differs from its SWRL rule, as it
   does for OntoGSN-Main since 1.4.0. The record of the Augmentation has one statement record
   for each of its 16 SWRL rules, with `gsndesign:ruleName` and the text of the rule. The
-  inventory joins each twin in `augmentation/rules/` to its record with
+  inventory joins each twin in `augmentation/queries/rules/` to its record with
   `gsndesign:translatesStatement`, and it states the differences with `gsndesign:differsBy`.
   3 twins are exact, 8 have a retraction and 11 have a guard. `record_check.py` compares
   each of the 16 records with its rule. A statement record of a rule now writes an individual,
@@ -223,8 +251,7 @@ No term is renamed or removed.
 - `alignments/vendor/amo.ttl` is a copy of AMO 1.0.2, which its license CC BY 4.0 allows.
   `align_check.py` looks up the terms of ARGO and of AMO in the two copies. AIF states no
   license and is not copied.
-- `alignments/catalog-v001.xml` maps the IRIs of the four files to the local files. No redirect
-  is registered for these IRIs at w3id.org yet.
+- `alignments/catalog-v001.xml` maps the IRIs of the four files to the local files.
 - Each file has its own version. `ontogsn-align.ttl` is 0.2.0. The ARGO file is 0.1.2, a patch
   for its notes, and the three new files start at 0.1.0.
 - `release_check.py` compares the version of each file with the design record. `doc_counts.py`
@@ -269,7 +296,11 @@ and no rule changes.
   that holds the Augmentation, the dates issued and modified, a status and a logo. The licence,
   the publisher and the source are IRIs.
 - The version IRI `https://w3id.org/OntoGSN/augmentation/0.8.0` redirects to the file at the git
-  tag `augmentation-v0.8.0`. The rule for this redirect is not registered at w3id.org yet.
+  tag `augmentation-v0.8.0`.
+- `augmentation/serializations/ontogsn-augmentation.rdf` and `ontogsn-augmentation.jsonld` are
+  new. They hold the graph of the source in RDF/XML and in JSON-LD, and
+  `development/dev_tools/build.py` writes them. The IRI of the Augmentation and its version IRI
+  answer with them when a client asks for one of these formats.
 - The shapes take the number 0.8.0 with the Augmentation. No shape changes what it reports.
 - The reasons that annotations held are now in the record of the Augmentation only. Of the 35
   `skos:note` values, 6 are removed, and 3 keep the sentences that say how to use the term. 18
@@ -304,7 +335,7 @@ and no rule changes.
   Augmentation "a container for the interfaces between the OntoGSN-Main assurance cases and the
   domain ontologies", and it names the groups of terms in short form. The note of `gsnaug:script`
   no longer names the shebang and the PowerShell `#requires` line as examples.
-- `augmentation/rules/README.md` is new. It lists each SPARQL twin with its level and with
+- `augmentation/queries/rules/README.md` is new. It lists each SPARQL twin with its level and with
   its differences from the SWRL rule. The design record holds the differences. No rule
   changes.
 
