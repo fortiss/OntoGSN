@@ -141,7 +141,18 @@ it and write the files. Its command line makes one file without them:
 ```bash
 python development/dev_tools/variants.py --list     # the name of each file that it makes
 python development/dev_tools/variants.py --row main --scope pruned --section core --format ttl
+python development/dev_tools/variants.py --check    # each file is what its name says
 ```
+
+`--check` reads what the module makes, and no stored file. It makes sure that the complete
+files hold each triple of their sources, that a pruned file loses only the rule layer, and that
+a skeletal file loses only the rule layer and the prose. It makes sure that the five section
+files hold each triple of the file with all sections, and that each shape is in exactly one
+section. It reads each file again in each format, and it compares the result with the graph.
+
+No section of OntoGSN-Main has an IRI of its own. The file of Core GSN has the IRI of
+OntoGSN-Main, and the file of an extension has a blank node as its ontology node. A person
+loads the file of an extension together with the file of Core GSN.
 | `docs/playground/` | the OntoGSN Workbench at the commit in `docs/playground/VENDOR.json`, and `ontogsn-main.ttl` | `development/dev_tools/playground_sync.py` |
 | `docs/documentation/` | `ontogsn-main.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |
 | `docs/augmentation/` | `ontogsn-augmentation.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |

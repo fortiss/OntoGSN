@@ -139,6 +139,17 @@ CHECKS = [
                   "augmentation/serializations/", "augmentation/shapes/", "ontology/shapes/",
                   "development/dev_tools/build_augmentation.py",
                   "development/dev_tools/variants.py")},
+    # variants.py makes each derived file on request, and the website will not store these
+    # files. So this check reads what the module makes, and no stored file: each scope
+    # holds what its name says, the sections cover the ontology, each shape is in one
+    # section, and each file parses back to its graph.
+    {"name": "files made on request",
+     "command": ["development/dev_tools/variants.py", "--check"],
+     "gating": True,
+     "triggers": ("ontology/ontogsn-main.ttl", "augmentation/ontogsn-augmentation.ttl",
+                  "ontology/shapes/ontogsn-main-shapes.ttl",
+                  "augmentation/shapes/ontogsn-augmentation-shapes.ttl",
+                  "development/dev_tools/variants.py", "development/dev_tools/build.py")},
     # Each file of a component is where the standard of development/README.md puts it. Until the
     # new rules are live at w3id.org, the same script keeps a copy of 14 files at their old paths,
     # and --fix writes the copies. It is after the generators, because it copies what they write.

@@ -191,16 +191,6 @@ gsn:top a owl:DatatypeProperty ;
         "The top goal presents the overall claim asserted by the author and it is up to the reader to determine their belief that it is adequately supported."@en ;
     gsn:coreOrExtension "Core GSN"@en .
 
-gsn:Justification a owl:Class ;
-    rdfs:label "Justification"@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty gsn:statement ;
-            owl:someValuesFrom xsd:string ],
-        gsn:GSNElement ;
-    skos:definition "A justification, rendered as an oval with the letter 'J' at the top- or bottom-right, presents a statement of rationale."@en ;
-    gsn:coreOrExtension "Core GSN"@en ;
-    gsn:renderedAs "oval"@en .
-
 gsn:challenges a owl:ObjectProperty .
 
 gsn:transitivelySupportedBy a owl:ObjectProperty,
@@ -227,15 +217,13 @@ gsn:ArtefactReference a owl:Class ;
     skos:definition "[OntoGSN] An element that makes no claim of its own and instead points at an artefact, such as a solution or a context expressed as a noun phrase."@en ;
     gsn:coreOrExtension "Core GSN"@en .
 
-gsn:Context a owl:Class ;
-    rdfs:label "Context"@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty gsn:statement ;
-            owl:someValuesFrom xsd:string ],
-        gsn:ArtefactReference ;
-    skos:definition "A context, rendered as shown left, presents a contextual artefact. This can be a reference to contextual information, or a statement."@en ;
+gsn:Justification a owl:Class ;
+    rdfs:label "Justification"@en ;
+    rdfs:subClassOf _:genid0123,
+        gsn:GSNElement ;
+    skos:definition "A justification, rendered as an oval with the letter 'J' at the top- or bottom-right, presents a statement of rationale."@en ;
     gsn:coreOrExtension "Core GSN"@en ;
-    gsn:renderedAs "rounded rectangle"@en .
+    gsn:renderedAs "oval"@en .
 
 gsn:relationshipType a owl:DatatypeProperty ;
     rdfs:label "relationship type"@en ;
@@ -254,6 +242,14 @@ gsn:relationshipType a owl:DatatypeProperty ;
         "SupportedBy relationships – represented by lines with solid arrowheads – indicate inferential or evidential relationships between elements. InContextOf relationships – represented as lines with hollow arrowheads – declare contextual relationships."@en ;
     gsn:coreOrExtension "Core GSN"@en .
 
+gsn:Context a owl:Class ;
+    rdfs:label "Context"@en ;
+    rdfs:subClassOf _:genid0019,
+        gsn:ArtefactReference ;
+    skos:definition "A context, rendered as shown left, presents a contextual artefact. This can be a reference to contextual information, or a statement."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "rounded rectangle"@en .
+
 gsn:Pattern a owl:Class .
 
 gsn:Solution a owl:Class ;
@@ -262,23 +258,11 @@ gsn:Solution a owl:Class ;
             owl:allValuesFrom [ a owl:Class ;
                     owl:unionOf ( gsn:GSNElement gsn:Relationship ) ] ;
             owl:onProperty gsn:challenges ],
-        [ a owl:Restriction ;
-            owl:onProperty gsn:statement ;
-            owl:someValuesFrom xsd:string ],
+        _:genid0161,
         gsn:ArtefactReference ;
     skos:definition "A solution, rendered as a circle, presents a reference to an evidence item."@en ;
     gsn:coreOrExtension "Core GSN"@en ;
     gsn:renderedAs "circle"@en .
-
-gsn:Assumption a owl:Class ;
-    rdfs:label "Assumption"@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onProperty gsn:statement ;
-            owl:someValuesFrom xsd:string ],
-        gsn:GSNElement ;
-    skos:definition "An assumption, rendered as an oval with the letter 'A' at the top- or bottom-right, presents an intentionally unsubstantiated statement."@en ;
-    gsn:coreOrExtension "Core GSN"@en ;
-    gsn:renderedAs "oval"@en .
 
 gsn:contains a owl:ObjectProperty ;
     rdfs:label "contains"@en ;
@@ -314,6 +298,14 @@ gsn:Argument a owl:Class ;
         "A connected series of claims intended to establish an overall claim."@en ;
     gsn:coreOrExtension "Core GSN"@en .
 
+gsn:Assumption a owl:Class ;
+    rdfs:label "Assumption"@en ;
+    rdfs:subClassOf _:genid0040,
+        gsn:GSNElement ;
+    skos:definition "An assumption, rendered as an oval with the letter 'A' at the top- or bottom-right, presents an intentionally unsubstantiated statement."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "oval"@en .
+
 gsn:statement a owl:DatatypeProperty ;
     rdfs:label "statement"@en ;
     rdfs:domain [ a owl:Class ;
@@ -321,23 +313,6 @@ gsn:statement a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     skos:definition "[OntoGSN] The text the element asserts, written to the grammatical rules the standard sets for GSN statements."@en ;
     gsn:coreOrExtension "Core GSN"@en .
-
-gsn:Strategy a owl:Class ;
-    rdfs:label "Strategy"@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:allValuesFrom [ a owl:Class ;
-                    owl:unionOf ( gsn:Assumption gsn:Context gsn:Justification gsn:Module ) ] ;
-            owl:onProperty gsn:inContextOf ],
-        [ a owl:Restriction ;
-            owl:allValuesFrom gsn:Goal ;
-            owl:onProperty gsn:supportedBy ],
-        [ a owl:Restriction ;
-            owl:onProperty gsn:statement ;
-            owl:someValuesFrom xsd:string ],
-        gsn:GSNElement ;
-    skos:definition "A strategy, rendered as a parallelogram, describes the inference that exists between a goal and its supporting goal(s)."@en ;
-    gsn:coreOrExtension "Core GSN"@en ;
-    gsn:renderedAs "parallelogram"@en .
 
 gsn:valid a owl:DatatypeProperty ;
     rdfs:label "valid"@en ;
@@ -352,6 +327,21 @@ rdf:object a owl:ObjectProperty .
 rdf:subject a owl:ObjectProperty .
 
 gsn:Module a owl:Class .
+
+gsn:Strategy a owl:Class ;
+    rdfs:label "Strategy"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:allValuesFrom [ a owl:Class ;
+                    owl:unionOf ( gsn:Assumption gsn:Context gsn:Justification gsn:Module ) ] ;
+            owl:onProperty gsn:inContextOf ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom gsn:Goal ;
+            owl:onProperty gsn:supportedBy ],
+        _:genid0179,
+        gsn:GSNElement ;
+    skos:definition "A strategy, rendered as a parallelogram, describes the inference that exists between a goal and its supporting goal(s)."@en ;
+    gsn:coreOrExtension "Core GSN"@en ;
+    gsn:renderedAs "parallelogram"@en .
 
 gsn:inContextOf a owl:AsymmetricProperty,
         owl:IrreflexiveProperty,
@@ -387,14 +377,20 @@ gsn:Relationship a owl:Class ;
     skos:definition "[OntoGSN] A link between GSN elements that is an individual. It has its subject, object and type, so that the link can have decorators and a description."@en ;
     gsn:coreOrExtension "Core GSN"@en .
 
+gsn:GSNElement a owl:Class ;
+    rdfs:label "GSN Element"@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onDataRange xsd:string ;
+            owl:onProperty schema:identifier ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ;
+    skos:definition "Goals, solutions, strategies, contexts, assumptions and justifications form the principal elements of GSN."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
 gsn:Goal a owl:Class ;
     rdfs:label "Goal"@en ;
     rdfs:subClassOf [ a owl:Restriction ;
             owl:onProperty gsn:inContextOf ;
             owl:someValuesFrom gsn:Context ],
-        [ a owl:Restriction ;
-            owl:onProperty gsn:statement ;
-            owl:someValuesFrom xsd:string ],
         [ a owl:Restriction ;
             owl:allValuesFrom [ a owl:Class ;
                     owl:unionOf ( gsn:Assumption gsn:Context gsn:Justification gsn:Module ) ] ;
@@ -403,6 +399,7 @@ gsn:Goal a owl:Class ;
             owl:allValuesFrom [ a owl:Class ;
                     owl:unionOf ( gsn:Goal gsn:Module gsn:Solution gsn:Strategy ) ] ;
             owl:onProperty gsn:supportedBy ],
+        _:genid0275,
         [ a owl:Restriction ;
             owl:allValuesFrom [ a owl:Class ;
                     owl:unionOf ( gsn:GSNElement gsn:Relationship ) ] ;
@@ -413,15 +410,6 @@ gsn:Goal a owl:Class ;
         "A goal, rendered as a rectangle, presents a claim forming part of the argument."@en ;
     gsn:coreOrExtension "Core GSN"@en ;
     gsn:renderedAs "rectangle"@en .
-
-gsn:GSNElement a owl:Class ;
-    rdfs:label "GSN Element"@en ;
-    rdfs:subClassOf [ a owl:Restriction ;
-            owl:onDataRange xsd:string ;
-            owl:onProperty schema:identifier ;
-            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] ;
-    skos:definition "Goals, solutions, strategies, contexts, assumptions and justifications form the principal elements of GSN."@en ;
-    gsn:coreOrExtension "Core GSN"@en .
 
 gsn:supportedBy a owl:AsymmetricProperty,
         owl:IrreflexiveProperty,
@@ -716,6 +704,13 @@ gsnswrl:A a swrl:Variable .
             rdf:rest () ] ;
     gsn:coreOrExtension "Core GSN" .
 
+[] a owl:Axiom ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource gsn:Goal ;
+    owl:annotatedTarget _:genid0275 ;
+    skos:definition "GSN goals document the claims made in the argument (i.e. premises and conclusions). Each goal shall contain a single goal statement, expressed as a proposition in the form of a noun phrase + verb-phrase sentence."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
 [] a swrl:Imp ;
     rdfs:label "Inferential Relation (Goal)" ;
     swrla:isRuleEnabled true ;
@@ -808,6 +803,13 @@ gsnswrl:A a swrl:Variable .
                             rdf:rest () ] ] ] ;
     gsn:coreOrExtension "Core GSN" .
 
+[] a owl:Axiom ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource gsn:Strategy ;
+    owl:annotatedTarget _:genid0179 ;
+    skos:definition "GSN strategy statements describe the reasoning that connects parent goals and their supporting goals, but the core claims and the structure connecting those claims remain unchanged. Strategy statements contain a brief description of the argument approach."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
 [] a swrl:Imp ;
     rdfs:label "Assumption False Propagation" ;
     swrla:isRuleEnabled true ;
@@ -833,6 +835,13 @@ gsnswrl:A a swrl:Variable .
                     swrl:propertyPredicate gsn:true ] ;
             rdf:rest () ] ;
     gsn:coreOrExtension "Core GSN" .
+
+[] a owl:Axiom ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource gsn:Solution ;
+    owl:annotatedTarget _:genid0161 ;
+    skos:definition "GSN solutions make no claim, but are simply references to evidence items that provide support for a particular claim. They shall therefore be stated as noun-phrases."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
 
 [] a owl:Class ;
     rdfs:subClassOf [ a owl:Restriction ;
@@ -906,6 +915,13 @@ gsnswrl:A a swrl:Variable .
             rdf:rest () ] ;
     gsn:coreOrExtension "Core GSN" .
 
+[] a owl:Axiom ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource gsn:Assumption ;
+    owl:annotatedTarget _:genid0040 ;
+    skos:definition "GSN assumptions provide additional information necessary for the correct understanding of the argument. This information is stated as fully as necessary, using complete sentences in the form noun phrase + verb phrase."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
 [] a swrl:Imp ;
     rdfs:label "Solution Propagation (True)" ;
     swrla:isRuleEnabled true ;
@@ -931,6 +947,13 @@ gsnswrl:A a swrl:Variable .
                     swrl:propertyPredicate gsn:true ] ;
             rdf:rest () ] ;
     gsn:coreOrExtension "Core GSN" .
+
+[] a owl:Axiom ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource gsn:Justification ;
+    owl:annotatedTarget _:genid0123 ;
+    skos:definition "GSN justifications provide additional information necessary for the correct understanding of the argument. This information is stated as fully as necessary, using complete sentences in the form noun phrase + verb phrase."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
 
 [] a swrl:Imp ;
     rdfs:label "Contextual Relation" ;
@@ -958,4 +981,35 @@ gsnswrl:A a swrl:Variable .
                     swrl:propertyPredicate gsn:relationshipType ] ;
             rdf:rest () ] ;
     gsn:coreOrExtension "Core GSN" .
+
+[] a owl:Axiom ;
+    owl:annotatedProperty rdfs:subClassOf ;
+    owl:annotatedSource gsn:Context ;
+    owl:annotatedTarget _:genid0019 ;
+    skos:definition "Two kinds of GSN context statement exist. Where a context statement draws attention to explanatory contextual information (such as the definition of some term), this information shall be stated briefly using complete sentences of a noun-phrase + verb-phrase structure. Where a context statement is a reference to an artefact of some kind, which informs the reasoning step, the context statement shall be expressed as a noun phrase."@en ;
+    gsn:coreOrExtension "Core GSN"@en .
+
+_:genid0019 a owl:Restriction ;
+    owl:onProperty gsn:statement ;
+    owl:someValuesFrom xsd:string .
+
+_:genid0040 a owl:Restriction ;
+    owl:onProperty gsn:statement ;
+    owl:someValuesFrom xsd:string .
+
+_:genid0123 a owl:Restriction ;
+    owl:onProperty gsn:statement ;
+    owl:someValuesFrom xsd:string .
+
+_:genid0161 a owl:Restriction ;
+    owl:onProperty gsn:statement ;
+    owl:someValuesFrom xsd:string .
+
+_:genid0179 a owl:Restriction ;
+    owl:onProperty gsn:statement ;
+    owl:someValuesFrom xsd:string .
+
+_:genid0275 a owl:Restriction ;
+    owl:onProperty gsn:statement ;
+    owl:someValuesFrom xsd:string .
 

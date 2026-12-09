@@ -98,6 +98,7 @@ SWRLA = Namespace("http://swrl.stanford.edu/ontologies/3.3/swrla.owl#")
 DC = Namespace("http://purl.org/dc/elements/1.1/")
 SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
 SCHEMA = Namespace("http://schema.org/")
+SH = Namespace("http://www.w3.org/ns/shacl#")
 ONTOLOGY = URIRef("https://w3id.org/OntoGSN/ontology")
 AUGMENTATION = URIRef("https://w3id.org/OntoGSN/augmentation")
 
@@ -109,6 +110,8 @@ PROSE = {RDFS.label, RDFS.comment, SKOS.definition, SKOS.note, SKOS.altLabel,
          GSN.renderedAs, GSN.coreOrExtension}
 # the Augmentation also uses skos:scopeNote for prose
 AUGMENTATION_PROSE = PROSE | {SKOS.scopeNote}
+# what an axiom annotation holds besides its annotation
+REIFICATION = {RDF.type, OWL.annotatedSource, OWL.annotatedProperty, OWL.annotatedTarget}
 
 DECLARATION = {OWL.Class, OWL.ObjectProperty, OWL.DatatypeProperty,
                OWL.AnnotationProperty, OWL.NamedIndividual, RDFS.Datatype}
@@ -175,7 +178,8 @@ def assign(graph):
     """-> ({section value -> set of subject nodes}, [subjects with no section]).
 
     The section of a subject is its gsn:coreOrExtension annotation. Every term, every rule
-    and every owl:Axiom reification is supposed to carry one.
+    and every axiom annotation is supposed to carry one. An axiom annotation with none goes
+    to the section of the term that it annotates.
     """
     sections = {value: set() for _, value in MODULES}
     unassigned = []
@@ -188,12 +192,16 @@ def assign(graph):
             continue
         if isinstance(subject, URIRef) and (subject, RDF.type, SWRL.Variable) in graph:
             continue                              # travels with the rules that use it
-        if isinstance(subject, BNode) and not set(graph.objects(subject, GSN.coreOrExtension)):
-            # part of the expression of another subject, which the closure brings
-            if not set(graph.objects(subject, OWL.equivalentClass)) and \
-               not set(graph.objects(subject, OWL.disjointWith)):
-                continue
         values = [str(v) for v in graph.objects(subject, GSN.coreOrExtension)]
+        if isinstance(subject, BNode) and not values:
+            if (subject, RDF.type, OWL.Axiom) in graph:
+                # nothing leads to an axiom annotation, so no closure brings it
+                values = [str(v) for annotated in graph.objects(subject, OWL.annotatedSource)
+                          for v in graph.objects(annotated, GSN.coreOrExtension)]
+            elif not (set(graph.objects(subject, OWL.equivalentClass))
+                      or set(graph.objects(subject, OWL.disjointWith))):
+                # part of the expression of another subject, which the closure brings
+                continue
         if not values:
             unassigned.append(subject)
             continue
@@ -229,26 +237,45 @@ def prune(graph, triples):
             continue
         kept.add(triple)
     # The rdf:List cells of the body and the head of a rule are blank nodes with no type, so
-    # no test above removes them, and they point at variables that are gone. Keep a blank
-    # node only when a NAMED term still leads to it. Reachability from the kept triples
-    # alone would let an orphaned chain vouch for itself.
+    # no test above removes them, and they point at variables that are gone.
+    return rooted(graph, kept)
+
+
+def rooted(graph, triples):
+    """Drop each blank node that nothing leads to any more.
+
+    A blank node stays if a root of the file leads to it. A root is a named term, or a blank
+    node that is a root in the source too: an axiom annotation or a general class axiom.
+    Reachability from the kept triples alone would let an orphaned chain vouch for itself.
+    """
+    inner = {o for o in graph.objects() if isinstance(o, BNode)}
+
+    def is_root(node):
+        return not isinstance(node, BNode) or node not in inner
+
     outgoing = {}
-    for triple in kept:
+    for triple in triples:
         outgoing.setdefault(triple[0], []).append(triple[2])
-    reachable, frontier = set(), [t[2] for t in kept if isinstance(t[0], URIRef)]
+    reachable, frontier = set(), [t[2] for t in triples if is_root(t[0])]
     while frontier:
         node = frontier.pop()
         if not isinstance(node, BNode) or node in reachable:
             continue
         reachable.add(node)
         frontier.extend(outgoing.get(node, ()))
-    return {t for t in kept
-            if not isinstance(t[0], BNode) or t[0] in reachable}
+    return {t for t in triples if is_root(t[0]) or t[0] in reachable}
 
 
-def strip_prose(triples, prose=PROSE):
-    """Drop the words and keep the logic. Only whole triples leave, and nothing is rewritten."""
-    return {t for t in triples if t[1] not in prose}
+def strip_prose(graph, triples, prose=PROSE):
+    """Drop the words and keep the logic. Only whole triples leave, and nothing is rewritten.
+
+    An axiom annotation that held only words is then empty: it repeats an axiom that its
+    class states. It leaves too, with each blank node that only it led to.
+    """
+    kept = {t for t in triples if t[1] not in prose}
+    empty = {t[0] for t in kept if t[1] == RDF.type and t[2] == OWL.Axiom}
+    empty -= {t[0] for t in kept if t[0] in empty and t[1] not in REIFICATION}
+    return rooted(graph, {t for t in kept if t[0] not in empty})
 
 
 def complete_section(graph, subjects):
@@ -388,7 +415,7 @@ def _main_graph(text, scope, section):
     triples, value = out[module]
     body = triples if scope == "complete" else prune(graph, triples)
     if scope == "skeletal":
-        body = strip_prose(body)
+        body = strip_prose(graph, body)
     # The header comes before the support declarations, so that a vocabulary that only the
     # header uses, such as dc:contributor, is declared too.
     body = body | main_header(graph, module, value, scope, version)
@@ -494,7 +521,7 @@ def _augmentation_graph(sources, scope, with_main):
     # properties
     body = everything if scope == "complete" else prune(graph, everything)
     if scope == "skeletal":
-        body = strip_prose(body, AUGMENTATION_PROSE)
+        body = strip_prose(graph, body, AUGMENTATION_PROSE)
     # the header before the support declarations, as for OntoGSN-Main
     body = body | augmentation_header(graph, scope, version, main_version, with_main)
     body = body | add_support(declared_in, body)
@@ -661,6 +688,201 @@ def read_sources(keys, repo=REPO):
     return sources
 
 
+# --------------------------------------------------------------------------- the checks
+
+def _rule_layer(triples, helpers):
+    """The triples that belong to the rule layer: a rule, or an inferred-only property."""
+    return [t for t in triples
+            if str(t[1]).startswith(str(SWRL)) or t[1] == SWRLA.isRuleEnabled
+            or (isinstance(t[2], URIRef) and str(t[2]).startswith(str(SWRL)))
+            or any(x in helpers for x in t)]
+
+
+def _expected(graph, body, scope, helpers, prose):
+    """The triples of the body of a source that a file of this scope must hold.
+
+    At pruned the rule layer leaves. At skeletal the prose leaves too, and with it each
+    axiom annotation that held only prose. This says it again in another way than prune()
+    and strip_prose() do, so that the check does not repeat an error of theirs.
+    """
+    if scope == "complete":
+        return set(body)
+    in_rules = set(graph.subjects(RDF.type, SWRL.Variable))
+    # a rule with its atoms, and an inferred-only property with the class expressions of
+    # its domain and its range
+    for top in set(graph.subjects(RDF.type, SWRL.Imp)) | helpers:
+        in_rules |= {t[0] for t in closure(graph, top)}
+    kept = {t for t in body if t[0] not in in_rules} - set(_rule_layer(body, helpers))
+    if scope == "skeletal":
+        kept = {t for t in kept if t[1] not in prose}
+        empty = {t[0] for t in kept if t[1] == RDF.type and t[2] == OWL.Axiom}
+        empty -= {t[0] for t in kept if t[0] in empty and t[1] not in REIFICATION}
+        kept = {t for t in kept if t[0] not in empty}
+    return kept
+
+
+def _same(made, rebuilt):
+    """True if the two graphs say the same thing. The labels of build.canonical() come from
+    the structure, so equal triples after it prove this in a short time. If they differ,
+    the slow comparison of build.verify() decides."""
+    one, two = (set(build.canonical(build._without_list_typing(g))) for g in (made, rebuilt))
+    return one == two or build.verify(made, rebuilt)[0]
+
+
+def _show(graph, triples, limit=5):
+    def term(x):
+        return graph.qname(x) if isinstance(x, URIRef) else str(x)[:40]
+    return "; ".join(" ".join(term(x) for x in t) for t in sorted(triples, key=str)[:limit])
+
+
+def check(sources):
+    """-> (lines of a report, problems). No problem means that each file is what its name
+    says.
+
+    The checks read the files that this module makes, and no stored file. A file keeps the
+    blank nodes of its source, so the comparisons are exact: they need no isomorphism.
+    Each file in each format is also read again and compared with its graph.
+    """
+    lines, problems = [], []
+    main, augmentation = _parse(sources["main"]), _parse(sources["augmentation"])
+    main_body = set(main) - closure(main, ONTOLOGY)
+    augmentation_body = set(augmentation) - closure(augmentation, AUGMENTATION)
+    both = _both(sources["main"], sources["augmentation"])
+    helpers = inferred_only(both)
+
+    def nodes(g):
+        return set(g.subjects(RDF.type, OWL.Ontology))
+
+    def scope_holds(label, g, scope, source, header, prose):
+        """A file adds nothing to its source outside its header, and a lower scope holds
+        what its name says."""
+        added = {t for t in g if t[0] not in header} - source
+        if added:
+            problems.append(f"{label} holds {len(added)} triple(s) that no source holds: "
+                            + _show(g, added))
+        if scope != "complete":
+            rules = _rule_layer(g, helpers)
+            if rules:
+                problems.append(f"{label} holds {len(rules)} triple(s) of the rule layer: "
+                                + _show(g, rules))
+        if scope == "skeletal":
+            words = [t for t in g if t[1] in prose and t[0] not in header]
+            if words:
+                problems.append(f"{label} holds {len(words)} triple(s) of prose: "
+                                + _show(g, words))
+
+    # OntoGSN-Main: the five sections cover the ontology, at each scope
+    for scope in SCOPES:
+        whole = graph(sources, "main", scope)
+        if nodes(whole) != {ONTOLOGY}:
+            problems.append(f"{name('main', scope)} does not have the IRI of OntoGSN-Main "
+                            "as its one ontology node")
+        scope_holds(name("main", scope), whole, scope, set(main), {ONTOLOGY}, PROSE)
+        union = set()
+        for section in SECTIONS:
+            label = name("main", scope, section)
+            part = graph(sources, "main", scope, section)
+            header = nodes(part)
+            wanted = len(header) == 1 and (
+                header == {ONTOLOGY} if section == BASE
+                else isinstance(next(iter(header)), BNode))
+            if not wanted:
+                problems.append(f"{label} does not have the ontology node of its section: "
+                                f"the IRI of OntoGSN-Main for {BASE}, a blank node for "
+                                "each other section")
+            scope_holds(label, part, scope, set(main), header, PROSE)
+            union |= {t for t in part if t[0] not in header}
+        lost = {t for t in whole if t[0] != ONTOLOGY} - union
+        if lost:
+            problems.append(f"{len(lost)} triple(s) of {name('main', scope)} are in no "
+                            f"section file: " + _show(main, lost))
+        expected = _expected(main, main_body, scope, helpers, PROSE)
+        if scope != "complete":
+            # a lower scope has no publication metadata, so it does not declare the
+            # vocabulary that only the metadata uses
+            expected = {t for t in expected
+                        if isinstance(t[0], BNode) or str(t[0]).startswith(str(GSN))}
+        lost = expected - set(whole)
+        if lost:
+            problems.append(f"{name('main', scope)} lacks {len(lost)} triple(s) of "
+                            f"{SOURCES['main']}: " + _show(main, lost))
+        lines.append(f"OntoGSN-Main, {scope}: the file with all sections holds each of the "
+                     f"{len(expected)} triples that the scope keeps, and the "
+                     f"{len(SECTIONS)} section files hold each triple of that file")
+
+    # the Augmentation alone, and with OntoGSN-Main
+    for row, body in (("augmentation", augmentation_body),
+                      ("everything", main_body | augmentation_body)):
+        for scope in SCOPES:
+            label = name(row, scope)
+            g = graph(sources, row, scope)
+            if nodes(g) != {AUGMENTATION}:
+                problems.append(f"{label} does not have the IRI of the Augmentation as "
+                                "its one ontology node")
+            scope_holds(label, g, scope, set(main) | set(augmentation), {AUGMENTATION},
+                        AUGMENTATION_PROSE)
+            expected = _expected(both, body, scope, helpers, AUGMENTATION_PROSE)
+            lost = expected - set(g)
+            if lost:
+                problems.append(f"{label} lacks {len(lost)} triple(s) of the sources: "
+                                + _show(g, lost))
+            lines.append(f"{row}, {scope}: the file holds each of the {len(expected)} "
+                         "triples that the scope keeps")
+
+    # the shapes: each shape is in exactly one section, and the cuts cover the file
+    shapes = _parse(sources["main-shapes"])
+    try:
+        shape_sections(shapes)
+    except ValueError as error:
+        problems.append(f"{SOURCES['main-shapes']}: {error}")
+    else:
+        wholes = {s for s in nodes(shapes)
+                  if not set(shapes.objects(s, GSN.coreOrExtension))}
+        union, count = set(), 0
+        for section in SECTIONS:
+            label = name("main", SHAPES, section)
+            cut = graph(sources, "main", SHAPES, section)
+            added = {t for t in cut if t[0] not in nodes(cut)} - set(shapes)
+            if added:
+                problems.append(f"{label} holds {len(added)} triple(s) that the shapes "
+                                "file does not hold: " + _show(cut, added))
+            count += len(set(cut.subjects(RDF.type, SH.NodeShape))
+                         | set(cut.subjects(RDF.type, SH.PropertyShape)))
+            union |= set(cut)
+        lost = {t for t in shapes if t[0] not in wholes} - union
+        if lost:
+            problems.append(f"{len(lost)} triple(s) of {SOURCES['main-shapes']} are in no "
+                            "section file: " + _show(shapes, lost))
+        lines.append(f"shapes of OntoGSN-Main: each of the {count} shapes is in one section "
+                     f"file, and the {len(SECTIONS)} files hold each triple of the shapes")
+    two = set(shapes) | set(_parse(sources["augmentation-shapes"]))
+    if set(graph(sources, "everything", SHAPES)) != two:
+        problems.append(f"{name('everything', SHAPES)} is not the two shapes files as one")
+
+    # no file names a section as an ontology of its own
+    forbidden = {URIRef(f"{ONTOLOGY}/{section}") for section in SECTIONS}
+    made = {}
+    for row, scope, section, extension in cells():
+        made.setdefault((row, scope, section), []).append(extension)
+    for (row, scope, section), extensions in made.items():
+        g = canonical(sources, row, scope, section)
+        named = {x for t in g for x in t if isinstance(x, URIRef)} & forbidden
+        if named:
+            problems.append(f"{name(row, scope, section)} names "
+                            + ", ".join(sorted(named)))
+        for extension in extensions:
+            rebuilt = Graph()
+            rebuilt.parse(data=build.serialize(g, FORMATS[extension]),
+                          format=FORMATS[extension])
+            if not _same(g, rebuilt):
+                problems.append(f"{name(row, scope, section, extension)} does not parse "
+                                "back to the graph that it was made from")
+    count = sum(len(extensions) for extensions in made.values())
+    lines.append(f"{count} files: no one names a section as an ontology of its own, and each "
+                 "one parses back to its graph")
+    return lines, problems
+
+
 def main():
     ap = argparse.ArgumentParser(description="Make one derived file of OntoGSN.")
     ap.add_argument("--row", choices=ROWS, default="main")
@@ -671,11 +893,23 @@ def main():
     ap.add_argument("-o", "--output", help="write to this file; without it, to standard output")
     ap.add_argument("--list", action="store_true",
                     help="print the name of each file that this module makes, and stop")
+    ap.add_argument("--check", action="store_true",
+                    help="make sure that each file is what its name says, and stop")
     args = ap.parse_args()
 
     if args.list:
         for row, scope, section, extension in cells():
             print(name(row, scope, section, extension))
+        return
+    if args.check:
+        try:
+            lines, problems = check(read_sources(SOURCES))
+        except ValueError as error:
+            sys.exit(str(error))
+        for line in lines:
+            print(line)
+        if problems:
+            sys.exit("\n" + "\n".join(problems))
         return
     try:
         text = make(read_sources(needs(args.row, args.scope)), args.row, args.scope,

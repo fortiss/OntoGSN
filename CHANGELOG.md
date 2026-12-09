@@ -78,7 +78,7 @@ Version part: patch. Shapes: minor.
 **Not breaking.** The ontology has the name OntoGSN-Main. The name OntoGSN now stands for the
 framework: OntoGSN-Main with its shapes, the Augmentation, the alignments and the design record.
 No term and no rule changes. Three axioms that another axiom entails are removed, so a reasoner
-derives the same triples. One annotation and one shape are new, and one shape that the
+derives the same triples. Seven annotations and one shape are new, and one shape that the
 ontology entails is removed.
 
 - The header of `ontogsn-main.ttl`: `dc:title` is "OntoGSN-Main", `dc:description` starts with
@@ -94,6 +94,10 @@ ontology entails is removed.
 - `gsn:offDiagram` has the annotation `gsn:renderedAs`, with the preferred symbol of clause
   1:2.2.20 of the standard: a shaded triangle that spans nominally one-third of the edge in the
   direction of the off-diagram link. It was the one decorator of Core GSN with no rendering.
+- Six axiom annotations have the annotation `gsn:coreOrExtension` with the value "Core GSN".
+  Each one holds a definition from the standard on a subclass axiom of `gsn:Assumption`,
+  `gsn:Context`, `gsn:Goal`, `gsn:Justification`, `gsn:Solution` or `gsn:Strategy`. They had
+  no section, so no file of one section held them.
 - Shapes 1.4.0: the new shape `gsnsh:FinalArgumentIsDevelopedShape` warns on a goal or a strategy
   of an argument with `gsn:final` true, if it is undeveloped or if nothing supports it. It
   follows clause 0:3.1: "Ultimately, claims should be supported by reference to evidence." A case
