@@ -48,9 +48,9 @@ Local checks ensure that everything is current and consistent: derived serializa
 
 | If you change... | ...regenerate with |
 | :--- | :--- |
-| `ontology/ontogsn-main.ttl` | `development/dev_tools/build.py`, `development/dev_tools/build_separated.py` and `development/dev_tools/build_augmentation.py` |
+| `ontology/ontogsn-main.ttl` | `development/dev_tools/build.py` and `development/dev_tools/build_augmentation.py` |
 | `augmentation/ontogsn-augmentation.ttl` or `augmentation/shapes/ontogsn-augmentation-shapes.ttl` | `development/dev_tools/build_augmentation.py` |
-| `ontology/shapes/ontogsn-main-shapes.ttl` | `development/dev_tools/build_full.py`, then `development/dev_tools/build_augmentation.py` |
+| `ontology/shapes/ontogsn-main-shapes.ttl` | `development/dev_tools/build_augmentation.py` |
 | anything in `ontology/queries/` | `development/dev_tools/query_check.py` |
 | `development/design/ontogsn-design-data.ttl`, `development/design/requirements.csv` or a registry of the queries | `development/dev_tools/prov_inventory.py` |
 
@@ -66,4 +66,4 @@ The website reports in `docs/documentation/` and `docs/evaluation/` are generate
 
 ## Licensing
 
-By contributing you agree that your contribution is licensed on the same terms as the rest of the repository: [CC BY 4.0](LICENSE) for the ontology, shapes, queries and design record, and [Apache 2.0](development/dev_tools/LICENSE-CODE) for the Python. The Apache licence covers every script in the repository, not only the ones under `development/dev_tools/` — `development/dev_tools/build.py`, `development/dev_tools/build_separated.py` and `development/dev_tools/build_full.py` are the same tooling, kept next to the files they generate.
+By contributing you agree that your contribution is licensed on the same terms as the rest of the repository: [CC BY 4.0](LICENSE) for the ontology, shapes, queries and design record, and [Apache 2.0](development/dev_tools/LICENSE-CODE) for the Python. The Apache licence covers every script in the repository, not only the ones under `development/dev_tools/` — `development/dev_tools/build.py`, `development/dev_tools/build_augmentation.py` and `development/dev_tools/variants.py` are the same tooling, kept next to the files they generate.

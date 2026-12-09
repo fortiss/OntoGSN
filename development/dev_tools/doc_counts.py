@@ -95,7 +95,6 @@ GSNAUG = "https://w3id.org/OntoGSN/augmentation#"
 GSNALIGN = "https://w3id.org/OntoGSN/alignment#"
 
 ONTOLOGY = "ontology/ontogsn-main.ttl"
-SEPARATED_DIR = "ontology/serializations/separated"
 QUERY_DIR = "ontology/queries"
 # the folders of the SPARQL twins of the SWRL rules
 CORE_RULES = "ontology/queries/rules/"
@@ -292,8 +291,6 @@ def file_counts():
     for operation in ("create", "update", "delete"):
         found[operation + "_queries"] = len([n for n in names
                                              if n.startswith("WQ-GSN-" + operation + "_")])
-    # "ontogsn-main-" leaves out the copies at the old paths, see layout_check.py
-    found["separated_files"] = len(glob.glob(path_of(SEPARATED_DIR + "/ontogsn-main-*")))
     return found
 
 

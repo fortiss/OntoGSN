@@ -27,9 +27,8 @@ ontology and of the Augmentation, which answer when the tag of the version exist
 asks for the IRI of each alignment file, which answers when its rule at w3id.org exists. check_all.py and the pre-commit hook do not pass
 --online, because a check of each commit must not depend on a network or on a release.
 
-The fields are single header lines, so the script reads them with regular expressions, as
-build_full.py does for the shapes version. It parses no graph, so it costs well under a second
-in the pre-commit hook.
+The fields are single header lines, so the script reads them with regular expressions. It
+parses no graph, so it costs well under a second in the pre-commit hook.
 """
 import argparse
 import glob
@@ -47,10 +46,6 @@ ONTOLOGY = "ontology/ontogsn-main.ttl"
 # the name of the ontology of the GSN standard; "OntoGSN" alone is the framework
 MAIN_NAME = "OntoGSN-Main"
 SHAPES_FULL = "ontology/shapes/ontogsn-main-shapes.ttl"
-SHAPES = sorted("ontology/shapes/" + name for name in (
-    "ontogsn-main-shapes.ttl", "ontogsn-main-shapes-core.ttl", "ontogsn-main-shapes-pattern.ttl",
-    "ontogsn-main-shapes-modular.ttl", "ontogsn-main-shapes-confidence.ttl",
-    "ontogsn-main-shapes-dialectic.ttl"))
 AUGMENTATION = "augmentation/ontogsn-augmentation.ttl"
 AUGMENTATION_SHAPES = "augmentation/shapes/ontogsn-augmentation-shapes.ttl"
 AUGMENTATION_README = "augmentation/README.md"
@@ -93,7 +88,6 @@ RULE_COUNT_FILES = (
     "development/dev_tools/README.md",
     "docs/_pages/tutorial.md",
     "ontology/queries/README.md",
-    "ontology/serializations/separated/README.md",
     "ontology/shapes/README.md",
 )
 RULE_COUNT_PATTERNS = (r"\b(\d+)\s+SWRL rules\b", r"\bof (\d+) rules fired\b",
@@ -246,9 +240,6 @@ def check_ontology(report):
 
 
 def check_components(report):
-    versions = {path: version_info(path) for path in SHAPES}
-    for path in SHAPES:
-        report.same("owl:versionInfo", versions[path], versions[SHAPES_FULL], path)
     report.same("owl:versionInfo", version_info(AUGMENTATION_SHAPES),
                 version_info(AUGMENTATION), AUGMENTATION_SHAPES)
     # The SACM file maps terms of the Augmentation, so it also records that version. As for

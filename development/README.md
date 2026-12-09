@@ -10,7 +10,7 @@ it to use the ontology, the shapes, the queries, the alignments or the augmentat
 | `TODO.md` | Possible improvements to this folder, and known flaws that need a change outside it. |
 
 The build scripts that generate derived files stay next to the files they generate:
-`development/dev_tools/build.py`, `development/dev_tools/build_separated.py` and `development/dev_tools/build_full.py`.
+`development/dev_tools/build.py`, `development/dev_tools/build_augmentation.py` and `development/dev_tools/variants.py`.
 
 ## Names
 
@@ -80,7 +80,7 @@ only the entries of this table.
 | :--- | :--- | :--- |
 | `README.md` | What the folder holds and how to use it. | All three |
 | `ontogsn-<component>.ttl` | The source in Turtle. A person edits this file. The alignments have one more file for each model, `ontogsn-align-<model>.ttl`. | All three |
-| `serializations/` | Generated files only: the source in other formats and in parts. | `ontology/`, `augmentation/` |
+| `serializations/` | Generated files only: the source in other formats. In `augmentation/`, also the files of Everything, which hold the Augmentation together with OntoGSN-Main. | `ontology/`, `augmentation/` |
 | `shapes/` | The SHACL shapes, `ontogsn-<component>-shapes*.ttl`. | `ontology/`, `augmentation/` |
 | `queries/` | The stored queries as `.rq` files, with `registry.csv`. The SPARQL forms of the rules are in `queries/rules/`, and the updates with no SWRL form are in `queries/derivations/`. | `ontology/`, `augmentation/` |
 | `example/` | Example cases and example data. | `ontology/`, `augmentation/` |
@@ -91,11 +91,14 @@ only the entries of this table.
 These rules apply to the names:
 
 - The name of an RDF file starts with the prefix of its component: `ontogsn-main`,
-  `ontogsn-augmentation` or `ontogsn-align`. The files in `example/`, `vendor/` and `queries/`
-  have names of their own.
+  `ontogsn-augmentation` or `ontogsn-align`. A file of Everything in
+  `augmentation/serializations/` starts with `ontogsn-everything`. The files in `example/`,
+  `vendor/` and `queries/` have names of their own.
 - The parts of a file name join with a hyphen, and a name has no number, for example
-  `ontogsn-main-complete-core.ttl`. A file with all sections has no section in its name, for
-  example `ontogsn-main-shapes.ttl`.
+  `ontogsn-everything-shapes.ttl`. A file with all sections has no section in its name, for
+  example `ontogsn-main-shapes.ttl`. A complete file has no scope in its name.
+- A file that `development/dev_tools/variants.py` makes on request has a name by the same rules,
+  for example `ontogsn-main-pruned-core.ttl`. The repository does not store such a file.
 - The folder of OntoGSN-Main is `ontology/`, as its IRI is `https://w3id.org/OntoGSN/ontology`. A
   folder `main/` has the name of the branch `main`, and git then cannot tell the two apart.
 - The design record stays in `development/design/`.
@@ -106,7 +109,7 @@ w3id.org and of the copies in the Workbench and in the hub. Make such a change o
 framework release.
 
 The redirects that are live at w3id.org point to the paths of before 2026.12.0. Until the new
-rules are live, 14 files have a copy at their old path, for example
+rules are live, 4 files have a copy at their old path, for example
 `ontology/serializations/ontogsn.ttl`. `layout_check.py` writes the copies and keeps each one
 equal to its source. Its header says what to delete when the new rules are live.
 

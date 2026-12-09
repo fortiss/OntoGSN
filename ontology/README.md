@@ -6,7 +6,7 @@ on an assurance case.
 | Folder | Contents |
 | :--- | :--- |
 | [`ontogsn-main.ttl`](ontogsn-main.ttl) | The ontology in Turtle. This file is the source. Edit only this file. |
-| [`serializations/`](serializations/) | The generated files: the ontology in RDF/XML and JSON-LD, and the files cut by section in [`separated/`](serializations/separated/). |
+| [`serializations/`](serializations/) | The generated files: the ontology in RDF/XML and JSON-LD. The [README](serializations/README.md) of the folder says how to make a pruned file, a skeletal file or the file of a section. |
 | [`shapes/`](shapes/) | SHACL shapes that validate the data of an assurance case. See [`shapes/README.md`](shapes/README.md). |
 | [`queries/`](queries/) | Stored SPARQL queries, one for each competency question. See [`queries/README.md`](queries/README.md). |
 | [`queries/rules/`](queries/rules/) | Each SWRL rule of the ontology as a SPARQL update, for a store with no reasoner. See [`queries/rules/README.md`](queries/rules/README.md). |

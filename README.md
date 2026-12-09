@@ -33,11 +33,10 @@ See our website for more information: https://fortiss.github.io/OntoGSN/
 python development/dev_tools/build.py
 ```
 
-[count]: <> (separated_files)
-
-`ontology/serializations/separated/` holds the ontology cut by GSN section (`core`, `pattern`,
-`modular`, `confidence`, `dialectic`) and by scope (`complete` with the SWRL rules,
-`pruned` without them, `skeletal` without the prose either). Those 54 files are generated too.
+The repository does not store the ontology cut by GSN section or by scope (`pruned`,
+`skeletal`). The download table of the website makes such a file on request, and
+[`ontology/serializations/README.md`](ontology/serializations/README.md) says how to make one
+locally.
 
 ## Queries
 

@@ -400,9 +400,10 @@ def main():
     # --- generated files -------------------------------------------------------------
     blocks.append(prov_ttl.header(
         "Generated files and the activities that generate them",
-        "Each generated file of ontology/serializations/, ontology/shapes/ and\n"
+        "Each generated file of ontology/serializations/ and of\n"
         "augmentation/serializations/ is here with its sources and its activity. The\n"
-        "activity tells a reader how to build the file again."))
+        "activity tells a reader how to build the file again. A file that variants.py\n"
+        "makes on request is not stored, and it is not here."))
 
     source_ttl = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
     blocks.append(file_block("gsndesign:file-ontogsn-main-ttl", source_ttl, [
@@ -450,84 +451,10 @@ def main():
         ("gsndesign:declaredVersion", [Lit(declared_version(full) or "unknown")]),
         ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-main-ttl"]),
     ]))
-    # the five section files, in the order of the standard: build_full.py cuts each one from
-    # the source
-    sections = [os.path.join(REPO, "ontology", "shapes", "ontogsn-main-shapes-{}.ttl".format(name))
-                for name in ("core", "pattern", "modular", "confidence", "dialectic")]
-    section_iris = []
-    for path in sections:
-        iri = "gsndesign:file-" + slug(os.path.basename(path)[:-4])
-        section_iris.append(iri)
-        blocks.append(file_block(iri, path, [
-            ("gsndesign:declaredVersion", [Lit(declared_version(path) or "unknown")]),
-            ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-main-shapes"]),
-            ("prov:wasGeneratedBy", ["gsndesign:build-shapes"]),
-        ]))
-    # build_full.py also writes each of the six shapes files in RDF/XML and in JSON-LD
-    shape_formats = []
-    for path in [full] + sections:
-        base = os.path.basename(path)[:-4]
-        for extension in ("rdf", "jsonld"):
-            other = path[:-4] + "." + extension
-            if not os.path.isfile(other):
-                continue
-            iri = "gsndesign:file-" + slug(base + "-" + extension)
-            shape_formats.append(iri)
-            blocks.append(file_block(iri, other, [
-                ("prov:wasDerivedFrom", ["gsndesign:file-" + slug(base)]),
-                ("prov:wasGeneratedBy", ["gsndesign:build-shapes"]),
-            ]))
-    blocks.append(("gsndesign:build-shapes", [
-        ("a", ["prov:Activity"]),
-        ("rdfs:label", [Lit("development/dev_tools/build_full.py", lang="en")]),
-        ("prov:used", ["gsndesign:file-ontogsn-main-shapes"]),
-        ("prov:generated", section_iris + shape_formats),
-        ("prov:wasAssociatedWith", ["gsndesign:agent-build-full-py"]),
-    ]))
-    blocks.append(("gsndesign:agent-build-full-py", [
-        ("a", ["prov:SoftwareAgent", "prov:Plan"]),
-        ("rdfs:label", [Lit("development/dev_tools/build_full.py", lang="en")]),
-        ("gsndesign:path", [Lit("development/dev_tools/build_full.py")]),
-    ]))
-
-    # The slices are the ontology itself, cut into sections, so they are specializations
-    # of it and owe it their version number. The shapes above are a different graph with
-    # a version of their own, which is why they are derived from the ontology but not
-    # specializations of it.
-    # "ontogsn-main-" leaves out the copies at the old paths, see layout_check.py
-    slices = sorted(glob.glob(os.path.join(REPO, "ontology", "serializations", "separated",
-                                           "ontogsn-main-*.ttl")) +
-                    glob.glob(os.path.join(REPO, "ontology", "serializations", "separated",
-                                           "ontogsn-main-*.jsonld")) +
-                    glob.glob(os.path.join(REPO, "ontology", "serializations", "separated",
-                                           "ontogsn-main-*.rdf")))
-    slice_iris = []
-    for path in slices:
-        version = declared_version(path)
-        iri = "gsndesign:file-" + slug(os.path.basename(path).rsplit(".", 1)[0] + "-" +
-                                     path.rsplit(".", 1)[1])
-        slice_iris.append(iri)
-        extra = [("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-main-ttl"]),
-                 ("prov:specializationOf", ["<https://w3id.org/OntoGSN/ontology>"]),
-                 ("prov:wasGeneratedBy", ["gsndesign:build-separated"])]
-        if version:
-            extra.append(("gsndesign:declaredVersion", [Lit(version)]))
-        blocks.append(file_block(iri, path, extra))
-    blocks.append(("gsndesign:build-separated", [
-        ("a", ["prov:Activity"]),
-        ("rdfs:label", [Lit("development/dev_tools/build_separated.py", lang="en")]),
-        ("prov:used", ["gsndesign:file-ontogsn-main-ttl"]),
-        ("prov:generated", slice_iris),
-        ("prov:wasAssociatedWith", ["gsndesign:agent-build-separated-py"]),
-    ]))
-    blocks.append(("gsndesign:agent-build-separated-py", [
-        ("a", ["prov:SoftwareAgent", "prov:Plan"]),
-        ("rdfs:label", [Lit("development/dev_tools/build_separated.py", lang="en")]),
-        ("gsndesign:path", [Lit("development/dev_tools/build_separated.py")]),
-    ]))
-
-    # The files of augmentation/serializations/. A file with "with-main" in its name also
-    # holds OntoGSN-Main, or the shapes of OntoGSN-Main, so it has two sources.
+    # The four files of Everything in augmentation/serializations/. Each one holds the
+    # Augmentation together with OntoGSN-Main, or the shapes of the two, so it has two
+    # sources. variants.py makes each other file on request, and no folder stores it,
+    # so it has no record here.
     augmentation_ttl = os.path.join(REPO, "augmentation", "ontogsn-augmentation.ttl")
     augmentation_shapes = os.path.join(REPO, "augmentation", "shapes",
                                        "ontogsn-augmentation-shapes.ttl")
@@ -540,22 +467,20 @@ def main():
         ("gsndesign:declaredVersion", [Lit(declared_version(augmentation_shapes) or "unknown")]),
         ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-augmentation-ttl"]),
     ]))
-    augmented = sorted(path for extension in ("ttl", "rdf", "jsonld")
-                       for path in glob.glob(os.path.join(REPO, "augmentation", "serializations",
-                                                          "*." + extension)))
-    augmented_iris = []
-    for path in augmented:
+    everything = sorted(path for extension in ("ttl", "rdf", "jsonld")
+                        for path in glob.glob(os.path.join(REPO, "augmentation", "serializations",
+                                                           "ontogsn-everything*." + extension)))
+    everything_iris = []
+    for path in everything:
         base, extension = os.path.basename(path).rsplit(".", 1)
-        if base == "ontogsn-augmentation":
-            continue    # written by build.py, see above
         iri = "gsndesign:file-" + slug(base + "-" + extension)
-        augmented_iris.append(iri)
+        everything_iris.append(iri)
         shapes = base.endswith("-shapes")
-        sources = ["gsndesign:file-ontogsn-augmentation-shapes-ttl" if shapes
-                   else "gsndesign:file-ontogsn-augmentation-ttl"]
-        if "-with-main-" in base:
-            sources.append("gsndesign:file-ontogsn-main-shapes" if shapes
-                           else "gsndesign:file-ontogsn-main-ttl")
+        if shapes:
+            sources = ["gsndesign:file-ontogsn-augmentation-shapes-ttl",
+                       "gsndesign:file-ontogsn-main-shapes"]
+        else:
+            sources = ["gsndesign:file-ontogsn-augmentation-ttl", "gsndesign:file-ontogsn-main-ttl"]
         extra = [("prov:wasDerivedFrom", sources)]
         if not shapes:
             extra.append(("prov:specializationOf", ["<https://w3id.org/OntoGSN/augmentation>"]))
@@ -567,7 +492,7 @@ def main():
         ("prov:used", ["gsndesign:file-ontogsn-augmentation-ttl",
                        "gsndesign:file-ontogsn-augmentation-shapes-ttl",
                        "gsndesign:file-ontogsn-main-ttl", "gsndesign:file-ontogsn-main-shapes"]),
-        ("prov:generated", augmented_iris),
+        ("prov:generated", everything_iris),
         ("prov:wasAssociatedWith", ["gsndesign:agent-build-augmentation-py"]),
     ]))
     blocks.append(("gsndesign:agent-build-augmentation-py", [
@@ -636,7 +561,7 @@ def main():
 
     print(f"{len(requirements)} requirements, {len(questions)} competency questions, "
           f"{len(rows)} queries")
-    print(f"{len(sections) + len(slices) + len(shape_formats) + len(augmented) + 8} "
+    print(f"{len(everything) + 8} "
           f"files with their derivation chains")
     if unanswered:
         print(f"\n{len(unanswered)} competency questions name a query file that does "

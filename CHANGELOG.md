@@ -52,18 +52,29 @@ is the standard, and the layout is frozen from this release on.
 
 - The source of OntoGSN-Main is `ontology/ontogsn-main.ttl`, at the root of its folder. It was
   `ontology/serializations/ontogsn.ttl`. The folder `serializations/` holds only generated files:
-  `ontogsn-main.rdf`, `ontogsn-main.jsonld` and the folder `separated/`.
-- A file of `separated/` has the name `ontogsn-main-<scope>-<section>`, for example
-  `ontogsn-main-complete-core.ttl`. It was `ontogsn-complete_1_core.ttl`. A shapes file has the
+  `ontogsn-main.rdf` and `ontogsn-main.jsonld`.
+- **Breaking for a tool that reads a pruned file, a skeletal file or the file of a section.**
+  The repository does not store these files, and it does not store a shapes file in RDF/XML
+  or JSON-LD: 90 files leave, and the folder `ontology/serializations/separated/` with them.
+  The download table of the website makes each file in the browser at a click, with Pyodide.
+  `development/dev_tools/variants.py` makes the same file in a copy of the repository. The
+  README of `ontology/serializations/` has the names and the command.
+- A file that is made on request has the name `ontogsn-main[-<scope>][-<section>]`, for
+  example `ontogsn-main-pruned-core.ttl`. A name with no scope is a complete file, so
+  `ontogsn-main-core.ttl` was `ontogsn-complete_1_core.ttl`. A shapes file of a section has the
   name `ontogsn-main-shapes-<section>.ttl`. It was `ontogsn-shapes_1_core.ttl`. The numbers are
   gone from both. The file with all sections has no section in its name, for example
   `ontogsn-main-shapes.ttl`, which was `ontogsn-shapes_0_full.ttl`.
+- The files that hold the Augmentation together with OntoGSN-Main have the prefix
+  `ontogsn-everything`. The folder `augmentation/serializations/` stores four of them:
+  `ontogsn-everything.ttl`, `.rdf`, `.jsonld` and `ontogsn-everything-shapes.ttl`. They were
+  `ontogsn-augmentation-with-main-complete.*` and `ontogsn-augmentation-with-main-shapes.ttl`.
 - In the Augmentation, the SPARQL rules, the derivations and the registry are under `queries/`:
   `augmentation/queries/rules/`, `augmentation/queries/derivations/` and
   `augmentation/queries/registry.csv`. The folder `augmentation/testdata/` is
   `augmentation/example/`.
 - The IRIs of the components under `https://w3id.org/OntoGSN` do not change. Until the new
-  rules are live at w3id.org, 14 files have a copy at their old path, and
+  rules are live at w3id.org, 4 files have a copy at their old path, and
   `development/dev_tools/layout_check.py` keeps each copy equal to its source. The copies are
   not part of the layout.
 - The tags up to `v1.4.0` and `augmentation-v0.7.0` keep the old paths.
@@ -71,7 +82,9 @@ is the standard, and the layout is frozen from this release on.
   `gsndesign:file-ontogsn-main-ttl` and `gsndesign:file-ontogsn-main-shapes`.
 - **Breaking for a tool that reads a section by its IRI.** No section of OntoGSN-Main has an
   IRI of its own. The IRIs `https://w3id.org/OntoGSN/ontology/core` to `/ontology/dialectic`
-  are in no file. The file of Core GSN has the IRI of OntoGSN-Main, and the file of an
+  are in no file. These IRIs, and the IRIs `https://w3id.org/OntoGSN/shapes/core` to
+  `/shapes/dialectic`, lead to no file after this release, because the repository does not
+  store the file of a section. The file of Core GSN has the IRI of OntoGSN-Main, and the file of an
   extension has a blank node as its ontology node. A section file states `owl:versionInfo`
   and no `owl:versionIRI`.
 - The pruned and skeletal files hold the general class axiom on the top goal and, in the
@@ -79,7 +92,10 @@ is the standard, and the layout is frozen from this release on.
   pruning removed each blank node that no named term led to. The complete files of one
   section hold six axiom annotations that they did not hold before.
 - `layout_check.py` is new. It fails when a component folder holds an entry that the standard
-  does not name, or when an RDF file does not start with the prefix of its component.
+  does not name, or when an RDF file does not start with a prefix of its component.
+- `variants.py`, `browser_check.py` and the website script `docs/assets/js/og-generate.js` are
+  new. `build_separated.py` and `build_full.py` are gone, and `build_augmentation.py` writes
+  only the four files of Everything.
 
 ## Ontology 1.4.1 — 2026-12-04 — shapes 1.4.0
 

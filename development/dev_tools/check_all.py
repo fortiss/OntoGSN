@@ -18,7 +18,7 @@ before run_check(), says what the inputs are. CI sets the variable CI, and then 
 runs.
 
 Without --fix, nothing regenerates anything here. This answers one question: is what is
-committed self-consistent? Five of the twenty-six checks are about derived files being current, one is
+committed self-consistent? Three of the twenty-four checks are about derived files being current, one is
 about the front page making the same files in Pyodide as Python does, one is
 about each file of a component being where the layout standard puts it, one is
 about every stored query having been verified against what is committed, one is about
@@ -67,8 +67,8 @@ ignore. It is for the time before a commit, when a person or an agent wants the 
 the files in work. It leaves out no check, so pass --fast with it to leave out the slow
 checks.
 
---fix runs eight scripts before the checks: the four generators build.py,
-build_separated.py, build_full.py and build_augmentation.py, layout_check.py, which writes the
+--fix runs six scripts before the checks: the two generators build.py and
+build_augmentation.py, layout_check.py, which writes the
 copies at the old paths, playground_sync.py, which copies the ontology into the Playground, prov_to_workbook.py, which builds the workbook of the design
 record, and doc_counts.py, which corrects the counts that the
 READMEs and the website pages state. Each one writes only the files that
@@ -124,25 +124,9 @@ CHECKS = [
                   "augmentation/serializations/ontogsn-augmentation.jsonld",
                   "ontology/ontogsn-main.ttl", "ontology/serializations/ontogsn-main.rdf",
                   "ontology/serializations/ontogsn-main.jsonld", "development/dev_tools/build.py")},
-    {"name": "separated serializations",
-     "command": ["development/dev_tools/build_separated.py", "--check"],
-     "fix": ["development/dev_tools/build_separated.py"],
-     "gating": True,
-     "triggers": ("ontology/ontogsn-main.ttl", "ontology/serializations/separated/",
-                  "development/dev_tools/build_separated.py",
-                  "development/dev_tools/variants.py")},
-    # ontogsn-main-shapes.ttl is the source of the shapes. build_full.py writes its two other
-    # formats and the three formats of each section.
-    {"name": "shapes files of the sections",
-     "command": ["development/dev_tools/build_full.py", "--check"],
-     "fix": ["development/dev_tools/build_full.py"],
-     "gating": True,
-     "triggers": ("ontology/shapes/", "development/dev_tools/build_full.py",
-                  "development/dev_tools/variants.py")},
-    # OntoGSN-Augmentation alone and with OntoGSN-Main as one file, at the three scopes of
-    # the separated serializations, and the shapes of the two as one file. It is after
-    # the shapes files of the sections, because --fix runs in this order.
-    {"name": "serializations of the Augmentation",
+    # The four stored files of Everything: OntoGSN-Augmentation with OntoGSN-Main as one
+    # file, in three formats, and the shapes of the two as one Turtle file.
+    {"name": "files of Everything",
      "command": ["development/dev_tools/build_augmentation.py", "--check"],
      "fix": ["development/dev_tools/build_augmentation.py"],
      "gating": True,
@@ -150,10 +134,11 @@ CHECKS = [
                   "augmentation/serializations/", "augmentation/shapes/", "ontology/shapes/",
                   "development/dev_tools/build_augmentation.py",
                   "development/dev_tools/variants.py")},
-    # variants.py makes each derived file on request, and the website will not store these
-    # files. So this check reads what the module makes, and no stored file: each scope
-    # holds what its name says, the sections cover the ontology, each shape is in one
-    # section, and each file parses back to its graph.
+    # variants.py makes each other derived file on request, and the repository does not
+    # store these files: a pruned file, a skeletal file, the file of a section and the
+    # other formats of a shapes file. So this check reads what the module makes, and no
+    # stored file: each scope holds what its name says, the sections cover the ontology,
+    # each shape is in one section, and each file parses back to its graph.
     {"name": "files made on request",
      "command": ["development/dev_tools/variants.py", "--check"],
      "gating": True,
@@ -162,7 +147,7 @@ CHECKS = [
                   "augmentation/shapes/ontogsn-augmentation-shapes.ttl",
                   "development/dev_tools/variants.py", "development/dev_tools/build.py")},
     # Each file of a component is where the standard of development/README.md puts it. Until the
-    # new rules are live at w3id.org, the same script keeps a copy of 14 files at their old paths,
+    # new rules are live at w3id.org, the same script keeps a copy of 4 files at their old paths,
     # and --fix writes the copies. It is after the generators, because it copies what they write.
     {"name": "layout of the components",
      "command": ["development/dev_tools/layout_check.py", "--check"],
@@ -205,8 +190,7 @@ CHECKS = [
                   "augmentation/shapes/", "augmentation/README.md", "alignments/",
                   "development/design/", "CITATION.cff", "CHANGELOG.md", "README.md",
                   "docs/_pages/", "docs/index.html", "docs/evaluation/index.md",
-                  "ontology/queries/README.md", "ontology/serializations/separated/README.md",
-                  "development/dev_tools/README.md",
+                  "ontology/queries/README.md", "development/dev_tools/README.md",
                   "development/dev_tools/release_check.py")},
     # The alignment files: each parses, each import leads to a file here, and each term that
     # a mapping names is declared where its namespace lives. It gates because a mapping that
@@ -446,9 +430,7 @@ def run_check(check):
 EVERYTHING = ("",)
 READS = {
     "derived serializations": ("ontology/", "augmentation/"),
-    "separated serializations": ("ontology/",),
-    "shapes files of the sections": ("ontology/",),
-    "serializations of the Augmentation": ("ontology/", "augmentation/"),
+    "files of Everything": ("ontology/", "augmentation/"),
     "files made on request": ("ontology/", "augmentation/"),
     "layout of the components": ("ontology/", "augmentation/", "alignments/"),
     "stored queries verified": ("ontology/", "augmentation/", "development/design/",
@@ -576,8 +558,8 @@ def main():
                     help="only run the checks affected by the files that differ from the "
                          "last commit: staged, not staged, or new")
     ap.add_argument("--fix", action="store_true",
-                    help="regenerate the derived files first: build.py, "
-                         "build_separated.py, build_full.py and build_augmentation.py, write the copies "
+                    help="regenerate the derived files first: build.py and "
+                         "build_augmentation.py, write the copies "
                          "at the old paths: layout_check.py, build "
                          "the workbook of the design record: prov_to_workbook.py, and correct "
                          "the counts in the documents: doc_counts.py")

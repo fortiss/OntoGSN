@@ -11,7 +11,7 @@ python development/dev_tools/check_all.py --fix      # regenerate the derived fi
 python development/dev_tools/check_all.py --fix --verify   # also execute the stored queries and record the result
 ```
 
-`--fix` runs `build.py`, `build_separated.py`, `build_full.py`, `build_augmentation.py`, `prov_to_workbook.py` and `doc_counts.py` before
+`--fix` runs `build.py`, `build_augmentation.py`, `prov_to_workbook.py` and `doc_counts.py` before
 the checks. Each script writes only the files that changed. Stage the files that it rewrote. `--fix` does not
 run `query_check.py`, because that script executes the stored queries. `--verify` does: it
 runs `query_check.py` and then `prov_inventory.py`, and it stops if a query fails. After a change
@@ -131,16 +131,11 @@ produce and re-derive, would become unverifiable if they were separated from it.
 | `ontology/example/example_case.ttl` | the example ABox the queries and checks run against |
 | `development/dev_tools/testdata/*.ttl` | one trigger per rule, and the recorded baselines |
 
-[count]: <> (separated_files)
-
 | Generated | From | By |
 | :--- | :--- | :--- |
 | `ontology/serializations/ontogsn-main.{rdf,jsonld}` | `ontogsn-main.ttl` | `development/dev_tools/build.py` |
 | `augmentation/serializations/ontogsn-augmentation.{rdf,jsonld}` | `ontogsn-augmentation.ttl` | `development/dev_tools/build.py` |
-| `ontology/serializations/separated/*` (54 files) | `ontogsn-main.ttl` | `development/dev_tools/build_separated.py` |
-| `augmentation/serializations/*` (23 files) | `ontogsn-augmentation.ttl`, `ontogsn-main.ttl` and the shapes of the two | `development/dev_tools/build_augmentation.py` |
-| `ontology/shapes/ontogsn-main-shapes-<section>.ttl` (5 files) | `ontogsn-main-shapes.ttl` | `development/dev_tools/build_full.py` |
-| `ontology/shapes/ontogsn-main-shapes*.{rdf,jsonld}` (12 files) | `ontogsn-main-shapes.ttl` | `development/dev_tools/build_full.py` |
+| `augmentation/serializations/ontogsn-everything.{ttl,rdf,jsonld}` and `ontogsn-everything-shapes.ttl` | `ontogsn-augmentation.ttl`, `ontogsn-main.ttl` and the shapes of the two | `development/dev_tools/build_augmentation.py` |
 | `development/design/ontogsn-design-inventory.ttl` | the repo, and the record it links into | `development/dev_tools/prov_inventory.py` |
 | `development/design/ontogsn-design-queries.ttl` | `ontology/queries/`, the ontology, the fixture | `development/dev_tools/query_check.py` |
 | `development/design/Design Documentation.xlsx` | the design record | `development/dev_tools/prov_to_workbook.py` |
@@ -153,8 +148,10 @@ produce and re-derive, would become unverifiable if they were separated from it.
 | `docs/evaluation/augmentation/foops/` | the published Augmentation | FOOPS!, run by `development/dev_tools/reports.py` |
 
 `variants.py` holds the rules for the scopes `complete`, `pruned` and `skeletal`, for the five
-sections and for the shapes of a section. `build_separated.py` and `build_augmentation.py` call
-it and write the files. Its command line makes one file without them:
+sections and for the shapes of a section. The repository stores no pruned file, no skeletal
+file, no file of a section and no shapes file in RDF/XML or JSON-LD. `build_augmentation.py`
+calls `variants.py` and writes the four files of Everything. The command line of
+`variants.py` makes each other file:
 
 ```bash
 python development/dev_tools/variants.py --list     # the name of each file that it makes
@@ -280,11 +277,9 @@ workbook_io.py     one definition of the spreadsheet's columns and styling
 
 **Added an axiom to `ontogsn-main.ttl`?**
 
-[count]: <> (separated_files)
-
 ```bash
 python development/dev_tools/build.py            # refresh the derived formats
-python development/dev_tools/build_separated.py  # refresh the 54 slices
+python development/dev_tools/build_augmentation.py  # refresh the files of Everything
 python development/dev_tools/prov_add.py                  # see what is undocumented
 python development/dev_tools/prov_add.py --write          # draft the decisions
 ```

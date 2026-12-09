@@ -22,24 +22,22 @@ document.
 
 ## Files
 
-| File | Section | Ontology node |
-| :--- | :------ | :------------ |
-| `ontogsn-main-shapes.ttl` | All sections (the source) | `https://w3id.org/OntoGSN/shapes` |
-| `ontogsn-main-shapes-core.ttl` | Core GSN (generated) | `https://w3id.org/OntoGSN/shapes` |
-| `ontogsn-main-shapes-pattern.ttl` | Argument Pattern Extension (generated) | a blank node |
-| `ontogsn-main-shapes-modular.ttl` | Modular Extension (generated) | a blank node |
-| `ontogsn-main-shapes-confidence.ttl` | Confidence Argument Extension (generated) | a blank node |
-| `ontogsn-main-shapes-dialectic.ttl` | Dialectic Extension (generated) | a blank node |
+| File | Content |
+| :--- | :--- |
+| `ontogsn-main-shapes.ttl` | The shapes of all sections. It is the source, and a person edits only this file. |
 
-The naming mirrors [`ontology/serializations/separated/`](../serializations/separated/README.md).
-
-`ontogsn-main-shapes.ttl` is the source. A person edits only this file. The five section files are generated: the script puts each shape into the file of the section that its `gsn:coreOrExtension` names. Run the script after each edit:
+The repository does not store the shapes of one section, or a shapes file in RDF/XML or
+JSON-LD. The [download table of the website](https://fortiss.github.io/OntoGSN/) makes such a
+file in the browser when you click its cell. The script `development/dev_tools/variants.py`
+makes the same file in a copy of the repository:
 
 ```sh
-python development/dev_tools/build_full.py
+python development/dev_tools/variants.py --row main --scope shapes --section core -o ontogsn-main-shapes-core.ttl
 ```
 
-Each of the six files also exists in RDF/XML (`.rdf`) and in JSON-LD (`.jsonld`), with the same name. The same script generates these 12 files. Do not edit a generated file by hand.
+The name of a file is `ontogsn-main-shapes[-<section>].<format>`. The sections and the
+formats are those of the [files of OntoGSN-Main](../serializations/README.md). The script
+puts each shape into the file of the section that its `gsn:coreOrExtension` names.
 
 No section has an IRI of its own. Each SPARQL constraint reads its prefixes from the node `https://w3id.org/OntoGSN/shapes`, so each section file holds that node with the three prefix declarations. In the file of Core GSN, that node is the ontology node. In the file of an extension, the ontology node is a blank node, so that a tool can load the file together with the file of Core GSN.
 

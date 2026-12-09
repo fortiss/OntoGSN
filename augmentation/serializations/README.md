@@ -1,82 +1,70 @@
-# OntoGSN-Augmentation Serialization Files
+# The generated files of OntoGSN-Augmentation
 
-OntoGSN-Augmentation cut along two axes: whether the file also holds OntoGSN-Main, the
-ontology that the Augmentation extends, and how much of the ontology is carried.
+The source of OntoGSN-Augmentation is
+[`../ontogsn-augmentation.ttl`](../ontogsn-augmentation.ttl). The files in this folder are
+generated. Do not edit a generated file by hand.
 
-**Generated. Do not edit by hand.**
+## The stored files
+
+| File | Content | Script |
+| :--- | :--- | :--- |
+| `ontogsn-augmentation.rdf`, `ontogsn-augmentation.jsonld` | The graph of the source in RDF/XML and in JSON-LD. The IRI `https://w3id.org/OntoGSN/augmentation` answers with them when a client asks for one of these formats. | `development/dev_tools/build.py` |
+| `ontogsn-everything.ttl`, `ontogsn-everything.rdf`, `ontogsn-everything.jsonld` | Everything: the Augmentation and OntoGSN-Main together, complete, so that a tool loads one file. | `development/dev_tools/build_augmentation.py` |
+| `ontogsn-everything-shapes.ttl` | The SHACL shapes of OntoGSN-Main and of the Augmentation as one graph. | `development/dev_tools/build_augmentation.py` |
+
+The sources of Everything are `augmentation/ontogsn-augmentation.ttl`,
+`ontology/ontogsn-main.ttl`, `augmentation/shapes/ontogsn-augmentation-shapes.ttl` and
+`ontology/shapes/ontogsn-main-shapes.ttl`. After a change of a source, make the stored files
+again:
 
 ```bash
-python development/dev_tools/build_augmentation.py            # rewrite all 23 files
-python development/dev_tools/build_augmentation.py --check    # verify they are current (CI)
+python development/dev_tools/check_all.py --fix
 ```
 
-Two more files are in this folder: `ontogsn-augmentation.rdf` and `ontogsn-augmentation.jsonld`.
-They hold the graph of the source with no change, in RDF/XML and in JSON-LD, and
-`development/dev_tools/build.py` writes them. The IRI `https://w3id.org/OntoGSN/augmentation`
-answers with them when a client asks for one of these formats.
+## The files that are made on request
 
-The sources are `augmentation/ontogsn-augmentation.ttl` and
-`ontology/ontogsn-main.ttl`, and the two shapes files that the last section names.
-Edit those files, and then run the script.
+The repository does not store a file with a smaller scope, or a shapes file in RDF/XML or
+JSON-LD. The [download table of the website](https://fortiss.github.io/OntoGSN/) makes such
+a file in the browser when you click its cell. The script
+`development/dev_tools/variants.py` makes the same file in a copy of the repository:
 
-## Filename structure
-
-`ontogsn-augmentation-<scope>.<format>` and `ontogsn-augmentation-with-main-<scope>.<format>`
-
-### Content
+```bash
+python development/dev_tools/variants.py --list
+python development/dev_tools/variants.py --row everything --scope pruned --format rdf -o ontogsn-everything-pruned.rdf
+```
 
 | Name | Holds | Imports |
 | :--- | :--- | :--- |
 | `ontogsn-augmentation-<scope>` | The Augmentation only | OntoGSN-Main and PROV-O, as the source does |
-| `ontogsn-augmentation-with-main-<scope>` | The Augmentation and OntoGSN-Main together, so that a tool loads one file | PROV-O only |
+| `ontogsn-everything-<scope>` | The Augmentation and OntoGSN-Main together | PROV-O only |
+| `ontogsn-augmentation-shapes` | The shapes of the Augmentation, in RDF/XML and JSON-LD. The Turtle file is the source. | |
+| `ontogsn-everything-shapes` | The shapes of the two, in RDF/XML and JSON-LD | |
 
-### Scope
-
-The three scopes are the scopes of the
-[serialization files of OntoGSN-Main](../../ontology/serializations/separated/README.md).
-
-| Scope | Carries | Drops |
-| :--- | :--- | :--- |
-| `complete` | The OWL axioms, the prose in annotations, the SWRL rules and the publication metadata | Nothing |
-| `pruned` | The OWL axioms and the prose in annotations | The SWRL rules, the properties that only the rules derive, and the publication metadata |
-| `skeletal` | The OWL axioms only | The prose in annotations, the SWRL rules, the properties that only the rules derive, and the publication metadata |
-
-The properties that only the rules derive have the flag `gsn:inferredOnly true`. A case never
-asserts them.
-
-### Format
-
-| Extension | Format |
-| :--- | :--- |
-| `.ttl` | Turtle |
-| `.rdf` | RDF/XML |
-| `.jsonld` | JSON-LD |
+The scopes `pruned` and `skeletal` and the three formats are those of the
+[files of OntoGSN-Main](../../ontology/serializations/README.md). A name with no scope is a
+complete file.
 
 ## The ontology node
 
-Each file has one ontology node, with the IRI `https://w3id.org/OntoGSN/augmentation`.
+Each file of an ontology has one ontology node, with the IRI
+`https://w3id.org/OntoGSN/augmentation`.
 
 | Statement | Value |
 | :--- | :--- |
 | `owl:versionInfo` | The version of the Augmentation |
 | `gsnaug:augmentedOntoGSNVersion` | The version of OntoGSN-Main that the file holds or imports |
-| `owl:imports` | The imports of the Augmentation. A file with OntoGSN-Main does not import that ontology, because it holds its terms |
+| `owl:imports` | The imports of the Augmentation. A file of Everything does not import OntoGSN-Main, because it holds its terms |
 | `dc:source` | The IRI of each source |
 
-A `complete` file also carries the publication metadata of the Augmentation, for example
-the license, the citation and the dates. A file with OntoGSN-Main does not carry the
-publication metadata of OntoGSN-Main.
+A complete file also carries the publication metadata of the Augmentation, for example the
+license, the citation and the dates. A file of Everything does not carry the publication
+metadata of OntoGSN-Main.
 
-The script stops if the Augmentation names another version of OntoGSN-Main than `ontogsn-main.ttl`
-has.
+`build_augmentation.py` stops if the Augmentation names another version of OntoGSN-Main
+than `ontogsn-main.ttl` has.
 
-## The shapes
+## The shapes of Everything
 
-| Name | Holds | Formats |
-| :--- | :--- | :--- |
-| `ontogsn-augmentation-shapes` | The SHACL shapes of the Augmentation | RDF/XML and JSON-LD. The Turtle file is the source, `augmentation/shapes/ontogsn-augmentation-shapes.ttl` |
-| `ontogsn-augmentation-with-main-shapes` | The SHACL shapes of OntoGSN-Main and of the Augmentation as one graph | Turtle, RDF/XML and JSON-LD |
-
-The graph of the two is the union of `ontology/shapes/ontogsn-main-shapes.ttl` and
+The graph is the union of `ontology/shapes/ontogsn-main-shapes.ttl` and
 `augmentation/shapes/ontogsn-augmentation-shapes.ttl`. The script adds nothing and removes
 nothing, so the file has the ontology nodes of both sources.

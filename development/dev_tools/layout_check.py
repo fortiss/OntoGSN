@@ -7,7 +7,7 @@
 The standard is the section "The layout of a component" of development/README.md. The layout
 is frozen since the framework release 2026.12.0: a tool, a redirect at w3id.org and a copy in
 another repository name these paths. This script fails when a component folder holds an entry
-that the standard does not name, or when an RDF file of a component does not start with the
+that the standard does not name, or when an RDF file of a component does not start with a
 prefix of its component.
 
 The script has a second part, and that part is temporary. The redirects at w3id.org that are
@@ -29,16 +29,15 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-SECTIONS = ("core", "pattern", "modular", "confidence", "dialectic")
-
-# component folder -> (the prefix of its RDF files, the entries that the folder can hold)
+# component folder -> (the prefixes of its RDF files, the entries that the folder can hold)
 COMPONENTS = {
-    "ontology": ("ontogsn-main", {
+    "ontology": (("ontogsn-main",), {
         "README.md", "ontogsn-main.ttl", "serializations", "shapes", "queries", "example"}),
-    "augmentation": ("ontogsn-augmentation", {
+    # ontogsn-everything is a file that holds the Augmentation together with OntoGSN-Main
+    "augmentation": (("ontogsn-augmentation", "ontogsn-everything"), {
         "README.md", "HOW-TO.md", "ontogsn-augmentation.ttl", "catalog-v001.xml",
         "serializations", "shapes", "queries", "example"}),
-    "alignments": ("ontogsn-align", {
+    "alignments": (("ontogsn-align",), {
         "README.md", "catalog-v001.xml", "vendor",
         "ontogsn-align.ttl", "ontogsn-align-argo.ttl", "ontogsn-align-aif.ttl",
         "ontogsn-align-amo.ttl", "ontogsn-align-sacm.ttl"}),
@@ -56,11 +55,6 @@ OLD_PATHS = {
     "ontology/serializations/ontogsn.jsonld": "ontology/serializations/ontogsn-main.jsonld",
     "ontology/shapes/ontogsn-shapes_0_full.ttl": "ontology/shapes/ontogsn-main-shapes.ttl",
 }
-for _number, _section in enumerate(SECTIONS, 1):
-    OLD_PATHS["ontology/serializations/separated/ontogsn-complete_{}_{}.ttl".format(_number, _section)] = \
-        "ontology/serializations/separated/ontogsn-main-complete-{}.ttl".format(_section)
-    OLD_PATHS["ontology/shapes/ontogsn-shapes_{}_{}.ttl".format(_number, _section)] = \
-        "ontology/shapes/ontogsn-main-shapes-{}.ttl".format(_section)
 
 
 def read_bytes(relative):
@@ -83,7 +77,7 @@ def layout():
         if path in OLD_PATHS:
             continue
         folder, _, rest = path.partition("/")
-        prefix, entries = COMPONENTS[folder]
+        prefixes, entries = COMPONENTS[folder]
         entry = rest.split("/")[0]
         if entry not in entries:
             findings.append("{}: the standard names no entry {} in {}/".format(path, entry, folder))
@@ -94,8 +88,9 @@ def layout():
                 findings.append("{}: the standard names no entry {} in queries/".format(path, inner))
         name = os.path.basename(path)
         if name.endswith(RDF) and "/" in rest and not rest.startswith(FREE_NAMES) \
-                and not re.match(re.escape(prefix) + r"[-.]", name):
-            findings.append("{}: the name does not start with {}".format(path, prefix))
+                and not any(re.match(re.escape(prefix) + r"[-.]", name) for prefix in prefixes):
+            findings.append("{}: the name does not start with {}".format(
+                path, " or ".join(prefixes)))
     for folder in sorted(COMPONENTS):
         if not os.path.exists(os.path.join(REPO, folder, "README.md")):
             findings.append("{}/ has no README.md".format(folder))
