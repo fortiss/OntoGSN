@@ -28,12 +28,11 @@ Sections 4, 9 and 10 of the design work are tooling too, and so are the three ch
 
 ## Speed of development
 
-Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 commits before that day. The numbers of the rows are fixed. Rows 13 and 14 extend a row of the part "Tooling". Rows 20 and 21 are closed: they changed the configuration of an agent, and three READMEs got the rules that only the notes of the agent held. A row that changes a rule file or a name waits for the paper, as lesson 4 of `development/README.md` states.
+Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 commits before that day. The numbers of the rows are fixed. Row 14 extends a row of the part "Tooling". Rows 2, 10, 13, 20 and 21 are closed. For row 2, one script does the work: `dev_tools/new_query.py` starts a query or a rule. A row that changes a rule file or a name waits for the paper, as lesson 4 of `development/README.md` states.
 
 | # | Item | Why | Status |
 | :--- | :--- | :--- | :--- |
 | 1 | Generate the SPARQL form of a rule from its SWRL form. A person writes by hand only a rule whose two forms differ on purpose | The 61 rules have two forms, and a person writes both. Lesson 2 asks for one specification, and section 28 plans only the comparison | Open. Large. After the paper, because it changes rule files |
-| 2 | Scripts `new_query.py` and `new_rule.py` in `dev_tools/`, which make the file, its header lines, the row of the registry and the fixture | The six steps of "To add a query or a rule" in `dev_tools/README.md` become one command | Open. Small |
 | 3 | One changelog fragment file for each change, which `release.py prepare` joins into `CHANGELOG.md` | `CHANGELOG.md` changed in 53 of the 300 commits, so it is the first file to conflict between two branches. Section 4 is a second route | Open. Small |
 | 4 | Generate the list of the scripts and the tables of the checks in `dev_tools/README.md` from the tables `CHECKS` and `READS` of `check_all.py`, with the marker `[table]` | `dev_tools/README.md` changed in 42 of the 300 commits, mostly to follow the scripts | Open. Medium |
 | 5 | `prov_add.py` prints the five statements of the coverage file that are nearest to a new axiom | A person still selects the passage. The search in the standard is the slow step | Open. Medium |
@@ -41,10 +40,8 @@ Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 co
 | 7 | A mode `--changed` of `check_all.py`, which selects the checks from the working tree, and not only from the staged files | A person or an agent selects the script for each changed file by hand. The row on the kind of the change in "Tooling" builds on the same selection | Open. Small |
 | 8 | A stored expected output for each rule, as lesson 8 states | `query_check.py` passes a rule with `expect: insert` for any change. With an expected output, a wrong rule fails here, and not in an evaluation of the RSC audit hub | Open. Medium |
 | 9 | Unit tests for the scripts, and `ruff` and `mypy` as checks of `check_all.py` | The scripts have about 15,000 lines and no test. A refactoring relies on the generated files alone | Open. Medium |
-| 10 | Run `checks.yml` on each push to a branch `release/**` | CI runs on `main` and on a pull request only, so a release branch gets its first CI result late | Open. Small |
 | 11 | Build the Jekyll site in CI | An error in a Liquid tag shows only after the merge | Open. Small |
 | 12 | Run `link_check.py --online`, `release_check.py --online` and `align_check.py --online` in the weekly job of `reports.yml`, and open an issue when one fails | Only `reports.py --online` runs each week. A person starts the other three | Open. Small |
-| 13 | Dependabot for `constraints.txt` and for the actions of the workflows | A person moves the pins by hand, and the two workflows use different versions of `actions/checkout`. CI then shows if a new rdflib changes a generated file | Open. Small |
 | 14 | Take `Design Documentation.xlsx` out of the repository first, as step one of the row on the assets of a release in "Tooling" | The file is binary, and it changed in 46 of the 300 commits | Open. Small. With the row in "Tooling" |
 | 15 | A check that each source Turtle file has one canonical order | A save from Protégé and an edit by hand then give the same difference | Open. Medium |
 | 16 | A CI job, which a person starts by hand, that runs the short tests of the RSC audit hub and of the Workbench against a release branch | A break shows before the tag, and not after another repository copied the commit (lessons 3 and 4) | Open. Medium |

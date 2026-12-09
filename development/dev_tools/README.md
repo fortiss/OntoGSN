@@ -53,14 +53,19 @@ from the counts, or if a variable of a page names no count. Do not edit the data
 
 ## Automation
 
-`.github/workflows/checks.yml` runs `check_all.py --strict` on every push to `main` and
-every pull request. It verifies; it never regenerates. Regeneration stays a deliberate act
+`.github/workflows/checks.yml` runs `check_all.py --strict` on every push to `main` or to a
+branch `release/**`, and on every pull request. It verifies; it never regenerates. Regeneration stays a deliberate act
 by a person, because a build that silently rewrites the ontology's derived files would hide
 exactly the drift this is meant to surface.
 
 `.github/workflows/reports.yml` regenerates the reports that the website publishes about
 the ontology. It runs when the ontology changes on `main`, and opens a pull request with the
 new reports. A person merges it. See [The website reports](#the-website-reports).
+
+`.github/dependabot.yml` lets Dependabot propose a new version of a pin in `constraints.txt`
+or of an action, one time each month, as a pull request. The checks run on that pull request.
+If a new version changes the text of a generated file, the checks fail. Then check out the
+branch of the pull request, run `check_all.py --fix`, read the difference and commit it.
 
 A pre-commit hook catches the same thing before it is pushed. Enable it once per clone:
 
@@ -200,6 +205,8 @@ coverage_check.py  the design record vs the statements of the GSN standard: how 
                    normative statements have a decision, and how many axioms and rules
                    cite a passage, vs a recorded baseline
 registry.py        the registries of the queries and rules vs the files and the ID standard
+new_query.py       start a stored query or a rule: its file with the header lines, and its
+                   row in the registry
 align_check.py     the alignment files vs the catalog, and each term that a mapping names vs
                    OntoGSN-Main, the Augmentation and the local copy of the aligned model
 ontology/example/run_rules.py   apply ontology/queries/rules/ to a case until nothing more is derived (user-facing, so it lives in ontology/example/)
@@ -417,6 +424,20 @@ To add a query or a rule:
 4. Add the lines at the top of the file.
 5. Add a row with its text to the registry of its component. For a rule, give it an order.
 6. Run `python development/dev_tools/check_all.py --fix --verify`.
+
+`new_query.py` does steps 3 to 5. It takes the ID of a read or a write, or the name of a rule:
+
+```bash
+python development/dev_tools/new_query.py RQ-GSN-goal_owner --text "Which person owns each goal?"
+python development/dev_tools/new_query.py --rule "Context Inheritance"
+python development/dev_tools/new_query.py --rule "Shape Mechanism Reads" --scope AUG --derivation
+```
+
+With `--dry-run`, it prints the file and the row, and it writes nothing. The script refuses
+an ID that breaks the standard, an ID that a row names in `replaces`, and a rule whose name
+is on no SWRL rule of the source file. The file that it writes finds nothing, because its
+`WHERE` block ends with `FILTER(false)`. Write the body. Until then, `query_check.py` fails
+for a file of OntoGSN-Main. The script prints the steps that stay for a person.
 
 `doc_counts.py` fails on a file without a row, a row without a file, a malformed ID, a scope
 that does not match the folder, a `GSN` file that names a `gsnaug:` term, and a rule whose slug
