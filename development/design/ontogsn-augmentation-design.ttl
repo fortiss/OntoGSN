@@ -75,7 +75,7 @@ gsnaugdesign:augmentation-0.8.0
     rdfs:label "OntoGSN-Augmentation 0.8.0"@en ;
     owl:versionInfo "0.8.0" ;
     gsndesign:path "augmentation/ontogsn-augmentation.ttl" ;
-    gsndesign:fileChecksum "7106936c5ee26442fe740a06cd5218068baaa218468671c75ad81213006f67dd" .
+    gsndesign:fileChecksum "e8373beabd4b2b881e51eab00bbf97d78a74c0c394923c2b41d629dcf4ad4b24" .
 
 gsnaugdesign:augmentation-shapes-0.8.0
     a gsndesign:FormalGraph ;
@@ -3678,6 +3678,72 @@ gsnaugdesign:dd-0125
     gsndesign:noSourceRecorded "true"^^xsd:boolean ;
     gsndesign:hasRationale gsnaugdesign:why-0082 .
 
+gsnaugdesign:why-0087
+    a gsndesign:Rationale ;
+    gsndesign:rationaleText """OntoGSN-Main carries a loss of validity upward only beside a valid support
+(RL-GSN-mixed_support_invalidation), and it hands down only an assumption, from a goal to a goal
+(RL-GSN-context_inheritance). So a change to one element did not reach the top goal of a case. A
+change impact analysis needs that reach: it asks which elements a change to an artefact, a control
+or a configuration affects. The RSC audit hub wrote the rules for its analysis in November 2026.
+They name only terms of OntoGSN-Main, and each case with an audit process can use them, so they are
+not rules of one project. They are rules of the Augmentation and not of OntoGSN-Main, because
+OntoGSN-Main keeps its narrow reading of gsn:valid, and a user of OntoGSN-Main alone gets no new
+conclusion. An instance with an open placeholder is not valid, because its statement is not yet a
+claim that evidence can support."""@en .
+
+gsnaugdesign:dd-0126
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:SWRL ;
+    gsndesign:naturalLanguage "An element that is an instantiation and is still uninstantiated is not valid. An element with a support that is not valid is not valid. The holder of a context that is not valid is not valid."@en ;
+    gsndesign:noSourceRecorded "true"^^xsd:boolean ;
+    gsndesign:hasRationale gsnaugdesign:why-0087 ;
+    prov:generated gsnaugdesign:st-0126 ,
+        gsnaugdesign:st-rule-uninstantiated_invalid ,
+        gsnaugdesign:st-rule-invalid_support ,
+        gsnaugdesign:st-rule-invalid_context .
+
+gsnaugdesign:st-0126
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0126 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText "RL-AUG-uninstantiated_invalid: instantiationOf(?E, ?X) ^ uninstantiated(?E, true) -> valid(?E, false). RL-AUG-invalid_support: supportedBy(?P, ?E) ^ valid(?E, false) -> valid(?P, false). RL-AUG-invalid_context: inContextOf(?P, ?C) ^ Context(?C) ^ valid(?C, false) -> valid(?P, false). SPARQL twins in augmentation/queries/rules/, in the group validity_propagation." ;
+    gsndesign:aboutTerm gsn:valid ;
+    gsndesign:mentionsTerm gsn:Context , gsn:inContextOf , gsn:instantiationOf , gsn:supportedBy ,
+        gsn:uninstantiated , gsn:valid .
+
+gsnaugdesign:why-0088
+    a gsndesign:Rationale ;
+    gsndesign:rationaleText """A context that is not valid affects each element under its holder, and not only the holder.
+The rules hand the context down from the holder to each goal and each strategy that supports it,
+and RL-AUG-invalid_context then reads the context on each of them. One rule for each class is
+necessary, because a SWRL body is a conjunction and cannot say "a goal or a strategy". A solution
+gets no context. gsn:inContextOf has the domain goal, strategy or module, and
+gsnsh:InContextOfPropertyShape of OntoGSN-Main reports a solution in a context. So
+RL-AUG-invalid_context_solution makes the solution not valid directly. A module that supports the
+holder gets no context, as RL-GSN-context_inheritance of OntoGSN-Main hands an assumption to a goal
+only. The rule of the RSC audit hub had no class atom on the supported element, so it stated the
+context on a solution too. The elements that are not valid are the same in both forms."""@en .
+
+gsnaugdesign:dd-0127
+    a gsndesign:DesignDecision ;
+    gsndesign:formalism gsndesign:SWRL ;
+    gsndesign:naturalLanguage "A context that is not valid reaches each goal and each strategy under its holder. A solution under the holder is not valid, and it gets no context."@en ;
+    gsndesign:noSourceRecorded "true"^^xsd:boolean ;
+    gsndesign:hasRationale gsnaugdesign:why-0087 , gsnaugdesign:why-0088 ;
+    prov:generated gsnaugdesign:st-0127 ,
+        gsnaugdesign:st-rule-invalid_context_scope_goal ,
+        gsnaugdesign:st-rule-invalid_context_scope_strategy ,
+        gsnaugdesign:st-rule-invalid_context_solution .
+
+gsnaugdesign:st-0127
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0127 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText "RL-AUG-invalid_context_scope_goal: inContextOf(?P, ?C) ^ Context(?C) ^ valid(?C, false) ^ supportedBy(?P, ?E) ^ Goal(?E) -> inContextOf(?E, ?C). RL-AUG-invalid_context_scope_strategy: the same with Strategy(?E). RL-AUG-invalid_context_solution: inContextOf(?P, ?C) ^ Context(?C) ^ valid(?C, false) ^ supportedBy(?P, ?S) ^ Solution(?S) -> valid(?S, false). SPARQL twins in augmentation/queries/rules/, in the group validity_propagation." ;
+    gsndesign:aboutTerm gsn:inContextOf ;
+    gsndesign:mentionsTerm gsn:Context , gsn:Goal , gsn:Solution , gsn:Strategy , gsn:inContextOf ,
+        gsn:supportedBy , gsn:valid .
+
 #################################################################
 #    Statement records - the SWRL rules, one record for each rule
 #    development/dev_tools/record_check.py compares each text with the rule.
@@ -3827,3 +3893,57 @@ gsnaugdesign:st-rule-issue_goal_context_from_solution
 Issue(?I) ^ Goal(?I) ^ challenges(?I, ?E) ^ Solution(?E) ^ supportedBy(?P, ?E) ^ inContextOf(?P, ?C) -> inContextOf(?I, ?C)""" ;
     gsndesign:ruleName "Issue Goal Context From Solution" ;
     gsndesign:mentionsTerm gsn:Goal , gsn:Solution , gsn:challenges , gsn:inContextOf , gsn:supportedBy , gsnaug:Issue .
+
+gsnaugdesign:st-rule-uninstantiated_invalid
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0126 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Uninstantiated Invalid
+instantiationOf(?E, ?X) ^ uninstantiated(?E, true) -> valid(?E, false)""" ;
+    gsndesign:ruleName "Uninstantiated Invalid" ;
+    gsndesign:mentionsTerm gsn:instantiationOf , gsn:uninstantiated , gsn:valid .
+
+gsnaugdesign:st-rule-invalid_context_scope_goal
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0127 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Invalid Context Scope Goal
+inContextOf(?P, ?C) ^ Context(?C) ^ valid(?C, false) ^ supportedBy(?P, ?E) ^ Goal(?E) -> inContextOf(?E, ?C)""" ;
+    gsndesign:ruleName "Invalid Context Scope Goal" ;
+    gsndesign:mentionsTerm gsn:Context , gsn:Goal , gsn:inContextOf , gsn:supportedBy , gsn:valid .
+
+gsnaugdesign:st-rule-invalid_context_scope_strategy
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0127 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Invalid Context Scope Strategy
+inContextOf(?P, ?C) ^ Context(?C) ^ valid(?C, false) ^ supportedBy(?P, ?E) ^ Strategy(?E) -> inContextOf(?E, ?C)""" ;
+    gsndesign:ruleName "Invalid Context Scope Strategy" ;
+    gsndesign:mentionsTerm gsn:Context , gsn:Strategy , gsn:inContextOf , gsn:supportedBy , gsn:valid .
+
+gsnaugdesign:st-rule-invalid_context
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0126 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Invalid Context
+inContextOf(?P, ?C) ^ Context(?C) ^ valid(?C, false) -> valid(?P, false)""" ;
+    gsndesign:ruleName "Invalid Context" ;
+    gsndesign:mentionsTerm gsn:Context , gsn:inContextOf , gsn:valid .
+
+gsnaugdesign:st-rule-invalid_context_solution
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0127 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Invalid Context Solution
+inContextOf(?P, ?C) ^ Context(?C) ^ valid(?C, false) ^ supportedBy(?P, ?S) ^ Solution(?S) -> valid(?S, false)""" ;
+    gsndesign:ruleName "Invalid Context Solution" ;
+    gsndesign:mentionsTerm gsn:Context , gsn:Solution , gsn:inContextOf , gsn:supportedBy , gsn:valid .
+
+gsnaugdesign:st-rule-invalid_support
+    a gsndesign:StatementRecord ;
+    prov:wasGeneratedBy gsnaugdesign:dd-0126 ;
+    gsndesign:inGraph gsnaugdesign:augmentation-0.8.0 ;
+    gsndesign:statementText """# Invalid Support
+supportedBy(?P, ?E) ^ valid(?E, false) -> valid(?P, false)""" ;
+    gsndesign:ruleName "Invalid Support" ;
+    gsndesign:mentionsTerm gsn:supportedBy , gsn:valid .

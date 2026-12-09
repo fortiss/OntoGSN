@@ -314,8 +314,6 @@ gsnaug:System a owl:Class ;
 
 gsnaugswrl:D a swrl:Variable .
 
-gsnaugswrl:X a swrl:Variable .
-
 gsnaug:resolve a owl:NamedIndividual ;
     rdfs:label "resolve"@en ;
     skos:definition "An ask to address a defeat of the element."@en .
@@ -323,6 +321,8 @@ gsnaug:resolve a owl:NamedIndividual ;
 gsnaug:revise a owl:NamedIndividual ;
     rdfs:label "revise"@en ;
     skos:definition "An ask to change the element."@en .
+
+gsnaugswrl:X a swrl:Variable .
 
 gsnaug:issueType a owl:ObjectProperty ;
     rdfs:label "issue type"@en ;
@@ -337,8 +337,6 @@ gsnaug:raisedAgainst a owl:ObjectProperty ;
     rdfs:range [ a owl:Class ;
             owl:unionOf ( gsn:Argument gsn:Artefact gsn:AssuranceCase gsn:GSNElement gsn:Pattern gsn:Relationship ) ] ;
     skos:definition "What the issue is about."@en .
-
-gsnaugswrl:C a swrl:Variable .
 
 gsnaug:partOf a owl:ObjectProperty ;
     rdfs:label "part of"@en ;
@@ -398,19 +396,21 @@ gsnaug:Issue a owl:Class ;
     skos:definition "An ask raised by an agent against something in an assurance case."@en ;
     skos:scopeNote "The raiser is any agent: a reviewer, the owner of the element, or a tool. Who raised it is gsnaug:raisedBy, and the role that agent holds is gsnaug:hasRole."@en .
 
-gsnaugswrl:E a swrl:Variable .
+gsnaugswrl:C a swrl:Variable .
 
 gsnaugswrl:M a swrl:Variable .
 
 gsnaugswrl:S a swrl:Variable .
 
-gsnaugswrl:P a swrl:Variable .
-
 gsn:Artefact rdfs:subClassOf prov:Entity .
+
+gsnaugswrl:E a swrl:Variable .
 
 gsnaugswrl:I a swrl:Variable .
 
 gsnaugswrl:A a swrl:Variable .
+
+gsnaugswrl:P a swrl:Variable .
 
 gsnaugswrl:R a swrl:Variable .
 
@@ -782,6 +782,28 @@ gsnaugswrl:R a swrl:Variable .
             rdf:rest () ] .
 
 [] a swrl:Imp ;
+    rdfs:label "Invalid Support" ;
+    swrla:isRuleEnabled true ;
+    rdfs:comment "IF P is supported by E AND E is not valid THEN P is not valid"@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnaugswrl:P ;
+                    swrl:argument2 gsnaugswrl:E ;
+                    swrl:propertyPredicate gsn:supportedBy ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                            swrl:argument1 gsnaugswrl:E ;
+                            swrl:argument2 false ;
+                            swrl:propertyPredicate gsn:valid ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                    swrl:argument1 gsnaugswrl:P ;
+                    swrl:argument2 false ;
+                    swrl:propertyPredicate gsn:valid ] ;
+            rdf:rest () ] .
+
+[] a swrl:Imp ;
     rdfs:label "Revise Issue Challenges Goal" ;
     swrla:isRuleEnabled true ;
     rdfs:comment "IF Issue I is of type revise AND is raised against Goal E THEN I is a goal that challenges E, and is true"@en ;
@@ -919,6 +941,32 @@ gsnaugswrl:R a swrl:Variable .
             rdf:rest () ] .
 
 [] a swrl:Imp ;
+    rdfs:label "Invalid Context" ;
+    swrla:isRuleEnabled true ;
+    rdfs:comment "IF P is in context of Context C AND C is not valid THEN P is not valid"@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnaugswrl:P ;
+                    swrl:argument2 gsnaugswrl:C ;
+                    swrl:propertyPredicate gsn:inContextOf ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:ClassAtom ;
+                            swrl:argument1 gsnaugswrl:C ;
+                            swrl:classPredicate gsn:Context ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                            rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                                    swrl:argument1 gsnaugswrl:C ;
+                                    swrl:argument2 false ;
+                                    swrl:propertyPredicate gsn:valid ] ;
+                            rdf:rest () ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                    swrl:argument1 gsnaugswrl:P ;
+                    swrl:argument2 false ;
+                    swrl:propertyPredicate gsn:valid ] ;
+            rdf:rest () ] .
+
+[] a swrl:Imp ;
     rdfs:label "Issue Goal Statement" ;
     swrla:isRuleEnabled true ;
     rdfs:comment "IF Issue I is a goal AND has a description D THEN D is the statement of I"@en ;
@@ -1009,6 +1057,41 @@ gsnaugswrl:R a swrl:Variable .
                     swrl:argument1 gsnaugswrl:S ;
                     swrl:argument2 true ;
                     swrl:propertyPredicate gsn:true ] ;
+            rdf:rest () ] .
+
+[] a swrl:Imp ;
+    rdfs:label "Invalid Context Scope Goal" ;
+    swrla:isRuleEnabled true ;
+    rdfs:comment "IF P is in context of Context C AND C is not valid AND P is supported by Goal E THEN E is in context of C"@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnaugswrl:P ;
+                    swrl:argument2 gsnaugswrl:C ;
+                    swrl:propertyPredicate gsn:inContextOf ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:ClassAtom ;
+                            swrl:argument1 gsnaugswrl:C ;
+                            swrl:classPredicate gsn:Context ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                            rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                                    swrl:argument1 gsnaugswrl:C ;
+                                    swrl:argument2 false ;
+                                    swrl:propertyPredicate gsn:valid ] ;
+                            rdf:rest [ a swrl:AtomList ;
+                                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                                            swrl:argument1 gsnaugswrl:P ;
+                                            swrl:argument2 gsnaugswrl:E ;
+                                            swrl:propertyPredicate gsn:supportedBy ] ;
+                                    rdf:rest [ a swrl:AtomList ;
+                                            rdf:first [ a swrl:ClassAtom ;
+                                                    swrl:argument1 gsnaugswrl:E ;
+                                                    swrl:classPredicate gsn:Goal ] ;
+                                            rdf:rest () ] ] ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnaugswrl:E ;
+                    swrl:argument2 gsnaugswrl:C ;
+                    swrl:propertyPredicate gsn:inContextOf ] ;
             rdf:rest () ] .
 
 [] a swrl:Imp ;
@@ -1135,6 +1218,98 @@ gsnaugswrl:R a swrl:Variable .
             rdf:first [ a swrl:DatavaluedPropertyAtom ;
                     swrl:argument1 gsnaugswrl:S ;
                     swrl:argument2 true ;
+                    swrl:propertyPredicate gsn:valid ] ;
+            rdf:rest () ] .
+
+[] a swrl:Imp ;
+    rdfs:label "Invalid Context Scope Strategy" ;
+    swrla:isRuleEnabled true ;
+    rdfs:comment "IF P is in context of Context C AND C is not valid AND P is supported by Strategy E THEN E is in context of C"@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnaugswrl:P ;
+                    swrl:argument2 gsnaugswrl:C ;
+                    swrl:propertyPredicate gsn:inContextOf ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:ClassAtom ;
+                            swrl:argument1 gsnaugswrl:C ;
+                            swrl:classPredicate gsn:Context ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                            rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                                    swrl:argument1 gsnaugswrl:C ;
+                                    swrl:argument2 false ;
+                                    swrl:propertyPredicate gsn:valid ] ;
+                            rdf:rest [ a swrl:AtomList ;
+                                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                                            swrl:argument1 gsnaugswrl:P ;
+                                            swrl:argument2 gsnaugswrl:E ;
+                                            swrl:propertyPredicate gsn:supportedBy ] ;
+                                    rdf:rest [ a swrl:AtomList ;
+                                            rdf:first [ a swrl:ClassAtom ;
+                                                    swrl:argument1 gsnaugswrl:E ;
+                                                    swrl:classPredicate gsn:Strategy ] ;
+                                            rdf:rest () ] ] ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnaugswrl:E ;
+                    swrl:argument2 gsnaugswrl:C ;
+                    swrl:propertyPredicate gsn:inContextOf ] ;
+            rdf:rest () ] .
+
+[] a swrl:Imp ;
+    rdfs:label "Invalid Context Solution" ;
+    swrla:isRuleEnabled true ;
+    rdfs:comment "IF P is in context of Context C AND C is not valid AND P is supported by Solution S THEN S is not valid"@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnaugswrl:P ;
+                    swrl:argument2 gsnaugswrl:C ;
+                    swrl:propertyPredicate gsn:inContextOf ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:ClassAtom ;
+                            swrl:argument1 gsnaugswrl:C ;
+                            swrl:classPredicate gsn:Context ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                            rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                                    swrl:argument1 gsnaugswrl:C ;
+                                    swrl:argument2 false ;
+                                    swrl:propertyPredicate gsn:valid ] ;
+                            rdf:rest [ a swrl:AtomList ;
+                                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                                            swrl:argument1 gsnaugswrl:P ;
+                                            swrl:argument2 gsnaugswrl:S ;
+                                            swrl:propertyPredicate gsn:supportedBy ] ;
+                                    rdf:rest [ a swrl:AtomList ;
+                                            rdf:first [ a swrl:ClassAtom ;
+                                                    swrl:argument1 gsnaugswrl:S ;
+                                                    swrl:classPredicate gsn:Solution ] ;
+                                            rdf:rest () ] ] ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                    swrl:argument1 gsnaugswrl:S ;
+                    swrl:argument2 false ;
+                    swrl:propertyPredicate gsn:valid ] ;
+            rdf:rest () ] .
+
+[] a swrl:Imp ;
+    rdfs:label "Uninstantiated Invalid" ;
+    swrla:isRuleEnabled true ;
+    rdfs:comment "IF Element E is an instantiation of X AND E is uninstantiated THEN E is not valid"@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 gsnaugswrl:E ;
+                    swrl:argument2 gsnaugswrl:X ;
+                    swrl:propertyPredicate gsn:instantiationOf ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                            swrl:argument1 gsnaugswrl:E ;
+                            swrl:argument2 true ;
+                            swrl:propertyPredicate gsn:uninstantiated ] ;
+                    rdf:rest () ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:DatavaluedPropertyAtom ;
+                    swrl:argument1 gsnaugswrl:E ;
+                    swrl:argument2 false ;
                     swrl:propertyPredicate gsn:valid ] ;
             rdf:rest () ] .
 

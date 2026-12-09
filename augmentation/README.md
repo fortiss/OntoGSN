@@ -11,7 +11,7 @@ domain or range.
 
 | File | Role |
 | :--- | :--- |
-| `ontogsn-augmentation.ttl` | the vocabulary. 8 classes, 38 properties, 3 issue types, 16 SWRL rules |
+| `ontogsn-augmentation.ttl` | the vocabulary. 8 classes, 38 properties, 3 issue types, 22 SWRL rules |
 | `shapes/ontogsn-augmentation-shapes.ttl` | 26 SHACL shapes |
 | `serializations/` | the vocabulary alone, and together with OntoGSN-Main as one file: complete, pruned and skeletal, each in Turtle, RDF/XML and JSON-LD. Also the shapes of the two as one file, and the shapes of the Augmentation in RDF/XML and JSON-LD. Generated. [`serializations/README.md`](serializations/README.md) describes the files |
 | `HOW-TO.md` | the manual: how to use the vocabulary on a case, for what the vocabulary does not enforce |
@@ -116,6 +116,11 @@ challenges. Only `gsn:defeated` has to be asserted here, because **`RL-GSN-chall
 | `RL-AUG-conforming_report_validates_solution` to `RL-AUG-failing_part_report_invalidates_solution` | the same four for `gsn:valid`, from a mechanism that decides validity. The rules of the group `truth_from_report` read only a mechanism that decides truth |
 | `RL-AUG-issue_goal_statement` | the goal that an issue becomes takes the issue's `schema:description` as its statement |
 | `RL-AUG-issue_goal_context` / `RL-AUG-issue_goal_context_from_solution` | that goal takes the contexts of the goal it challenges / of the goal above the solution it challenges |
+| `RL-AUG-uninstantiated_invalid` | an element that is an instantiation of a pattern element, and that is still `gsn:uninstantiated`, is not valid |
+| `RL-AUG-invalid_support` | an element with a support that is not valid is not valid |
+| `RL-AUG-invalid_context` | the holder of a `gsn:Context` that is not valid is not valid |
+| `RL-AUG-invalid_context_scope_goal` / `RL-AUG-invalid_context_scope_strategy` | a context that is not valid reaches each goal / each strategy that supports its holder |
+| `RL-AUG-invalid_context_solution` | a solution that supports the holder of such a context is not valid |
 
 The groups `revise_issue_challenges` and `resolve_issue_defeats` have two rules each, because a SWRL body is a conjunction and cannot express "a goal **or** a
 solution" in one rule. The group `truth_from_report` has four rules for the same reason: the report is over the artefact or over a
@@ -124,6 +129,20 @@ data. `RL-AUG-part_inherits_checkable_with` copies `checkableWith` only. The oth
 part in their domain, but a part states them for itself. The group `issue_goal` gives the goal that an issue becomes
 the statement and the context that the core shapes ask of every goal. Its SPARQL twins write them
 only to a goal that has none, so a statement or a context that a person wrote wins.
+
+The group `validity_propagation` carries `gsn:valid false` through the argument. OntoGSN-Main carries it upward only beside
+a valid support, and it hands down only an assumption. With the six rules of the group, a change to one
+element reaches the top goal. `RL-AUG-invalid_support` carries the value from a support to the element above it. The two
+rules `RL-AUG-invalid_context_scope_goal` and `RL-AUG-invalid_context_scope_strategy` hand a context that is not valid down
+to each goal and each strategy under its holder, and `RL-AUG-invalid_context` then makes each of them not valid. A
+solution gets no context, because `gsn:inContextOf` does not admit a solution.
+`RL-AUG-invalid_context_solution` makes the solution not valid directly. The six rules name only terms of
+OntoGSN-Main. They are rules of the Augmentation, because OntoGSN-Main keeps its narrow reading of
+`gsn:valid`.
+
+No rule writes `gsn:valid true` on a goal or a strategy. So a SPARQL twin does not take the value back
+after a repair. If you repair an element in a store with no reasoner, delete the derived values of
+`gsn:valid`, and then run the rules again.
 
 ### Run time of the SPARQL rules in rdflib
 

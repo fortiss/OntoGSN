@@ -279,8 +279,25 @@ Version part: minor.
 **Breaking for reasoners in one case.** `gsnaug:tag` has the range `xsd:string`. A case with a
 tag that has a language tag or another datatype is now inconsistent. Each tag in the examples and
 in the RSC audit hub is a plain string, so no known case changes. No term is renamed or removed,
-and no rule changes.
+and no rule of 0.7.0 changes.
 
+**New conclusions in a case.** Six rules are new. A case with an element that is not valid, or with
+an instance that is still uninstantiated, now gets `gsn:valid false` on more elements.
+
+- Six rules are new, in the group `validity_propagation`. `RL-AUG-uninstantiated_invalid` makes an
+  instance that is still `gsn:uninstantiated` not valid. `RL-AUG-invalid_support` carries
+  `gsn:valid false` from a support to the element above it. `RL-AUG-invalid_context` makes the
+  holder of a `gsn:Context` that is not valid not valid. `RL-AUG-invalid_context_scope_goal` and
+  `RL-AUG-invalid_context_scope_strategy` hand such a context down to each goal and each strategy
+  under its holder. `RL-AUG-invalid_context_solution` makes a solution under the holder not valid.
+  The Augmentation now has 22 SWRL rules, and each has a SPARQL twin. The RSC audit hub wrote the
+  rules for its change impact analysis. The rule of the hub for the scope of a context had no class
+  atom, and it stated a context on a solution. The two scope rules and the solution rule replace
+  it.
+- The six rules name only terms of OntoGSN-Main. The ID standard in
+  `development/dev_tools/README.md` has an exception for them: a SWRL rule and its SPARQL twin
+  have the scope of the component whose source file holds the rule. `registry.py` accepts a twin
+  in `augmentation/queries/rules/` that names no `gsnaug:` term.
 - `gsnaug:tag` has the range `xsd:string`. `gsnaug:readsTerm` and `gsnaug:writesTerm` have the
   range `owl:Thing`, as `gsnaug:linksTo` has. OOPS! no longer reports P11 for the three
   properties.

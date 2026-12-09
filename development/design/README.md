@@ -49,7 +49,7 @@ and the ontology differ.
 
 [count]: <> (recorded_queries)
 
-The 165 stored queries are of the class `gsndesign:Query` and have
+The 171 stored queries are of the class `gsndesign:Query` and have
 `gsndesign:formalism gsndesign:SPARQL`. Each holds its text verbatim in `gsndesign:queryText`.
 This property is the counterpart of `gsndesign:statementText`, and it is evidence in the same
 way. The ID of a query identifies it. The ID is also the file name and the `rdfs:label` of
@@ -62,8 +62,8 @@ Two links connect a query to the ontology. One is exact, and one is derived.
 
 | Link | Strength | Coverage |
 | :--- | :--- | :--- |
-| `gsndesign:translatesStatement` | Exact. The query expresses that axiom in SPARQL | The 61 rule queries of OntoGSN-Main and the 16 of the Augmentation, joined on the name of the rule |
-| `gsndesign:restsOnStatement` | Derived. The axiom that declares a term that the query names | 145 of 165 queries, 61 distinct axioms |
+| `gsndesign:translatesStatement` | Exact. The query expresses that axiom in SPARQL | The 61 rule queries of OntoGSN-Main and the 22 of the Augmentation, joined on the name of the rule |
+| `gsndesign:restsOnStatement` | Derived. The axiom that declares a term that the query names | 151 of 171 queries, 61 distinct axioms |
 
 A rule query and its SWRL rule state the same rule, but the query can do two things that SWRL
 cannot. `gsndesign:differsBy` records them: `gsndesign:Retraction`, where the query deletes the

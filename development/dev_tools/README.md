@@ -355,6 +355,11 @@ The ID has three parts, joined by hyphens: `<KIND>-<SCOPE>-<slug>`. For example,
 | `GSN` | OntoGSN-Main alone. It names no `gsnaug:` term. | `ontology/queries/` | `ontology/queries/rules/` |
 | `AUG` | The Augmentation. It names at least one `gsnaug:` term. | `augmentation/queries/` | `augmentation/queries/rules/`, or `augmentation/queries/derivations/` for a derivation |
 
+A SWRL rule and its SPARQL twin are the exception. They have the scope of the component whose
+source file holds the SWRL rule. So a rule of the Augmentation has the scope `AUG`, also if it
+names only terms of OntoGSN-Main. The rules of the group `validity_propagation` are such rules.
+A derivation follows the table.
+
 A term of a standard vocabulary that OntoGSN uses, for example `schema:`, `dcterms:`, `prov:`
 or `sh:`, does not change the scope. A project that uses OntoGSN can add scopes of its own,
 for its own queries. Such a project never gives its own file a `GSN` or `AUG` ID. A query

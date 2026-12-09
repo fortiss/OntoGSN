@@ -1,0 +1,19 @@
+# name:      Invalid Context Solution
+
+PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
+
+DELETE {
+  ?S gsn:valid ?old .
+}
+INSERT {
+  ?S gsn:valid false .
+}
+WHERE {
+  ?P gsn:inContextOf ?C ;
+     gsn:supportedBy ?S .
+  ?C a gsn:Context ;
+     gsn:valid false .
+  ?S a gsn:Solution .
+  OPTIONAL { ?S gsn:valid ?old }
+  FILTER(!BOUND(?old) || STR(?old) != "false")
+}

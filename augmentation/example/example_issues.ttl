@@ -597,3 +597,39 @@ ex:I20 a gsnaug:Issue ; schema:identifier "I20" ;
     gsnaug:raisedIn ex:audit-2026 ;
     dcterms:created "2026-03-10"^^xsd:date ;
     schema:description "Port 8443 is open, and it is not on the approved list." .
+
+ex:G30 a gsn:Goal ; schema:identifier "G30" ;
+    gsn:statement "The payment service follows the release procedure." ;
+    gsn:inContextOf ex:C30 ;
+    gsn:supportedBy ex:S30 .
+ex:C30 a gsn:Context ; schema:identifier "C30" ;
+    gsn:statement "The release procedure of 2025." ;
+    gsn:valid false .
+ex:S30 a gsn:Strategy ; schema:identifier "S30" ;
+    gsn:statement "Argument over each step of the release procedure." ;
+    gsn:supportedBy ex:G31 .
+ex:G31 a gsn:Goal ; schema:identifier "G31" ;
+    gsn:statement "Each release has an approval." ;
+    gsn:supportedBy ex:Sn31 .
+ex:Sn31 a gsn:Solution ; schema:identifier "Sn31" ;
+    gsn:statement "The approval records of March." ;
+    gsn:refersTo ex:approval-records .
+ex:approval-records a gsn:Artefact .
+
+ex:G40 a gsn:Goal ; schema:identifier "G40" ;
+    gsn:statement "The backup service follows the retention control." ;
+    gsn:supportedBy ex:G41 , ex:G42 .
+ex:G41 a gsn:Goal ; schema:identifier "G41" ;
+    gsn:statement "The backup service keeps each backup for <period>." ;
+    gsn:instantiationOf ex:G41-template ;
+    gsn:uninstantiated true .
+ex:G42 a gsn:Goal ; schema:identifier "G42" ;
+    gsn:statement "The backup service encrypts each backup." ;
+    gsn:instantiationOf ex:G42-template ;
+    gsn:uninstantiated false .
+ex:G41-template a gsn:Goal ; schema:identifier "G41-template" ;
+    gsn:statement "<service> keeps each backup for <period>." ;
+    gsn:uninstantiated true .
+ex:G42-template a gsn:Goal ; schema:identifier "G42-template" ;
+    gsn:statement "<service> encrypts each backup." ;
+    gsn:uninstantiated true .
