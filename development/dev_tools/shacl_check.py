@@ -38,8 +38,8 @@ import os
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SHAPES = os.path.join(REPO, "ontology", "shapes", "ontogsn-shapes_0_full.ttl")
-ONTOLOGY = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
+SHAPES = os.path.join(REPO, "ontology", "shapes", "ontogsn-main-shapes.ttl")
+ONTOLOGY = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
 TESTDATA = os.path.join(REPO, "development", "dev_tools", "testdata")
 FIXTURE = os.path.join(REPO, "ontology", "example", "example_case.ttl")
 RULE_FIXTURE = os.path.join(TESTDATA, "rule_cases.ttl")
@@ -131,6 +131,37 @@ def materialise(paths):
     store.dump(buffer, format=pyoxigraph.RdfFormat.N_TRIPLES,
                from_graph=pyoxigraph.DefaultGraph())
     return buffer.getvalue().decode("utf-8"), converged
+
+
+def cache_sparql():
+    """Make rdflib parse each SPARQL query text one time in this process.
+
+    pySHACL gives the text of a SPARQL constraint to Graph.query() for each node that the
+    constraint is asked about, and rdflib parses the text each time: about a thousand
+    parses for a few dozen texts, and most of the time of a run. This puts a store in
+    front of the parser. The key is all that the parsed form depends on: the text, the
+    base and the prefixes of the graph. The evaluation of a query does not change its
+    parsed form, which is why rdflib offers prepareQuery() for the same use.
+    """
+    from rdflib.plugins.sparql import processor
+
+    if getattr(processor.SPARQLProcessor.query, "cached", False):
+        return
+    parsed = {}
+    evaluate = processor.SPARQLProcessor.query
+
+    def query(self, strOrQuery, initBindings=None, initNs=None, base=None, DEBUG=False):
+        if isinstance(strOrQuery, str):
+            key = (strOrQuery, base,
+                   tuple(sorted((str(k), str(v)) for k, v in (initNs or {}).items())))
+            if key not in parsed:
+                parsed[key] = processor.translateQuery(
+                    processor.parseQuery(strOrQuery), base, initNs)
+            strOrQuery = parsed[key]
+        return evaluate(self, strOrQuery, initBindings, initNs, base, DEBUG)
+
+    query.cached = True
+    processor.SPARQLProcessor.query = query
 
 
 def validate(data_source, is_text=False, silent=None):
@@ -269,6 +300,7 @@ def main():
         import rdflib  # noqa: F401
     except ImportError:
         sys.exit("pyshacl is not installed - pip install -r development/dev_tools/requirements.txt")
+    cache_sparql()
 
     print("validating example_case.ttl as authored ...")
     authored = validate([FIXTURE])

@@ -36,6 +36,7 @@ from datetime import datetime, timezone
 from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF, URIRef
 from rdflib.namespace import RDFS, XSD
+from rdflib.plugins.sparql import prepareUpdate
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.join(REPO, "augmentation")
@@ -52,11 +53,11 @@ PROV = Namespace("http://www.w3.org/ns/prov#")
 
 ONTOLOGY = os.path.join(HERE, "ontogsn-augmentation.ttl")
 SHAPES = os.path.join(HERE, "shapes", "ontogsn-augmentation-shapes.ttl")
-FIXTURE = os.path.join(HERE, "testdata", "example_issues.ttl")
-CORE = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
+FIXTURE = os.path.join(HERE, "example", "example_issues.ttl")
+CORE = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
 CORE_RULES = os.path.join(REPO, "ontology", "queries", "rules")
-AUG_RULES = os.path.join(HERE, "rules")
-DERIVATIONS = os.path.join(HERE, "derivations")
+AUG_RULES = os.path.join(HERE, "queries", "rules")
+DERIVATIONS = os.path.join(HERE, "queries", "derivations")
 
 failures = []
 
@@ -100,7 +101,7 @@ check(len(rules) == 16, f"{len(rules)} SWRL rules", f"expected 16 SWRL rules, fo
 
 # Each SWRL rule needs a SPARQL twin, so the two never drift.
 # in the order of the registry, because the rules do not all reach the same result in every order
-sparql_rules = [os.path.join(REPO, *f.split("/")) for f in registry.rules_in_order("augmentation/rules")]
+sparql_rules = [os.path.join(REPO, *f.split("/")) for f in registry.rules_in_order("augmentation/queries/rules")]
 check(len(sparql_rules) == len(rules),
       f"{len(sparql_rules)} SPARQL rules, one per SWRL rule",
       f"{len(sparql_rules)} SPARQL rules but {len(rules)} SWRL rules")
@@ -166,7 +167,7 @@ head("rules to a fixpoint")
 before = len(data)
 
 updates = []
-derivations = [os.path.join(REPO, *f.split("/")) for f in registry.rules_in_order("augmentation/derivations")]
+derivations = [os.path.join(REPO, *f.split("/")) for f in registry.rules_in_order("augmentation/queries/derivations")]
 core_rules = [os.path.join(REPO, *f.split("/")) for f in registry.rules_in_order("ontology/queries/rules")]
 for path in core_rules + sparql_rules + derivations:
     text = open(path, encoding="utf-8").read()
@@ -177,13 +178,23 @@ check(len(updates) > len(sparql_rules) + len(derivations),
       f"{len(updates)} update rules loaded ({len(sparql_rules)} augmentation rules, {len(derivations)} derivations)",
       "no core rules were loaded - the augmentation rules would run in isolation")
 
+# Each rule is parsed one time, with the prefixes of the graph, as Graph.update() does. A
+# round then runs the parsed form. A rule that does not parse is a failure.
+namespaces = dict(data.namespaces())
+prepared = []
+for name, text in updates:
+    try:
+        prepared.append((name, prepareUpdate(text, initNs=namespaces)))
+    except Exception as error:
+        failures.append(f"{name}: {error}")
+
 for round_number in range(1, 21):
     # Compared by content, not by size: a rule that deletes one value and inserts another
     # leaves the size alone, and two such rules alternating would pass for a fixpoint.
     snapshot = set(data)
-    for name, text in updates:
+    for name, update in prepared:
         try:
-            data.update(text)
+            data.update(update)
         except Exception as error:                       # a rule that cannot run is a failure
             failures.append(f"{name}: {error}")
     if set(data) == snapshot:
@@ -410,7 +421,7 @@ head("shapes reject what they are meant to reject")
 violations = Graph()
 violations.parse(CORE, format="turtle")
 violations.parse(ONTOLOGY, format="turtle")
-violations.parse(os.path.join(HERE, "testdata", "example_violations.ttl"), format="turtle")
+violations.parse(os.path.join(HERE, "example", "example_violations.ttl"), format="turtle")
 _, report, _ = validate(violations, shacl_graph=shapes, advanced=True, inference="none")
 
 BAD = Namespace("https://example.org/bad#")

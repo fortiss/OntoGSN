@@ -71,15 +71,34 @@ git config core.hooksPath development/dev_tools/hooks
 `core.hooksPath` points git at the versioned `development/dev_tools/hooks/` rather than copying into
 `.git/hooks/`, so everyone gets the same hook instead of a stale copy of it.
 
-The hook runs `check_all.py --strict --staged`, which selects checks by what the commit
-touches. The full run takes about 25 seconds, nearly all of it in `development/dev_tools/build.py`
-re-serializing the ontology into two formats to compare them — fine in CI, far too slow for
-a hook people would then disable. Editing a SHACL shape does not re-verify the RDF/XML, and
-a commit touching no derived artefact costs about a quarter of a second.
+The hook runs `check_all.py --strict --staged --quiet`, which selects checks by what the commit
+touches. `check_all.py` runs its checks at the same time, and prints them in a fixed order.
+The full run takes about 55 seconds on eight processors. `--jobs 1` runs one check at a
+time. `--fast` leaves out the profile check, the reasoner check and the OOPS! scan, which
+take the most time and do not gate, and the run then takes about 20 seconds. CI runs all
+checks. Editing a SHACL shape does not re-verify the RDF/XML, and a commit touching no
+derived artefact costs about a quarter of a second.
+
+`check_all.py` keeps the result of each check that passed in a file of the git folder, the
+result store. A check does not run again while its inputs are the same: the command, the
+versions of Python and of the packages, and the content of each file that the check can
+read. The table `READS` in `check_all.py` names the folders that each check reads. A second
+full run with no change takes about 2 seconds. A stored result is used for one day. A check
+that fails, and a check that prints SKIPPED, is not stored. `--no-store` runs each check,
+and CI does the same, because GitHub sets the variable `CI`. If you add a check, give it an
+entry in `READS`. A check with no entry is taken to read the whole repository.
+
+`--quiet` prints one line for each check and each script that passes, and the full output
+only for one that fails.
+
+`development/dev_tools/build.py --check` takes about 2 seconds. A run that writes the two
+files of OntoGSN-Main takes about 30 seconds, because the script compares each new file
+with the source by isomorphism. The comparisons run at the same time, each in a process of
+its own, and a file is written only after every comparison agrees.
 
 `git commit --no-verify` bypasses it.
 
-This is a build system, not a library. `nl.py` hardcodes 41 OntoGSN-Main terms; `build_separated.py`
+This is a build system, not a library. `nl.py` hardcodes 41 OntoGSN-Main terms; `variants.py`
 and `build_full.py` encode OntoGSN-Main's section structure. None of it transfers to another
 ontology without rewriting, which is why it lives here rather than in a repository of its
 own — and why the design record, whose `gsndesign:structuralKey` values these scripts
@@ -89,13 +108,13 @@ produce and re-derive, would become unverifiable if they were separated from it.
 
 | Hand-maintained | |
 | :--- | :--- |
-| `ontology/serializations/ontogsn.ttl` | the ontology |
-| `ontology/shapes/ontogsn-shapes_[1-5]*.ttl` | the five SHACL sections |
+| `ontology/ontogsn-main.ttl` | the ontology |
+| `ontology/shapes/ontogsn-main-shapes-<section>.ttl` (5 files) | the five SHACL sections |
 | `development/design/ontogsn-design.ttl` | the design-record vocabulary |
 | `development/design/ontogsn-design-data.ttl` | **the design record** — ~36,000 words of quoted standard passages, rationale and prose that exist nowhere else |
 | `development/design/ontogsn-design-coverage.ttl` | the statements of the GSN standard that the record is measured against, each with its kind |
 | `development/design/requirements.csv` | the initial requirements R1 to R7 |
-| `ontology/queries/registry.csv`, `augmentation/registry.csv` | the ID, the question and the order of each query and rule |
+| `ontology/queries/registry.csv`, `augmentation/queries/registry.csv` | the ID, the question and the order of each query and rule |
 | `ontology/queries/*.rq` | the stored CRUD queries, one per competency question |
 | `ontology/queries/rules/*.rq` | the 61 SWRL rules as SPARQL updates |
 | `ontology/example/example_case.ttl` | the example ABox the queries and checks run against |
@@ -105,20 +124,30 @@ produce and re-derive, would become unverifiable if they were separated from it.
 
 | Generated | From | By |
 | :--- | :--- | :--- |
-| `ontology/serializations/ontogsn.{rdf,jsonld}` | `ontogsn.ttl` | `development/dev_tools/build.py` |
-| `ontology/serializations/separated/*` (54 files) | `ontogsn.ttl` | `development/dev_tools/build_separated.py` |
-| `augmentation/serializations/*` (23 files) | `ontogsn-augmentation.ttl`, `ontogsn.ttl` and the shapes of the two | `development/dev_tools/build_augmentation.py` |
-| `ontology/shapes/ontogsn-shapes_0_full.ttl` | the five sections | `development/dev_tools/build_full.py` |
-| `ontology/shapes/ontogsn-shapes_*.{rdf,jsonld}` (12 files) | the six shapes files in Turtle | `development/dev_tools/build_full.py` |
+| `ontology/serializations/ontogsn-main.{rdf,jsonld}` | `ontogsn-main.ttl` | `development/dev_tools/build.py` |
+| `augmentation/serializations/ontogsn-augmentation.{rdf,jsonld}` | `ontogsn-augmentation.ttl` | `development/dev_tools/build.py` |
+| `ontology/serializations/separated/*` (54 files) | `ontogsn-main.ttl` | `development/dev_tools/build_separated.py` |
+| `augmentation/serializations/*` (23 files) | `ontogsn-augmentation.ttl`, `ontogsn-main.ttl` and the shapes of the two | `development/dev_tools/build_augmentation.py` |
+| `ontology/shapes/ontogsn-main-shapes.ttl` | the five sections | `development/dev_tools/build_full.py` |
+| `ontology/shapes/ontogsn-main-shapes*.{rdf,jsonld}` (12 files) | the six shapes files in Turtle | `development/dev_tools/build_full.py` |
 | `development/design/ontogsn-design-inventory.ttl` | the repo, and the record it links into | `development/dev_tools/prov_inventory.py` |
 | `development/design/ontogsn-design-queries.ttl` | `ontology/queries/`, the ontology, the fixture | `development/dev_tools/query_check.py` |
 | `development/design/Design Documentation.xlsx` | the design record | `development/dev_tools/prov_to_workbook.py` |
-| `docs/playground/` | the OntoGSN Workbench at the commit in `docs/playground/VENDOR.json`, and `ontogsn.ttl` | `development/dev_tools/playground_sync.py` |
-| `docs/documentation/` | `ontogsn.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |
+
+`variants.py` holds the rules for the scopes `complete`, `pruned` and `skeletal`, for the five
+sections and for the shapes of a section. `build_separated.py` and `build_augmentation.py` call
+it and write the files. Its command line makes one file without them:
+
+```bash
+python development/dev_tools/variants.py --list     # the name of each file that it makes
+python development/dev_tools/variants.py --row main --scope pruned --section core --format ttl
+```
+| `docs/playground/` | the OntoGSN Workbench at the commit in `docs/playground/VENDOR.json`, and `ontogsn-main.ttl` | `development/dev_tools/playground_sync.py` |
+| `docs/documentation/` | `ontogsn-main.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |
 | `docs/augmentation/` | `ontogsn-augmentation.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |
-| `docs/evaluation/oops/` | `ontogsn.rdf` | OOPS!, run by `development/dev_tools/reports.py` |
+| `docs/evaluation/oops/` | `ontogsn-main.rdf` | OOPS!, run by `development/dev_tools/reports.py` |
 | `docs/evaluation/foops/` | the published ontology | FOOPS!, run by `development/dev_tools/reports.py` |
-| `docs/evaluation/augmentation/oops/` | `ontogsn.ttl` and `ontogsn-augmentation.ttl` | OOPS!, run by `development/dev_tools/reports.py` |
+| `docs/evaluation/augmentation/oops/` | `ontogsn-main.ttl` and `ontogsn-augmentation.ttl` | OOPS!, run by `development/dev_tools/reports.py` |
 | `docs/evaluation/augmentation/foops/` | the published Augmentation | FOOPS!, run by `development/dev_tools/reports.py` |
 
 Every generator has a `--check` mode. CI and the hook run those checks. They never run a
@@ -130,11 +159,21 @@ before committing.
 
 ```
 check_all.py       every check, one command
+release.py         the steps of a release that need no decision: prepare writes the release
+                   date and the checksums, regenerates the derived files and the reports, and
+                   runs every check; publish creates the tags and updates upstream
 query_check.py     the stored queries vs an actual SPARQL engine
 release_check.py   every place that states a version or a rule count vs the ontology header
                    and the version part of each CHANGELOG entry vs its version step; with
                    --online, after a release, also the newest Zenodo version vs the version
-                   of the framework, and the remote upstream vs origin
+                   of the framework, the remote upstream vs origin, and the version IRIs
+                   and the IRIs of the alignment files vs what w3id.org answers
+link_check.py      each link of a website page vs the working tree and the pages; with
+                   --online, vs the answer of its host. It also notes what the website
+                   must offer and no page links to
+layout_check.py    each file of a component folder vs the section "The layout of a component"
+                   of development/README.md; without --check, it also writes the copies at
+                   the old paths, which stay until the new rules are live at w3id.org
 version_graph.py   the version graph (docs/assets/versions/ontogsn-versions.ttl) vs the
                    headers of the component files; without --check, it also draws the SVG
                    of the graph
@@ -160,7 +199,8 @@ profile_check.py   the ontology, and the ontology with the Augmentation, vs the 
                    checker of the OWL API (needs a JVM)
 oops_check.py      the ontology, and the ontology with the Augmentation, vs the OOPS! pitfall
                    scanner (needs a JVM and the build of OOPS!, except for P06)
-reports.py         regenerate the WIDOCO, OOPS! and FOOPS! reports the website publishes
+reports.py         regenerate the WIDOCO, OOPS! and FOOPS! reports the website publishes; with
+                   --online, also a report whose IRI answers differently than at its last run
 playground_sync.py copy the OntoGSN Workbench into docs/playground/, and make sure that the copy is current
 prov_check.py      the design record vs the ontology, the shapes and the queries
 graffoo_check.py   the Graffoo diagrams vs the ontologies they draw
@@ -182,18 +222,16 @@ prov_inventory.py    rebuild the requirements / questions / queries / build-chai
 prov_to_workbook.py  rebuild the readable spreadsheet, if a cell differs from the record
                    (--check compares the committed file and writes nothing)
 prov_ttl.py        deterministic Turtle writer (rdflib's ordering is not stable)
-ttl_model.py       ontogsn.ttl -> a flat inventory of statements and rules
+ttl_model.py       ontogsn-main.ttl -> a flat inventory of statements and rules
 shapes_model.py    ontology/shapes/*.ttl -> a flat inventory of constraints
-matching.py        normalisation, checksums, structural keys, and which formalism a
-                   statement is in
+matching.py        normalisation of a subject, checksums, structural keys
 nl.py              a statement -> an English sentence
-past_tense.py      recasts a sentence as history, for a retired decision
 workbook_io.py     one definition of the spreadsheet's columns and styling
 ```
 
 ## The working loop
 
-**Added an axiom to `ontogsn.ttl`?**
+**Added an axiom to `ontogsn-main.ttl`?**
 
 [count]: <> (separated_files)
 
@@ -270,7 +308,7 @@ leaves out only headings, captions and the labels of figures and tables. Use the
 
 `ontology/queries/` holds one SPARQL file per competency question; `ontology/queries/rules/` holds the 61
 SWRL rules as SPARQL updates. Both are verified by executing them against
-`ontology/serializations/ontogsn.ttl` and the fixtures in `development/dev_tools/testdata/`, in Oxigraph:
+`ontology/ontogsn-main.ttl` and the fixtures in `development/dev_tools/testdata/`, in Oxigraph:
 
 ```bash
 python development/dev_tools/query_check.py            # verify what changed, update the record
@@ -292,8 +330,8 @@ The other facts about a query are in one place each:
 | Fact | Where it is |
 | :--- | :--- |
 | The ID, and so the kind, the scope and the operation | The file name, see [The ID of a query or a rule](#the-id-of-a-query-or-a-rule) |
-| The question, the role, the order of a rule, and the IDs that the ID replaced | The registry of the component: `ontology/queries/registry.csv` or `augmentation/registry.csv` |
-| The section of a rule, and the SWRL rule itself | `ontology/serializations/ontogsn.ttl` |
+| The question, the role, the order of a rule, and the IDs that the ID replaced | The registry of the component: `ontology/queries/registry.csv` or `augmentation/queries/registry.csv` |
+| The section of a rule, and the SWRL rule itself | `ontology/ontogsn-main.ttl` |
 | What a query returns, its parameters, and what to do before a run | The README of its folder |
 | Why a query is written the way it is | The design record: `ontogsn-design-data.ttl` for the core, `ontogsn-augmentation-design.ttl` for the Augmentation |
 
@@ -315,7 +353,7 @@ The ID has three parts, joined by hyphens: `<KIND>-<SCOPE>-<slug>`. For example,
 | Scope | The query needs | Folder of a read or a write | Folder of a rule |
 | :--- | :--- | :--- | :--- |
 | `GSN` | OntoGSN-Main alone. It names no `gsnaug:` term. | `ontology/queries/` | `ontology/queries/rules/` |
-| `AUG` | The Augmentation. It names at least one `gsnaug:` term. | `augmentation/queries/` | `augmentation/rules/`, or `augmentation/derivations/` for a derivation |
+| `AUG` | The Augmentation. It names at least one `gsnaug:` term. | `augmentation/queries/` | `augmentation/queries/rules/`, or `augmentation/queries/derivations/` for a derivation |
 
 A term of a standard vocabulary that OntoGSN uses, for example `schema:`, `dcterms:`, `prov:`
 or `sh:`, does not change the scope. A project that uses OntoGSN can add scopes of its own,
@@ -504,11 +542,11 @@ Four things are worth knowing before reading the output.
 
 | Report | Tool | Written to | Made from |
 | :--- | :--- | :--- | :--- |
-| Documentation | [WIDOCO](https://github.com/dgarijo/Widoco) 1.4.25 | `docs/documentation/` | `ontology/serializations/ontogsn.ttl` |
-| Pitfall scan | [OOPS!](https://github.com/oeg-upm/OOPS) 0.3.0-SNAPSHOT | `docs/evaluation/oops/` | `ontology/serializations/ontogsn.rdf` |
+| Documentation | [WIDOCO](https://github.com/dgarijo/Widoco) 1.4.25 | `docs/documentation/` | `ontology/ontogsn-main.ttl` |
+| Pitfall scan | [OOPS!](https://github.com/oeg-upm/OOPS) 0.3.0-SNAPSHOT | `docs/evaluation/oops/` | `ontology/serializations/ontogsn-main.rdf` |
 | FAIR assessment | [FOOPS!](https://github.com/oeg-upm/fair_ontologies) 0.4.0 | `docs/evaluation/foops/` | the ontology at `https://w3id.org/OntoGSN/ontology` |
-| Documentation of the Augmentation | WIDOCO 1.4.25 | `docs/augmentation/` | `augmentation/ontogsn-augmentation.ttl`, with `ontogsn.ttl` as its import |
-| Pitfall scan of the Augmentation | OOPS! 0.3.0-SNAPSHOT | `docs/evaluation/augmentation/oops/` | `ontogsn.ttl` and `ontogsn-augmentation.ttl`, merged |
+| Documentation of the Augmentation | WIDOCO 1.4.25 | `docs/augmentation/` | `augmentation/ontogsn-augmentation.ttl`, with `ontogsn-main.ttl` as its import |
+| Pitfall scan of the Augmentation | OOPS! 0.3.0-SNAPSHOT | `docs/evaluation/augmentation/oops/` | `ontogsn-main.ttl` and `ontogsn-augmentation.ttl`, merged |
 | FAIR assessment of the Augmentation | FOOPS! 0.4.0 | `docs/evaluation/augmentation/foops/` | the Augmentation at `https://w3id.org/OntoGSN/augmentation` |
 
 `.github/workflows/reports.yml` runs it when the ontology or the Augmentation changes on `main`, and opens a
@@ -552,14 +590,14 @@ its own repository. `playground_sync.py` writes the copy to `docs/playground/`.
 
 ```bash
 python development/dev_tools/playground_sync.py --workbench ../ontogsn_workbench --commit <rev>
-python development/dev_tools/playground_sync.py --ontology-only    # copy ontogsn.ttl again
+python development/dev_tools/playground_sync.py --ontology-only    # copy ontogsn-main.ttl again
 python development/dev_tools/playground_sync.py --check            # exit 1 if the copy is not current
 ```
 
 The script reads the Workbench at one commit, not from the working tree. It leaves out the
 paths in `EXCLUDE`, which are the experimental panes and the documentation of the Workbench.
 It removes the comments from the SPARQL files, and it replaces the ontology of the Workbench
-with `ontology/serializations/ontogsn.ttl` of this branch.
+with `ontology/ontogsn-main.ttl` of this branch.
 
 | File in `docs/playground/` | Who changes it |
 | :--- | :--- |
@@ -569,7 +607,7 @@ with `ontology/serializations/ontogsn.ttl` of this branch.
 | `VENDOR.json` | The script. It records the commit and a checksum of each copied file. |
 
 `--check` needs no Workbench, so CI and the hook can run it. After a change to
-`ontogsn.ttl`, `check_all.py --fix` copies the ontology again.
+`ontogsn-main.ttl`, `check_all.py --fix` copies the ontology again.
 
 ## How an axiom is identified, and why not the obvious way
 
@@ -594,7 +632,7 @@ So axioms are compared **structurally** and rendered blank-node-free. Neither `t
 nor `shapes_model.py` ever emits a blank-node identifier, which is what lets a decision keep
 pointing at the same axiom when a file is re-saved or reformatted.
 
-## Two deliberate rules in `matching.py`
+## Two deliberate rules in `prov_check.py`
 
 - **Ontology file metadata is out of scope.** Statements on the `owl:Ontology` node
   (`dc:modified`, `owl:versionInfo`, `schema:url`, …) are never reported as undocumented.

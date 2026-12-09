@@ -4,9 +4,8 @@
     python development/dev_tools/prov_retire.py dd-0680 --reason "Superseded by dd-0646; same axiom, ..."
     python development/dev_tools/prov_retire.py --undo dd-0680
 
-Replaces archive_rows.py, which moved a row between sheets of a spreadsheet that no
-longer exists. Retiring is now a change of type in the design record: the decision
-becomes a gsndesign:RetiredDecision and gains a gsndesign:retirementReason.
+Retiring is a change of type in the design record: the decision becomes a
+gsndesign:RetiredDecision and gains a gsndesign:retirementReason.
 
 The decision is kept, not deleted. The ontology may have moved on, but the reasoning is
 still the record of a real decision, and the passage of the standard it rests on is still

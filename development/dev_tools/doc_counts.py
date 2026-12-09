@@ -54,6 +54,13 @@ as a variable:
 This script writes each count of counts() into docs/_data/counts.json, the data file that
 Jekyll reads for these variables. A variable that names no count is an error.
 
+The Releases page of the website has two tables that this script keeps current. The table
+of the components has one row for each entry of CHANGELOG.md: the script writes the date,
+the part, the version and the link from the heading of the entry, and a person writes the
+cells "Breaking" and "Summary". The table of the framework has a row for the version of the
+framework in the version graph, with the version of each component. An entry with no
+summary is an error, so a release cannot leave the page behind.
+
 The number of SWRL rules and the version fields are not here. release_check.py compares
 those, and it writes nothing, because a version is a decision and not a count.
 """
@@ -74,6 +81,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import coverage_check  # noqa: E402
 import registry  # noqa: E402
+import release_check  # noqa: E402
 
 REPO =os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -86,12 +94,12 @@ GSN = "https://w3id.org/OntoGSN/ontology#"
 GSNAUG = "https://w3id.org/OntoGSN/augmentation#"
 GSNALIGN = "https://w3id.org/OntoGSN/alignment#"
 
-ONTOLOGY = "ontology/serializations/ontogsn.ttl"
+ONTOLOGY = "ontology/ontogsn-main.ttl"
 SEPARATED_DIR = "ontology/serializations/separated"
 QUERY_DIR = "ontology/queries"
 # the folders of the SPARQL twins of the SWRL rules
 CORE_RULES = "ontology/queries/rules/"
-AUGMENTATION_RULES = "augmentation/rules/"
+AUGMENTATION_RULES = "augmentation/queries/rules/"
 VOCABULARY = "development/design/ontogsn-design.ttl"
 RECORD = "development/design/ontogsn-design-data.ttl"
 GENERATED = "development/design/ontogsn-design-inventory.ttl"
@@ -121,6 +129,19 @@ PROFILE_BASELINE = "development/dev_tools/testdata/profile_baseline.txt"
 REASONER_BASELINE = "development/dev_tools/testdata/reasoner_baseline.txt"
 
 QUERY_README = "ontology/queries/README.md"
+
+# The Releases page of the website, and the two tables that this script keeps current there.
+# The page links each version to its entry in the CHANGELOG, and each version of the
+# framework to its tag.
+RELEASES_PAGE = "docs/_pages/releases.md"
+CHANGELOG = "CHANGELOG.md"
+CHANGELOG_LINK = "https://github.com/fortiss/OntoGSN/blob/main/CHANGELOG.md#"
+TAG_LINK = "https://github.com/fortiss/OntoGSN/tree/ontogsn-"
+# the components that have entries in the CHANGELOG, in the order of the page within one day
+RELEASE_PARTS = ("Ontology", "SHACL shapes", "Augmentation", "Alignment", "Design record")
+COMPONENT_HEADER = "| Date | Part | Version | Breaking | Summary |"
+FRAMEWORK_HEADER = ("| OntoGSN | Date | OntoGSN-Main | SHACL shapes | Augmentation | Alignments "
+                    "| Design record |")
 
 # The Tutorial of the website, the script that its step 3 runs, and the line that the script
 # prints at the end of a run. The case of the Tutorial is the first Turtle block of the page.
@@ -160,7 +181,9 @@ def path_of(relative):
     return os.path.join(REPO, relative)
 
 
+@functools.lru_cache(maxsize=None)
 def load(relative):
+    """The graph of one file. A run reads a file one time: no caller changes the graph."""
     graph = Graph()
     graph.parse(path_of(relative))
     return graph
@@ -269,8 +292,8 @@ def file_counts():
     for operation in ("create", "update", "delete"):
         found[operation + "_queries"] = len([n for n in names
                                              if n.startswith("WQ-GSN-" + operation + "_")])
-    found["separated_files"] = len([p for p in glob.glob(path_of(SEPARATED_DIR + "/*"))
-                                    if not p.endswith("README.md")])
+    # "ontogsn-main-" leaves out the copies at the old paths, see layout_check.py
+    found["separated_files"] = len(glob.glob(path_of(SEPARATED_DIR + "/ontogsn-main-*")))
     return found
 
 
@@ -518,6 +541,99 @@ def catalogue_gaps():
                for line in coverage_check.problems(*coverage_inputs())])
 
 
+def anchor(heading):
+    """The anchor that GitHub gives a heading: lower case, no punctuation, and a hyphen for
+    each space."""
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+
+
+def changelog_releases():
+    """(date, part, version, link) for each entry of the CHANGELOG that is a release of a
+    component. The newest day is first, and one day has the order of RELEASE_PARTS."""
+    found = []
+    for heading in re.findall(r"^## (.+?)\s*$", read(CHANGELOG), re.M):
+        entry = re.match(r"({}) (\d+\.\d+(?:\.\d+)?)\b".format("|".join(RELEASE_PARTS)), heading)
+        date = re.search(r"\d{4}-\d{2}-\d{2}", heading)
+        if entry and date:
+            found.append((date.group(), entry.group(1), entry.group(2),
+                          CHANGELOG_LINK + anchor(heading)))
+    # the sort is stable, so two entries of one part on one day keep the order of the file
+    found.sort(key=lambda row: RELEASE_PARTS.index(row[1]))
+    found.sort(key=lambda row: row[0], reverse=True)
+    return found
+
+
+def table_at(text, header):
+    """(start, end, rows) of the Markdown table of `text` whose first line is `header`, or
+    None. A row is the list of its cells, and the two header lines are not rows."""
+    start = text.find(header)
+    if start < 0:
+        return None
+    end, rows = start, []
+    for line in re.finditer(r"[^\n]*\n?", text[start:]):
+        if not line.group().startswith("|"):
+            break
+        end = start + line.end()
+        rows.append([cell.strip() for cell in line.group().strip().strip("|").split("|")])
+    return start, end, rows[2:]
+
+
+def releases_page(text):
+    """(the text of the Releases page with its two tables current, what a person must add)."""
+    gaps = []
+    newline = "\r\n" if "\r\n" in text else "\n"
+
+    def write(text, header, rows):
+        start, end, _ = table_at(text, header)
+        lines = [header, "|" + " :--- |" * header.count(" | ") + " :--- |"]
+        lines += [re.sub(r" +", " ", "| " + " | ".join(row) + " |") if "" in row
+                  else "| " + " | ".join(row) + " |" for row in rows]
+        return text[:start] + newline.join(lines) + newline + text[end:]
+
+    # the components: the CHANGELOG gives the rows, and the page gives the two last cells
+    table = table_at(text, COMPONENT_HEADER)
+    if table is None:
+        return text, ["{}: no table with the header {}".format(RELEASES_PAGE, COMPONENT_HEADER)]
+    written = {}
+    for cells in table[2]:
+        version = re.match(r"\[([^\]]+)\]", cells[2]) if len(cells) == 5 else None
+        if not version:
+            gaps.append("{}: the row {} is not a row of five cells with a linked version"
+                        .format(RELEASES_PAGE, " | ".join(cells[:3])))
+            continue
+        written[(cells[1], version.group(1))] = (cells[3], cells[4])
+    releases = changelog_releases()
+    rows = []
+    for date, part, version, link in releases:
+        breaking, summary = written.get((part, version), ("", ""))
+        if not breaking:
+            gaps.append('{}: write the cells "Breaking" and "Summary" of the row {} {}'
+                        .format(RELEASES_PAGE, part, version))
+        rows.append([date, part, "[{}]({})".format(version, link), breaking, summary])
+    entries = {(part, version) for _, part, version, _ in releases}
+    for part, version in sorted(set(written) - entries):
+        gaps.append("{}: the row {} {} has no entry in {}".format(
+            RELEASES_PAGE, part, version, CHANGELOG))
+    text = write(text, COMPONENT_HEADER, rows)
+
+    # the framework: the row of the current version is written, and each other row stays
+    table = table_at(text, FRAMEWORK_HEADER)
+    if table is None:
+        return text, gaps + ["{}: no table with the header {}".format(
+            RELEASES_PAGE, FRAMEWORK_HEADER)]
+    version, parts = release_check.framework_releases()[0]
+    released = release_check.first(r'^date-released:\s*"?([^"\n]+)"?', read(release_check.CITATION),
+                                   re.M)
+    current = ["[{0}]({1}{0})".format(version, TAG_LINK), released, parts["Ontology"],
+               release_check.version_info(release_check.SHAPES_FULL), parts["Augmentation"],
+               parts["Alignment"], parts["Design record"]]
+    others = [cells for cells in table[2] if not cells[0].startswith("[{}]".format(version))]
+    rows = sorted([current] + others, reverse=True,
+                  key=lambda cells: release_check.version_tuple(
+                      re.match(r"\[([\d.]+)\]", cells[0]).group(1)))
+    return write(text, FRAMEWORK_HEADER, rows), gaps
+
+
 def markdown_files():
     found = []
     for folder, folders, files in os.walk(REPO):
@@ -640,6 +756,14 @@ def main():
             written = True
         if bound or written:
             texts[path] = text
+
+    page = read(RELEASES_PAGE)
+    texts[RELEASES_PAGE], gaps = releases_page(page)
+    missing += gaps
+    if texts[RELEASES_PAGE] == page:
+        agree += 1
+    else:
+        stale.append("{}: a table of the releases differs from its source".format(RELEASES_PAGE))
 
     for path, pattern, names in TEXTS:
         text = texts.setdefault(path, read(path))

@@ -4,9 +4,8 @@
     python development/dev_tools/prov_check.py              # report
     python development/dev_tools/prov_check.py --strict     # exit 1 on anything that needs a human
 
-Replaces check_coverage.py's workbook-driven report with the same checks driven from the
-graph, and adds the ones the workbook could not express: whether the stored queries name
-the ontology correctly, and whether the generated files were actually generated.
+The checks read the graph of the design record. They also ask whether the stored queries
+name the ontology correctly, and whether the generated files were actually generated.
 
 Every finding is a review signal, not a failure. Drift in a *retired* decision is the
 expected outcome and is not reported.
@@ -198,12 +197,12 @@ def check_files(graph, findings):
     ontology = ttl_model.URIRef("https://w3id.org/OntoGSN/ontology")
     source_version = None
     for entity in set(graph.subjects(P.declaredVersion, None)):
-        if value(graph, entity, P.path) == "ontology/serializations/ontogsn.ttl":
+        if value(graph, entity, P.path) == "ontology/ontogsn-main.ttl":
             source_version = value(graph, entity, P.declaredVersion)
 
     for entity in sorted(set(graph.subjects(PROV.specializationOf, ontology)), key=str):
         path = value(graph, entity, P.path)
-        if path is None or path == "ontology/serializations/ontogsn.ttl":
+        if path is None or path == "ontology/ontogsn-main.ttl":
             continue
         if graph.value(entity, PROV.wasGeneratedBy) is None:
             findings.append(("no-build-step", path,

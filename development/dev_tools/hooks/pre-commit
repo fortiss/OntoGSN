@@ -12,8 +12,20 @@
 # report is advisory here and never blocks: it lists decisions a person has to make.
 #
 # To commit anyway:  git commit --no-verify
+#
+# The hook also refuses a commit on the branch main. main changes only through a pull
+# request, as development/README.md states in "Branches". For the exception there:
+#     ONTOGSN_ALLOW_MAIN=1 git commit ...
 
-python development/dev_tools/check_all.py --strict --staged || {
+if [ "$(git rev-parse --abbrev-ref HEAD)" = "main" ] && [ "$ONTOGSN_ALLOW_MAIN" != "1" ]; then
+    echo "This commit is on the branch main. main changes only through a pull request."
+    echo "Make a work branch, or change to the release branch:"
+    echo "    git switch -c <name>"
+    echo "The rules and the one exception are in development/README.md, \"Branches\"."
+    exit 1
+fi
+
+python development/dev_tools/check_all.py --strict --staged --quiet || {
     echo
     echo "A generated file is out of date, or a stored query has not been verified since"
     echo "it changed. Regenerate, stage the result, and commit again:"

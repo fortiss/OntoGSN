@@ -3,9 +3,8 @@
 
     gsn:challenges rdfs:domain [ (Goal or Solution) ]  ->  "Only a goal or a solution can challenge something."
 
-Used to fill the workbook's *Item in Natural Language* column. The text is stored, not
-regenerated on every write, so wording can be improved by hand; re-run this module for
-rows you add.
+prov_add.py uses it to write the sentence of a drafted design decision. The text is
+stored, not regenerated on every write, so wording can be improved by hand.
 """
 import re
 
