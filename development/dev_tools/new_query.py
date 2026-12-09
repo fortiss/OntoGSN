@@ -163,7 +163,8 @@ def next_steps(kind, scope, file, derivation):
                      "write. Correct it.")
     steps.append(f"Describe the {'rule' if kind == 'RL' else 'query'} in {folder}/README.md.")
     steps.append("Write the reason for a choice into the design record, and not into the file.")
-    steps.append("Run: python development/dev_tools/check_all.py --fix --verify")
+    steps.append("Run: python development/dev_tools/check_all.py --verify")
+    steps.append("Run: python development/dev_tools/doc_counts.py")
     return steps
 
 

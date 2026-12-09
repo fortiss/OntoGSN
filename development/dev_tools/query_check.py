@@ -450,6 +450,9 @@ def write_record(path, queries, ontology_sum, fixture_sums, engine):
 
 # --------------------------------------------------------------------------------------
 
+STALE = 3
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--all", action="store_true",
@@ -593,8 +596,12 @@ def main():
     for problem in elsewhere:
         print(f"  FAIL  {problem}")
 
-    if failed or unverified or elsewhere:
+    if failed or elsewhere:
         sys.exit(1)
+    if unverified:
+        # An unverified query is a record that waits, and no query failed. check_all.py
+        # reads the code 3: such a result gates only with --release.
+        sys.exit(STALE if args.check else 1)
     if not args.check and not args.only:
         print(f"record: {rel(RECORD)}")
 

@@ -2,7 +2,8 @@
 """Run every consistency check in the repository.
 
     python development/dev_tools/check_all.py                     # report
-    python development/dev_tools/check_all.py --strict            # exit 1 if a derived file is stale
+    python development/dev_tools/check_all.py --strict            # exit 1 if a check that gates fails
+    python development/dev_tools/check_all.py --strict --release  # a stale generated file is a failure too
     python development/dev_tools/check_all.py --strict --staged   # only the checks the commit affects
     python development/dev_tools/check_all.py --strict --changed  # only the checks the working tree affects
     python development/dev_tools/check_all.py --fix               # regenerate the derived files, then check
@@ -17,8 +18,22 @@ A check that passed does not run again while its inputs are the same: the result
 before run_check(), says what the inputs are. CI sets the variable CI, and then each check
 runs.
 
+The derived files are regenerated one time for each release, in step 3 of "The steps of a
+release" in development/README.md. Between two releases, a change of a source makes a
+generated file stale, and that is no mistake. So seven checks have the field "derived" in
+CHECKS: the serializations, the files of Everything, the copies at the old paths, the
+ontology copy of the Playground, the data file and the tables that doc_counts.py writes,
+the generated part of the design record and the workbook. The script of such a check ends
+with the code 3 if its one finding is a generated file that differs from what its source
+gives now. Without --release, this result is a report: the summary names the check as
+"stale, regenerate at the release", and the exit code does not change. With --release, the
+result is a failure, as each other finding of the script always is: a file that does not
+parse, a file that the layout does not name, a number in a text that differs from its
+source. release.py prepare passes --release, and CI passes it for a pull request into main
+and for a push to main. The hooks and --changed do not.
+
 Without --fix, nothing regenerates anything here. This answers one question: is what is
-committed self-consistent? Three of the twenty-four checks are about derived files being current, one is
+committed self-consistent? Three of the twenty-three checks are about derived files being current, one is
 about the front page making the same files in Pyodide as Python does, one is
 about each file of a component being where the layout standard puts it, one is
 about every stored query having been verified against what is committed, one is about
@@ -31,8 +46,7 @@ the rules run, one is about the records of the Augmentation and of the alignment
 together, one is about the design record still agreeing with the ontology, one is about
 the generated part of the design record being current, one is about the workbook of the
 design record showing what the record holds, one is about the design record
-covering the standard as the recorded baseline says, one is about the Graffoo diagrams
-still drawing the ontologies, one is about the website reports being made from this
+covering the standard as the recorded baseline says, one is about the website reports being made from this
 commit, and the last three ask the OWL 2 DL profile checker, an OWL-DL reasoner and the
 OOPS! pitfall scanner what they make of the ontology and the Augmentation as they now stand.
 
@@ -80,8 +94,8 @@ the stored queries and is a verification, not a build.
 that changed and records the outcome, and then prov_inventory.py, which rebuilds the generated
 part of the design record from that outcome. It runs after the generators and before
 doc_counts.py, because some counts read the generated record. A query that fails stops the
-run, so --verify never records a result that nobody saw. With --fix --verify, one command
-prepares a commit after a change to the ontology or to a query.
+run, so --verify never records a result that nobody saw. release.py prepare runs --fix
+--verify for a release.
 
 The alignment check, align_check.py, gates. It asks whether each alignment file loads, and
 whether each term that a mapping names is declared: in OntoGSN-Main, in the Augmentation, or in
@@ -113,9 +127,19 @@ from concurrent.futures import ThreadPoolExecutor
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# The exit code of a script whose one finding is: a generated file differs from what its
+# source gives now. Each other finding of the script keeps the exit code 1. The scripts of
+# the checks with "derived" below state the same number.
+STALE = 3
+
 # a check runs under --staged when a staged path starts with one of its triggers
+#
+# "derived": the script of the check ends with the code STALE for a stale generated file.
+# Without --release, such a result is a report, and it does not gate. With --release, it
+# counts as a failure, and "gating" decides if it gates.
 CHECKS = [
     {"name": "derived serializations",
+     "derived": True,
      "command": ["development/dev_tools/build.py", "--check"],
      "fix": ["development/dev_tools/build.py"],
      "gating": True,
@@ -127,6 +151,7 @@ CHECKS = [
     # The four stored files of Everything: OntoGSN-Augmentation with OntoGSN-Main as one
     # file, in three formats, and the shapes of the two as one Turtle file.
     {"name": "files of Everything",
+     "derived": True,
      "command": ["development/dev_tools/build_augmentation.py", "--check"],
      "fix": ["development/dev_tools/build_augmentation.py"],
      "gating": True,
@@ -149,7 +174,10 @@ CHECKS = [
     # Each file of a component is where the standard of development/README.md puts it. Until the
     # new rules are live at w3id.org, the same script keeps a copy of 4 files at their old paths,
     # and --fix writes the copies. It is after the generators, because it copies what they write.
+    # A finding against the layout, and a copy that is missing, end with the code 1. If the
+    # one finding is a copy that differs from its source, the script ends with STALE.
     {"name": "layout of the components",
+     "derived": True,
      "command": ["development/dev_tools/layout_check.py", "--check"],
      "fix": ["development/dev_tools/layout_check.py"],
      "gating": True,
@@ -157,9 +185,11 @@ CHECKS = [
                   "development/dev_tools/layout_check.py")},
     # Executes nothing: it recomputes each query's verification key and compares it with
     # development/design/ontogsn-design-queries.ttl. A stale key means a query nobody has
-    # re-run since it, the ontology or the fixture changed - so it gates, and the fix is
-    # to run the script without --check and commit the record it writes.
+    # re-run since it, the ontology or the fixture changed. The script then ends with STALE:
+    # the result is a report, and it gates with --release. A query that the record states
+    # as failing, or a comment in a SPARQL file, gates each time.
     {"name": "stored queries verified",
+     "derived": True,
      "command": ["development/dev_tools/query_check.py", "--check"],
      "verify": ["development/dev_tools/query_check.py"],
      "gating": True,
@@ -174,7 +204,9 @@ CHECKS = [
     # The check needs no Workbench: it compares each copied file with its recorded checksum
     # and the ontology copy with its source. --fix copies the ontology again. A copied file
     # that differs is an edit in the wrong place, which a person moves to the Workbench.
+    # If the one finding is the ontology copy that differs, the script ends with STALE.
     {"name": "Playground copy",
+     "derived": True,
      "command": ["development/dev_tools/playground_sync.py", "--check"],
      "fix": ["development/dev_tools/playground_sync.py", "--ontology-only"],
      "gating": True,
@@ -205,7 +237,9 @@ CHECKS = [
     # what each depends on. The check reads the graph and the file headers. It gates because
     # a version or an import that the graph states differently from the file is a mistake.
     {"name": "version graph",
+     "derived": True,
      "command": ["development/dev_tools/version_graph.py", "--check"],
+     "fix": ["development/dev_tools/version_graph.py"],
      "gating": True,
      "triggers": ("docs/assets/versions/", "ontology/ontogsn-main.ttl",
                   "ontology/shapes/ontogsn-main-shapes.ttl",
@@ -214,8 +248,11 @@ CHECKS = [
                   "development/dev_tools/version_graph.py")},
     # Counts in the design record, the query folder, the augmentation, the alignment and
     # the last reports, and compares each number that a README or a website page states.
-    # It gates because a wrong count is a mistake, and --fix corrects it.
+    # It gates because a wrong count in a text is a mistake, and the script corrects it. The
+    # data file of the website and a table that the script writes as a whole are generated:
+    # if only they differ, the script ends with STALE.
     {"name": "counts in the documents",
+     "derived": True,
      "command": ["development/dev_tools/doc_counts.py", "--check"],
      "fix": ["development/dev_tools/doc_counts.py"],
      # it reads the generated design record, so it runs after the --verify scripts
@@ -284,6 +321,7 @@ CHECKS = [
     # the committed file. It writes nothing. A stale file means that a query, a
     # serialization or the record changed and nobody ran prov_inventory.py afterwards.
     {"name": "generated design record",
+     "derived": True,
      "command": ["development/dev_tools/prov_inventory.py", "--check"],
      "verify": ["development/dev_tools/prov_inventory.py"],
      "gating": False,
@@ -297,6 +335,7 @@ CHECKS = [
     # not gate, because no tool reads the workbook. --fix writes the file only if a cell
     # differs, because each save changes the bytes of the file.
     {"name": "workbook of the design record",
+     "derived": True,
      "command": ["development/dev_tools/prov_to_workbook.py", "--check"],
      "fix": ["development/dev_tools/prov_to_workbook.py"],
      "gating": False,
@@ -313,14 +352,9 @@ CHECKS = [
                   "development/design/ontogsn-design-data.ttl",
                   "development/dev_tools/testdata/coverage_baseline.txt",
                   "development/dev_tools/coverage_check.py")},
-    # The diagrams are drawn by hand, so a difference is a drawing job for a person, not a
-    # broken build. It reads the drawio file and the ontologies, nothing else.
-    {"name": "Graffoo diagrams",
-     "command": ["development/dev_tools/graffoo_check.py", "--check"],
-     "gating": False,
-     "triggers": ("development/design/Graffoo Diagram.drawio", "ontology/ontogsn-main.ttl",
-                  "alignments/ontogsn-align-argo.ttl", "augmentation/ontogsn-augmentation.ttl",
-                  "development/design/ontogsn-design.ttl", "development/dev_tools/graffoo_check.py")},
+    # The check of the Graffoo diagrams, graffoo_check.py --check, is off until the paper is
+    # submitted, because the figures of the paper come from the diagrams. development/TODO.md,
+    # part "Tooling", has the row that turns it on again.
     # The reports that the website publishes: is each one made from the files of this
     # commit? It runs no tool and compares the recorded inputs only. It does not gate,
     # because the reports workflow regenerates a stale report after the merge to main.
@@ -450,7 +484,6 @@ READS = {
     "generated design record": ("ontology/", "augmentation/", "development/design/"),
     "workbook of the design record": ("development/design/",),
     "coverage of the standard": ("development/design/",),
-    "Graffoo diagrams": ("ontology/", "augmentation/", "alignments/", "development/design/"),
     "website reports current": ("ontology/", "augmentation/", "docs/augmentation/",
                                 "docs/documentation/", "docs/evaluation/"),
     "OWL 2 DL profile (OWL API)": ("ontology/", "augmentation/"),
@@ -551,7 +584,10 @@ class Store:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--strict", action="store_true",
-                    help="exit 1 if any derived file is out of date")
+                    help="exit 1 if a check that gates fails")
+    ap.add_argument("--release", action="store_true",
+                    help="a stale generated file is a failure. Without this flag it is a "
+                         "report, because the release regenerates the derived files")
     ap.add_argument("--staged", action="store_true",
                     help="only run the checks affected by the staged changes")
     ap.add_argument("--changed", action="store_true",
@@ -642,7 +678,10 @@ def main():
     #
     # The keys of the store are made here, after the scripts of --fix and --verify and
     # before a check starts, so that a key is of the files that the check reads.
-    failures, stale = [], False
+    #
+    # The store keeps a result with the exit code 0 only. Such a result is the same with
+    # and without --release, so the key does not hold the flag.
+    failures, stale, regenerate = [], [], False
     start = time.time()
     store = None if args.no_store or os.environ.get("CI") else Store()
     keys = {c["name"]: store.key(c) for c in checks} if store else {}
@@ -661,16 +700,22 @@ def main():
                 took = f"{seconds:.0f} s"
                 if store:
                     store.put(check, keys[name], returncode, output)
+            report = (returncode == STALE and check.get("derived", False)
+                      and not args.release)
             if args.quiet and returncode == 0:
                 print(f"  ok      {took:>6}  {name}")
+            elif args.quiet and report:
+                print(f"  stale   {took:>6}  {name}")
             else:
                 print(f"\n{'=' * 72}\n  {name}  ({took})\n{'=' * 72}")
                 sys.stdout.flush()
                 sys.stdout.buffer.write(output)
                 sys.stdout.buffer.flush()
-            if returncode != 0:
+            if report:
+                stale.append(name)
+            elif returncode != 0:
                 failures.append((name, check["gating"]))
-                stale = stale or "fix" in check
+                regenerate = regenerate or (returncode == STALE and "fix" in check)
     elapsed = time.time() - start
     if store:
         store.save()
@@ -682,18 +727,29 @@ def main():
     print(f"  {len(checks)} check(s) in {elapsed:.0f} s"
           + (f": {reused} from the store, because their inputs are the same. "
              "To run each check, pass --no-store" if reused else ""))
+    for name in stale:
+        print(f"  stale, regenerate at the release:  {name}")
+    if stale:
+        print("  A stale generated file does not gate here. release.py prepare regenerates "
+              "each one,\n  and --release makes these checks gate."
+              + (" Run without --quiet to see the files." if args.quiet else ""))
     if not failures:
-        print(f"  {len(checks)} check(s) passed - everything is current and consistent")
+        if stale:
+            print(f"  {len(checks) - len(stale)} check(s) passed, {len(stale)} with a "
+                  "stale generated file - no check fails")
+        else:
+            print(f"  {len(checks)} check(s) passed - everything is current and consistent")
         return
     for name, gating in failures:
         print(f"  {'FAILED  ' if gating else 'needs a look:  '}{name}")
-    if stale and not args.fix:
+    # Only with --release is a stale generated file among the failures.
+    if regenerate and not args.fix:
         print("  To regenerate the derived files, run:\n"
               "      python development/dev_tools/check_all.py --fix")
     failed = {name for name, _ in failures}
     if not args.verify and any("verify" in c and c["name"] in failed for c in checks):
         print("  To execute the stored queries and record the result, run:\n"
-              "      python development/dev_tools/check_all.py --fix --verify")
+              "      python development/dev_tools/check_all.py --verify")
     if args.strict and any(gating for _, gating in failures):
         sys.exit(1)
 

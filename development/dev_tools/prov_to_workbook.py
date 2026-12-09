@@ -206,8 +206,10 @@ def main():
             if not args.force:
                 return
     if args.check:
-        sys.exit("The workbook is not current. To build it again, run:\n"
-                 "    python development/dev_tools/prov_to_workbook.py")
+        print("The workbook is not current. To build it again, run:\n"
+              "    python development/dev_tools/prov_to_workbook.py", file=sys.stderr)
+        # the code that check_all.py reads as: a stale file, and no other finding
+        sys.exit(3)
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     workbook_io.write(args.out, live, archived)

@@ -88,6 +88,11 @@ MOVED = {
 
 LOCAL = ("README.md", MANIFEST)
 
+# The exit code of --check if the one finding is the ontology copy that differs from its
+# source. check_all.py reads it: such a result gates only with --release. Each other
+# finding ends with the code 1.
+STALE = 3
+
 TEXT_EXTENSIONS = (".js", ".mjs", ".css", ".html", ".ttl", ".sparql", ".md", ".py", ".axml",
                    ".json", ".txt", ".svg")
 TEXT_NAMES = ("LICENSE",)
@@ -338,6 +343,8 @@ def check(dest):
     if not problems:
         print("docs/playground/ is the Workbench at %s, with the ontology of this branch."
               % manifest["commit"][:7])
+    if problems and all(problem.startswith("stale: ") for problem in problems):
+        return STALE
     return 1 if problems else 0
 
 

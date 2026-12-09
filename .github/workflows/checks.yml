@@ -38,8 +38,8 @@ jobs:
       - run: python development/dev_tools/browser_check.py --install
         continue-on-error: true
 
-      # --strict fails the build when a derived file is stale, or when a stored query has
-      # not been verified against what is committed. The design-record report runs but does
+      # --strict fails the build when a check that gates fails, for example when a stored
+      # query has not been verified against what is committed. The design-record report runs but does
       # not gate: it lists things needing human judgement - an axiom nobody has documented
       # yet, a sentence that needs rewriting - and CI should not fail because a decision is
       # outstanding.
@@ -53,5 +53,10 @@ jobs:
       # a JVM for the profile checker and the reasoner, and the build of OOPS! for the
       # scanner. This job does not build OOPS!, so the scanner prints SKIPPED here. The
       # reports workflow builds it and runs the same scan for the website.
+      #
+      # --release makes a stale generated file a failure. The step passes it for a pull
+      # request into main and for a run on main. On a release branch and on each other pull
+      # request, a stale generated file is a report: release.py prepare regenerates the
+      # derived files one time for each release.
       - name: derived files current, queries verified, record consistent, ontology reasons
-        run: python development/dev_tools/check_all.py --strict
+        run: python development/dev_tools/check_all.py --strict ${{ (github.base_ref == 'main' || github.ref == 'refs/heads/main') && '--release' || '' }}

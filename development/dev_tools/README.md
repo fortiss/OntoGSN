@@ -6,16 +6,23 @@ honest against each other.
 ```bash
 pip install -r development/dev_tools/requirements.txt -c development/dev_tools/constraints.txt
 python development/dev_tools/check_all.py            # is everything current and consistent?
-python development/dev_tools/check_all.py --strict   # exit 1 if any derived file is out of date
+python development/dev_tools/check_all.py --strict   # exit 1 if a check that gates fails
+python development/dev_tools/check_all.py --strict --release   # a stale generated file is a failure too
 python development/dev_tools/check_all.py --fix      # regenerate the derived files, then check
 python development/dev_tools/check_all.py --fix --verify   # also execute the stored queries and record the result
 ```
 
+The derived files are regenerated one time for each release, in step 3 of "The steps of a
+release" in [`development/README.md`](../README.md). Between two releases, a generated file
+can be stale. `check_all.py` then prints "stale, regenerate at the release" for its check,
+and the exit code does not change. With `--release`, a stale generated file is a failure.
+`release.py prepare` passes `--release`. Do not run `--fix` during other work.
+
 `--fix` runs `build.py`, `build_augmentation.py`, `prov_to_workbook.py` and `doc_counts.py` before
 the checks. Each script writes only the files that changed. Stage the files that it rewrote. `--fix` does not
 run `query_check.py`, because that script executes the stored queries. `--verify` does: it
-runs `query_check.py` and then `prov_inventory.py`, and it stops if a query fails. After a change
-to the ontology or to a query, `--fix --verify` prepares the commit in one command.
+runs `query_check.py` and then `prov_inventory.py`, and it stops if a query fails.
+`release.py prepare` runs `--fix --verify` for a release.
 
 ## Counts in the documents
 
@@ -29,7 +36,7 @@ A README that states a count names it with a marker, on a line of its own above 
 
 GitHub shows nothing for the marker. `doc_counts.py` binds each name to a whole number of the
 next block, in order, and `_` skips a number. `doc_counts.py --check` fails if a number differs
-from its source, and `check_all.py --fix` corrects it. The names and their definitions are in
+from its source, and `doc_counts.py` corrects it. The names and their definitions are in
 `counts()` in the script. To cover a new number, add a marker, and add a count to the script
 if none fits. A second marker, `[table]: <> (name)`, stands above a table that the script
 writes as a whole from `tables()`, for example the list of the rules in
@@ -51,12 +58,35 @@ The folder `ontology/queries/` has {{ site.data.counts.queries }} stored SPARQL 
 that Jekyll reads for these variables. `doc_counts.py --check` fails if the data file differs
 from the counts, or if a variable of a page names no count. Do not edit the data file by hand.
 
+The data file and a table under a `[table]` marker are generated. If they are the only
+stale items, `doc_counts.py --check` ends with the exit code 3, and `check_all.py` gates on
+it only with `--release`. A stale number in a text gates each time.
+
 ## Automation
 
 `.github/workflows/checks.yml` runs `check_all.py --strict` on every push to `main` or to a
 branch `release/**`, and on every pull request. It verifies; it never regenerates. Regeneration stays a deliberate act
 by a person, because a build that silently rewrites the ontology's derived files would hide
 exactly the drift this is meant to surface.
+
+Nine checks compare a generated file with what its source gives now: the serializations, the
+files of Everything, the copies at the old paths, the ontology copy of the Playground, the
+data file and the tables of `doc_counts.py`, the generated part of the design record, the
+workbook, the picture of the version graph and the record of the stored queries. The table gives where a stale generated file gates. Each other finding of these
+checks gates in each place, for example a file that does not parse, an entry that the layout
+does not name, or a stale number in a text.
+
+| Place | Command | A stale generated file |
+| :--- | :--- | :--- |
+| `release.py prepare` | `check_all.py --strict --release` | Gates |
+| CI: a pull request into `main`, a push to `main` | `check_all.py --strict --release` | Gates |
+| CI: a push to a branch `release/**`, each other pull request | `check_all.py --strict` | Report |
+| The pre-commit hook | `check_all.py --strict --staged --quiet` | Report |
+| The Stop hook of the agent, `--changed` | `check_all.py --strict --changed --fast --quiet` | Report |
+
+The generated part of the design record and the workbook do not gate with `--release` either,
+as before. The script of each of the seven checks ends with the exit code 3 if its one
+finding is a stale generated file, and with 1 for each other finding.
 
 `.github/workflows/reports.yml` regenerates the reports that the website publishes about
 the ontology. It runs when the ontology changes on `main`, and opens a pull request with the
@@ -67,7 +97,7 @@ or of an action, one time each month, as a pull request. The checks run on that 
 If a new version changes the text of a generated file, the checks fail. Then check out the
 branch of the pull request, run `check_all.py --fix`, read the difference and commit it.
 
-A pre-commit hook catches the same thing before it is pushed. Enable it once per clone:
+A pre-commit hook runs the checks that gate before a commit. Enable it once per clone:
 
 ```bash
 git config core.hooksPath development/dev_tools/hooks
@@ -95,12 +125,13 @@ result store. A check does not run again while its inputs are the same: the comm
 versions of Python and of the packages, and the content of each file that the check can
 read. The table `READS` in `check_all.py` names the folders that each check reads. A second
 full run with no change takes about 2 seconds. A stored result is used for one day. A check
-that fails, and a check that prints SKIPPED, is not stored. `--no-store` runs each check,
+that fails, a check that reports a stale generated file, and a check that prints SKIPPED, is
+not stored. So a stored result is the same with and without `--release`. `--no-store` runs each check,
 and CI does the same, because GitHub sets the variable `CI`. If you add a check, give it an
 entry in `READS`. A check with no entry is taken to read the whole repository.
 
-`--quiet` prints one line for each check and each script that passes, and the full output
-only for one that fails.
+`--quiet` prints one line for each check and each script that passes, one line for a check
+that reports a stale generated file, and the full output only for one that fails.
 
 `development/dev_tools/build.py --check` takes about 2 seconds. A run that writes the two
 files of OntoGSN-Main takes about 30 seconds, because the script compares each new file
@@ -197,7 +228,10 @@ before committing.
 check_all.py       every check, one command
 release.py         the steps of a release that need no decision: prepare writes the release
                    date and the checksums, regenerates the derived files and the reports, and
-                   runs every check; publish creates the tags and updates upstream
+                   runs every check; publish creates the tags and updates upstream;
+                   changelog joins the fragment files of development/changelog.d/ into the
+                   open entries of CHANGELOG.md and deletes them, which prepare does first;
+                   with --check it prints the result and writes nothing
 query_check.py     the stored queries vs an actual SPARQL engine
 release_check.py   every place that states a version or a rule count vs the ontology header
                    and the version part of each CHANGELOG entry vs its version step; with
@@ -451,7 +485,11 @@ To add a query or a rule:
 3. Save the file as `<ID>.rq` in the folder of its kind and scope.
 4. Add the lines at the top of the file.
 5. Add a row with its text to the registry of its component. For a rule, give it an order.
-6. Run `python development/dev_tools/check_all.py --fix --verify`.
+6. Run `python development/dev_tools/check_all.py --verify`. It executes the stored queries,
+   records the result, and rebuilds the generated part of the design record, which holds
+   the node of the query.
+7. Run `python development/dev_tools/doc_counts.py`. It corrects the counts of the queries
+   in the documents.
 
 `new_query.py` does steps 3 to 5. It takes the ID of a read or a write, or the name of a rule:
 
@@ -479,8 +517,9 @@ sure that the result is what `expect` says. It fails when any SPARQL file in `on
 `development/design/ontogsn-design-queries.ttl` records a `gsndesign:verificationKey` per query,
 hashed over the query, the ontology, the fixtures and `CHECKER_VERSION`. Edit one query and
 one query re-runs; edit the ontology and all of them do. `--check` only compares keys, so a
-stale key means "not verified since it changed" — re-run without `--check` and commit the
-record.
+stale key means "not verified since it changed". `--check` then ends with the exit code 3, and
+`check_all.py` gates on it only with `--release`. `release.py prepare` runs the queries again
+and writes the record. A query that the record states as failing gates each time.
 
 To apply the rules to a case:
 
@@ -672,7 +711,8 @@ with `ontology/ontogsn-main.ttl` of this branch.
 | `VENDOR.json` | The script. It records the commit and a checksum of each copied file. |
 
 `--check` needs no Workbench, so CI and the hook can run it. After a change to
-`ontogsn-main.ttl`, `check_all.py --fix` copies the ontology again.
+`ontogsn-main.ttl`, the ontology copy is stale until the release. `check_all.py --fix` then
+copies the ontology again.
 
 ## How an axiom is identified, and why not the obvious way
 

@@ -552,7 +552,10 @@ def main():
                 current = handle.read().replace(b"\r\n", b"\n")
         name = os.path.relpath(args.out, REPO).replace(os.sep, "/")
         if current != expected:
-            sys.exit(f"{name} is out of date - run python development/dev_tools/prov_inventory.py")
+            print(f"{name} is out of date - run python development/dev_tools/prov_inventory.py",
+                  file=sys.stderr)
+            # the code that check_all.py reads as: a stale file, and no other finding
+            sys.exit(3)
         print(f"{name} is current")
         return
 

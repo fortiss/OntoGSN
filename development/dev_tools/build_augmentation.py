@@ -80,8 +80,10 @@ def main():
 
     if args.check:
         if stale:
-            sys.exit(f"\nout of date: {', '.join(stale)}\n"
-                     "run python development/dev_tools/build_augmentation.py")
+            print(f"\nout of date: {', '.join(stale)}\n"
+                  "run python development/dev_tools/build_augmentation.py", file=sys.stderr)
+            # the code that check_all.py reads as: a stale file, and no other finding
+            sys.exit(build.STALE)
         print(f"all {len(STORED)} files are current")
     else:
         print(f"wrote {written} of {len(STORED)} files to "

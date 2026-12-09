@@ -568,10 +568,14 @@ def draw(versions):
     print("wrote %s" % SVG)
 
 
+STALE = 3
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true",
-                    help="write nothing, and exit 1 if the graph, the files or the SVG differ")
+                    help="write nothing. Exit 3 if only the SVG is older than the graph, "
+                         "and exit 1 for each other difference")
     args = ap.parse_args()
     versions = Versions()
     if not args.check:
@@ -581,7 +585,10 @@ def main():
         print("  DIFFERENT  " + problem)
     if problems:
         print("%d difference(s) between the version graph and the files" % len(problems))
-        sys.exit(1)
+        # A drawing that is older than the graph is a stale generated file. check_all.py
+        # reads the code 3: such a result gates only with --release.
+        stale_only = all("was not drawn from the current" in problem for problem in problems)
+        sys.exit(STALE if stale_only else 1)
     print("version graph: %d versions agree with the files" % len(versions.path))
 
 

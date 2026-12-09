@@ -3,6 +3,8 @@
 
     python development/dev_tools/release.py prepare --date 2026-12-15   # on the release branch, before the pull request
     python development/dev_tools/release.py prepare --date 2026-12-15 --no-reports
+    python development/dev_tools/release.py changelog --check           # show the join of the fragments, write nothing
+    python development/dev_tools/release.py changelog                   # join the fragments into CHANGELOG.md
     python development/dev_tools/release.py publish                     # after the merge: say what the release still needs
     python development/dev_tools/release.py publish --push              # create the tags, and update upstream
 
@@ -11,6 +13,7 @@ decides the versions, writes the CHANGELOG entries and merges the pull request. 
 does the steps between these decisions.
 
 prepare is steps 2 and 3. It runs on the branch release/<version of the framework>. It
+first joins the changelog fragments, as the command changelog does. Then it
 finds the entries of the CHANGELOG that the last release does not have: these are the
 components that moved. It writes the release date into the heading of each such entry, into
 terms:issued and terms:modified of the files of the component, into the release table of
@@ -23,6 +26,13 @@ A date is written only where the file states the date that the heading of the en
 So a second run with the same date changes nothing, and a date that a person set to
 another day stays.
 
+changelog joins the fragment files of development/changelog.d/ into the open entries of
+the CHANGELOG, and it deletes each file that it joined. An entry is open if the last
+release does not have its heading. The README of that folder gives the name and the
+content of a fragment file. If one file has a defect, the command names each defect and
+writes nothing. With --check it prints the items and the difference of the CHANGELOG,
+and it writes and deletes nothing.
+
 publish is steps 5 and 8. It reads the versions from the version graph on main of origin,
 so it does not depend on the branch of the working tree. It creates each tag that the
 release needs and that origin does not have, on the commit of main: the tag of the
@@ -33,6 +43,7 @@ Without --push it only says what it would do.
 The script uses the git login of the person who starts it. It stores no token.
 """
 import argparse
+import difflib
 import io
 import os
 import re
@@ -51,7 +62,7 @@ VOCABULARY = "development/design/ontogsn-design.ttl"
 # the files that state the release date of a component, by its name in the CHANGELOG
 FILES = {
     "Ontology": [release_check.ONTOLOGY],
-    "SHACL shapes": release_check.SHAPES,
+    "SHACL shapes": [release_check.SHAPES_FULL, release_check.AUGMENTATION_SHAPES],
     "Augmentation": [release_check.AUGMENTATION, release_check.AUGMENTATION_SHAPES],
     "Alignment": [release_check.ALIGNMENT] + release_check.ALIGNMENT_PARTS,
     "Design record": [VOCABULARY] + list(release_check.DESIGN_RECORDS),
@@ -107,6 +118,161 @@ def moved_entries():
     before = entries(git("show", base + ":" + release_check.CHANGELOG))
     now = entries(read(release_check.CHANGELOG))
     return base, {key: heading for key, heading in now.items() if key not in before}
+
+
+# The changelog fragments. Each change adds one small file, so two branches do not change
+# the same lines of the CHANGELOG. The README of the folder is the standard of the format.
+FRAGMENTS = "development/changelog.d/"
+# the first part of the name of a fragment file, and the component in the CHANGELOG
+FRAGMENT_COMPONENTS = {
+    "ontology": "Ontology",
+    "shapes": "SHACL shapes",
+    "augmentation": "Augmentation",
+    "alignment": "Alignment",
+    "design": "Design record",
+}
+# a fragment for an entry that belongs to no component, for example "File names and folders"
+GENERAL = "general"
+FRAGMENT_NAME = re.compile(r"^({})-[a-z0-9_]+(?:-[a-z0-9_]+)*\.md$".format(
+    "|".join(list(FRAGMENT_COMPONENTS) + [GENERAL])))
+FIELD = re.compile(r"^(Entry|Heading):[ \t]*(.*?)[ \t]*$")
+
+
+def fragment_files():
+    """The names of the fragment files, in the order of the join."""
+    folder = os.path.join(REPO, FRAGMENTS)
+    if not os.path.isdir(folder):
+        return []
+    return sorted(name for name in os.listdir(folder)
+                  if name.endswith(".md") and name != "README.md")
+
+
+def read_fragment(name):
+    """-> (the component or None, the title of a general entry or None, the heading or None,
+    the lines of the body), or a sentence that states the defect."""
+    match = FRAGMENT_NAME.match(name)
+    if not match:
+        return "the name does not have the form <component>-<slug>.md, with one of {}".format(
+            ", ".join(list(FRAGMENT_COMPONENTS) + [GENERAL]))
+    lines = [line.rstrip() for line in read(FRAGMENTS + name).replace("\r\n", "\n").split("\n")]
+    fields = {}
+    while lines and FIELD.match(lines[0]):
+        key, value = FIELD.match(lines[0]).groups()
+        if key in fields or not value:
+            return 'the line "{}:" is empty, or the file has two of them'.format(key)
+        fields[key] = value
+        lines.pop(0)
+    while lines and not lines[0]:
+        lines.pop(0)
+    while lines and not lines[-1]:
+        lines.pop()
+    if not lines:
+        return "the file has no text below its first lines"
+    if any(line.startswith("#") for line in lines):
+        return 'a line of the text starts with "#". Name a heading in the line "Heading:"'
+    component = FRAGMENT_COMPONENTS.get(match.group(1))
+    if component and "Entry" in fields:
+        return 'the line "Entry:" is only for a file with the name {}-<slug>.md'.format(GENERAL)
+    if not component and "Entry" not in fields:
+        return 'a file with the name {}-<slug>.md needs the line "Entry:"'.format(GENERAL)
+    return component, fields.get("Entry"), fields.get("Heading"), lines
+
+
+def open_entry(lines, released, component, title):
+    """The index of the heading line of the open entry of a component, or of the open entry
+    with a title. -> the index, or a sentence that states the defect."""
+    for index, line in enumerate(lines):
+        if not line.startswith("## "):
+            continue
+        if component:
+            match = ENTRY.match(line)
+            if not (match and match.group(1) == component):
+                continue
+            # the newest entry of the component is the first one
+            if line in released:
+                return ('the newest entry of the component, "{}", is in the last release. Write '
+                        "the heading of the new entry first".format(line))
+            return index
+        if line[3:] == title or line[3:].startswith(title + " ("):
+            if line in released:
+                return 'the entry "{}" is in the last release'.format(line)
+            return index
+    return "CHANGELOG.md has no entry {}".format(
+        "of the component " + component if component else 'with the title "{}"'.format(title))
+
+
+def place(lines, start, heading, body):
+    """Put the body at the end of a part of the entry that starts at the line start: the
+    part before the first "###" heading, or the part of one "###" heading. A heading that
+    the entry does not have becomes a new part at the end of the entry."""
+    end = next((index for index in range(start + 1, len(lines))
+                if lines[index].startswith("## ")), len(lines))
+    parts = [index for index in range(start + 1, end) if lines[index].startswith("### ")]
+    if heading is None:
+        first, stop = start, (parts[0] if parts else end)
+    else:
+        first = next((index for index in parts if lines[index] == "### " + heading), None)
+        if first is None:
+            last = max(index for index in range(start, end) if lines[index])
+            lines[last + 1:last + 1] = ["", "### " + heading, ""] + body
+            return
+        stop = next((index for index in parts if index > first), end)
+    last = max(index for index in range(first, stop) if lines[index])
+    block = last
+    while block > first and lines[block - 1]:
+        block -= 1
+    # an item joins the list above it, and each other text starts a paragraph
+    in_list = block > first and any(line.startswith("- ") for line in lines[block:last + 1])
+    lines[last + 1:last + 1] = ([] if in_list and body[0].startswith("- ") else [""]) + body
+
+
+def join_fragments(check=False):
+    """Join the fragment files into the open entries of the CHANGELOG, and delete them.
+    With check, print the result and write nothing. -> the names of the files."""
+    names = fragment_files()
+    if not names:
+        print("no changelog fragment in " + FRAGMENTS)
+        return []
+    base = last_release()
+    released = {line.rstrip("\r") for line in
+                git("show", base + ":" + release_check.CHANGELOG).split("\n")
+                if line.startswith("## ")}
+    before = read(release_check.CHANGELOG)
+    ending = "\r\n" if "\r\n" in before else "\n"
+    lines = before.replace("\r\n", "\n").split("\n")
+    defects = []
+    for name in names:
+        fragment = read_fragment(name)
+        if not isinstance(fragment, str):
+            component, title, heading, body = fragment
+            fragment = open_entry(lines, released, component, title)
+        if isinstance(fragment, str):
+            defects.append("{}{}: {}".format(FRAGMENTS, name, fragment))
+            continue
+        print('{}{} -> "{}"{}'.format(FRAGMENTS, name, lines[fragment],
+                                      ', "### {}"'.format(heading) if heading else ""))
+        place(lines, fragment, heading, body)
+    if defects:
+        sys.exit("\n".join(defects) + "\nNothing is written. The format is in {}README.md."
+                 .format(FRAGMENTS))
+    after = ending.join(lines)
+    if check:
+        print()
+        sys.stdout.writelines(difflib.unified_diff(
+            before.splitlines(True), after.splitlines(True),
+            release_check.CHANGELOG, release_check.CHANGELOG + ", with the fragments", n=2))
+        print("\n--check: {} fragment(s) fit. Nothing is written.".format(len(names)))
+        return names
+    write(release_check.CHANGELOG, after)
+    for name in names:
+        os.remove(os.path.join(REPO, FRAGMENTS, name))
+    print("joined {} fragment(s) into {}, and deleted the files".format(
+        len(names), release_check.CHANGELOG))
+    return names
+
+
+def changelog(args):
+    join_fragments(check=args.check)
 
 
 def set_dates(date):
@@ -196,6 +362,8 @@ def prepare(args):
         sys.exit("The version graph states OntoGSN {0}, so the release branch is release/{0}. "
                  "This branch is {1}.".format(framework, branch))
 
+    # the fragments first, because the entries of the CHANGELOG state what moved
+    join_fragments()
     for path in set_dates(args.date):
         print("wrote the date into " + path)
     # the generators first, because a checksum is of a generated file too
@@ -209,7 +377,8 @@ def prepare(args):
         # from the files, because the published IRIs serve main until the merge
         run("reports.py", "--file")
         run("doc_counts.py")
-    run("check_all.py", "--strict")
+    # --release: a stale generated file is a failure here, and only here and for main
+    run("check_all.py", "--strict", "--release")
     print("\nOntoGSN {} is prepared with the date {}. Read the diff, commit, and open the "
           "pull request to main.".format(framework, args.date))
 
@@ -282,8 +451,12 @@ def main():
                                               "and update upstream")
     two.add_argument("--push", action="store_true",
                      help="create and push. Without it, the script only says what it would do")
+    three = commands.add_parser("changelog", help="join the fragment files of "
+                                                  "development/changelog.d/ into CHANGELOG.md")
+    three.add_argument("--check", action="store_true",
+                       help="print the result, and write and delete nothing")
     args = ap.parse_args()
-    {"prepare": prepare, "publish": publish}[args.command](args)
+    {"prepare": prepare, "publish": publish, "changelog": changelog}[args.command](args)
 
 
 if __name__ == "__main__":

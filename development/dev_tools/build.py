@@ -159,6 +159,11 @@ def verify(source, rebuilt):
     return ok, dropped
 
 
+# The exit code of --check if the one finding is a stale file. check_all.py reads it: such
+# a result gates only with --release. Each other finding ends with the code 1.
+STALE = 3
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true",
@@ -169,7 +174,9 @@ def main():
     for source_path, folder, targets in SOURCES:
         stale += build(source_path, folder, targets, args.check)
     if args.check and stale:
-        sys.exit(f"out of date: {', '.join(stale)} - run python development/dev_tools/build.py")
+        print(f"out of date: {', '.join(stale)} - run python development/dev_tools/build.py",
+              file=sys.stderr)
+        sys.exit(STALE)
 
 
 def build(source_path, folder, targets, check):

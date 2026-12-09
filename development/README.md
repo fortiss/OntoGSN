@@ -13,47 +13,31 @@ The build scripts that generate derived files are located next to the files they
 
 ## Names
 
-OntoGSN is the name of the framework: all components of this repository together. A component has a name of its own, with a hyphen after OntoGSN. Use the name of the component when a text means one component only. A text can also say "the Augmentation", "the alignments" or "the design record" after it gave the name.
-
 | Name | What it is | Where |
 | :--- | :--- | :--- |
-| OntoGSN | The framework. It has a version of its own, for example 2026.12.0. | The repository |
+| OntoGSN | The framework, with the four components below. It has a version of its own, for example 2026.12.0. | The repository |
 | OntoGSN-Main | The ontology of the GSN Community Standard, with its SHACL shapes, queries and rules. | `ontology/` |
 | OntoGSN-Augmentation | The terms that link a case to its evidence, people, issues and system. | `augmentation/` |
 | OntoGSN-Alignments | The mappings from OntoGSN-Main to other models of argument. | `alignments/` |
-| OntoGSN-Design | Why each axiom, shape, rule and query exists. | `development/design/` |
+| OntoGSN-Design | The record of why each axiom, shape, rule and query exists. | `development/design/` |
 
-Until ontology 1.4.0, the name OntoGSN also stood for the ontology. Three kinds of text keep that
-use: the CHANGELOG entries of earlier releases, the prefix `[OntoGSN]` of a definition that is
-not the wording of the standard, and the IRIs of the two properties
-`gsnaug:augmentedOntoGSNVersion` and `gsnalign:alignedOntoGSNVersion`.
-The names "OntoGSN SHACL Shapes" and "OntoGSN Workbench" and the phrase "an OntoGSN assurance
-case" keep the name too.
-`development/dev_tools/release_check.py` makes sure that the header of the ontology has the title
-OntoGSN-Main. `docs/assets/versions/ontogsn-versions.ttl` states the components and their versions.
+Until v2026.12.0, the name OntoGSN stood for the OntoGSN-Main ontology. Only older design records and CHANGELOG.md entries hold that deprecated reference. `docs/assets/versions/ontogsn-versions.ttl` states the components and their versions.
+
+## AI Usage Policy
+
+Developers can use AI agents to maintain and contribute to this repository. However, all AI-generated content needs to be reviewed by the developers themselves. All contributions need to be traceable to a human developer, even when mediated or created by AI agents; otherwise, they may be rejected without further explanation.
 
 ## Texts
 
-The maintenance of this repository is AI-supported. A text of the repository shows no sign of
-it: it has no Claudism. A Claudism is a word or a pattern that is typical of an AI assistant.
-These rules apply to each README, each annotation and each record.
+All texts (e.g., README's, website content, issues) should be human-readable, without any AI writing patterns. We recommend using the ASD-STE100 Simplified Technical English (STE) standard and tropes.fyi for revising AI-generated content.
 
 | Rule | Detail |
 | :--- | :--- |
 | A README is as short as possible. | It says what the folder holds, what to load and how to run it. The reason for a design choice goes into the design record. |
 | A text has short sentences, the active voice and simple tenses. | Write one fact in one sentence. |
-| A text has no Claudism. | The next table gives the forms that the review of 2026-12-07 found. |
-| An ontology file has as few `#` comments as possible. | Add no `#` line to a Turtle file of a component: no banner, no heading and no explanation. An annotation such as `rdfs:comment` is a triple, and it stays. A reason goes into the design record as a `gsndesign:Rationale`. A note on the use goes into the README of the folder. |
-| A text of before 2026-08-05 does not change. | The maintainer wrote these texts. `524613f` is the first commit with an AI assistant as co-author. A quote of the GSN standard never changes. |
+| An ontology file has as few `#` comments as possible. | Add no `#` line to a Turtle file of a component. An annotation such as `rdfs:comment` should only exist when necessary to understand the element. A reason goes into the design record as a `gsndesign:Rationale`. A note on the use goes into the README of the folder. |
 | A change of wording goes into the release in progress. | It gets the version numbers of that release, while these versions have no tag. |
 
-| Write | Do not write |
-| :--- | :--- |
-| "has" | "carries" |
-| "created" or "defined" | "minted" |
-| Two sentences | Two clauses with a semicolon between them |
-| In a decision sentence, what a thing is: "modelled as a PROV software agent" | What a thing is not: "modelled as a PROV software agent, not as a PROV activity" |
-| For a derived property: "Inferred, not asserted." | "Inferred, never authored." |
 
 To change an annotation of a component, do these steps:
 
@@ -62,8 +46,11 @@ To change an annotation of a component, do these steps:
    checksum and the decision sentence.
 3. Write the new `gsndesign:fileChecksum` of the file. `file_checksum` in
    `development/dev_tools/matching.py` computes it.
-4. Add an item to the open entry of `CHANGELOG.md`.
-5. Run `python development/dev_tools/check_all.py --fix --verify`.
+4. Add a fragment file with the item to `development/changelog.d/`. The README of that folder
+   gives the format. `release.py prepare` joins the file into the open entry of `CHANGELOG.md`.
+
+The generated files and the record of the stored queries are then stale. Do not regenerate
+them: step 3 of "The steps of a release" does that one time for each release.
 
 ## The layout of a component
 
@@ -188,7 +175,7 @@ that need no decision, and it runs on the machine of the person who starts it.
 | :--- | :--- | :--- | :--- |
 | 1 | Set the version of the framework and of each component that moved in `docs/assets/versions/ontogsn-versions.ttl`. Write the CHANGELOG entry of each component, and the cells "Breaking" and "Summary" of its row in `docs/_pages/releases.md` | A person | `version_graph.py --check`, `doc_counts.py --check` |
 | 2 | Set the release date of each component that moved to the day of the merge, and write the checksum of each release node | `release.py prepare --date {day}` | `release_check.py` |
-| 3 | Regenerate the derived files, the counts and the website reports | The same command | `check_all.py --strict` |
+| 3 | Regenerate the derived files, the counts and the website reports. This is the one time that a release regenerates them: between two releases, a generated file can be stale | The same command | `check_all.py --strict --release` |
 | 4 | Read the diff and commit. Open the pull request from the release branch to `main` of `origin`, and merge it when CI passes | A person | CI on the pull request |
 | 5 | Create the tags of the table above on the commit of `main`, and push them to `origin` | `release.py publish --push` | `git ls-remote --tags origin` |
 | 6 | Push `main` and the tags to `upstream` | The same command | `release_check.py --online` |
@@ -197,6 +184,9 @@ that need no decision, and it runs on the machine of the person who starts it.
 | 9 | If a component moved its major number, add a new version to the Zenodo record 17808330 from the tag `ontogsn-{year.month.counter}`, with the version of the framework | A person | `release_check.py --online` |
 | 10 | Make sure that each link of the website answers | `link_check.py --online` | The same command |
 
+`release.py prepare` first joins the fragment files of `development/changelog.d/` into the open
+entries of the CHANGELOG, and it deletes each file that it joined. `release.py changelog` does
+this join alone, and with `--check` it prints the result and writes nothing. Then
 `release.py prepare` finds the components that moved: it compares the entries of the CHANGELOG
 with the last tag of the framework. It commits nothing. `release.py publish` reads the versions
 from `main` of `origin`, and without `--push` it only says what it would do. It never moves a tag.
@@ -284,4 +274,4 @@ hub. Each row says what went wrong and what to do the next time.
 | 8 | Test the expected output of a rule, not only that the graph changed. | `query_check.py` passes a rule with `expect: insert` for any change. A `BIND` in a `UNION` made six rules invalidate the whole case, and no test found it. | Give each rule an expected number of changed triples, or a stored expected output. |
 | 9 | Make the key of a cache from its inputs. | A cache of the hub did not see a change of the data model. A run measured the input of two days before. | Put a hash of the input files into the key of the cache, or into each result folder. |
 | 10 | Record how to repeat a run while you run it. | The script of one trial was not kept, and two early runs cannot be repeated. | Each run writes its command, its commits and the hashes of its input into its folder. Keep each script that made a reported number. |
-| 11 | A published file with a new name breaks its permanent IRI. | A commit renamed the file of the design augmentations, and `/design/augmentations` now answers 404. `/design/inventory` never got a rule. | Make sure in the checks of a release that each IRI under `https://w3id.org/OntoGSN` answers. |
+| 11 | A published file with a new name breaks its permanent IRI. | A commit renamed the file of the design augmentations, and `/design/augmentations` now answers 404. `/design/inventory` never got a rule. | Make sure in the checks of a release that each IRI with a rule at w3id.org answers. An IRI of the design record other than `/design` has no rule. |

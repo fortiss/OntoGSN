@@ -1,5 +1,6 @@
 #!/bin/sh
-# Refuse a commit that would leave a generated file out of date.
+# Refuse a commit that fails a check that gates. A stale generated file does not gate here:
+# check_all.py reports it, and the release regenerates the derived files.
 #
 # Enable it once, per clone:
 #     git config core.hooksPath development/dev_tools/hooks
@@ -27,10 +28,12 @@ fi
 
 python development/dev_tools/check_all.py --strict --staged --quiet || {
     echo
-    echo "A generated file is out of date, or a stored query has not been verified since"
-    echo "it changed. Regenerate, stage the result, and commit again:"
-    echo "    python development/dev_tools/check_all.py --fix    # the four build scripts"
+    echo "A check that gates fails. A stale generated file does not gate here: the release"
+    echo "regenerates the derived files. If a stored query has not been verified since it"
+    echo "changed, run the queries, stage the record, and commit again:"
     echo "    python development/dev_tools/query_check.py"
+    echo "If a document states a stale count, doc_counts.py corrects it:"
+    echo "    python development/dev_tools/doc_counts.py"
     echo "If two files state different versions or rule counts, release_check.py names them:"
     echo "    python development/dev_tools/release_check.py"
     exit 1

@@ -22,20 +22,20 @@ Sections 4, 9 and 10 of the design work are tooling too, and so are the three ch
 
 | Item | Where | Why | Status |
 | :--- | :--- | :--- | :--- |
+| Turn the check "Graffoo diagrams" on again, and draw the terms that the pages do not show. On 2026-12-09 the page "OntoGSN-Provenance" did not show `gsndesign:CitedArtefact`, `gsndesign:CitedPassage`, `gsndesign:locator` and `gsndesign:passageText` | `dev_tools/check_all.py`, where a comment in the table `CHECKS` marks the place of the entry, `dev_tools/graffoo_check.py` and `design/Graffoo Diagram.drawio` | The check is off since 2026-12-09, because the figures of the paper come from the diagrams, and a change of a page changes a figure. `graffoo_check.py --check` still runs by hand | Open. Small. After the paper |
 | A workflow that a person starts by hand, which runs `check_all.py --fix` and opens a pull request with the result | `.github/workflows/`, in the style of `reports.yml` | A contributor without Python can then get current derived files. A person starts the job and a person merges the pull request, so CI still never regenerates a file by itself. A job that pushes a commit to the branch is not an option: it cannot push to a fork, and a commit from a bot does not start the checks again. | Open. Wait until outside contributions need it. |
 | Checks that follow the kind of the change. The mode `--staged` of `check_all.py`, which the commit hook uses, selects the checks by the path of each staged file. It does not know what changed in the file | `dev_tools/check_all.py`, `dev_tools/hooks/` | A change of a text, for example an annotation in an ontology file or a rationale in a record, most likely does not need most checks, such as the fixtures and the rule runs. Today it starts the same checks as a change of an axiom. | Open. First find out which check depends on which kind of change. Then let a run select the checks from the difference of each file, and keep the full run for CI and for a release. |
 
 ## Speed of development
 
-Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 commits before that day. The numbers of the rows are fixed. Rows 24 to 35 are from a second review on the same day, mostly of the work with an agent. Row 14 extends a row of the part "Tooling". Rows 2, 7, 10, 13, 19, 20 and 21 are closed. For row 2, one script does the work: `dev_tools/new_query.py` starts a query or a rule. For rows 7 and 19, `check_all.py --changed` selects the checks from the files that differ from the last commit, and a local hook of the agent runs it when a turn ends. A row that changes a rule file or a name waits for the paper, as lesson 4 of `development/README.md` states.
+Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 commits before that day. The numbers of the rows are fixed. Rows 24 to 35 are from a second review on the same day, mostly of the work with an agent. Row 36 is from the same day. Row 14 extends a row of the part "Tooling". Rows 2, 3, 7, 10, 13, 19, 20, 21, 24 and 36 are closed. For row 2, one script does the work: `dev_tools/new_query.py` starts a query or a rule. For rows 7 and 19, `check_all.py --changed` selects the checks from the files that differ from the last commit, and a local hook of the agent runs it when a turn ends. A row that changes a rule file or a name waits for the paper, as lesson 4 of `development/README.md` states.
 
 | # | Item | Why | Status |
 | :--- | :--- | :--- | :--- |
 | 1 | Generate the SPARQL form of a rule from its SWRL form. A person writes by hand only a rule whose two forms differ on purpose | The 61 rules have two forms, and a person writes both. Lesson 2 asks for one specification, and section 28 plans only the comparison | Open. Large. After the paper, because it changes rule files |
-| 3 | One changelog fragment file for each change, which `release.py prepare` joins into `CHANGELOG.md` | `CHANGELOG.md` changed in 53 of the 300 commits, so it is the first file to conflict between two branches. Section 4 is a second route | Open. Small |
 | 4 | Generate the list of the scripts and the tables of the checks in `dev_tools/README.md` from the tables `CHECKS` and `READS` of `check_all.py`, with the marker `[table]` | `dev_tools/README.md` changed in 42 of the 300 commits, mostly to follow the scripts | Open. Medium |
 | 5 | `prov_add.py` prints the five statements of the coverage file that are nearest to a new axiom | A person still selects the passage. The search in the standard is the slow step | Open. Medium |
-| 6 | Split `design/ontogsn-design-data.ttl`, which has about 29,000 lines, into one file for each section | Smaller differences in a commit, and shorter reads | Open. Medium. First find out which IRI at w3id.org points to the file |
+| 6 | Split `design/ontogsn-design-data.ttl`, which has about 29,000 lines, into one file for each section | Smaller differences in a commit, and shorter reads | Open. Medium |
 | 8 | A stored expected output for each rule, as lesson 8 states | `query_check.py` passes a rule with `expect: insert` for any change. With an expected output, a wrong rule fails here, and not in an evaluation of the RSC audit hub | Open. Medium |
 | 9 | Unit tests for the scripts, and `ruff` and `mypy` as checks of `check_all.py` | The scripts have about 15,000 lines and no test. A refactoring relies on the generated files alone | Open. Medium |
 | 11 | Build the Jekyll site in CI | An error in a Liquid tag shows only after the merge | Open. Small |
@@ -47,16 +47,15 @@ Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 co
 | 18 | Skills for an agent: "add a rule", "add a query", "add a decision" and "release" | A skill loads its procedure only when a task needs it, so the standing instructions of the agent get shorter | Open. Small |
 | 22 | A dev container with Python, a JVM, Maven and draw.io | All checks then run on any machine and in a cloud session. It also answers flaw 5 | Open. Medium |
 | 23 | `check_all.py --fix` also runs `prov_inventory.py` | The design inventory holds the checksum of each generated file. `--fix` writes those files, but only `--fix --verify` writes the inventory again. After `--fix` alone, the check "generated design record" reports a stale inventory, and a person runs the script by hand | Open. Small |
-| 24 | Deny rules in the local configuration of the agent for an edit of a file in a folder `serializations/` or in `docs/playground/` | The instructions of the agent say that it does not edit a generated file. A deny rule refuses the edit, and the sentence leaves the instructions | Open. Small |
 | 25 | A hook of the agent that parses a `.ttl` or a `.rq` file after each edit of that file | A syntax error shows in one second, and not when the turn ends. The parse of one file gives no false failure. A check of the generated files does, while the source is in work | Open. Small |
-| 26 | A check of the wording rules of the section "Texts" of `development/README.md`, on the lines that a change adds | Only a reader enforces the table "Write / Do not write" today. The check reads the added lines only, because an old text does not change | Open. Medium |
+| 26 | A check of the wording rules of the section "Texts" of `development/README.md`, on the lines that a change adds | Only a reader enforces these rules today. The check reads the added lines only, because an old text does not change | Open. Medium. After the paper. Needs a skill of the agent that applies the catalog of tropes.fyi, and the check uses the patterns of that skill |
 | 27 | A script `diff_kind.py`, which says if a change of a Turtle file touches annotations only, or also an axiom, a rule or a constraint | After a change of an axiom, a rule or a constraint, the evaluations of the RSC audit hub run again, and a person judges the kind of the change today. It is the first step of the row on the kind of the change in "Tooling" | Open. Medium |
 | 28 | A script `where.py`, which prints each place of a term or of a query ID: the line of the source, the shapes, the queries, the decisions, the coverage and the documents | A change of a term starts with this search, and it takes five to ten searches today. The design record has about 29,000 lines | Open. Medium |
 | 29 | `check_all.py --explain <check>`, which prints what the check reads, its triggers and its fix command, from the tables `CHECKS` and `READS` | A person or an agent then asks the tool, and does not read `dev_tools/README.md`, which has about 46,000 characters. It fits row 4 | Open. Small |
 | 30 | Rules of the agent that load by the path of the file in work, for example the rules for a Turtle file | The standing instructions of the agent get shorter. Row 18 does the same for a procedure | Open. Small |
 | 31 | One parse of each source file for all checks of a run, stored by the checksum of the file | Many checks parse `ontogsn-main.ttl` again | Open. Medium. First measure the time of a parse |
 | 32 | One git worktree for each session of an agent | Two sessions in one clone see the files of each other, and a commit of one session must leave out the changes of the other | Open. Small. First test how a worktree gets the local instructions and the local configuration of the agent |
-| 33 | Work on independent rows at the same time, with one session and one work branch for each row | Independent rows, for example 3, 11 and 12, do not wait for each other | Open. Small. Needs row 32 |
+| 33 | Work on independent rows at the same time, with one session and one work branch for each row | Independent rows, for example 11 and 12, do not wait for each other | Open. Small. Needs row 32 |
 | 34 | A scheduled agent that reads the pull requests of Dependabot and the results of the online checks each week, and writes one summary | Row 12 opens an issue. The agent adds the first diagnosis, for example that a new version of rdflib changes the serialized text | Open. Medium. The agent sees committed files only, so its prompt holds its instructions |
 | 35 | Issue templates "new rule" and "new query" with the fields of `dev_tools/new_query.py` | An issue is then a complete task for a person or an agent | Open. Small |
 
@@ -743,14 +742,14 @@ The file states no license, so this repository holds no copy of it. A real copy 
 of ARG-tech, the group at the University of Dundee that publishes the file at arg-tech.org.
 
 For now: `python development/dev_tools/align_check.py --online` downloads the file, compares it
-with the checksum in `ontogsn-align-design.ttl` (`gsnaligndesign:aif-owl-1.0`), and looks up the 10
+with the checksum in `ontogsn-align-design.ttl` (`gsndesign:align-aif-owl-1.0`), and looks up the 10
 terms. `check_all.py` runs the check without `--online`, so CI counts the terms of AIF and does not
 look them up. ARGO and AMO are vendored in `alignments/vendor/`.
 
 | Step | Detail |
 | :--- | :--- |
 | Ask ARG-tech | ask for the license of `AIF.owl`, version 1.0, or for the permission to keep an unchanged copy with a reference to the source |
-| With a permission | copy the file to `alignments/vendor/`, as for AMO in commit `904fc5e`. Set `gsndesign:path` of `gsnaligndesign:aif-owl-1.0`, set the `source` of AIF in `MODELS` of `align_check.py`, and change the row of AIF in the table of sources in `alignments/README.md` |
+| With a permission | copy the file to `alignments/vendor/`, as for AMO in commit `904fc5e`. Set `gsndesign:path` of `gsndesign:align-aif-owl-1.0`, set the `source` of AIF in `MODELS` of `align_check.py`, and change the row of AIF in the table of sources in `alignments/README.md` |
 | A point for the reader | `AIF.owl` is in the OWL/XML syntax, which rdflib does not read. `align_check.py` reads its declarations from the XML, and it must do the same for a vendored copy |
 
 ### 26. A Technology Readiness Level on the website
@@ -803,7 +802,7 @@ Noted on 2026-12-08. The maintainer decided on that day that none of this is in 
 | The AIF dialogue nodes | L-node, TA-node and YA-node have no definition in `AIF.owl` or in the specification of 2011, so `gsnaug:Issue` and `gsnaug:Response` have no mapping (`dd-0075`). Read Reed et al., "AIF+: Dialogue in the Argument Interchange Format", COMMA 2008, then take `dd-0075` again. arg-tech.org answered 503 on 2026-12-01. | `alignments/ontogsn-align-aif.ttl` |
 | Lesson 1: each SWRL rule in a real engine | A check in `check_all.py` and in CI that each rule derives its head from one minimal input case. The RSC audit hub has such a check in `tools/reasoners/` | `development/README.md`, section "Lessons" |
 | Lesson 2: the two forms of a rule against each other | On each change, run the SWRL form and the SPARQL form on the same input and compare the output | the same section |
-| Lesson 11: each permanent IRI answers | `release_check.py --online` makes sure that each IRI under `https://w3id.org/OntoGSN` answers. It can pass only after the w3id pull request is merged | the same section, and section 9 of this file |
+| Lesson 11: each permanent IRI answers | `release_check.py --online` makes sure that each IRI with a rule at w3id.org answers. It can pass only after the w3id pull request is merged | the same section, and section 9 of this file |
 
 #### 28a. To settle before implementing
 

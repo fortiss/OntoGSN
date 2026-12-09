@@ -56,6 +56,10 @@ OLD_PATHS = {
     "ontology/shapes/ontogsn-shapes_0_full.ttl": "ontology/shapes/ontogsn-main-shapes.ttl",
 }
 
+# The exit code if the one finding is a copy that differs from its source. check_all.py
+# reads it: such a result gates only with --release. Each other finding ends with the code 1.
+STALE = 3
+
 
 def read_bytes(relative):
     with io.open(os.path.join(REPO, relative), "rb") as handle:
@@ -129,14 +133,16 @@ def main():
     if not args.check:
         print("{} copy(ies) at the old paths written".format(write_old_paths()))
     findings = layout() + old_paths()
+    # A copy that differs is a stale generated file, and each other finding is a mistake.
+    stale_only = bool(findings) and all(": the copy differs from " in line for line in findings)
     for line in findings:
-        print("LAYOUT: " + line)
+        print(("STALE: " if ": the copy differs from " in line else "LAYOUT: ") + line)
     print("{} file(s) in {} component folder(s), {} copy(ies) at the old paths: {} finding(s)".format(
         len(files()), len(COMPONENTS), len(OLD_PATHS), len(findings)))
     if findings:
         if any("copy" in line for line in findings):
             print("run python development/dev_tools/layout_check.py to write the copies")
-        sys.exit(1)
+        sys.exit(STALE if stale_only else 1)
 
 
 if __name__ == "__main__":
