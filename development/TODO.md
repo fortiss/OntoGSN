@@ -17,6 +17,7 @@ Sections 4, 9 and 10 of the design work are tooling too, and so are the three ch
 | :--- | :--- | :--- | :--- |
 | A workflow that a person starts by hand, which runs `check_all.py --fix` and opens a pull request with the result | `.github/workflows/`, in the style of `reports.yml` | A contributor without Python can then get current derived files. A person starts the job and a person merges the pull request, so CI still never regenerates a file by itself. A job that pushes a commit to the branch is not an option: it cannot push to a fork, and a commit from a bot does not start the checks again. | Open. Wait until outside contributions need it. |
 | Checks that follow the kind of the change. The mode `--staged` of `check_all.py`, which the commit hook uses, selects the checks by the path of each staged file. It does not know what changed in the file | `dev_tools/check_all.py`, `dev_tools/hooks/` | A change of a text, for example an annotation in an ontology file or a rationale in a record, most likely does not need most checks, such as the fixtures and the rule runs. Today it starts the same checks as a change of an axiom. | Open. First find out which check depends on which kind of change. Then let a run select the checks from the difference of each file, and keep the full run for CI and for a release. |
+| Generated files as assets of a release, not as files of the repository. A generated file stays in the repository only if an IRI at w3id.org points to it. A workflow builds the others at the tag of a framework release and attaches them to the GitHub release, and the download table of the front page links to `releases/latest/download/<name>` | `.github/workflows/`, `dev_tools/build_separated.py`, `dev_tools/build_full.py`, `dev_tools/build_augmentation.py`, `dev_tools/check_all.py`, `dev_tools/link_check.py`, `docs/index.html` | The repository holds about 90 generated files, 8.6 MB beside 272 KB of source, and each change of the source rewrites them. A redirect to a version goes to the raw file at a git tag, so a file with an IRI must stay in the tree. Nothing can generate a file at the moment of a request, because the website is static and w3id.org only redirects | Open, for the first release after the paper. First settle which IRIs have a redirect. The layout of `development/README.md` does not change: `serializations/` then holds fewer files at the same paths |
 
 ## Flaws
 
@@ -44,7 +45,7 @@ The entry in Linked Open Vocabularies (row 4) goes out after the release. The ot
 
 ## Design work
 
-Checked on 2026-11-17 against `release/1.3.1` at `b147b3a`. Line references are to `ontology/serializations/ontogsn.ttl` at that commit, version 1.3.1. Sections 15 to 19 were checked again on 2026-11-19 against `release/1.4.0` at `aad2bcc`.
+Checked on 2026-11-17 against `release/1.3.1` at `b147b3a`. Line references are to `ontology/ontogsn-main.ttl` at that commit, version 1.3.1. Sections 15 to 19 were checked again on 2026-11-19 against `release/1.4.0` at `aad2bcc`.
 
 The section numbers are fixed, because the RSC audit hub and the notes of the paper cite them. Until 2026-12-08 the sections were in a notes file outside the repository, `NOTES-futureWork.md`. A reference to a section of that file means the section with the same number here. Sections 5, 8, 12, 13, 16, 20 and 21 are implemented and deleted: 5 in 1.3.0, 8, 12 and 13 in 1.3.1, and 16, 20 and 21 in 1.4.0 with Augmentation 0.7.0. `CHANGELOG.md` and the design record hold what they decided. Decision `dd-1141` gives the reason why each other proposal of the RSC audit hub waits.
 
@@ -400,14 +401,14 @@ A script can do most of them. A person keeps the decisions only.
 
 | # | Piece | What it does | Manual work it removes |
 | :--- | :--- | :--- | :--- |
-| 1 | Done in #13: `release_check.py`, added to `check_all.py` | Makes sure that every version field agrees: `owl:versionInfo`, `owl:versionIRI` and `terms:modified` in `ontogsn.ttl`, the six shape files, `gsnaug:augmentedOntoGSNVersion`, `CITATION.cff`, the CHANGELOG component table, the release nodes in the design record, and the rule counts in the READMEs. Runs in the pre-commit hook and in CI | searching for missed version strings and wrong counts |
-| 2 | `release.py bump <component> <version>` | Writes the new version and date into every field from row 1. Renames `## Unreleased` in `CHANGELOG.md` to the version and date. Runs the three builds, re-records the baselines, writes the release node and checksums in the design record, and runs `check_all.py --strict`. Ends on a `release/<version>` branch, ready for a PR | most of the manual edits of a release |
+| 1 | Done in #13: `release_check.py`, added to `check_all.py` | Makes sure that every version field agrees: `owl:versionInfo`, `owl:versionIRI` and `terms:modified` in `ontogsn-main.ttl`, the six shape files, `gsnaug:augmentedOntoGSNVersion`, `CITATION.cff`, the CHANGELOG component table, the release nodes in the design record, and the rule counts in the READMEs. Runs in the pre-commit hook and in CI | searching for missed version strings and wrong counts |
+| 2 | Partly done: `release.py prepare --date <day>`. Open: `release.py bump <component> <version>` | `prepare` writes the release date and the checksums of the release nodes, regenerates the derived files and the reports, and runs every check. Open: write a new version into every field from row 1, rename `## Unreleased` in `CHANGELOG.md`, write a new release node, and end on a `release/<version>` branch | the dates and the checksums are done. The version fields are still manual edits |
 | 3 | `.zenodo.json` | Keeps the Zenodo metadata in the repository: description, licenses (CC BY 4.0 and Apache 2.0), creators, related identifiers. Row 1 makes sure that its version agrees with `CITATION.cff` | typing the metadata again for each version |
-| 4 | `release.yml` workflow | Runs after a merge to `main` that changes `owl:versionInfo`. Creates the tag `v<version>` and a GitHub release with the notes from the CHANGELOG section. Creates a draft of a new version of Zenodo record 17808330 with the release archive and `.zenodo.json`. A person publishes the draft | tag, release, Zenodo upload, archive md5 comparison |
-| 5 | Check after release, in `release.yml` | After the report PR merges, requests `https://w3id.org/OntoGSN/ontology` and the version IRI, and makes sure that both serve the new `owl:versionInfo` | checking w3id by hand |
-| 6 | Sync workflow in the personal repository | Scheduled, and also started by hand. Fetches `main` and the tags from fortiss/OntoGSN and pushes them with fast-forward only | pushing to Tomas-Bueno-Momcilovic/OntoGSN after each release |
+| 4 | Partly done: `release.py publish --push`, on the machine of the maintainer. Open: the GitHub release and the Zenodo draft | `publish` creates the tags of the release on `main` of `origin`. Open: a GitHub release with the notes from the CHANGELOG section, and a draft of a new version of Zenodo record 17808330 with the release archive and `.zenodo.json`. A person publishes the draft | the tags are done. The release, the Zenodo upload and the archive md5 comparison are still manual |
+| 5 | Done: `release_check.py --online` and `link_check.py --online` | The first asks w3id.org for the version IRIs and for the IRIs of the alignment files. The second asks each link of the website for an answer. The reports workflow runs each week and proposes a report again when an IRI that it depends on starts to answer | checking w3id and the links by hand |
+| 6 | Done in another way: `release.py publish --push` | It pushes `main` and the tags to the personal repository with the git login of the maintainer, so no token is stored. A scheduled sync workflow in the personal repository stays an option | pushing to the personal repository after each release |
 | 7 | Optional: Drools job in CI | Runs the 60 rules with SWRLAPI on the rule fixture, after an `owl:AllDifferent` step, and compares the result with a stored baseline | the Protégé rule test |
-| 8 | `RELEASING.md` | Lists the steps that stay with a person: choose the version number, write the CHANGELOG text, merge the release PR, approve and merge the report PR, publish the Zenodo draft | remembering the order |
+| 8 | Done: the table "The steps of a release" in `development/README.md` | It lists each step, who does it, and its check. The section "Branches" gives the rule for the branches | remembering the order |
 
 #### 9b. To settle before implementing
 
@@ -415,9 +416,9 @@ A script can do most of them. A person keeps the decisions only.
 | :--- | :--- |
 | Zenodo route | a Zenodo token as a secret in fortiss/OntoGSN, used by the REST API to add a version to concept 17808330 (recommended). A token belongs to one account, so a maintainer must replace it after a handover. The Zenodo GitHub integration needs no token, but it is not known whether it can continue an existing concept DOI. If it cannot, it starts a new one |
 | Personal sync token | the default `GITHUB_TOKEN` cannot push commits that change `.github/workflows/`. Row 6 needs a token with the `workflow` scope from the personal account, stored in the personal repository, so it keeps working after a handover |
-| Order | rows 2, 3 and 8 first, on one branch, because they need no tokens. Try them on the next patch release. Rows 4 to 7 after the token decisions |
+| Order | the parts of rows 2, 4, 5, 6 and 8 that need no token are done since 2026-12-08. Next: the version fields of row 2 and row 3. The Zenodo part of row 4 and row 7 after the token decisions |
 | Release node in the design record | `gsndesign:inGraph` points every statement at the current release node. Make sure that `release.py` reuses the `prov_*` tools for this, and does not write the design data itself |
-| `owl:priorVersion` | `ontogsn.ttl` names the previous version, written by hand. `release.py` can write it from the previous tag. Since 2026-11-17, w3id sends a version IRI to the git tag of that version by a pattern, so a release needs no new w3id rule |
+| `owl:priorVersion` | `ontogsn-main.ttl` names the previous version, written by hand. `release.py` can write it from the previous tag. Since 2026-11-17, w3id sends a version IRI to the git tag of that version by a pattern, so a release needs no new w3id rule |
 
 ### 10. Graffoo diagrams: items left after the 2026-11-05 update
 
@@ -657,7 +658,7 @@ that work stay open for the ontology. Nothing is built.
 | Item | Detail |
 | :--- | :--- |
 | Two cycles of one audit | the core has no term that tells the copies of one cycle from the copies of the next. The hub needs none: a run is one cycle and has its own graph, and the IRIs of its nodes hold the cycle. With the Augmentation, the case is `gsnaug:coveredIn` its `gsnaug:AuditCycle`. A case that holds two cycles in one graph, with OntoGSN alone, cannot say which copy belongs to which cycle |
-| The builder's terms without an upstream term | the builder of the hub writes its own `hub:` terms. Most have an upstream fit, and the backlog of the hub names it. These have none. For the record of a run of a mechanism: `hub:rows`, `hub:outcomeTrue`, `hub:outcomeFalse`, `hub:connected`. For what a viewer shows of an artefact: `hub:snippet`, `hub:snippetTable`, `hub:items`, `hub:position`, `hub:cleared`. The hub keeps them as exceptions, or proposes terms here (`docs/BACKLOG.md` of the hub, "The builder's own terms") |
+| The builder's terms without an upstream term | the builder of the hub writes its own `hub:` terms. Most have an upstream fit, and the backlog of the hub names it. These have none. For the record of a run of a mechanism: `hub:rows`, `hub:outcomeTrue`, `hub:outcomeFalse`, `hub:connected`. For what a viewer shows of an artefact: `hub:snippet`, `hub:snippetTable`, `hub:items`, `hub:position`, `hub:cleared`. The hub keeps them as exceptions, or proposes terms here (`docs/FUTURE-WORK.md` of the hub, "The builder's own terms") |
 
 #### 23a. To settle before implementing
 
@@ -737,7 +738,7 @@ proposal. The maintainer decided on 2026-12-07 that they wait.
 | `ontogsn-augmentation-design.ttl` | 47 | a sentence over 25 words |
 | `ontogsn-design-coverage.ttl` | 30 | "could" in a `skos:editorialNote`, for example "It could be a requirement." |
 | `ontogsn-design-inventory.ttl` | 8 | "should" in the requirements R1 to R7, which come from `requirements.csv` |
-| `ontogsn-align-design.ttl`, `ontogsn-design.ttl`, `ontogsn-augmentation.ttl`, `ontogsn.ttl` | 14 | a sentence over 25 words |
+| `ontogsn-align-design.ttl`, `ontogsn-design.ttl`, `ontogsn-augmentation.ttl`, `ontogsn-main.ttl` | 14 | a sentence over 25 words |
 
 The numbers are from the lint of the simple-english plugin: 162 texts have a long sentence, 155
 have a modal verb, 5 have a present perfect, and 1 has "e.g.". A text can have more than one hit.
