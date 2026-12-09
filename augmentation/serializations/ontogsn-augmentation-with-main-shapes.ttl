@@ -435,17 +435,6 @@ gsnaugsh:SolutionProvenanceShape a sh:NodeShape ;
             sh:severity sh:Warning ] ;
     sh:targetClass gsn:Solution .
 
-<https://w3id.org/OntoGSN/shapes> a owl:Ontology ;
-    dc:description "SHACL shapes for validating assurance-case data expressed with the OntoGSN-Main ontology (https://w3id.org/OntoGSN/ontology). Every shape is annotated with gsn:coreOrExtension, so the graph can be sliced back into its GSN Community Standard v3 sections."@en ;
-    dc:source "https://w3id.org/OntoGSN/ontology" ;
-    dc:title "OntoGSN SHACL Shapes"@en ;
-    owl:imports <https://w3id.org/OntoGSN/shapes/confidence>,
-        <https://w3id.org/OntoGSN/shapes/core>,
-        <https://w3id.org/OntoGSN/shapes/dialectic>,
-        <https://w3id.org/OntoGSN/shapes/modular>,
-        <https://w3id.org/OntoGSN/shapes/pattern> ;
-    owl:versionInfo "1.4.0" .
-
 gsnsh:ArgumentContentShape a sh:NodeShape ;
     rdfs:label "Argument content shape"@en ;
     rdfs:comment "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
@@ -645,7 +634,7 @@ gsnsh:CatalogueShape a sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "Two patterns in this catalogue share the identifier {?id}; each pattern definition in a catalogue must have a unique pattern identifier."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/pattern> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this ?id
             WHERE {
@@ -663,7 +652,7 @@ gsnsh:ChallengeCycleShape a sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} takes part in a cycle of challenges."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/dialectic> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this
             WHERE {
@@ -678,7 +667,7 @@ gsnsh:ChallengesIrreflexiveShape a sh:NodeShape ;
     sh:severity sh:Warning ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} challenges itself. The challenged part of the argument and the element that raises the challenge must be different."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/dialectic> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this ?value
             WHERE {
@@ -742,7 +731,7 @@ gsnsh:ConsistentWithSymmetricShape a sh:NodeShape ;
     sh:severity sh:Warning ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "Consistency runs both ways: {?value} should also be declared consistent with {$this}. Run the reasoner, or state the other direction as well."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/modular> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this ?value
             WHERE {
@@ -850,7 +839,7 @@ gsnsh:FinalArgumentIsDevelopedShape a sh:NodeShape ;
     sh:severity sh:Warning ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} is in a final argument, and it is undeveloped or nothing supports it."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this
             WHERE {
@@ -897,7 +886,7 @@ gsnsh:GoalInScopeOfContextShape a sh:NodeShape ;
     sh:severity sh:Warning ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} is in the scope of no context: neither it nor an element above it is in the context of one."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this
             WHERE {
@@ -944,24 +933,24 @@ gsnsh:InContextOfIrreflexiveShape a sh:NodeShape ;
     rdfs:label "gsn:inContextOf is irreflexive and asymmetric"@en ;
     sh:severity sh:Violation ;
     sh:sparql [ a sh:SPARQLConstraint ;
-            sh:message "{$this} cannot be placed in the context of itself."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
-            sh:select """
-            SELECT $this ?value
-            WHERE {
-                $this gsn:inContextOf ?value .
-                FILTER ( sameTerm($this, ?value) )
-            }
-        """ ],
-        [ a sh:SPARQLConstraint ;
             sh:message "{$this} and {?value} cannot be placed in the context of each other."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this ?value
             WHERE {
                 $this gsn:inContextOf ?value .
                 ?value gsn:inContextOf $this .
                 FILTER ( !sameTerm($this, ?value) )
+            }
+        """ ],
+        [ a sh:SPARQLConstraint ;
+            sh:message "{$this} cannot be placed in the context of itself."@en ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
+            sh:select """
+            SELECT $this ?value
+            WHERE {
+                $this gsn:inContextOf ?value .
+                FILTER ( sameTerm($this, ?value) )
             }
         """ ] ;
     sh:targetSubjectsOf gsn:inContextOf ;
@@ -1055,7 +1044,7 @@ gsnsh:ModuleContextCycleShape a sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} takes part in a cycle of context links between modules."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/modular> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this
             WHERE {
@@ -1319,7 +1308,7 @@ gsnsh:RelatedToSelfShape a sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} is related to itself. A related pattern must be another pattern."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/pattern> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this
             WHERE {
@@ -1526,7 +1515,7 @@ gsnsh:SuccessfulChallengeCastsDoubtShape a sh:NodeShape ;
     sh:severity sh:Info ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} is true and challenges {?value}, which has not been marked as in doubt."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/dialectic> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this ?value
             WHERE {
@@ -1543,7 +1532,7 @@ gsnsh:SupportCycleShape a sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} takes part in a support cycle. A goal structure must not contain loops."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this
             WHERE {
@@ -1558,7 +1547,7 @@ gsnsh:SupportedByIrreflexiveShape a sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} cannot be supported by itself."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this ?value
             WHERE {
@@ -1568,7 +1557,7 @@ gsnsh:SupportedByIrreflexiveShape a sh:NodeShape ;
         """ ],
         [ a sh:SPARQLConstraint ;
             sh:message "{$this} and {?value} cannot support each other. Support has one direction only."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this ?value
             WHERE {
@@ -1615,7 +1604,7 @@ gsnsh:TopGoalHasNoParentShape a sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} is marked as a top goal, but {?value} supports it from within its own module, or it challenges part of the argument. The top goal presents the pinnacle claim of its argument."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this ?value
             WHERE {
@@ -1655,7 +1644,7 @@ gsnsh:TrueClaimSolutionShape a sh:NodeShape ;
     sh:severity sh:Warning ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} is marked true, but the solution {?value} that supports it is not marked true."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this ?value
             WHERE {
@@ -1729,7 +1718,7 @@ gsnsh:UnparentedGoalIsTopShape a sh:NodeShape ;
     sh:severity sh:Warning ;
     sh:sparql [ a sh:SPARQLConstraint ;
             sh:message "{$this} is supported by nothing within its own module and challenges nothing, so it is a top goal and should be marked as one."@en ;
-            sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+            sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
             sh:select """
             SELECT $this
             WHERE {
@@ -1787,28 +1776,6 @@ gsnsh:ViewTypePropertyShape a sh:NodeShape ;
     sh:targetSubjectsOf gsn:viewType ;
     gsn:coreOrExtension "Modular Extension"@en .
 
-<https://w3id.org/OntoGSN/shapes/confidence> a owl:Ontology ;
-    dc:title "OntoGSN SHACL Shapes - Confidence Argument Extension"@en ;
-    sh:declare [ sh:namespace "https://w3id.org/OntoGSN/ontology#"^^xsd:anyURI ;
-            sh:prefix "gsn" ],
-        [ sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ;
-            sh:prefix "rdf" ] ;
-    gsn:coreOrExtension "Confidence Argument Extension"@en .
-
-<https://w3id.org/OntoGSN/shapes/modular> a owl:Ontology ;
-    dc:title "OntoGSN SHACL Shapes - Modular Extension"@en ;
-    sh:declare [ sh:namespace "https://w3id.org/OntoGSN/ontology#"^^xsd:anyURI ;
-            sh:prefix "gsn" ] ;
-    gsn:coreOrExtension "Modular Extension"@en .
-
-<https://w3id.org/OntoGSN/shapes/pattern> a owl:Ontology ;
-    dc:title "OntoGSN SHACL Shapes - Argument Pattern Extension"@en ;
-    sh:declare [ sh:namespace "http://schema.org/"^^xsd:anyURI ;
-            sh:prefix "schema" ],
-        [ sh:namespace "https://w3id.org/OntoGSN/ontology#"^^xsd:anyURI ;
-            sh:prefix "gsn" ] ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en .
-
 <https://w3id.org/OntoGSN/augmentation/shapes> a owl:Ontology ;
     dc:description """Constraints for OntoGSN-Augmentation vocabulary (https://w3id.org/OntoGSN/augmentation).
 
@@ -1834,17 +1801,15 @@ stating and wide enough that a node outside it is almost certainly a mistake."""
         [ sh:namespace "https://w3id.org/OntoGSN/augmentation#"^^xsd:anyURI ;
             sh:prefix "gsnaug" ] .
 
-<https://w3id.org/OntoGSN/shapes/dialectic> a owl:Ontology ;
-    dc:title "OntoGSN SHACL Shapes - Dialectic Extension"@en ;
-    sh:declare [ sh:namespace "https://w3id.org/OntoGSN/ontology#"^^xsd:anyURI ;
-            sh:prefix "gsn" ] ;
-    gsn:coreOrExtension "Dialectic Extension"@en .
-
-<https://w3id.org/OntoGSN/shapes/core> a owl:Ontology ;
-    dc:title "OntoGSN SHACL Shapes - Core GSN"@en ;
-    sh:declare [ sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ;
-            sh:prefix "rdf" ],
+<https://w3id.org/OntoGSN/shapes> a owl:Ontology ;
+    dc:description "SHACL shapes for validating assurance-case data expressed with the OntoGSN-Main ontology (https://w3id.org/OntoGSN/ontology). Every shape is annotated with gsn:coreOrExtension, so the graph can be sliced back into its GSN Community Standard v3 sections."@en ;
+    dc:source "https://w3id.org/OntoGSN/ontology" ;
+    dc:title "OntoGSN SHACL Shapes"@en ;
+    owl:versionInfo "1.4.0" ;
+    sh:declare [ sh:namespace "http://schema.org/"^^xsd:anyURI ;
+            sh:prefix "schema" ],
         [ sh:namespace "https://w3id.org/OntoGSN/ontology#"^^xsd:anyURI ;
-            sh:prefix "gsn" ] ;
-    gsn:coreOrExtension "Core GSN"@en .
+            sh:prefix "gsn" ],
+        [ sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ;
+            sh:prefix "rdf" ] .
 

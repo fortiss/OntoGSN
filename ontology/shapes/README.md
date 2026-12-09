@@ -17,29 +17,31 @@ Shape records carry the same `part` and `section` as the ontology terms they val
 five sections sit in Part 1 of the GSN Community Standard — and are keyed `…​.SH###`, so a
 section's axioms and its shapes sort together (`S04.R135` then `S04.SH001`).
 
-`#` comments in these files are section headings only. Prose belongs in the design
-record, so the executable shape stays executable.
+The shapes file holds no `#` comment. Prose belongs in the design record and in this
+document.
 
 ## Files
 
-| File | Section | Ontology IRI |
-| :--- | :------ | :----------- |
-| `ontogsn-main-shapes.ttl` | Everything (generated) | `https://w3id.org/OntoGSN/shapes` |
-| `ontogsn-main-shapes-core.ttl` | Core GSN | `https://w3id.org/OntoGSN/shapes/core` |
-| `ontogsn-main-shapes-pattern.ttl` | Argument Pattern Extension | `https://w3id.org/OntoGSN/shapes/pattern` |
-| `ontogsn-main-shapes-modular.ttl` | Modular Extension | `https://w3id.org/OntoGSN/shapes/modular` |
-| `ontogsn-main-shapes-confidence.ttl` | Confidence Argument Extension | `https://w3id.org/OntoGSN/shapes/confidence` |
-| `ontogsn-main-shapes-dialectic.ttl` | Dialectic Extension | `https://w3id.org/OntoGSN/shapes/dialectic` |
+| File | Section | Ontology node |
+| :--- | :------ | :------------ |
+| `ontogsn-main-shapes.ttl` | All sections (the source) | `https://w3id.org/OntoGSN/shapes` |
+| `ontogsn-main-shapes-core.ttl` | Core GSN (generated) | `https://w3id.org/OntoGSN/shapes` |
+| `ontogsn-main-shapes-pattern.ttl` | Argument Pattern Extension (generated) | a blank node |
+| `ontogsn-main-shapes-modular.ttl` | Modular Extension (generated) | a blank node |
+| `ontogsn-main-shapes-confidence.ttl` | Confidence Argument Extension (generated) | a blank node |
+| `ontogsn-main-shapes-dialectic.ttl` | Dialectic Extension (generated) | a blank node |
 
 The naming mirrors [`ontology/serializations/separated/`](../serializations/separated/README.md).
 
-The five per-section files are the source of truth. `ontogsn-main-shapes.ttl` is **generated** by concatenating them — regenerate it after any edit:
+`ontogsn-main-shapes.ttl` is the source. A person edits only this file. The five section files are generated: the script puts each shape into the file of the section that its `gsn:coreOrExtension` names. Run the script after each edit:
 
 ```sh
 python development/dev_tools/build_full.py
 ```
 
-Each of the six files also exists in RDF/XML (`.rdf`) and in JSON-LD (`.jsonld`), with the same name. The same script generates these 12 files from the Turtle files. Do not edit them by hand.
+Each of the six files also exists in RDF/XML (`.rdf`) and in JSON-LD (`.jsonld`), with the same name. The same script generates these 12 files. Do not edit a generated file by hand.
+
+No section has an IRI of its own. Each SPARQL constraint reads its prefixes from the node `https://w3id.org/OntoGSN/shapes`, so each section file holds that node with the three prefix declarations. In the file of Core GSN, that node is the ontology node. In the file of an extension, the ontology node is a blank node, so that a tool can load the file together with the file of Core GSN.
 
 Each section file is a standalone, self-sufficient shapes graph: load only `ontogsn-main-shapes-core.ttl` to validate a core-only assurance case, or load any combination.
 

@@ -443,7 +443,15 @@ def main():
         ("gsndesign:path", [Lit("development/dev_tools/build.py")]),
     ]))
 
-    # the five section files, in the order of the standard
+    # The file with the shapes of all sections is the source. A person derives it from the
+    # ontology and edits it.
+    full = os.path.join(REPO, "ontology", "shapes", "ontogsn-main-shapes.ttl")
+    blocks.append(file_block("gsndesign:file-ontogsn-main-shapes", full, [
+        ("gsndesign:declaredVersion", [Lit(declared_version(full) or "unknown")]),
+        ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-main-ttl"]),
+    ]))
+    # the five section files, in the order of the standard: build_full.py cuts each one from
+    # the source
     sections = [os.path.join(REPO, "ontology", "shapes", "ontogsn-main-shapes-{}.ttl".format(name))
                 for name in ("core", "pattern", "modular", "confidence", "dialectic")]
     section_iris = []
@@ -452,14 +460,9 @@ def main():
         section_iris.append(iri)
         blocks.append(file_block(iri, path, [
             ("gsndesign:declaredVersion", [Lit(declared_version(path) or "unknown")]),
-            ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-main-ttl"]),
+            ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-main-shapes"]),
+            ("prov:wasGeneratedBy", ["gsndesign:build-shapes"]),
         ]))
-    full = os.path.join(REPO, "ontology", "shapes", "ontogsn-main-shapes.ttl")
-    blocks.append(file_block("gsndesign:file-ontogsn-main-shapes", full, [
-        ("gsndesign:declaredVersion", [Lit(declared_version(full) or "unknown")]),
-        ("prov:wasDerivedFrom", section_iris),
-        ("prov:wasGeneratedBy", ["gsndesign:build-shapes"]),
-    ]))
     # build_full.py also writes each of the six shapes files in RDF/XML and in JSON-LD
     shape_formats = []
     for path in [full] + sections:
@@ -477,8 +480,8 @@ def main():
     blocks.append(("gsndesign:build-shapes", [
         ("a", ["prov:Activity"]),
         ("rdfs:label", [Lit("development/dev_tools/build_full.py", lang="en")]),
-        ("prov:used", section_iris),
-        ("prov:generated", ["gsndesign:file-ontogsn-main-shapes"] + shape_formats),
+        ("prov:used", ["gsndesign:file-ontogsn-main-shapes"]),
+        ("prov:generated", section_iris + shape_formats),
         ("prov:wasAssociatedWith", ["gsndesign:agent-build-full-py"]),
     ]))
     blocks.append(("gsndesign:agent-build-full-py", [

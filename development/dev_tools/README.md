@@ -99,7 +99,7 @@ its own, and a file is written only after every comparison agrees.
 `git commit --no-verify` bypasses it.
 
 This is a build system, not a library. `nl.py` hardcodes 41 OntoGSN-Main terms; `variants.py`
-and `build_full.py` encode OntoGSN-Main's section structure. None of it transfers to another
+encodes OntoGSN-Main's section structure. None of it transfers to another
 ontology without rewriting, which is why it lives here rather than in a repository of its
 own — and why the design record, whose `gsndesign:structuralKey` values these scripts
 produce and re-derive, would become unverifiable if they were separated from it.
@@ -109,7 +109,7 @@ produce and re-derive, would become unverifiable if they were separated from it.
 | Hand-maintained | |
 | :--- | :--- |
 | `ontology/ontogsn-main.ttl` | the ontology |
-| `ontology/shapes/ontogsn-main-shapes-<section>.ttl` (5 files) | the five SHACL sections |
+| `ontology/shapes/ontogsn-main-shapes.ttl` | the SHACL shapes of all sections |
 | `development/design/ontogsn-design.ttl` | the design-record vocabulary |
 | `development/design/ontogsn-design-data.ttl` | **the design record** — ~36,000 words of quoted standard passages, rationale and prose that exist nowhere else |
 | `development/design/ontogsn-design-coverage.ttl` | the statements of the GSN standard that the record is measured against, each with its kind |
@@ -128,8 +128,8 @@ produce and re-derive, would become unverifiable if they were separated from it.
 | `augmentation/serializations/ontogsn-augmentation.{rdf,jsonld}` | `ontogsn-augmentation.ttl` | `development/dev_tools/build.py` |
 | `ontology/serializations/separated/*` (54 files) | `ontogsn-main.ttl` | `development/dev_tools/build_separated.py` |
 | `augmentation/serializations/*` (23 files) | `ontogsn-augmentation.ttl`, `ontogsn-main.ttl` and the shapes of the two | `development/dev_tools/build_augmentation.py` |
-| `ontology/shapes/ontogsn-main-shapes.ttl` | the five sections | `development/dev_tools/build_full.py` |
-| `ontology/shapes/ontogsn-main-shapes*.{rdf,jsonld}` (12 files) | the six shapes files in Turtle | `development/dev_tools/build_full.py` |
+| `ontology/shapes/ontogsn-main-shapes-<section>.ttl` (5 files) | `ontogsn-main-shapes.ttl` | `development/dev_tools/build_full.py` |
+| `ontology/shapes/ontogsn-main-shapes*.{rdf,jsonld}` (12 files) | `ontogsn-main-shapes.ttl` | `development/dev_tools/build_full.py` |
 | `development/design/ontogsn-design-inventory.ttl` | the repo, and the record it links into | `development/dev_tools/prov_inventory.py` |
 | `development/design/ontogsn-design-queries.ttl` | `ontology/queries/`, the ontology, the fixture | `development/dev_tools/query_check.py` |
 | `development/design/Design Documentation.xlsx` | the design record | `development/dev_tools/prov_to_workbook.py` |
@@ -152,7 +152,9 @@ section. It reads each file again in each format, and it compares the result wit
 
 No section of OntoGSN-Main has an IRI of its own. The file of Core GSN has the IRI of
 OntoGSN-Main, and the file of an extension has a blank node as its ontology node. A person
-loads the file of an extension together with the file of Core GSN.
+loads the file of an extension together with the file of Core GSN. The shapes follow the
+same rule. Each shapes file of a section also holds `<https://w3id.org/OntoGSN/shapes>` with
+the prefix declarations, because each SPARQL constraint reads its prefixes from that node.
 | `docs/playground/` | the OntoGSN Workbench at the commit in `docs/playground/VENDOR.json`, and `ontogsn-main.ttl` | `development/dev_tools/playground_sync.py` |
 | `docs/documentation/` | `ontogsn-main.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |
 | `docs/augmentation/` | `ontogsn-augmentation.ttl` | WIDOCO, run by `development/dev_tools/reports.py` |

@@ -62,12 +62,22 @@ is the standard, and the layout is frozen from this release on.
   `augmentation/queries/rules/`, `augmentation/queries/derivations/` and
   `augmentation/queries/registry.csv`. The folder `augmentation/testdata/` is
   `augmentation/example/`.
-- The IRIs under `https://w3id.org/OntoGSN` do not change. Until the new rules are live at
-  w3id.org, 14 files have a copy at their old path, and `development/dev_tools/layout_check.py`
-  keeps each copy equal to its source. The copies are not part of the layout.
+- The IRIs of the components under `https://w3id.org/OntoGSN` do not change. Until the new
+  rules are live at w3id.org, 14 files have a copy at their old path, and
+  `development/dev_tools/layout_check.py` keeps each copy equal to its source. The copies are
+  not part of the layout.
 - The tags up to `v1.4.0` and `augmentation-v0.7.0` keep the old paths.
 - In the design record, the nodes of two files have new names:
   `gsndesign:file-ontogsn-main-ttl` and `gsndesign:file-ontogsn-main-shapes`.
+- **Breaking for a tool that reads a section by its IRI.** No section of OntoGSN-Main has an
+  IRI of its own. The IRIs `https://w3id.org/OntoGSN/ontology/core` to `/ontology/dialectic`
+  are in no file. The file of Core GSN has the IRI of OntoGSN-Main, and the file of an
+  extension has a blank node as its ontology node. A section file states `owl:versionInfo`
+  and no `owl:versionIRI`.
+- The pruned and skeletal files hold the general class axiom on the top goal and, in the
+  pruned files, the seven axiom annotations. They did not hold them before, because the
+  pruning removed each blank node that no named term led to. The complete files of one
+  section hold six axiom annotations that they did not hold before.
 - `layout_check.py` is new. It fails when a component folder holds an entry that the standard
   does not name, or when an RDF file does not start with the prefix of its component.
 
@@ -108,6 +118,16 @@ ontology entails is removed.
   `dd-0859` of the design record is retired. The shapes file has 87 shapes.
 - The `dc:description` of each shapes file names "the OntoGSN-Main ontology". The titles of the
   shapes files do not change.
+- Shapes 1.4.0: `ontology/shapes/ontogsn-main-shapes.ttl` is the source of the shapes, and a
+  person edits it. The five section files are generated from it. The file has no
+  `owl:imports`, no ontology node for a section and no `#` comment. Each SPARQL constraint
+  reads its prefixes from `<https://w3id.org/OntoGSN/shapes>`, which has the three prefix
+  declarations. The IRIs `https://w3id.org/OntoGSN/shapes/core` to `/shapes/dialectic` are in
+  no file. The file of Core GSN has `<https://w3id.org/OntoGSN/shapes>` as its ontology node,
+  and the file of an extension has a blank node, with the title "OntoGSN SHACL Shapes: " and
+  the name of the section. No shape changes what it reports.
+- Decisions `dd-1162` to `dd-1167` of the design record place the six axiom annotations in
+  Core GSN.
 - Decisions `dd-1158` to `dd-1160` of the design record give the reasons for the annotation and
   for the shape.
 - The separated serializations have the titles "OntoGSN-Main" and "OntoGSN-Main: " with the

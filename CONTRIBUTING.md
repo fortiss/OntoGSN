@@ -42,7 +42,7 @@ The file name of a stored query or a rule is its ID, and each file has a row in 
 python development/dev_tools/check_all.py
 ```
 
-Local checks ensure that everything is current and consistent: derived serializations, the full SHACL shapes file, the stored queries, and the design record. CI runs the same thing with `--strict` on every push and pull request; if it passes locally, it will pass there.
+Local checks ensure that everything is current and consistent: derived serializations, the shapes files of the sections, the stored queries, and the design record. CI runs the same thing with `--strict` on every push and pull request; if it passes locally, it will pass there.
 
 ## How to generate derivations
 
@@ -50,7 +50,7 @@ Local checks ensure that everything is current and consistent: derived serializa
 | :--- | :--- |
 | `ontology/ontogsn-main.ttl` | `development/dev_tools/build.py`, `development/dev_tools/build_separated.py` and `development/dev_tools/build_augmentation.py` |
 | `augmentation/ontogsn-augmentation.ttl` or `augmentation/shapes/ontogsn-augmentation-shapes.ttl` | `development/dev_tools/build_augmentation.py` |
-| any of the five section files `ontology/shapes/ontogsn-main-shapes-<section>.ttl` | `development/dev_tools/build_full.py`, then `development/dev_tools/build_augmentation.py` |
+| `ontology/shapes/ontogsn-main-shapes.ttl` | `development/dev_tools/build_full.py`, then `development/dev_tools/build_augmentation.py` |
 | anything in `ontology/queries/` | `development/dev_tools/query_check.py` |
 | `development/design/ontogsn-design-data.ttl`, `development/design/requirements.csv` or a registry of the queries | `development/dev_tools/prov_inventory.py` |
 

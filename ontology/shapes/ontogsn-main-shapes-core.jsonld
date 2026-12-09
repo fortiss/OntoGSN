@@ -46,10 +46,10 @@
       {
         "@list": [
           {
-            "@id": "_:genid0130"
+            "@id": "_:genid0132"
           },
           {
-            "@id": "_:genid0128"
+            "@id": "_:genid0130"
           }
         ]
       }
@@ -99,7 +99,7 @@
     ],
     "http://www.w3.org/ns/shacl#qualifiedValueShape": [
       {
-        "@id": "_:genid0137"
+        "@id": "_:genid0138"
       }
     ],
     "http://www.w3.org/ns/shacl#severity": [
@@ -110,9 +110,23 @@
   },
   {
     "@id": "_:genid0012",
-    "http://www.w3.org/ns/shacl#class": [
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
       {
-        "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
+        "@language": "en",
+        "@value": "{$this} is marked as a top goal, but {?value} supports it from within its own module, or it challenges part of the argument. The top goal presents the pinnacle claim of its argument."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefixes": [
+      {
+        "@id": "https://w3id.org/OntoGSN/shapes"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:top ?flag .\n                FILTER ( STR(?flag) = \"true\" )\n                {\n                    ?value gsn:supportedBy $this .\n                    FILTER NOT EXISTS {\n                        ?module a gsn:Module .\n                        ?module gsn:contains+ ?value .\n                        FILTER NOT EXISTS { ?module gsn:contains+ $this }\n                    }\n                }\n                UNION\n                { $this gsn:challenges ?value }\n            }\n        "
       }
     ]
   },
@@ -120,12 +134,20 @@
     "@id": "_:genid0013",
     "http://www.w3.org/ns/shacl#class": [
       {
-        "@id": "https://w3id.org/OntoGSN/ontology#Goal"
+        "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
       }
     ]
   },
   {
     "@id": "_:genid0014",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Goal"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0015",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Artefact"
@@ -154,29 +176,29 @@
     ]
   },
   {
-    "@id": "_:genid0015",
+    "@id": "_:genid0016",
     "@type": [
       "http://www.w3.org/ns/shacl#SPARQLConstraint"
     ],
     "http://www.w3.org/ns/shacl#message": [
       {
         "@language": "en",
-        "@value": "{$this} takes part in a support cycle. A goal structure must not contain loops."
+        "@value": "{$this} cannot be supported by itself."
       }
     ],
     "http://www.w3.org/ns/shacl#prefixes": [
       {
-        "@id": "https://w3id.org/OntoGSN/shapes/core"
+        "@id": "https://w3id.org/OntoGSN/shapes"
       }
     ],
     "http://www.w3.org/ns/shacl#select": [
       {
-        "@value": "\n            SELECT $this\n            WHERE {\n                $this gsn:supportedBy+ $this .\n            }\n        "
+        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:supportedBy ?value .\n                FILTER ( sameTerm($this, ?value) )\n            }\n        "
       }
     ]
   },
   {
-    "@id": "_:genid0016",
+    "@id": "_:genid0017",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Module"
@@ -184,29 +206,51 @@
     ]
   },
   {
-    "@id": "_:genid0019",
+    "@id": "_:genid0020",
     "@type": [
       "http://www.w3.org/ns/shacl#SPARQLConstraint"
     ],
     "http://www.w3.org/ns/shacl#message": [
       {
         "@language": "en",
-        "@value": "{$this} is in a final argument, and it is undeveloped or nothing supports it."
+        "@value": "{$this} and {?value} cannot support each other. Support has one direction only."
       }
     ],
     "http://www.w3.org/ns/shacl#prefixes": [
       {
-        "@id": "https://w3id.org/OntoGSN/shapes/core"
+        "@id": "https://w3id.org/OntoGSN/shapes"
       }
     ],
     "http://www.w3.org/ns/shacl#select": [
       {
-        "@value": "\n            SELECT $this\n            WHERE {\n                ?argument gsn:contains $this ;\n                          gsn:final true .\n                FILTER (\n                    EXISTS { $this gsn:undeveloped true }\n                    || NOT EXISTS { $this gsn:supportedBy ?support }\n                )\n            }\n        "
+        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:supportedBy ?value .\n                ?value gsn:supportedBy $this .\n                FILTER ( !sameTerm($this, ?value) )\n            }\n        "
       }
     ]
   },
   {
-    "@id": "_:genid0020",
+    "@id": "_:genid0021",
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "{$this} and {?value} cannot be placed in the context of each other."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefixes": [
+      {
+        "@id": "https://w3id.org/OntoGSN/shapes"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:inContextOf ?value .\n                ?value gsn:inContextOf $this .\n                FILTER ( !sameTerm($this, ?value) )\n            }\n        "
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0022",
     "http://www.w3.org/ns/shacl#datatype": [
       {
         "@id": "http://www.w3.org/2001/XMLSchema#boolean"
@@ -242,7 +286,7 @@
     ]
   },
   {
-    "@id": "_:genid0021",
+    "@id": "_:genid0023",
     "http://www.w3.org/ns/shacl#description": [
       {
         "@language": "en",
@@ -278,7 +322,7 @@
     ]
   },
   {
-    "@id": "_:genid0023",
+    "@id": "_:genid0025",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
@@ -286,7 +330,7 @@
     ]
   },
   {
-    "@id": "_:genid0026",
+    "@id": "_:genid0028",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Justification"
@@ -294,29 +338,7 @@
     ]
   },
   {
-    "@id": "_:genid0027",
-    "@type": [
-      "http://www.w3.org/ns/shacl#SPARQLConstraint"
-    ],
-    "http://www.w3.org/ns/shacl#message": [
-      {
-        "@language": "en",
-        "@value": "{$this} is marked as a top goal, but {?value} supports it from within its own module, or it challenges part of the argument. The top goal presents the pinnacle claim of its argument."
-      }
-    ],
-    "http://www.w3.org/ns/shacl#prefixes": [
-      {
-        "@id": "https://w3id.org/OntoGSN/shapes/core"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#select": [
-      {
-        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:top ?flag .\n                FILTER ( STR(?flag) = \"true\" )\n                {\n                    ?value gsn:supportedBy $this .\n                    FILTER NOT EXISTS {\n                        ?module a gsn:Module .\n                        ?module gsn:contains+ ?value .\n                        FILTER NOT EXISTS { ?module gsn:contains+ $this }\n                    }\n                }\n                UNION\n                { $this gsn:challenges ?value }\n            }\n        "
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0028",
+    "@id": "_:genid0029",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Goal"
@@ -324,7 +346,7 @@
     ]
   },
   {
-    "@id": "_:genid0029",
+    "@id": "_:genid0030",
     "http://www.w3.org/ns/shacl#datatype": [
       {
         "@id": "http://www.w3.org/2001/XMLSchema#string"
@@ -353,7 +375,7 @@
     ]
   },
   {
-    "@id": "_:genid0032",
+    "@id": "_:genid0033",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Assumption"
@@ -361,40 +383,18 @@
     ]
   },
   {
-    "@id": "_:genid0033",
+    "@id": "_:genid0034",
     "http://www.w3.org/ns/shacl#not": [
       {
-        "@id": "_:genid0087"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0036",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Strategy"
+        "@id": "_:genid0088"
       }
     ]
   },
   {
     "@id": "_:genid0037",
-    "@type": [
-      "http://www.w3.org/ns/shacl#SPARQLConstraint"
-    ],
-    "http://www.w3.org/ns/shacl#message": [
+    "http://www.w3.org/ns/shacl#class": [
       {
-        "@language": "en",
-        "@value": "{$this} is marked true, but the solution {?value} that supports it is not marked true."
-      }
-    ],
-    "http://www.w3.org/ns/shacl#prefixes": [
-      {
-        "@id": "https://w3id.org/OntoGSN/shapes/core"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#select": [
-      {
-        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:true ?claim ;\n                      gsn:supportedBy ?value .\n                FILTER ( STR(?claim) = \"true\" )\n                ?value a gsn:Solution .\n                FILTER NOT EXISTS {\n                    ?value gsn:true ?evidence .\n                    FILTER ( STR(?evidence) = \"true\" )\n                }\n            }\n        "
+        "@id": "https://w3id.org/OntoGSN/ontology#Strategy"
       }
     ]
   },
@@ -416,6 +416,28 @@
   },
   {
     "@id": "_:genid0042",
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "{$this} takes part in a support cycle. A goal structure must not contain loops."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefixes": [
+      {
+        "@id": "https://w3id.org/OntoGSN/shapes"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this\n            WHERE {\n                $this gsn:supportedBy+ $this .\n            }\n        "
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0043",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Context"
@@ -423,7 +445,7 @@
     ]
   },
   {
-    "@id": "_:genid0046",
+    "@id": "_:genid0047",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
@@ -431,7 +453,7 @@
     ]
   },
   {
-    "@id": "_:genid0048",
+    "@id": "_:genid0049",
     "http://www.w3.org/ns/shacl#message": [
       {
         "@language": "en",
@@ -447,10 +469,10 @@
       {
         "@list": [
           {
-            "@id": "_:genid0012"
+            "@id": "_:genid0013"
           },
           {
-            "@id": "_:genid0046"
+            "@id": "_:genid0047"
           }
         ]
       }
@@ -467,7 +489,7 @@
     ]
   },
   {
-    "@id": "_:genid0052",
+    "@id": "_:genid0053",
     "http://www.w3.org/ns/shacl#description": [
       {
         "@language": "en",
@@ -503,23 +525,7 @@
     ]
   },
   {
-    "@id": "_:genid0055",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Goal"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0056",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Context"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0057",
+    "@id": "_:genid0054",
     "@type": [
       "http://www.w3.org/ns/shacl#SPARQLConstraint"
     ],
@@ -531,7 +537,7 @@
     ],
     "http://www.w3.org/ns/shacl#prefixes": [
       {
-        "@id": "https://w3id.org/OntoGSN/shapes/core"
+        "@id": "https://w3id.org/OntoGSN/shapes"
       }
     ],
     "http://www.w3.org/ns/shacl#select": [
@@ -541,7 +547,37 @@
     ]
   },
   {
-    "@id": "_:genid0060",
+    "@id": "_:genid0056",
+    "http://www.w3.org/ns/shacl#namespace": [
+      {
+        "@type": "http://www.w3.org/2001/XMLSchema#anyURI",
+        "@value": "http://schema.org/"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefix": [
+      {
+        "@value": "schema"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0058",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Goal"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0059",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Context"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0062",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Pattern"
@@ -549,7 +585,7 @@
     ]
   },
   {
-    "@id": "_:genid0062",
+    "@id": "_:genid0064",
     "http://www.w3.org/ns/shacl#description": [
       {
         "@language": "en",
@@ -585,7 +621,7 @@
     ]
   },
   {
-    "@id": "_:genid0064",
+    "@id": "_:genid0066",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#ArtefactReference"
@@ -593,7 +629,7 @@
     ]
   },
   {
-    "@id": "_:genid0067",
+    "@id": "_:genid0069",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Module"
@@ -601,7 +637,29 @@
     ]
   },
   {
-    "@id": "_:genid0068",
+    "@id": "_:genid0070",
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "{$this} is marked true, but the solution {?value} that supports it is not marked true."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefixes": [
+      {
+        "@id": "https://w3id.org/OntoGSN/shapes"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:true ?claim ;\n                      gsn:supportedBy ?value .\n                FILTER ( STR(?claim) = \"true\" )\n                ?value a gsn:Solution .\n                FILTER NOT EXISTS {\n                    ?value gsn:true ?evidence .\n                    FILTER ( STR(?evidence) = \"true\" )\n                }\n            }\n        "
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0071",
     "http://www.w3.org/ns/shacl#message": [
       {
         "@language": "en",
@@ -617,16 +675,16 @@
       {
         "@list": [
           {
-            "@id": "_:genid0028"
+            "@id": "_:genid0029"
           },
           {
-            "@id": "_:genid0154"
+            "@id": "_:genid0155"
           },
           {
             "@id": "_:genid0175"
           },
           {
-            "@id": "_:genid0120"
+            "@id": "_:genid0123"
           }
         ]
       }
@@ -643,29 +701,7 @@
     ]
   },
   {
-    "@id": "_:genid0071",
-    "@type": [
-      "http://www.w3.org/ns/shacl#SPARQLConstraint"
-    ],
-    "http://www.w3.org/ns/shacl#message": [
-      {
-        "@language": "en",
-        "@value": "{$this} and {?value} cannot be placed in the context of each other."
-      }
-    ],
-    "http://www.w3.org/ns/shacl#prefixes": [
-      {
-        "@id": "https://w3id.org/OntoGSN/shapes/core"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#select": [
-      {
-        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:inContextOf ?value .\n                ?value gsn:inContextOf $this .\n                FILTER ( !sameTerm($this, ?value) )\n            }\n        "
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0072",
+    "@id": "_:genid0074",
     "http://www.w3.org/ns/shacl#datatype": [
       {
         "@id": "http://www.w3.org/2001/XMLSchema#boolean"
@@ -701,26 +737,10 @@
     ]
   },
   {
-    "@id": "_:genid0074",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Strategy"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0075",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Strategy"
-      }
-    ]
-  },
-  {
     "@id": "_:genid0076",
     "http://www.w3.org/ns/shacl#class": [
       {
-        "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
+        "@id": "https://w3id.org/OntoGSN/ontology#Strategy"
       }
     ]
   },
@@ -728,29 +748,15 @@
     "@id": "_:genid0077",
     "http://www.w3.org/ns/shacl#class": [
       {
-        "@id": "https://w3id.org/OntoGSN/ontology#Assumption"
+        "@id": "https://w3id.org/OntoGSN/ontology#Strategy"
       }
     ]
   },
   {
     "@id": "_:genid0078",
-    "@type": [
-      "http://www.w3.org/ns/shacl#SPARQLConstraint"
-    ],
-    "http://www.w3.org/ns/shacl#message": [
+    "http://www.w3.org/ns/shacl#class": [
       {
-        "@language": "en",
-        "@value": "{$this} cannot be supported by itself."
-      }
-    ],
-    "http://www.w3.org/ns/shacl#prefixes": [
-      {
-        "@id": "https://w3id.org/OntoGSN/shapes/core"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#select": [
-      {
-        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:supportedBy ?value .\n                FILTER ( sameTerm($this, ?value) )\n            }\n        "
+        "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
       }
     ]
   },
@@ -758,12 +764,20 @@
     "@id": "_:genid0079",
     "http://www.w3.org/ns/shacl#class": [
       {
+        "@id": "https://w3id.org/OntoGSN/ontology#Assumption"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0080",
+    "http://www.w3.org/ns/shacl#class": [
+      {
         "@id": "https://w3id.org/OntoGSN/ontology#Module"
       }
     ]
   },
   {
-    "@id": "_:genid0084",
+    "@id": "_:genid0085",
     "http://www.w3.org/ns/shacl#description": [
       {
         "@language": "en",
@@ -799,7 +813,7 @@
     ]
   },
   {
-    "@id": "_:genid0086",
+    "@id": "_:genid0087",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Argument"
@@ -807,15 +821,15 @@
     ]
   },
   {
-    "@id": "_:genid0087",
+    "@id": "_:genid0088",
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0117"
+        "@id": "_:genid0120"
       }
     ]
   },
   {
-    "@id": "_:genid0088",
+    "@id": "_:genid0089",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Catalogue"
@@ -823,7 +837,7 @@
     ]
   },
   {
-    "@id": "_:genid0089",
+    "@id": "_:genid0090",
     "http://www.w3.org/ns/shacl#message": [
       {
         "@language": "en",
@@ -839,10 +853,10 @@
       {
         "@list": [
           {
-            "@id": "_:genid0157"
+            "@id": "_:genid0158"
           },
           {
-            "@id": "_:genid0153"
+            "@id": "_:genid0154"
           }
         ]
       }
@@ -859,7 +873,7 @@
     ]
   },
   {
-    "@id": "_:genid0090",
+    "@id": "_:genid0091",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Artefact"
@@ -888,7 +902,7 @@
     ]
   },
   {
-    "@id": "_:genid0091",
+    "@id": "_:genid0092",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Goal"
@@ -896,32 +910,10 @@
     ]
   },
   {
-    "@id": "_:genid0092",
+    "@id": "_:genid0093",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Justification"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0093",
-    "@type": [
-      "http://www.w3.org/ns/shacl#SPARQLConstraint"
-    ],
-    "http://www.w3.org/ns/shacl#message": [
-      {
-        "@language": "en",
-        "@value": "{$this} is in the scope of no context: neither it nor an element above it is in the context of one."
-      }
-    ],
-    "http://www.w3.org/ns/shacl#prefixes": [
-      {
-        "@id": "https://w3id.org/OntoGSN/shapes/core"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#select": [
-      {
-        "@value": "\n            SELECT $this\n            WHERE {\n                FILTER NOT EXISTS {\n                    ?above gsn:supportedBy* $this ;\n                           gsn:inContextOf ?context .\n                    ?context a gsn:Context .\n                }\n            }\n        "
       }
     ]
   },
@@ -980,6 +972,28 @@
   },
   {
     "@id": "_:genid0098",
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "{$this} is in the scope of no context: neither it nor an element above it is in the context of one."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefixes": [
+      {
+        "@id": "https://w3id.org/OntoGSN/shapes"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this\n            WHERE {\n                FILTER NOT EXISTS {\n                    ?above gsn:supportedBy* $this ;\n                           gsn:inContextOf ?context .\n                    ?context a gsn:Context .\n                }\n            }\n        "
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0099",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Argument"
@@ -987,7 +1001,7 @@
     ]
   },
   {
-    "@id": "_:genid0101",
+    "@id": "_:genid0102",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Assumption"
@@ -995,7 +1009,7 @@
     ]
   },
   {
-    "@id": "_:genid0103",
+    "@id": "_:genid0104",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Argument"
@@ -1003,7 +1017,7 @@
     ]
   },
   {
-    "@id": "_:genid0104",
+    "@id": "_:genid0105",
     "http://www.w3.org/ns/shacl#description": [
       {
         "@language": "en",
@@ -1039,7 +1053,7 @@
     ]
   },
   {
-    "@id": "_:genid0105",
+    "@id": "_:genid0106",
     "http://www.w3.org/ns/shacl#hasValue": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#boolean",
@@ -1053,7 +1067,7 @@
     ]
   },
   {
-    "@id": "_:genid0106",
+    "@id": "_:genid0107",
     "http://www.w3.org/ns/shacl#datatype": [
       {
         "@id": "http://www.w3.org/2001/XMLSchema#string"
@@ -1094,15 +1108,51 @@
     ]
   },
   {
-    "@id": "_:genid0108",
+    "@id": "_:genid0109",
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "{$this} is supported by nothing within its own module and challenges nothing, so it is a top goal and should be marked as one."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefixes": [
+      {
+        "@id": "https://w3id.org/OntoGSN/shapes"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this\n            WHERE {\n                FILTER NOT EXISTS { $this gsn:top ?flag . FILTER ( STR(?flag) = \"true\" ) }\n                FILTER NOT EXISTS { $this gsn:challenges ?target }\n                FILTER NOT EXISTS {\n                    ?parent gsn:supportedBy $this .\n                    FILTER NOT EXISTS {\n                        ?module a gsn:Module .\n                        ?module gsn:contains+ ?parent .\n                        FILTER NOT EXISTS { ?module gsn:contains+ $this }\n                    }\n                }\n            }\n        "
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0110",
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0163"
+        "@id": "_:genid0164"
       }
     ]
   },
   {
     "@id": "_:genid0111",
+    "http://www.w3.org/ns/shacl#namespace": [
+      {
+        "@type": "http://www.w3.org/2001/XMLSchema#anyURI",
+        "@value": "https://w3id.org/OntoGSN/ontology#"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefix": [
+      {
+        "@value": "gsn"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0114",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Solution"
@@ -1110,7 +1160,7 @@
     ]
   },
   {
-    "@id": "_:genid0112",
+    "@id": "_:genid0115",
     "http://www.w3.org/ns/shacl#message": [
       {
         "@language": "en",
@@ -1126,16 +1176,16 @@
       {
         "@list": [
           {
-            "@id": "_:genid0032"
+            "@id": "_:genid0033"
           },
           {
-            "@id": "_:genid0042"
+            "@id": "_:genid0043"
           },
           {
-            "@id": "_:genid0143"
+            "@id": "_:genid0145"
           },
           {
-            "@id": "_:genid0079"
+            "@id": "_:genid0080"
           }
         ]
       }
@@ -1152,7 +1202,7 @@
     ]
   },
   {
-    "@id": "_:genid0114",
+    "@id": "_:genid0117",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Module"
@@ -1160,7 +1210,7 @@
     ]
   },
   {
-    "@id": "_:genid0115",
+    "@id": "_:genid0118",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
@@ -1168,7 +1218,7 @@
     ]
   },
   {
-    "@id": "_:genid0116",
+    "@id": "_:genid0119",
     "http://www.w3.org/ns/shacl#message": [
       {
         "@language": "en",
@@ -1193,7 +1243,7 @@
     ],
     "http://www.w3.org/ns/shacl#qualifiedValueShape": [
       {
-        "@id": "_:genid0148"
+        "@id": "_:genid0149"
       }
     ],
     "http://www.w3.org/ns/shacl#severity": [
@@ -1203,7 +1253,7 @@
     ]
   },
   {
-    "@id": "_:genid0117",
+    "@id": "_:genid0120",
     "http://www.w3.org/ns/shacl#hasValue": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#boolean",
@@ -1222,7 +1272,7 @@
     ]
   },
   {
-    "@id": "_:genid0118",
+    "@id": "_:genid0121",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Goal"
@@ -1251,7 +1301,7 @@
     ]
   },
   {
-    "@id": "_:genid0120",
+    "@id": "_:genid0123",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Strategy"
@@ -1259,7 +1309,7 @@
     ]
   },
   {
-    "@id": "_:genid0121",
+    "@id": "_:genid0124",
     "http://www.w3.org/ns/shacl#datatype": [
       {
         "@id": "http://www.w3.org/2001/XMLSchema#string"
@@ -1300,7 +1350,7 @@
     ]
   },
   {
-    "@id": "_:genid0122",
+    "@id": "_:genid0125",
     "http://www.w3.org/ns/shacl#maxCount": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#integer",
@@ -1341,7 +1391,7 @@
     ]
   },
   {
-    "@id": "_:genid0123",
+    "@id": "_:genid0126",
     "http://www.w3.org/ns/shacl#description": [
       {
         "@language": "en",
@@ -1390,7 +1440,7 @@
     ]
   },
   {
-    "@id": "_:genid0124",
+    "@id": "_:genid0127",
     "http://www.w3.org/ns/shacl#datatype": [
       {
         "@id": "http://www.w3.org/2001/XMLSchema#boolean"
@@ -1420,7 +1470,7 @@
     ]
   },
   {
-    "@id": "_:genid0125",
+    "@id": "_:genid0128",
     "http://www.w3.org/ns/shacl#maxCount": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#integer",
@@ -1461,7 +1511,71 @@
     ]
   },
   {
-    "@id": "_:genid0126",
+    "@id": "_:genid0129",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#InstantiationDataReference"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0130",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Artefact"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0131",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Module"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0132",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Argument"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0135",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Strategy"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0138",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Artefact"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0139",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0140",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Module"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0144",
     "http://www.w3.org/ns/shacl#namespace": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#anyURI",
@@ -1475,93 +1589,7 @@
     ]
   },
   {
-    "@id": "_:genid0127",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#InstantiationDataReference"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0128",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Artefact"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0129",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Module"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0130",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Argument"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0133",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Strategy"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0135",
-    "@type": [
-      "http://www.w3.org/ns/shacl#SPARQLConstraint"
-    ],
-    "http://www.w3.org/ns/shacl#message": [
-      {
-        "@language": "en",
-        "@value": "{$this} and {?value} cannot support each other. Support has one direction only."
-      }
-    ],
-    "http://www.w3.org/ns/shacl#prefixes": [
-      {
-        "@id": "https://w3id.org/OntoGSN/shapes/core"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#select": [
-      {
-        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:supportedBy ?value .\n                ?value gsn:supportedBy $this .\n                FILTER ( !sameTerm($this, ?value) )\n            }\n        "
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0137",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Artefact"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0138",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0139",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Module"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0143",
+    "@id": "_:genid0145",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Justification"
@@ -1569,7 +1597,7 @@
     ]
   },
   {
-    "@id": "_:genid0144",
+    "@id": "_:genid0146",
     "http://www.w3.org/ns/shacl#datatype": [
       {
         "@id": "http://www.w3.org/2001/XMLSchema#boolean"
@@ -1605,7 +1633,7 @@
     ]
   },
   {
-    "@id": "_:genid0146",
+    "@id": "_:genid0148",
     "http://www.w3.org/ns/shacl#datatype": [
       {
         "@id": "http://www.w3.org/2001/XMLSchema#boolean"
@@ -1635,29 +1663,7 @@
     ]
   },
   {
-    "@id": "_:genid0147",
-    "@type": [
-      "http://www.w3.org/ns/shacl#SPARQLConstraint"
-    ],
-    "http://www.w3.org/ns/shacl#message": [
-      {
-        "@language": "en",
-        "@value": "{$this} is supported by nothing within its own module and challenges nothing, so it is a top goal and should be marked as one."
-      }
-    ],
-    "http://www.w3.org/ns/shacl#prefixes": [
-      {
-        "@id": "https://w3id.org/OntoGSN/shapes/core"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#select": [
-      {
-        "@value": "\n            SELECT $this\n            WHERE {\n                FILTER NOT EXISTS { $this gsn:top ?flag . FILTER ( STR(?flag) = \"true\" ) }\n                FILTER NOT EXISTS { $this gsn:challenges ?target }\n                FILTER NOT EXISTS {\n                    ?parent gsn:supportedBy $this .\n                    FILTER NOT EXISTS {\n                        ?module a gsn:Module .\n                        ?module gsn:contains+ ?parent .\n                        FILTER NOT EXISTS { ?module gsn:contains+ $this }\n                    }\n                }\n            }\n        "
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0148",
+    "@id": "_:genid0149",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Argument"
@@ -1665,7 +1671,7 @@
     ]
   },
   {
-    "@id": "_:genid0150",
+    "@id": "_:genid0151",
     "http://www.w3.org/ns/shacl#maxCount": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#integer",
@@ -1695,7 +1701,7 @@
     ]
   },
   {
-    "@id": "_:genid0151",
+    "@id": "_:genid0152",
     "http://www.w3.org/ns/shacl#message": [
       {
         "@language": "en",
@@ -1711,16 +1717,16 @@
       {
         "@list": [
           {
-            "@id": "_:genid0077"
+            "@id": "_:genid0079"
           },
           {
-            "@id": "_:genid0056"
+            "@id": "_:genid0059"
           },
           {
-            "@id": "_:genid0026"
+            "@id": "_:genid0028"
           },
           {
-            "@id": "_:genid0129"
+            "@id": "_:genid0131"
           }
         ]
       }
@@ -1737,7 +1743,7 @@
     ]
   },
   {
-    "@id": "_:genid0153",
+    "@id": "_:genid0154",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Pattern"
@@ -1745,7 +1751,7 @@
     ]
   },
   {
-    "@id": "_:genid0154",
+    "@id": "_:genid0155",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Module"
@@ -1753,18 +1759,10 @@
     ]
   },
   {
-    "@id": "_:genid0156",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#AssuranceCase"
-      }
-    ]
-  },
-  {
     "@id": "_:genid0157",
     "http://www.w3.org/ns/shacl#class": [
       {
-        "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
+        "@id": "https://w3id.org/OntoGSN/ontology#AssuranceCase"
       }
     ]
   },
@@ -1777,7 +1775,15 @@
     ]
   },
   {
-    "@id": "_:genid0160",
+    "@id": "_:genid0159",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0161",
     "http://www.w3.org/ns/shacl#message": [
       {
         "@language": "en",
@@ -1793,19 +1799,19 @@
       {
         "@list": [
           {
-            "@id": "_:genid0013"
+            "@id": "_:genid0014"
           },
           {
-            "@id": "_:genid0139"
+            "@id": "_:genid0140"
           },
           {
             "@id": "_:genid0004"
           },
           {
-            "@id": "_:genid0111"
+            "@id": "_:genid0114"
           },
           {
-            "@id": "_:genid0075"
+            "@id": "_:genid0077"
           }
         ]
       }
@@ -1822,7 +1828,7 @@
     ]
   },
   {
-    "@id": "_:genid0162",
+    "@id": "_:genid0163",
     "http://www.w3.org/ns/shacl#datatype": [
       {
         "@id": "http://www.w3.org/2001/XMLSchema#boolean"
@@ -1852,7 +1858,7 @@
     ]
   },
   {
-    "@id": "_:genid0163",
+    "@id": "_:genid0164",
     "http://www.w3.org/ns/shacl#maxCount": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#integer",
@@ -1871,7 +1877,7 @@
     ]
   },
   {
-    "@id": "_:genid0165",
+    "@id": "_:genid0166",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Goal"
@@ -1879,7 +1885,7 @@
     ]
   },
   {
-    "@id": "_:genid0166",
+    "@id": "_:genid0167",
     "http://www.w3.org/ns/shacl#description": [
       {
         "@language": "en",
@@ -1915,24 +1921,10 @@
     ]
   },
   {
-    "@id": "_:genid0168",
+    "@id": "_:genid0169",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Solution"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0169",
-    "http://www.w3.org/ns/shacl#namespace": [
-      {
-        "@type": "http://www.w3.org/2001/XMLSchema#anyURI",
-        "@value": "https://w3id.org/OntoGSN/ontology#"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#prefix": [
-      {
-        "@value": "gsn"
       }
     ]
   },
@@ -1969,6 +1961,73 @@
     ]
   },
   {
+    "@id": "_:genid0176",
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "{$this} is in a final argument, and it is undeveloped or nothing supports it."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefixes": [
+      {
+        "@id": "https://w3id.org/OntoGSN/shapes"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this\n            WHERE {\n                ?argument gsn:contains $this ;\n                          gsn:final true .\n                FILTER (\n                    EXISTS { $this gsn:undeveloped true }\n                    || NOT EXISTS { $this gsn:supportedBy ?support }\n                )\n            }\n        "
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/OntoGSN/shapes",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Ontology"
+    ],
+    "http://purl.org/dc/elements/1.1/description": [
+      {
+        "@language": "en",
+        "@value": "The shapes of the Core GSN section of OntoGSN-Main. Generated from ontogsn-main-shapes.ttl by development/dev_tools/variants.py."
+      }
+    ],
+    "http://purl.org/dc/elements/1.1/source": [
+      {
+        "@value": "https://w3id.org/OntoGSN/ontology"
+      }
+    ],
+    "http://purl.org/dc/elements/1.1/title": [
+      {
+        "@language": "en",
+        "@value": "OntoGSN SHACL Shapes: Core GSN"
+      }
+    ],
+    "http://www.w3.org/2002/07/owl#versionInfo": [
+      {
+        "@value": "1.4.0"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#declare": [
+      {
+        "@id": "_:genid0056"
+      },
+      {
+        "@id": "_:genid0111"
+      },
+      {
+        "@id": "_:genid0144"
+      }
+    ],
+    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
+      {
+        "@language": "en",
+        "@value": "Core GSN"
+      }
+    ]
+  },
+  {
     "@id": "https://w3id.org/OntoGSN/shapes#ArgumentShape",
     "@type": [
       "http://www.w3.org/ns/shacl#NodeShape"
@@ -1981,10 +2040,10 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0089"
+        "@id": "_:genid0090"
       },
       {
-        "@id": "_:genid0106"
+        "@id": "_:genid0107"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2012,7 +2071,7 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0014"
+        "@id": "_:genid0015"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2040,7 +2099,7 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0052"
+        "@id": "_:genid0053"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2074,7 +2133,7 @@
         "@id": "_:genid0011"
       },
       {
-        "@id": "_:genid0116"
+        "@id": "_:genid0119"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2110,19 +2169,19 @@
       {
         "@list": [
           {
-            "@id": "_:genid0103"
+            "@id": "_:genid0104"
           },
           {
             "@id": "_:genid0038"
           },
           {
-            "@id": "_:genid0016"
+            "@id": "_:genid0017"
           },
           {
             "@id": "_:genid0001"
           },
           {
-            "@id": "_:genid0088"
+            "@id": "_:genid0089"
           }
         ]
       }
@@ -2157,7 +2216,7 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0021"
+        "@id": "_:genid0023"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2190,7 +2249,7 @@
     ],
     "http://www.w3.org/ns/shacl#sparql": [
       {
-        "@id": "_:genid0019"
+        "@id": "_:genid0176"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2221,7 +2280,7 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0121"
+        "@id": "_:genid0124"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2260,7 +2319,7 @@
     ],
     "http://www.w3.org/ns/shacl#sparql": [
       {
-        "@id": "_:genid0093"
+        "@id": "_:genid0098"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2288,13 +2347,13 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0062"
+        "@id": "_:genid0064"
       },
       {
-        "@id": "_:genid0068"
+        "@id": "_:genid0071"
       },
       {
-        "@id": "_:genid0151"
+        "@id": "_:genid0152"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2366,10 +2425,10 @@
     ],
     "http://www.w3.org/ns/shacl#sparql": [
       {
-        "@id": "_:genid0057"
+        "@id": "_:genid0021"
       },
       {
-        "@id": "_:genid0071"
+        "@id": "_:genid0054"
       }
     ],
     "http://www.w3.org/ns/shacl#targetSubjectsOf": [
@@ -2405,13 +2464,13 @@
       {
         "@list": [
           {
-            "@id": "_:genid0055"
+            "@id": "_:genid0058"
           },
           {
-            "@id": "_:genid0133"
+            "@id": "_:genid0135"
           },
           {
-            "@id": "_:genid0067"
+            "@id": "_:genid0069"
           }
         ]
       }
@@ -2454,16 +2513,16 @@
       {
         "@list": [
           {
-            "@id": "_:genid0101"
+            "@id": "_:genid0102"
           },
           {
             "@id": "_:genid0039"
           },
           {
-            "@id": "_:genid0092"
+            "@id": "_:genid0093"
           },
           {
-            "@id": "_:genid0114"
+            "@id": "_:genid0117"
           }
         ]
       }
@@ -2498,7 +2557,7 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0104"
+        "@id": "_:genid0105"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2537,7 +2596,7 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0162"
+        "@id": "_:genid0163"
       }
     ],
     "http://www.w3.org/ns/shacl#severity": [
@@ -2578,10 +2637,10 @@
       {
         "@list": [
           {
-            "@id": "_:genid0064"
+            "@id": "_:genid0066"
           },
           {
-            "@id": "_:genid0127"
+            "@id": "_:genid0129"
           }
         ]
       }
@@ -2661,19 +2720,19 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0048"
+        "@id": "_:genid0049"
       },
       {
         "@id": "_:genid0096"
       },
       {
-        "@id": "_:genid0122"
-      },
-      {
         "@id": "_:genid0125"
       },
       {
-        "@id": "_:genid0160"
+        "@id": "_:genid0128"
+      },
+      {
+        "@id": "_:genid0161"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2712,7 +2771,7 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0123"
+        "@id": "_:genid0126"
       }
     ],
     "http://www.w3.org/ns/shacl#severity": [
@@ -2753,7 +2812,7 @@
       {
         "@list": [
           {
-            "@id": "_:genid0105"
+            "@id": "_:genid0106"
           },
           {
             "@id": "_:genid0002"
@@ -2791,10 +2850,10 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0084"
+        "@id": "_:genid0085"
       },
       {
-        "@id": "_:genid0090"
+        "@id": "_:genid0091"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2830,23 +2889,23 @@
       {
         "@list": [
           {
-            "@id": "_:genid0098"
+            "@id": "_:genid0099"
           },
           {
-            "@id": "_:genid0156"
+            "@id": "_:genid0157"
           },
           {
-            "@id": "_:genid0023"
+            "@id": "_:genid0025"
           }
         ]
       }
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0029"
+        "@id": "_:genid0030"
       },
       {
-        "@id": "_:genid0150"
+        "@id": "_:genid0151"
       }
     ],
     "http://www.w3.org/ns/shacl#severity": [
@@ -2879,13 +2938,13 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0112"
+        "@id": "_:genid0115"
       },
       {
-        "@id": "_:genid0118"
+        "@id": "_:genid0121"
       },
       {
-        "@id": "_:genid0166"
+        "@id": "_:genid0167"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2924,7 +2983,7 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0072"
+        "@id": "_:genid0074"
       }
     ],
     "http://www.w3.org/ns/shacl#severity": [
@@ -2962,7 +3021,7 @@
     ],
     "http://www.w3.org/ns/shacl#sparql": [
       {
-        "@id": "_:genid0015"
+        "@id": "_:genid0042"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -2995,10 +3054,10 @@
     ],
     "http://www.w3.org/ns/shacl#sparql": [
       {
-        "@id": "_:genid0078"
+        "@id": "_:genid0016"
       },
       {
-        "@id": "_:genid0135"
+        "@id": "_:genid0020"
       }
     ],
     "http://www.w3.org/ns/shacl#targetSubjectsOf": [
@@ -3034,10 +3093,10 @@
       {
         "@list": [
           {
-            "@id": "_:genid0165"
+            "@id": "_:genid0166"
           },
           {
-            "@id": "_:genid0036"
+            "@id": "_:genid0037"
           },
           {
             "@id": "_:genid0097"
@@ -3089,10 +3148,10 @@
             "@id": "_:genid0171"
           },
           {
-            "@id": "_:genid0168"
+            "@id": "_:genid0169"
           },
           {
-            "@id": "_:genid0074"
+            "@id": "_:genid0076"
           }
         ]
       }
@@ -3132,7 +3191,7 @@
     ],
     "http://www.w3.org/ns/shacl#sparql": [
       {
-        "@id": "_:genid0027"
+        "@id": "_:genid0012"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -3171,7 +3230,7 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0144"
+        "@id": "_:genid0146"
       }
     ],
     "http://www.w3.org/ns/shacl#severity": [
@@ -3209,7 +3268,7 @@
     ],
     "http://www.w3.org/ns/shacl#sparql": [
       {
-        "@id": "_:genid0037"
+        "@id": "_:genid0070"
       }
     ],
     "http://www.w3.org/ns/shacl#targetSubjectsOf": [
@@ -3245,17 +3304,17 @@
       {
         "@list": [
           {
-            "@id": "_:genid0076"
+            "@id": "_:genid0078"
           },
           {
-            "@id": "_:genid0115"
+            "@id": "_:genid0118"
           }
         ]
       }
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0146"
+        "@id": "_:genid0148"
       }
     ],
     "http://www.w3.org/ns/shacl#severity": [
@@ -3296,10 +3355,10 @@
       {
         "@list": [
           {
-            "@id": "_:genid0033"
+            "@id": "_:genid0034"
           },
           {
-            "@id": "_:genid0108"
+            "@id": "_:genid0110"
           }
         ]
       }
@@ -3342,10 +3401,10 @@
       {
         "@list": [
           {
-            "@id": "_:genid0091"
+            "@id": "_:genid0092"
           },
           {
-            "@id": "_:genid0138"
+            "@id": "_:genid0139"
           },
           {
             "@id": "_:genid0170"
@@ -3355,7 +3414,7 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0020"
+        "@id": "_:genid0022"
       }
     ],
     "http://www.w3.org/ns/shacl#severity": [
@@ -3393,7 +3452,7 @@
     ],
     "http://www.w3.org/ns/shacl#sparql": [
       {
-        "@id": "_:genid0147"
+        "@id": "_:genid0109"
       }
     ],
     "http://www.w3.org/ns/shacl#targetClass": [
@@ -3429,13 +3488,13 @@
       {
         "@list": [
           {
-            "@id": "_:genid0086"
+            "@id": "_:genid0087"
           },
           {
-            "@id": "_:genid0158"
+            "@id": "_:genid0159"
           },
           {
-            "@id": "_:genid0060"
+            "@id": "_:genid0062"
           },
           {
             "@id": "_:genid0009"
@@ -3445,7 +3504,7 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0124"
+        "@id": "_:genid0127"
       }
     ],
     "http://www.w3.org/ns/shacl#severity": [
@@ -3456,48 +3515,6 @@
     "http://www.w3.org/ns/shacl#targetSubjectsOf": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#valid"
-      }
-    ],
-    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
-      {
-        "@language": "en",
-        "@value": "Core GSN"
-      }
-    ]
-  },
-  {
-    "@id": "https://w3id.org/OntoGSN/shapes/core",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Ontology"
-    ],
-    "http://purl.org/dc/elements/1.1/description": [
-      {
-        "@language": "en",
-        "@value": "SHACL shapes derived from the Core GSN section of the OntoGSN-Main ontology (https://w3id.org/OntoGSN/ontology)."
-      }
-    ],
-    "http://purl.org/dc/elements/1.1/source": [
-      {
-        "@value": "https://w3id.org/OntoGSN/ontology"
-      }
-    ],
-    "http://purl.org/dc/elements/1.1/title": [
-      {
-        "@language": "en",
-        "@value": "OntoGSN SHACL Shapes — Core GSN"
-      }
-    ],
-    "http://www.w3.org/2002/07/owl#versionInfo": [
-      {
-        "@value": "1.4.0"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#declare": [
-      {
-        "@id": "_:genid0126"
-      },
-      {
-        "@id": "_:genid0169"
       }
     ],
     "https://w3id.org/OntoGSN/ontology#coreOrExtension": [

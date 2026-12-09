@@ -123,14 +123,17 @@ CHECKS = [
      "triggers": ("ontology/ontogsn-main.ttl", "ontology/serializations/separated/",
                   "development/dev_tools/build_separated.py",
                   "development/dev_tools/variants.py")},
-    {"name": "full SHACL shapes file",
+    # ontogsn-main-shapes.ttl is the source of the shapes. build_full.py writes its two other
+    # formats and the three formats of each section.
+    {"name": "shapes files of the sections",
      "command": ["development/dev_tools/build_full.py", "--check"],
      "fix": ["development/dev_tools/build_full.py"],
      "gating": True,
-     "triggers": ("ontology/shapes/", "development/dev_tools/build_full.py")},
+     "triggers": ("ontology/shapes/", "development/dev_tools/build_full.py",
+                  "development/dev_tools/variants.py")},
     # OntoGSN-Augmentation alone and with OntoGSN-Main as one file, at the three scopes of
     # the separated serializations, and the shapes of the two as one file. It is after
-    # the full shapes file, because --fix runs in this order and the script reads that file.
+    # the shapes files of the sections, because --fix runs in this order.
     {"name": "serializations of the Augmentation",
      "command": ["development/dev_tools/build_augmentation.py", "--check"],
      "fix": ["development/dev_tools/build_augmentation.py"],
@@ -405,7 +408,7 @@ EVERYTHING = ("",)
 READS = {
     "derived serializations": ("ontology/", "augmentation/"),
     "separated serializations": ("ontology/",),
-    "full SHACL shapes file": ("ontology/",),
+    "shapes files of the sections": ("ontology/",),
     "serializations of the Augmentation": ("ontology/", "augmentation/"),
     "layout of the components": ("ontology/", "augmentation/", "alignments/"),
     "stored queries verified": ("ontology/", "augmentation/", "development/design/",

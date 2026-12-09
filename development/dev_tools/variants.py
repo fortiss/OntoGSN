@@ -100,6 +100,7 @@ SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
 SCHEMA = Namespace("http://schema.org/")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 ONTOLOGY = URIRef("https://w3id.org/OntoGSN/ontology")
+SHAPES_IRI = URIRef("https://w3id.org/OntoGSN/shapes")
 AUGMENTATION = URIRef("https://w3id.org/OntoGSN/augmentation")
 
 # Everything that `skeletal` drops: the words, as opposed to the logic. gsn:renderedAs
@@ -548,9 +549,8 @@ def shape_sections(graph):
     """-> {section value -> set of subjects} of a shapes graph.
 
     Each named subject carries exactly one gsn:coreOrExtension value, and the value names a
-    section. This holds for each shape and for the ontology node of each section. The
-    ontology node of the whole file carries none. A subject that breaks the rule would be in
-    no section or in two, so it is an error.
+    section. The ontology node of the file carries none. A subject that breaks the rule
+    would be in no section or in two, so it is an error.
     """
     sections = {value: set() for _, value in MODULES}
     problems = []
@@ -569,23 +569,38 @@ def shape_sections(graph):
 
 
 def _shapes_section(text, section):
-    """The shapes of one section, cut from the file with all sections. The ontology node of
-    the section comes with its prefix declarations, and it takes the source and the version
-    that the node of the whole file states."""
+    """The shapes of one section, cut from the file with all sections.
+
+    Each SPARQL constraint reads its prefixes from the node of the shapes file, so that node
+    comes with its prefix declarations. The ontology node follows the rule of OntoGSN-Main:
+    the file of Core GSN has the IRI of the shapes, and the file of an extension has a
+    blank node, so that a tool can load the two files together.
+    """
     graph = _parse(text)
-    subjects = _cached(("shape sections", text), lambda: shape_sections(graph))[
-        SECTION_VALUE[section]]
+    value = SECTION_VALUE[section]
+    subjects = _cached(("shape sections", text), lambda: shape_sections(graph))[value]
     triples = set()
     for subject in subjects:
         triples |= closure(graph, subject)
-    wholes = [s for s in graph.subjects(RDF.type, OWL.Ontology)
-              if not set(graph.objects(s, GSN.coreOrExtension))]
-    nodes = [s for s in subjects if (s, RDF.type, OWL.Ontology) in graph]
-    for whole in wholes:
-        for node in nodes:
-            for predicate in (DC.source, OWL.versionInfo):
-                for obj in graph.objects(whole, predicate):
-                    triples.add((node, predicate, obj))
+    wholes = list(graph.subjects(RDF.type, OWL.Ontology))
+    if len(wholes) != 1:
+        raise ValueError(f"{SOURCES['main-shapes']} must have one ontology node, and it has "
+                         f"{len(wholes)}")
+    whole = wholes[0]
+    for declaration in graph.objects(whole, SH.declare):
+        triples.add((whole, SH.declare, declaration))
+        triples |= closure(graph, declaration)
+    node = whole if section == BASE else BNode(f"shapes-{section}")
+    triples |= {(node, RDF.type, OWL.Ontology),
+                (node, DC.title, Literal(f"{graph.value(whole, DC.title)}: {value}", lang="en")),
+                (node, DC.description, Literal(
+                    f"The shapes of the {value} section of OntoGSN-Main. Generated from "
+                    f"ontogsn-main-shapes.ttl by development/dev_tools/variants.py.",
+                    lang="en")),
+                (node, GSN.coreOrExtension, Literal(value, lang="en"))}
+    for predicate in (DC.source, OWL.versionInfo):
+        for obj in graph.objects(whole, predicate):
+            triples.add((node, predicate, obj))
     return _as_graph(triples, graph)
 
 
@@ -836,12 +851,24 @@ def check(sources):
     except ValueError as error:
         problems.append(f"{SOURCES['main-shapes']}: {error}")
     else:
-        wholes = {s for s in nodes(shapes)
-                  if not set(shapes.objects(s, GSN.coreOrExtension))}
+        wholes = nodes(shapes)
         union, count = set(), 0
         for section in SECTIONS:
             label = name("main", SHAPES, section)
             cut = graph(sources, "main", SHAPES, section)
+            header = nodes(cut)
+            wanted = len(header) == 1 and (
+                header == wholes if section == BASE
+                else isinstance(next(iter(header)), BNode))
+            if not wanted:
+                problems.append(f"{label} does not have the ontology node of its section: "
+                                f"the IRI of the shapes for {BASE}, a blank node for each "
+                                "other section")
+            bare = {str(o) for o in cut.objects(None, SH.prefixes)
+                    if (o, SH.declare, None) not in cut}
+            if bare:
+                problems.append(f"{label} holds no prefix declaration on "
+                                + ", ".join(sorted(bare)))
             added = {t for t in cut if t[0] not in nodes(cut)} - set(shapes)
             if added:
                 problems.append(f"{label} holds {len(added)} triple(s) that the shapes "
@@ -860,7 +887,8 @@ def check(sources):
         problems.append(f"{name('everything', SHAPES)} is not the two shapes files as one")
 
     # no file names a section as an ontology of its own
-    forbidden = {URIRef(f"{ONTOLOGY}/{section}") for section in SECTIONS}
+    forbidden = {URIRef(f"{base}/{section}") for section in SECTIONS
+                 for base in (ONTOLOGY, SHAPES_IRI)}
     made = {}
     for row, scope, section, extension in cells():
         made.setdefault((row, scope, section), []).append(extension)

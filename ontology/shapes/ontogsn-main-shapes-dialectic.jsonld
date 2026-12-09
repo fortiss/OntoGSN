@@ -11,7 +11,7 @@
     "@id": "_:genid0003",
     "http://www.w3.org/ns/shacl#not": [
       {
-        "@id": "_:genid0041"
+        "@id": "_:genid0044"
       }
     ]
   },
@@ -76,7 +76,7 @@
     "@id": "_:genid0010",
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0024"
+        "@id": "_:genid0025"
       }
     ]
   },
@@ -98,23 +98,15 @@
   },
   {
     "@id": "_:genid0014",
-    "@type": [
-      "http://www.w3.org/ns/shacl#SPARQLConstraint"
-    ],
-    "http://www.w3.org/ns/shacl#message": [
+    "http://www.w3.org/ns/shacl#namespace": [
       {
-        "@language": "en",
-        "@value": "{$this} takes part in a cycle of challenges."
+        "@type": "http://www.w3.org/2001/XMLSchema#anyURI",
+        "@value": "http://schema.org/"
       }
     ],
-    "http://www.w3.org/ns/shacl#prefixes": [
+    "http://www.w3.org/ns/shacl#prefix": [
       {
-        "@id": "https://w3id.org/OntoGSN/shapes/dialectic"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#select": [
-      {
-        "@value": "\n            SELECT $this\n            WHERE {\n                $this gsn:challenges+ $this .\n            }\n        "
+        "@value": "schema"
       }
     ]
   },
@@ -128,15 +120,23 @@
   },
   {
     "@id": "_:genid0019",
-    "http://www.w3.org/ns/shacl#namespace": [
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
       {
-        "@type": "http://www.w3.org/2001/XMLSchema#anyURI",
-        "@value": "https://w3id.org/OntoGSN/ontology#"
+        "@language": "en",
+        "@value": "{$this} challenges itself. The challenged part of the argument and the element that raises the challenge must be different."
       }
     ],
-    "http://www.w3.org/ns/shacl#prefix": [
+    "http://www.w3.org/ns/shacl#prefixes": [
       {
-        "@value": "gsn"
+        "@id": "https://w3id.org/OntoGSN/shapes"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:challenges ?value .\n                FILTER ( sameTerm($this, ?value) )\n            }\n        "
       }
     ]
   },
@@ -149,7 +149,29 @@
     ]
   },
   {
-    "@id": "_:genid0023",
+    "@id": "_:genid0022",
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "{$this} takes part in a cycle of challenges."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefixes": [
+      {
+        "@id": "https://w3id.org/OntoGSN/shapes"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this\n            WHERE {\n                $this gsn:challenges+ $this .\n            }\n        "
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0024",
     "http://www.w3.org/ns/shacl#datatype": [
       {
         "@id": "http://www.w3.org/2001/XMLSchema#boolean"
@@ -179,7 +201,7 @@
     ]
   },
   {
-    "@id": "_:genid0024",
+    "@id": "_:genid0025",
     "http://www.w3.org/ns/shacl#hasValue": [
       {
         "@type": "http://www.w3.org/2001/XMLSchema#boolean",
@@ -198,7 +220,7 @@
     ]
   },
   {
-    "@id": "_:genid0025",
+    "@id": "_:genid0026",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#Solution"
@@ -207,6 +229,40 @@
   },
   {
     "@id": "_:genid0028",
+    "@type": [
+      "http://www.w3.org/2002/07/owl#Ontology"
+    ],
+    "http://purl.org/dc/elements/1.1/description": [
+      {
+        "@language": "en",
+        "@value": "The shapes of the Dialectic Extension section of OntoGSN-Main. Generated from ontogsn-main-shapes.ttl by development/dev_tools/variants.py."
+      }
+    ],
+    "http://purl.org/dc/elements/1.1/source": [
+      {
+        "@value": "https://w3id.org/OntoGSN/ontology"
+      }
+    ],
+    "http://purl.org/dc/elements/1.1/title": [
+      {
+        "@language": "en",
+        "@value": "OntoGSN SHACL Shapes: Dialectic Extension"
+      }
+    ],
+    "http://www.w3.org/2002/07/owl#versionInfo": [
+      {
+        "@value": "1.4.0"
+      }
+    ],
+    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
+      {
+        "@language": "en",
+        "@value": "Dialectic Extension"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0030",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
@@ -214,40 +270,16 @@
     ]
   },
   {
-    "@id": "_:genid0029",
-    "http://www.w3.org/ns/shacl#class": [
-      {
-        "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0030",
-    "@type": [
-      "http://www.w3.org/ns/shacl#SPARQLConstraint"
-    ],
-    "http://www.w3.org/ns/shacl#message": [
-      {
-        "@language": "en",
-        "@value": "{$this} is true and challenges {?value}, which has not been marked as in doubt."
-      }
-    ],
-    "http://www.w3.org/ns/shacl#prefixes": [
-      {
-        "@id": "https://w3id.org/OntoGSN/shapes/dialectic"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#select": [
-      {
-        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:true true ;\n                      gsn:challenges ?value .\n                FILTER NOT EXISTS { ?value gsn:inDoubt true }\n            }\n        "
-      }
-    ]
-  },
-  {
     "@id": "_:genid0031",
-    "http://www.w3.org/ns/shacl#class": [
+    "http://www.w3.org/ns/shacl#namespace": [
       {
-        "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
+        "@type": "http://www.w3.org/2001/XMLSchema#anyURI",
+        "@value": "https://w3id.org/OntoGSN/ontology#"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefix": [
+      {
+        "@value": "gsn"
       }
     ]
   },
@@ -255,12 +287,28 @@
     "@id": "_:genid0032",
     "http://www.w3.org/ns/shacl#class": [
       {
-        "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
+        "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
       }
     ]
   },
   {
     "@id": "_:genid0033",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0034",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0035",
     "http://www.w3.org/ns/shacl#description": [
       {
         "@language": "en",
@@ -282,10 +330,10 @@
       {
         "@list": [
           {
-            "@id": "_:genid0028"
+            "@id": "_:genid0030"
           },
           {
-            "@id": "_:genid0031"
+            "@id": "_:genid0033"
           }
         ]
       }
@@ -302,7 +350,7 @@
     ]
   },
   {
-    "@id": "_:genid0036",
+    "@id": "_:genid0038",
     "http://www.w3.org/ns/shacl#class": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#GSNElement"
@@ -310,32 +358,16 @@
     ]
   },
   {
-    "@id": "_:genid0037",
-    "http://www.w3.org/ns/shacl#class": [
+    "@id": "_:genid0039",
+    "http://www.w3.org/ns/shacl#namespace": [
       {
-        "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
-      }
-    ]
-  },
-  {
-    "@id": "_:genid0038",
-    "@type": [
-      "http://www.w3.org/ns/shacl#SPARQLConstraint"
-    ],
-    "http://www.w3.org/ns/shacl#message": [
-      {
-        "@language": "en",
-        "@value": "{$this} challenges itself. The challenged part of the argument and the element that raises the challenge must be different."
+        "@type": "http://www.w3.org/2001/XMLSchema#anyURI",
+        "@value": "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
       }
     ],
-    "http://www.w3.org/ns/shacl#prefixes": [
+    "http://www.w3.org/ns/shacl#prefix": [
       {
-        "@id": "https://w3id.org/OntoGSN/shapes/dialectic"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#select": [
-      {
-        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:challenges ?value .\n                FILTER ( sameTerm($this, ?value) )\n            }\n        "
+        "@value": "rdf"
       }
     ]
   },
@@ -343,15 +375,59 @@
     "@id": "_:genid0040",
     "http://www.w3.org/ns/shacl#class": [
       {
-        "@id": "https://w3id.org/OntoGSN/ontology#Goal"
+        "@id": "https://w3id.org/OntoGSN/ontology#Relationship"
       }
     ]
   },
   {
     "@id": "_:genid0041",
+    "@type": [
+      "http://www.w3.org/ns/shacl#SPARQLConstraint"
+    ],
+    "http://www.w3.org/ns/shacl#message": [
+      {
+        "@language": "en",
+        "@value": "{$this} is true and challenges {?value}, which has not been marked as in doubt."
+      }
+    ],
+    "http://www.w3.org/ns/shacl#prefixes": [
+      {
+        "@id": "https://w3id.org/OntoGSN/shapes"
+      }
+    ],
+    "http://www.w3.org/ns/shacl#select": [
+      {
+        "@value": "\n            SELECT $this ?value\n            WHERE {\n                $this gsn:true true ;\n                      gsn:challenges ?value .\n                FILTER NOT EXISTS { ?value gsn:inDoubt true }\n            }\n        "
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0043",
+    "http://www.w3.org/ns/shacl#class": [
+      {
+        "@id": "https://w3id.org/OntoGSN/ontology#Goal"
+      }
+    ]
+  },
+  {
+    "@id": "_:genid0044",
     "http://www.w3.org/ns/shacl#property": [
       {
         "@id": "_:genid0006"
+      }
+    ]
+  },
+  {
+    "@id": "https://w3id.org/OntoGSN/shapes",
+    "http://www.w3.org/ns/shacl#declare": [
+      {
+        "@id": "_:genid0014"
+      },
+      {
+        "@id": "_:genid0031"
+      },
+      {
+        "@id": "_:genid0039"
       }
     ]
   },
@@ -373,7 +449,7 @@
     ],
     "http://www.w3.org/ns/shacl#sparql": [
       {
-        "@id": "_:genid0014"
+        "@id": "_:genid0022"
       }
     ],
     "http://www.w3.org/ns/shacl#targetSubjectsOf": [
@@ -406,7 +482,7 @@
     ],
     "http://www.w3.org/ns/shacl#sparql": [
       {
-        "@id": "_:genid0038"
+        "@id": "_:genid0019"
       }
     ],
     "http://www.w3.org/ns/shacl#targetSubjectsOf": [
@@ -494,10 +570,10 @@
       {
         "@list": [
           {
-            "@id": "_:genid0032"
+            "@id": "_:genid0034"
           },
           {
-            "@id": "_:genid0037"
+            "@id": "_:genid0040"
           }
         ]
       }
@@ -606,7 +682,7 @@
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0023"
+        "@id": "_:genid0024"
       }
     ],
     "http://www.w3.org/ns/shacl#severity": [
@@ -653,17 +729,17 @@
       {
         "@list": [
           {
-            "@id": "_:genid0040"
+            "@id": "_:genid0043"
           },
           {
-            "@id": "_:genid0025"
+            "@id": "_:genid0026"
           }
         ]
       }
     ],
     "http://www.w3.org/ns/shacl#property": [
       {
-        "@id": "_:genid0033"
+        "@id": "_:genid0035"
       }
     ],
     "http://www.w3.org/ns/shacl#severity": [
@@ -713,10 +789,10 @@
             "@id": "_:genid0007"
           },
           {
-            "@id": "_:genid0036"
+            "@id": "_:genid0038"
           },
           {
-            "@id": "_:genid0029"
+            "@id": "_:genid0032"
           }
         ]
       }
@@ -767,51 +843,12 @@
     ],
     "http://www.w3.org/ns/shacl#sparql": [
       {
-        "@id": "_:genid0030"
+        "@id": "_:genid0041"
       }
     ],
     "http://www.w3.org/ns/shacl#targetSubjectsOf": [
       {
         "@id": "https://w3id.org/OntoGSN/ontology#challenges"
-      }
-    ],
-    "https://w3id.org/OntoGSN/ontology#coreOrExtension": [
-      {
-        "@language": "en",
-        "@value": "Dialectic Extension"
-      }
-    ]
-  },
-  {
-    "@id": "https://w3id.org/OntoGSN/shapes/dialectic",
-    "@type": [
-      "http://www.w3.org/2002/07/owl#Ontology"
-    ],
-    "http://purl.org/dc/elements/1.1/description": [
-      {
-        "@language": "en",
-        "@value": "SHACL shapes derived from the Dialectic Extension section of the OntoGSN-Main ontology (https://w3id.org/OntoGSN/ontology). Every shape carries gsn:coreOrExtension \"Dialectic Extension\" so that provenance survives merging with the other shape modules."
-      }
-    ],
-    "http://purl.org/dc/elements/1.1/source": [
-      {
-        "@value": "https://w3id.org/OntoGSN/ontology"
-      }
-    ],
-    "http://purl.org/dc/elements/1.1/title": [
-      {
-        "@language": "en",
-        "@value": "OntoGSN SHACL Shapes — Dialectic Extension"
-      }
-    ],
-    "http://www.w3.org/2002/07/owl#versionInfo": [
-      {
-        "@value": "1.4.0"
-      }
-    ],
-    "http://www.w3.org/ns/shacl#declare": [
-      {
-        "@id": "_:genid0019"
       }
     ],
     "https://w3id.org/OntoGSN/ontology#coreOrExtension": [

@@ -10,70 +10,22 @@
 @prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
 @base <https://w3id.org/OntoGSN/shapes> .
 
-# ###########################################################################
-# GENERATED FILE - DO NOT EDIT BY HAND.
-# Regenerate with:  python development/dev_tools/build_full.py
-# Edit the per-section modules instead:
-#   ontogsn-main-shapes-core.ttl        Core GSN
-#   ontogsn-main-shapes-pattern.ttl     Argument Pattern Extension
-#   ontogsn-main-shapes-modular.ttl     Modular Extension
-#   ontogsn-main-shapes-confidence.ttl  Confidence Argument Extension
-#   ontogsn-main-shapes-dialectic.ttl   Dialectic Extension
-# ###########################################################################
-
 <https://w3id.org/OntoGSN/shapes> rdf:type owl:Ontology ;
     dc:title "OntoGSN SHACL Shapes"@en ;
     dc:description "SHACL shapes for validating assurance-case data expressed with the OntoGSN-Main ontology (https://w3id.org/OntoGSN/ontology). Every shape is annotated with gsn:coreOrExtension, so the graph can be sliced back into its GSN Community Standard v3 sections."@en ;
     dc:source "https://w3id.org/OntoGSN/ontology" ;
     owl:versionInfo "1.4.0" ;
-    owl:imports <https://w3id.org/OntoGSN/shapes/core> ,
-                <https://w3id.org/OntoGSN/shapes/pattern> ,
-                <https://w3id.org/OntoGSN/shapes/modular> ,
-                <https://w3id.org/OntoGSN/shapes/confidence> ,
-                <https://w3id.org/OntoGSN/shapes/dialectic> .
-
-# The sections whose shapes are inlined below. Slice the graph on
-# gsn:coreOrExtension to recover any one of them.
-<https://w3id.org/OntoGSN/shapes/core>
-    rdf:type owl:Ontology ; dc:title "OntoGSN SHACL Shapes - Core GSN"@en ;
-    gsn:coreOrExtension "Core GSN"@en .
-<https://w3id.org/OntoGSN/shapes/pattern>
-    rdf:type owl:Ontology ; dc:title "OntoGSN SHACL Shapes - Argument Pattern Extension"@en ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en .
-<https://w3id.org/OntoGSN/shapes/modular>
-    rdf:type owl:Ontology ; dc:title "OntoGSN SHACL Shapes - Modular Extension"@en ;
-    gsn:coreOrExtension "Modular Extension"@en .
-<https://w3id.org/OntoGSN/shapes/confidence>
-    rdf:type owl:Ontology ; dc:title "OntoGSN SHACL Shapes - Confidence Argument Extension"@en ;
-    gsn:coreOrExtension "Confidence Argument Extension"@en .
-<https://w3id.org/OntoGSN/shapes/dialectic>
-    rdf:type owl:Ontology ; dc:title "OntoGSN SHACL Shapes - Dialectic Extension"@en ;
-    gsn:coreOrExtension "Dialectic Extension"@en .
-
-
-# ###########################################################################
-# Core GSN
-# from ontogsn-main-shapes-core.ttl
-# ###########################################################################
-
-#################################################################
-#    Prefix declarations for the SHACL-SPARQL constraints below
-#################################################################
-
-<https://w3id.org/OntoGSN/shapes/core> sh:declare [
+    sh:declare [
         sh:prefix "gsn" ;
         sh:namespace "https://w3id.org/OntoGSN/ontology#"^^xsd:anyURI ;
     ] , [
         sh:prefix "rdf" ;
         sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ;
+    ] , [
+        sh:prefix "schema" ;
+        sh:namespace "http://schema.org/"^^xsd:anyURI ;
     ] .
 
-
-#################################################################
-#    Class (node) shapes
-#################################################################
-
-###  gsn:Argument
 gsnsh:ArgumentShape rdf:type sh:NodeShape ;
     rdfs:label "Argument shape"@en ;
     sh:targetClass gsn:Argument ;
@@ -95,7 +47,6 @@ gsnsh:ArgumentShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-###  gsn:ArtefactReference
 gsnsh:ArtefactReferenceShape rdf:type sh:NodeShape ;
     rdfs:label "Artefact Reference shape"@en ;
     sh:targetClass gsn:ArtefactReference ;
@@ -108,8 +59,6 @@ gsnsh:ArtefactReferenceShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-
-###  gsn:Assumption
 gsnsh:AssumptionShape rdf:type sh:NodeShape ;
     rdfs:label "Assumption shape"@en ;
     sh:targetClass gsn:Assumption ;
@@ -123,8 +72,6 @@ gsnsh:AssumptionShape rdf:type sh:NodeShape ;
         sh:severity sh:Warning ;
     ] .
 
-
-###  gsn:AssuranceCase
 gsnsh:AssuranceCaseShape rdf:type sh:NodeShape ;
     rdfs:label "Assurance Case shape"@en ;
     sh:targetClass gsn:AssuranceCase ;
@@ -153,8 +100,6 @@ gsnsh:AssuranceCaseShape rdf:type sh:NodeShape ;
         sh:severity sh:Warning ;
     ] .
 
-
-###  gsn:Context
 gsnsh:ContextShape rdf:type sh:NodeShape ;
     rdfs:label "Context shape"@en ;
     sh:targetClass gsn:Context ;
@@ -168,8 +113,6 @@ gsnsh:ContextShape rdf:type sh:NodeShape ;
         sh:severity sh:Warning ;
     ] .
 
-
-###  gsn:GSNElement
 gsnsh:GSNElementShape rdf:type sh:NodeShape ;
     rdfs:label "GSN Element shape"@en ;
     sh:targetClass gsn:GSNElement ;
@@ -184,8 +127,6 @@ gsnsh:GSNElementShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-
-###  gsn:Goal
 gsnsh:GoalShape rdf:type sh:NodeShape ;
     rdfs:label "Goal shape"@en ;
     sh:targetClass gsn:Goal ;
@@ -228,7 +169,7 @@ gsnsh:GoalInScopeOfContextShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} is in the scope of no context: neither it nor an element above it is in the context of one."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this
             WHERE {
@@ -249,7 +190,7 @@ gsnsh:FinalArgumentIsDevelopedShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} is in a final argument, and it is undeveloped or nothing supports it."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this
             WHERE {
@@ -263,8 +204,6 @@ gsnsh:FinalArgumentIsDevelopedShape rdf:type sh:NodeShape ;
         """ ;
     ] .
 
-
-###  gsn:Justification
 gsnsh:JustificationShape rdf:type sh:NodeShape ;
     rdfs:label "Justification shape"@en ;
     sh:targetClass gsn:Justification ;
@@ -278,8 +217,6 @@ gsnsh:JustificationShape rdf:type sh:NodeShape ;
         sh:severity sh:Warning ;
     ] .
 
-
-###  gsn:Relationship
 gsnsh:RelationshipShape rdf:type sh:NodeShape ;
     rdfs:label "Relationship shape"@en ;
     rdfs:comment "gsn:Relationship is a reification (rdfs:subClassOf rdf:Statement) used to attach decorators and confidence to a GSN link."@en ;
@@ -330,8 +267,6 @@ gsnsh:RelationshipShape rdf:type sh:NodeShape ;
         sh:severity sh:Warning ;
     ] .
 
-
-###  gsn:Solution
 gsnsh:SolutionShape rdf:type sh:NodeShape ;
     rdfs:label "Solution shape"@en ;
     sh:targetClass gsn:Solution ;
@@ -363,8 +298,6 @@ gsnsh:SolutionEvidenceShape rdf:type sh:NodeShape ;
     sh:message "An instantiated solution presents a reference to an evidence item and should therefore point at an artefact."@en ;
     sh:severity sh:Warning .
 
-
-###  gsn:Strategy
 gsnsh:StrategyShape rdf:type sh:NodeShape ;
     rdfs:label "Strategy shape"@en ;
     sh:targetClass gsn:Strategy ;
@@ -395,12 +328,6 @@ gsnsh:StrategyShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-
-#################################################################
-#    Property shapes (rdfs:domain, rdfs:range, cardinality)
-#################################################################
-
-###  gsn:contains
 gsnsh:ContainsPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:contains — domain"@en ;
     sh:targetSubjectsOf gsn:contains ;
@@ -413,8 +340,6 @@ gsnsh:ContainsPropertyShape rdf:type sh:NodeShape ;
     sh:message "Only an argument, an assurance case, a module, a pattern or a catalogue may contain other elements."@en ;
     sh:severity sh:Violation .
 
-
-###  gsn:inContextOf
 gsnsh:InContextOfPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:inContextOf — domain"@en ;
     sh:targetSubjectsOf gsn:inContextOf ;
@@ -436,8 +361,6 @@ gsnsh:InContextOfRangePropertyShape rdf:type sh:NodeShape ;
     sh:message "A context link must point at an assumption, a context, a justification or a module."@en ;
     sh:severity sh:Violation .
 
-
-###  gsn:refersTo
 gsnsh:RefersToPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:refersTo — domain"@en ;
     sh:targetSubjectsOf gsn:refersTo ;
@@ -455,8 +378,6 @@ gsnsh:RefersToRangePropertyShape rdf:type sh:NodeShape ;
     sh:message "A reference must point at an artefact."@en ;
     sh:severity sh:Violation .
 
-
-###  gsn:supportedBy
 gsnsh:SupportedByPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:supportedBy — domain"@en ;
     sh:targetSubjectsOf gsn:supportedBy ;
@@ -478,8 +399,6 @@ gsnsh:SupportedByRangePropertyShape rdf:type sh:NodeShape ;
     sh:message "Support must come from a goal, a module, a solution or a strategy."@en ;
     sh:severity sh:Violation .
 
-
-###  gsn:offDiagram
 gsnsh:OffDiagramPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:offDiagram"@en ;
     sh:targetSubjectsOf gsn:offDiagram ;
@@ -495,8 +414,6 @@ gsnsh:OffDiagramPropertyShape rdf:type sh:NodeShape ;
         sh:message "Off-diagram must be a single true or false value."@en ;
     ] .
 
-
-###  gsn:relationshipType
 gsnsh:RelationshipTypePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:relationshipType"@en ;
     sh:targetSubjectsOf gsn:relationshipType ;
@@ -513,8 +430,6 @@ gsnsh:RelationshipTypePropertyShape rdf:type sh:NodeShape ;
         sh:message "A relationship type must be exactly one of \"contextual\", \"dialectic\", \"evidential\" or \"inferential\"."@en ;
     ] .
 
-
-###  gsn:statement
 gsnsh:StatementPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:statement"@en ;
     sh:targetSubjectsOf gsn:statement ;
@@ -537,8 +452,6 @@ gsnsh:StatementPropertyShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-
-###  gsn:structured
 gsnsh:StructuredPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:structured"@en ;
     sh:targetSubjectsOf gsn:structured ;
@@ -555,8 +468,6 @@ gsnsh:StructuredPropertyShape rdf:type sh:NodeShape ;
         sh:message "Structured must be a single true or false value."@en ;
     ] .
 
-
-###  gsn:top
 gsnsh:TopPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:top"@en ;
     sh:targetSubjectsOf gsn:top ;
@@ -573,8 +484,6 @@ gsnsh:TopPropertyShape rdf:type sh:NodeShape ;
         sh:message "Top goal must be a single true or false value."@en ;
     ] .
 
-
-###  gsn:true
 gsnsh:TruePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:true"@en ;
     sh:targetSubjectsOf gsn:true ;
@@ -590,8 +499,6 @@ gsnsh:TruePropertyShape rdf:type sh:NodeShape ;
         sh:message "True must be a single true or false value. An element cannot be both true and not true."@en ;
     ] .
 
-
-###  gsn:undeveloped
 gsnsh:UndevelopedPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:undeveloped"@en ;
     sh:targetSubjectsOf gsn:undeveloped ;
@@ -619,8 +526,6 @@ gsnsh:UndevelopedHasNoSupportShape rdf:type sh:NodeShape ;
     sh:message "An element marked as undeveloped indicates that a line of argument has not been developed, and so should not yet be supported by anything."@en ;
     sh:severity sh:Warning .
 
-
-###  gsn:valid
 gsnsh:ValidPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:valid"@en ;
     sh:targetSubjectsOf gsn:valid ;
@@ -637,8 +542,6 @@ gsnsh:ValidPropertyShape rdf:type sh:NodeShape ;
         sh:message "Valid must be a single true or false value. An element cannot be both valid and invalid."@en ;
     ] .
 
-
-###  schema:identifier
 gsnsh:IdentifierPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "schema:identifier"@en ;
     sh:targetObjectsOf schema:identifier ;
@@ -647,12 +550,6 @@ gsnsh:IdentifierPropertyShape rdf:type sh:NodeShape ;
     sh:message "An identifier must be written as text."@en ;
     sh:severity sh:Violation .
 
-
-#################################################################
-#    General axioms
-#################################################################
-
-###  Goal and not (inverse supportedBy some Goal) and not (challenges some Thing) SubClassOf top value true
 gsnsh:TopGoalHasNoParentShape rdf:type sh:NodeShape ;
     rdfs:label "Top goal has no supported parent goal in scope"@en ;
     sh:targetClass gsn:Goal ;
@@ -661,7 +558,7 @@ gsnsh:TopGoalHasNoParentShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} is marked as a top goal, but {?value} supports it from within its own module, or it challenges part of the argument. The top goal presents the pinnacle claim of its argument."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this ?value
             WHERE {
@@ -689,7 +586,7 @@ gsnsh:UnparentedGoalIsTopShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} is supported by nothing within its own module and challenges nothing, so it is a top goal and should be marked as one."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this
             WHERE {
@@ -707,13 +604,6 @@ gsnsh:UnparentedGoalIsTopShape rdf:type sh:NodeShape ;
         """ ;
     ] .
 
-
-#################################################################
-#    Property characteristics (SHACL-SPARQL — requires an
-#    engine with the SPARQL constraint component enabled,
-#    e.g. pyshacl --advanced)
-#################################################################
-
 gsnsh:SupportedByIrreflexiveShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:supportedBy is irreflexive and asymmetric"@en ;
     sh:targetSubjectsOf gsn:supportedBy ;
@@ -722,7 +612,7 @@ gsnsh:SupportedByIrreflexiveShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} cannot be supported by itself."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this ?value
             WHERE {
@@ -734,7 +624,7 @@ gsnsh:SupportedByIrreflexiveShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} and {?value} cannot support each other. Support has one direction only."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this ?value
             WHERE {
@@ -753,7 +643,7 @@ gsnsh:InContextOfIrreflexiveShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} cannot be placed in the context of itself."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this ?value
             WHERE {
@@ -765,7 +655,7 @@ gsnsh:InContextOfIrreflexiveShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} and {?value} cannot be placed in the context of each other."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this ?value
             WHERE {
@@ -784,7 +674,7 @@ gsnsh:SupportCycleShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} takes part in a support cycle. A goal structure must not contain loops."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this
             WHERE {
@@ -801,7 +691,7 @@ gsnsh:TrueClaimSolutionShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} is marked true, but the solution {?value} that supports it is not marked true."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/core> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this ?value
             WHERE {
@@ -817,30 +707,6 @@ gsnsh:TrueClaimSolutionShape rdf:type sh:NodeShape ;
         """ ;
     ] .
 
-
-# ###########################################################################
-# Argument Pattern Extension
-# from ontogsn-main-shapes-pattern.ttl
-# ###########################################################################
-
-#################################################################
-#    Prefix declarations for the SHACL-SPARQL constraints below
-#################################################################
-
-<https://w3id.org/OntoGSN/shapes/pattern> sh:declare [
-        sh:prefix "gsn" ;
-        sh:namespace "https://w3id.org/OntoGSN/ontology#"^^xsd:anyURI ;
-    ] , [
-        sh:prefix "schema" ;
-        sh:namespace "http://schema.org/"^^xsd:anyURI ;
-    ] .
-
-
-#################################################################
-#    Class (node) shapes
-#################################################################
-
-###  gsn:Catalogue
 gsnsh:CatalogueShape rdf:type sh:NodeShape ;
     rdfs:label "Catalogue shape"@en ;
     rdfs:comment "A pattern catalogue may be created to collate a series of patterns; where such a catalogue is created the structure and format of the definition should be consistent and each pattern’s definition should have a unique {pattern identifier}."@en ;
@@ -864,7 +730,7 @@ gsnsh:CatalogueShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "Two patterns in this catalogue share the identifier {?id}; each pattern definition in a catalogue must have a unique pattern identifier."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/pattern> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this ?id
             WHERE {
@@ -876,8 +742,6 @@ gsnsh:CatalogueShape rdf:type sh:NodeShape ;
         """ ;
     ] .
 
-
-###  gsn:InstantiationDataReference
 gsnsh:InstantiationDataReferenceShape rdf:type sh:NodeShape ;
     rdfs:label "Instantiation Data Reference shape"@en ;
     rdfs:comment "This symbol indicates that the GSN argument below the attached element is to be instantiated as a template argument. It provides a reference to the information used to instantiate the template argument."@en ;
@@ -892,8 +756,6 @@ gsnsh:InstantiationDataReferenceShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-
-###  gsn:Pattern
 gsnsh:PatternShape rdf:type sh:NodeShape ;
     rdfs:label "Pattern shape"@en ;
     sh:targetClass gsn:Pattern ;
@@ -961,12 +823,6 @@ gsnsh:PatternShape rdf:type sh:NodeShape ;
                   sh:name "known uses" ;
                   sh:message "A pattern may list its known uses only once."@en ; sh:severity sh:Violation ] .
 
-
-#################################################################
-#    Property shapes (rdfs:domain, rdfs:range, cardinality)
-#################################################################
-
-###  gsn:attachedTo
 gsnsh:AttachedToPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:attachedTo — domain"@en ;
     sh:targetSubjectsOf gsn:attachedTo ;
@@ -983,8 +839,6 @@ gsnsh:AttachedToRangePropertyShape rdf:type sh:NodeShape ;
     sh:message "Instantiation data must be attached to a template or to an element of one."@en ;
     sh:severity sh:Violation .
 
-
-###  gsn:instantiationOf
 gsnsh:InstantiationOfPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:instantiationOf — domain"@en ;
     sh:targetSubjectsOf gsn:instantiationOf ;
@@ -1001,8 +855,6 @@ gsnsh:InstantiationOfRangePropertyShape rdf:type sh:NodeShape ;
     sh:message "An instantiation must point at a pattern, or at an element of a pattern."@en ;
     sh:severity sh:Violation .
 
-
-###  gsn:relatedTo
 gsnsh:RelatedToPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:relatedTo — domain"@en ;
     sh:targetSubjectsOf gsn:relatedTo ;
@@ -1027,7 +879,7 @@ gsnsh:RelatedToSelfShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} is related to itself. A related pattern must be another pattern."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/pattern> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this
             WHERE {
@@ -1036,8 +888,6 @@ gsnsh:RelatedToSelfShape rdf:type sh:NodeShape ;
         """ ;
     ] .
 
-
-###  gsn:choice
 gsnsh:ChoicePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:choice"@en ;
     sh:targetSubjectsOf gsn:choice ;
@@ -1054,8 +904,6 @@ gsnsh:ChoicePropertyShape rdf:type sh:NodeShape ;
         sh:message "Choice must be a single true or false value."@en ;
     ] .
 
-
-###  gsn:final
 gsnsh:FinalPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:final"@en ;
     sh:targetSubjectsOf gsn:final ;
@@ -1071,8 +919,6 @@ gsnsh:FinalPropertyShape rdf:type sh:NodeShape ;
         sh:message "Final must be a single true or false value."@en ;
     ] .
 
-
-###  gsn:maxCardinality / gsn:minCardinality
 gsnsh:CardinalityPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:minCardinality and gsn:maxCardinality"@en ;
     sh:targetSubjectsOf gsn:minCardinality ;
@@ -1111,8 +957,6 @@ gsnsh:MaxCardinalityPropertyShape rdf:type sh:NodeShape ;
         sh:message "A maximum cardinality must be a single whole number that is not negative."@en ;
     ] .
 
-
-###  gsn:multiple
 gsnsh:MultiplePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:multiple"@en ;
     sh:targetSubjectsOf gsn:multiple ;
@@ -1128,8 +972,6 @@ gsnsh:MultiplePropertyShape rdf:type sh:NodeShape ;
         sh:message "Multiple must be a single true or false value."@en ;
     ] .
 
-
-###  gsn:optional
 gsnsh:OptionalPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:optional"@en ;
     sh:targetSubjectsOf gsn:optional ;
@@ -1146,8 +988,6 @@ gsnsh:OptionalPropertyShape rdf:type sh:NodeShape ;
         sh:message "Optional must be a single true or false value."@en ;
     ] .
 
-
-###  gsn:published
 gsnsh:PublishedPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:published"@en ;
     sh:targetSubjectsOf gsn:published ;
@@ -1163,8 +1003,6 @@ gsnsh:PublishedPropertyShape rdf:type sh:NodeShape ;
         sh:message "Published must be a single true or false value."@en ;
     ] .
 
-
-###  gsn:uninstantiated
 gsnsh:UninstantiatedPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:uninstantiated"@en ;
     sh:targetSubjectsOf gsn:uninstantiated ;
@@ -1179,11 +1017,6 @@ gsnsh:UninstantiatedPropertyShape rdf:type sh:NodeShape ;
         sh:maxCount 1 ;
         sh:message "Uninstantiated must be a single true or false value."@en ;
     ] .
-
-
-#################################################################
-#    Pattern documentation sections (annotation properties)
-#################################################################
 
 gsnsh:PatternSectionDomainShape rdf:type sh:NodeShape ;
     rdfs:label "Pattern documentation sections — domain"@en ;
@@ -1203,27 +1036,6 @@ gsnsh:PatternSectionDomainShape rdf:type sh:NodeShape ;
     sh:message "The pattern documentation sections (intent, motivation, structure, participants, collaboration, applicability, consequences, implementation, examples and known uses) may only be stated on a pattern."@en ;
     sh:severity sh:Violation .
 
-
-# ###########################################################################
-# Modular Extension
-# from ontogsn-main-shapes-modular.ttl
-# ###########################################################################
-
-#################################################################
-#    Prefix declarations for the SHACL-SPARQL constraints below
-#################################################################
-
-<https://w3id.org/OntoGSN/shapes/modular> sh:declare [
-        sh:prefix "gsn" ;
-        sh:namespace "https://w3id.org/OntoGSN/ontology#"^^xsd:anyURI ;
-    ] .
-
-
-#################################################################
-#    Class (node) shapes
-#################################################################
-
-###  gsn:Module
 gsnsh:ModuleShape rdf:type sh:NodeShape ;
     rdfs:label "Module shape"@en ;
     rdfs:comment "Goal structures can be partitioned into separate, but interrelated, modules. This can allow the division of an overall goal structure into separate goal structures focusing on particular aspects of the overall argument. A module may contain one or more arguments and may contain other modules."@en ;
@@ -1269,8 +1081,6 @@ gsnsh:ModuleShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-
-###  gsn:View
 gsnsh:ViewShape rdf:type sh:NodeShape ;
     rdfs:label "View shape"@en ;
     rdfs:comment "The argument view depicts the argument inside an individual module."@en ;
@@ -1286,12 +1096,6 @@ gsnsh:ViewShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-
-#################################################################
-#    Property shapes (rdfs:domain, rdfs:range, cardinality)
-#################################################################
-
-###  gsn:consistentWith
 gsnsh:ConsistentWithPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:consistentWith — domain"@en ;
     rdfs:comment "By making the relationship to the away goal the author is asserting not only the inference of support for the parent goal, but also that the context in which the away goal is declared is consistent with the context and assumptions in scope for the parent goal."@en ;
@@ -1317,7 +1121,7 @@ gsnsh:ConsistentWithSymmetricShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "Consistency runs both ways: {?value} should also be declared consistent with {$this}. Run the reasoner, or state the other direction as well."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/modular> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this ?value
             WHERE {
@@ -1327,8 +1131,6 @@ gsnsh:ConsistentWithSymmetricShape rdf:type sh:NodeShape ;
         """ ;
     ] .
 
-
-###  gsn:depicts
 gsnsh:DepictsPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:depicts — domain"@en ;
     rdfs:comment "The argument view depicts the argument inside an individual module."@en ;
@@ -1346,8 +1148,6 @@ gsnsh:DepictsRangePropertyShape rdf:type sh:NodeShape ;
     sh:message "A view may only depict a module."@en ;
     sh:severity sh:Violation .
 
-
-###  gsn:substitutedBy
 gsnsh:SubstitutedByPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:substitutedBy — domain"@en ;
     rdfs:comment "There may be occasions when a goal or strategy requires fuller justification than can be provided within the confines of a GSN justification element. In such cases, an away goal can be substituted for the justification."@en ;
@@ -1372,8 +1172,6 @@ gsnsh:SubstitutedByRangePropertyShape rdf:type sh:NodeShape ;
     sh:message "A justification may only be substituted by a goal that is marked as away."@en ;
     sh:severity sh:Violation .
 
-
-###  gsn:away
 gsnsh:AwayPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:away"@en ;
     rdfs:comment "An away element reference repeats a claim or evidence presented in another argument module."@en ;
@@ -1394,8 +1192,6 @@ gsnsh:AwayPropertyShape rdf:type sh:NodeShape ;
         sh:message "Away must be a single true or false value."@en ;
     ] .
 
-
-###  gsn:contract
 gsnsh:ContractPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:contract"@en ;
     sh:targetSubjectsOf gsn:contract ;
@@ -1412,8 +1208,6 @@ gsnsh:ContractPropertyShape rdf:type sh:NodeShape ;
         sh:message "Contract must be a single true or false value, and a module cannot be both a contract module and undeveloped."@en ;
     ] .
 
-
-###  gsn:public
 gsnsh:PublicPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:public"@en ;
     rdfs:comment "This indicates that the element is publicly visible in one or more interfaces of the module and can be referenced as an away element."@en ;
@@ -1434,8 +1228,6 @@ gsnsh:PublicPropertyShape rdf:type sh:NodeShape ;
         sh:message "Public must be a single true or false value."@en ;
     ] .
 
-
-###  gsn:toBeSupportedByContract
 gsnsh:ToBeSupportedByContractPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:toBeSupportedByContract"@en ;
     sh:targetSubjectsOf gsn:toBeSupportedByContract ;
@@ -1452,8 +1244,6 @@ gsnsh:ToBeSupportedByContractPropertyShape rdf:type sh:NodeShape ;
         sh:message "To be supported by contract must be a single true or false value, and a goal cannot be both awaiting a contract and undeveloped."@en ;
     ] .
 
-
-###  gsn:viewType
 gsnsh:ViewTypePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:viewType"@en ;
     sh:targetSubjectsOf gsn:viewType ;
@@ -1477,7 +1267,7 @@ gsnsh:ModuleContextCycleShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} takes part in a cycle of context links between modules."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/modular> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this
             WHERE {
@@ -1486,30 +1276,6 @@ gsnsh:ModuleContextCycleShape rdf:type sh:NodeShape ;
         """ ;
     ] .
 
-
-# ###########################################################################
-# Confidence Argument Extension
-# from ontogsn-main-shapes-confidence.ttl
-# ###########################################################################
-
-#################################################################
-#    Prefix declarations for the SHACL-SPARQL constraints below
-#################################################################
-
-<https://w3id.org/OntoGSN/shapes/confidence> sh:declare [
-        sh:prefix "gsn" ;
-        sh:namespace "https://w3id.org/OntoGSN/ontology#"^^xsd:anyURI ;
-    ] , [
-        sh:prefix "rdf" ;
-        sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ;
-    ] .
-
-
-#################################################################
-#    Class (node) shapes
-#################################################################
-
-###  gsn:Argument
 gsnsh:ArgumentContentShape rdf:type sh:NodeShape ;
     rdfs:label "Argument content shape"@en ;
     rdfs:comment "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
@@ -1529,8 +1295,6 @@ gsnsh:ArgumentContentShape rdf:type sh:NodeShape ;
     sh:message "An argument must either contain at least one artefact reference together with at least one goal, or have a statement. The argument may be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
     sh:severity sh:Warning .
 
-
-###  gsn:RelationshipWithConfidence
 gsnsh:RelationshipWithConfidenceShape rdf:type sh:NodeShape ;
     rdfs:label "Relationship with Confidence shape"@en ;
     rdfs:comment "An Assurance Claim Point (ACP) can be used in GSN to indicate that a confidence argument is associated with an assertion in a risk argument."@en ;
@@ -1586,12 +1350,6 @@ gsnsh:RelationshipWithConfidenceShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-
-#################################################################
-#    Property shapes (rdfs:domain, rdfs:range, cardinality)
-#################################################################
-
-###  gsn:associatedWith
 gsnsh:AssociatedWithPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:associatedWith — domain"@en ;
     sh:targetSubjectsOf gsn:associatedWith ;
@@ -1608,8 +1366,6 @@ gsnsh:AssociatedWithRangePropertyShape rdf:type sh:NodeShape ;
     sh:message "An association must point at an argument."@en ;
     sh:severity sh:Violation .
 
-
-###  gsn:argumentType
 gsnsh:ArgumentTypePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:argumentType"@en ;
     sh:targetSubjectsOf gsn:argumentType ;
@@ -1625,8 +1381,6 @@ gsnsh:ArgumentTypePropertyShape rdf:type sh:NodeShape ;
         sh:message "An argument type must be exactly one of \"confidence\", \"dialectic\" or \"risk\"."@en ;
     ] .
 
-
-###  gsn:assuranceClaimPoint
 gsnsh:AssuranceClaimPointPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:assuranceClaimPoint"@en ;
     rdfs:comment "An Assurance Claim Point (ACP) can be used in GSN to indicate that a confidence argument is associated with an assertion in a risk argument."@en ;
@@ -1643,11 +1397,6 @@ gsnsh:AssuranceClaimPointPropertyShape rdf:type sh:NodeShape ;
         sh:message "Assurance claim point must be a single true or false value."@en ;
     ] .
 
-
-#################################################################
-#    Confidence argument consistency
-#################################################################
-
 gsnsh:AssuranceClaimPointHasArgumentShape rdf:type sh:NodeShape ;
     rdfs:label "Assurance claim point carries a confidence argument"@en ;
     sh:targetSubjectsOf gsn:assuranceClaimPoint ;
@@ -1661,27 +1410,6 @@ gsnsh:AssuranceClaimPointHasArgumentShape rdf:type sh:NodeShape ;
     sh:message "An element marked as an assurance claim point should be associated with a confidence argument."@en ;
     sh:severity sh:Warning .
 
-
-# ###########################################################################
-# Dialectic Extension
-# from ontogsn-main-shapes-dialectic.ttl
-# ###########################################################################
-
-#################################################################
-#    Prefix declarations for the SHACL-SPARQL constraints below
-#################################################################
-
-<https://w3id.org/OntoGSN/shapes/dialectic> sh:declare [
-        sh:prefix "gsn" ;
-        sh:namespace "https://w3id.org/OntoGSN/ontology#"^^xsd:anyURI ;
-    ] .
-
-
-#################################################################
-#    Class (node) shapes
-#################################################################
-
-###  gsn:Defeater
 gsnsh:DefeaterShape rdf:type sh:NodeShape ;
     rdfs:label "Defeater shape"@en ;
     rdfs:comment "The source of challenge being applied; can be directed at any part of an argument."@en ;
@@ -1699,12 +1427,6 @@ gsnsh:DefeaterShape rdf:type sh:NodeShape ;
         sh:severity sh:Violation ;
     ] .
 
-
-#################################################################
-#    Property shapes (rdfs:domain, rdfs:range, cardinality)
-#################################################################
-
-###  gsn:challenges
 gsnsh:ChallengesPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:challenges — domain"@en ;
     rdfs:comment "Allows a Challenge to any GSN entity to be documented. A goal, (core element) can be used in a dialectic context to assert a challenge to part of the argument. A solution, (core element) can be used to present a reference to an evidence item that asserts a challenge to part of the argument."@en ;
@@ -1730,7 +1452,7 @@ gsnsh:ChallengesIrreflexiveShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} challenges itself. The challenged part of the argument and the element that raises the challenge must be different."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/dialectic> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this ?value
             WHERE {
@@ -1740,8 +1462,6 @@ gsnsh:ChallengesIrreflexiveShape rdf:type sh:NodeShape ;
         """ ;
     ] .
 
-
-###  gsn:defeated
 gsnsh:DefeatedPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:defeated"@en ;
     rdfs:comment "This decorator symbol indicates that the element is defeated. The Defeated decorator can be applied to any of the GSN elements."@en ,
@@ -1759,8 +1479,6 @@ gsnsh:DefeatedPropertyShape rdf:type sh:NodeShape ;
         sh:message "Defeated must be a single true or false value."@en ;
     ] .
 
-
-###  gsn:inDoubt
 gsnsh:InDoubtPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:inDoubt"@en ;
     rdfs:comment "The dialectic challenge within this structure asserts that if the claim presented in Goal CG1 is true then this is sufficient to establish that the claim in Goal G1 in the original structure is in doubt."@en ;
@@ -1778,11 +1496,6 @@ gsnsh:InDoubtPropertyShape rdf:type sh:NodeShape ;
         sh:maxCount 1 ;
         sh:message "In doubt must be a single true or false value."@en ;
     ] .
-
-
-#################################################################
-#    Dialectic consistency
-#################################################################
 
 gsnsh:DefeatedElementIsNotTrueShape rdf:type sh:NodeShape ;
     rdfs:label "A defeated element is not true"@en ;
@@ -1804,7 +1517,7 @@ gsnsh:SuccessfulChallengeCastsDoubtShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} is true and challenges {?value}, which has not been marked as in doubt."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/dialectic> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this ?value
             WHERE {
@@ -1823,7 +1536,7 @@ gsnsh:ChallengeCycleShape rdf:type sh:NodeShape ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
         sh:message "{$this} takes part in a cycle of challenges."@en ;
-        sh:prefixes <https://w3id.org/OntoGSN/shapes/dialectic> ;
+        sh:prefixes <https://w3id.org/OntoGSN/shapes> ;
         sh:select """
             SELECT $this
             WHERE {
