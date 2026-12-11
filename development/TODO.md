@@ -526,9 +526,9 @@ The difference holds for every challenged element, not only for a link.
 
 #### 15b. What the hub measured
 
-The audit process of the hub selects `RL-GSN-challenge_doubt`. In its second evaluation, the graphs at the end of a play
+The audit process of the hub selects `RL-GSN-challenge_doubt`. In an early evaluation of the audit, the graphs at the end of a play
 differ between the SPARQL version and the SWRL version in one kind of line that comes from this
-(`docs/EVALS.md` of the hub, section 5.4): elements that keep `gsn:inDoubt true` under SPARQL only.
+(`docs/FINDINGS.md` of the hub, "The SWRL version of a play"): elements that keep `gsn:inDoubt true` under SPARQL only.
 A generated world has one such element per issue. Under SWRL, the runner derives again from the
 asserted triples after each box, so a doubt whose premise is gone leaves the graph. The SPARQL form
 of `RL-GSN-challenge_doubt` only writes `true`.
