@@ -23,7 +23,7 @@ design record, `development/design/ontogsn-augmentation-design.ttl`.
 | Query | Role | Question | Parameters | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | [`RQ-AUG-requirement_source`](RQ-AUG-requirement_source.rq) | Auditor | What law or requirement source does the case answer to? | none | Any element can answer to a requirement, not only the top goal. A control claim usually names the clause that it implements. For a case that names no requirement, use `RQ-GSN-context_in_scope_for_goal`, which returns every context in scope. |
-| [`RQ-AUG-assured_system`](RQ-AUG-assured_system.rq) | Auditor | What system and organisation is this case about? | none | The subject is an argument, an assurance case or a goal. |
+| [`RQ-AUG-assured_system`](RQ-AUG-assured_system.rq) | Auditor | What system and organization is this case about? | none | The subject is an argument, an assurance case or a goal. |
 | [`RQ-AUG-evidence_location`](RQ-AUG-evidence_location.rq) | Developer | Where is the requested evidence kept and how is it fetched? | none | `?storage` is the system that keeps the artefact (`gsnaug:storedIn`), and `?location` the place of its file in that system (`schema:url`). |
 | [`RQ-AUG-evidence_production`](RQ-AUG-evidence_production.rq) | Developer | Does the evidence exist, and who produced it, with what and from what? | none | A solution with no artefact is evidence that does not exist yet, so the artefact columns can be empty. |
 | [`RQ-AUG-evidence_verification`](RQ-AUG-evidence_verification.rq) | Process/Software Owner | Was this evidence checked, by whom, with what mechanism, and did it pass? | none |  |
