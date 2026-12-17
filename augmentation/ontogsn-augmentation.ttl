@@ -3,6 +3,7 @@
 @prefix gsn:        <https://w3id.org/OntoGSN/ontology#> .
 @prefix prov:       <http://www.w3.org/ns/prov#> .
 @prefix sh:         <http://www.w3.org/ns/shacl#> .
+@prefix bibo:       <http://purl.org/ontology/bibo/> .
 @prefix cc:         <http://creativecommons.org/ns#> .
 @prefix dc:         <http://purl.org/dc/elements/1.1/> .
 @prefix owl:        <http://www.w3.org/2002/07/owl#> .
@@ -17,29 +18,36 @@
 @prefix xsd:        <http://www.w3.org/2001/XMLSchema#> .
 @base <https://w3id.org/OntoGSN/augmentation> .
 
-
 <https://w3id.org/OntoGSN/augmentation> rdf:type owl:Ontology ;
     owl:imports <https://w3id.org/OntoGSN/ontology> ,
                 <http://www.w3.org/ns/prov-o> ;
-    cc:license "https://creativecommons.org/licenses/by/4.0/" ;
-    dc:title "OntoGSN Augmentation"@en ;
+    cc:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dc:title "OntoGSN-Augmentation"@en ;
     dc:creator "Tomas Bueno Momčilović"@en ;
-    dc:publisher "https://www.fortiss.org/"@en ;
-    dc:source "https://w3id.org/OntoGSN/ontology" ;
-    dc:description """OntoGSN Augmentation is a container for custom extensions to the OntoGSN ontology. It contains the terms for linking a GSN assurance case to external non-GSN elements. Current version includes elements that are common to software auditing processes: the people and roles behind an element; the mechanisms for generating, retrieving and checking an evidence artefact, or checking that the context still holds; the mechanisms for instantiating a template argument from its data; the issues raised against the case as defeaters, and their answers; the (regulatory) requirement a claim answers to; and the system that the case assures."""@en ;
+    dc:publisher [ schema:name "fortiss GmbH" ;
+                   schema:url <https://www.fortiss.org/>
+                 ] ;
+    dc:source <https://w3id.org/OntoGSN/ontology> ;
+    dc:description """OntoGSN-Augmentation is a container for the interfaces between the OntoGSN-Main assurance cases and the domain ontologies. It contains the terms that link a GSN assurance case to elements outside GSN. The current version has the elements that are common to software auditing processes: roles, mechanisms, issues and similar. Future iterations will improve and extend the interfaces."""@en ;
+    terms:bibliographicCitation "Bueno Momčilović, T. (2026). OntoGSN-Augmentation (Version 0.8.0) [Ontology]. In OntoGSN (Version 2026.12.0). https://doi.org/10.5281/zenodo.17808330" ;
     terms:created "2026-08-17"^^xsd:date ;
+    terms:issued "2026-12-19"^^xsd:date ;
+    terms:modified "2026-12-19"^^xsd:date ;
+    bibo:doi "10.5281/zenodo.17808330" ;
+    bibo:status <http://purl.org/ontology/bibo/status/published> ;
     vann:preferredNamespacePrefix "gsnaug" ;
     vann:preferredNamespaceUri "https://w3id.org/OntoGSN/augmentation#" ;
-    owl:versionInfo "0.7.0" ;
-    gsnaug:augmentedOntoGSNVersion "1.4.0" .
+    schema:logo <https://fortiss.github.io/OntoGSN/assets/images/ontogsn-logo.png> ;
+    schema:url "https://w3id.org/OntoGSN/"^^xsd:anyURI ;
+    owl:priorVersion <https://w3id.org/OntoGSN/augmentation/0.7.0> ;
+    owl:versionIRI <https://w3id.org/OntoGSN/augmentation/0.8.0> ;
+    owl:versionInfo "0.8.0" ;
+    gsnaug:augmentedOntoGSNVersion "1.5.0" .
 
 gsnaug:augmentedOntoGSNVersion rdf:type owl:AnnotationProperty ;
-    rdfs:label "augmented OntoGSN version"@en ;
-    rdfs:comment "The version of OntoGSN this augmentation was written against."@en .
+    rdfs:label "augmented OntoGSN-Main version"@en ;
+    rdfs:comment "The version of OntoGSN-Main this augmentation was written against."@en .
 
-#################################################################
-#    Classes
-#################################################################
 
 gsn:Artefact rdfs:subClassOf prov:Entity .
 
@@ -47,12 +55,12 @@ gsnaug:ArtefactPart rdf:type owl:Class ;
     rdfs:subClassOf gsn:Artefact ;
     rdfs:label "Artefact Part"@en ;
     skos:altLabel "Artefact Element"@en ;
-    skos:definition "A part of an artefact identified in its own right."@en .
+    skos:definition "A part of an artefact that is an individual of its own."@en .
 
 gsnaug:Mechanism rdf:type owl:Class ;
     rdfs:label "Mechanism"@en ;
     skos:definition "Means through which some GSN-linked artefact is generated, retrieved or checked."@en ;
-    skos:note "Used for maintaining the continuity between a gsn:Artefact and a gsn:GSNElement, and automating the respective activities with rules (where possible). A mechanism states which domain terms it depends on with gsnaug:readsTerm and gsnaug:writesTerm. A SHACL shape, a SWRL rule or a SPARQL query that carries a mechanism out is a separate node, which names the mechanism with gsnaug:implements. A mechanism that is code carries its text in gsnaug:script. One that is neither, such as an interview, carries only its provenance. What a mechanism needs in order to run, such as an interpreter, a package or a credential, is dcterms:requires, with the far end left to a domain ontology."@en .
+    skos:note "Used for maintaining the continuity between a gsn:Artefact and a gsn:GSNElement, and automating the respective activities with rules (where possible). A mechanism states the domain terms that it depends on with gsnaug:readsTerm and gsnaug:writesTerm. A SHACL shape, a SWRL rule or a SPARQL query that carries a mechanism out is a separate node, which names the mechanism with gsnaug:implements. A mechanism that is code has its text in gsnaug:script. A mechanism that is neither, such as an interview, has only its provenance. dcterms:requires states what a mechanism needs to run, such as an interpreter, a package or a credential. A domain ontology defines the thing that dcterms:requires points to."@en .
 
 gsnaug:Issue rdf:type owl:Class ;
     rdfs:label "Issue"@en ;
@@ -72,51 +80,52 @@ gsnaug:AuditCycle rdf:type owl:Class ;
     rdfs:subClassOf prov:Activity ;
     rdfs:label "Audit Cycle"@en ;
     skos:definition "One round of review, from the moment it opens to the moment its report is issued."@en ;
-    skos:note "Start and end are prov:startedAtTime and prov:endedAtTime, which apply because an audit cycle is a prov:Activity. An issue carries its own date with dcterms:created."@en .
+    skos:note "Start and end are prov:startedAtTime and prov:endedAtTime, which apply because an audit cycle is a prov:Activity. An issue has its own date in dcterms:created."@en .
 
 gsnaug:System rdf:type owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "System"@en ;
     skos:altLabel "Assured system"@en ;
     skos:definition "The subject of an assurance case."@en ;
-    skos:note "Can include the system where the artefact is stored. A changed system, or a changed part of one, is a new individual that is prov:wasRevisionOf the old one; the granularity is the domain ontology's choice."@en .
+    skos:note "Can include the system where the artefact is stored. A changed system, or a changed part of one, is a new individual that is prov:wasRevisionOf the old one. The domain ontology chooses the granularity."@en .
 
 gsnaug:Requirement rdf:type owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "Requirement"@en ;
     skos:altLabel "Obligation"@en ;
-    skos:definition "The object of an assurance case; a (regulatory) statement or obligation that an element of the case answers to."@en ;
-    skos:scopeNote "Distinct from gsndesign:Requirement, which records what OntoGSN itself set out to do."@en ;
+    skos:definition "The object of an assurance case: a (regulatory) statement or obligation that an element of the case answers to."@en ;
+    skos:scopeNote "This class is distinct from gsndesign:Requirement, which records a requirement on OntoGSN."@en ;
     skos:note "A changed requirement is a new individual that is prov:wasRevisionOf the old one."@en .
 
 gsnaug:Role rdf:type owl:Class ;
     rdfs:label "Role"@en ;
     skos:definition "A role an agent holds in the auditing process."@en ;
-    skos:scopeNote "One agent may hold several roles, and a role outlives whoever holds it."@en .
+    skos:scopeNote "One agent can hold several roles. A role stays when the agent that holds it changes."@en .
 
-#################################################################
-#    Reused terms
-#################################################################
+
+sh:ValidationReport rdf:type owl:Class ;
+    rdfs:isDefinedBy <http://www.w3.org/ns/shacl#> ;
+    rdfs:label "validation report"@en ;
+    rdfs:comment "The class of SHACL validation reports."@en .
+
+sh:conforms rdf:type owl:DatatypeProperty ;
+    rdfs:isDefinedBy <http://www.w3.org/ns/shacl#> ;
+    rdfs:label "conforms"@en ;
+    rdfs:comment "True if the validation did not produce any validation results, and false otherwise."@en .
 
 terms:requires rdf:type owl:ObjectProperty ;
     rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
-    rdfs:label "requires"@en ;
-    skos:note "Reused on a gsnaug:Mechanism for what it needs in order to run. Declared here so that an OWL tool sees a property; no domain, range or other axiom is stated on it, because the term is not this vocabulary's to constrain. gsnaugsh:MechanismRequirementShape checks the use on a mechanism."@en .
+    rdfs:label "requires"@en .
 
 terms:isPartOf rdf:type owl:ObjectProperty ;
     rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
-    rdfs:label "is part of"@en ;
-    skos:note "Reused as the superproperty of gsnaug:partOf. Declared here so that an OWL tool sees a property; no domain, range or other axiom is stated on it, because the term is not this vocabulary's to constrain."@en .
+    rdfs:label "is part of"@en .
 
 schema:url rdf:type owl:AnnotationProperty ;
     rdfs:isDefinedBy <http://schema.org/> ;
     rdfs:label "url"@en ;
-    skos:note "Reused on a gsn:Artefact for the place where its file is found, such as a path or a URL. gsnaug:storedIn names the system, and schema:url the place in it. OntoGSN declares the term an annotation property for its own header, and the same IRI cannot also be a data property in OWL 2 DL, so it stays an annotation property here, with no domain or range."@en .
+    skos:note "Reused on a gsn:Artefact for the place where its file is found, such as a path or a URL. gsnaug:storedIn names the system, and schema:url the place in it."@en .
 
-
-#################################################################
-#    Object Properties
-#################################################################
 
 gsnaug:retrievableWith rdf:type owl:ObjectProperty ;
     rdfs:domain gsn:Artefact ;
@@ -155,7 +164,7 @@ gsnaug:checkedWith rdf:type owl:ObjectProperty ;
     rdfs:range gsnaug:Mechanism ;
     rdfs:label "checked with"@en ;
     skos:definition "What checked the truth or appropriateness of the artefact."@en ;
-    skos:note "The mechanism that ran, which is provenance. Distinct from a shape or a rule that decides whether a claim holds."@en .
+    skos:note "The mechanism that ran. This is provenance. A shape or a rule that decides whether a claim holds is a different thing."@en .
 
 gsnaug:currentReport rdf:type owl:ObjectProperty ;
     rdfs:domain gsn:Artefact ;
@@ -166,12 +175,14 @@ gsnaug:currentReport rdf:type owl:ObjectProperty ;
 
 gsnaug:readsTerm rdf:type owl:ObjectProperty ;
     rdfs:domain gsnaug:Mechanism ;
+    rdfs:range owl:Thing ;
     rdfs:label "reads term"@en ;
     skos:definition "A class or property of a domain ontology that the mechanism depends on."@en ;
-    skos:note "The term is used as an individual (OWL 2 punning), so no range is declared. Used for change impact analysis: which artefacts, and through them which claims, rest on a term that the domain ontology changed or withdrew."@en .
+    skos:note "The term is used as an individual (OWL 2 punning). Used for change impact analysis: which artefacts, and through them which claims, rest on a term that the domain ontology changed or withdrew."@en .
 
 gsnaug:writesTerm rdf:type owl:ObjectProperty ;
     rdfs:domain gsnaug:Mechanism ;
+    rdfs:range owl:Thing ;
     rdfs:label "writes term"@en ;
     skos:definition "A class or property of a domain ontology that the mechanism asserts in its result."@en ;
     skos:note "Same form as gsnaug:readsTerm. Together they let the output of one mechanism be matched against the input of another."@en .
@@ -197,7 +208,7 @@ gsnaug:replaces rdf:type owl:ObjectProperty ;
     rdfs:range gsn:Artefact ;
     rdfs:label "replaces"@en ;
     skos:definition "What older artefact does the newer artefact substitute."@en ;
-    skos:note "Artefacts only. Does not replace a version control system, but instead provides a trace of versions submitted for auditing."@en ;
+    skos:note "Artefacts only. This property gives a trace of the versions that were submitted for auditing. It does not replace a version control system."@en ;
     skos:note "A revised GSN element, such as a goal with new words or a solution with new evidence, is prov:wasRevisionOf its earlier version, from the new element to the old one. This property is not used for an element."@en .
 
 gsnaug:generatedFrom rdf:type owl:ObjectProperty ;
@@ -225,14 +236,13 @@ gsnaug:assures rdf:type owl:ObjectProperty ;
     rdfs:range gsnaug:System ;
     rdfs:label "assures"@en ;
     skos:definition "What the case is meant to assure."@en ;
-    skos:note "Shortcut or complementary element to the top-level context. GSN recommends having the top-level context with the system, but does not require it, so a conforming case may omit it."@en .
+    skos:note "Shortcut or complementary element to the top-level context."@en .
 
 gsnaug:requiredBy rdf:type owl:ObjectProperty ;
     rdfs:domain gsn:GSNElement ;
     rdfs:range gsnaug:Requirement ;
     rdfs:label "required by"@en ;
-    skos:definition "The requirement, regulatory statement or obligation that this element answers to."@en ;
-    skos:note "Close in intent to dcterms:conformsTo, and kept separate because conformance is a claim about an artefact meeting a standard, while this records where a claim in the argument came from."@en .
+    skos:definition "The requirement, regulatory statement or obligation that this element answers to."@en .
 
 gsnaug:ownedBy rdf:type owl:ObjectProperty ;
     rdfs:domain [ rdf:type owl:Class ;
@@ -242,7 +252,7 @@ gsnaug:ownedBy rdf:type owl:ObjectProperty ;
                 ] ;
     rdfs:range prov:Agent ;
     rdfs:label "owned by"@en ;
-    skos:definition "The agent who stands behind this element or artefact."@en .
+    skos:definition "The agent who is responsible for this element or artefact."@en .
 
 gsnaug:reviewedBy rdf:type owl:ObjectProperty ;
     rdfs:domain [ rdf:type owl:Class ;
@@ -292,14 +302,13 @@ gsnaug:raisedBy rdf:type owl:ObjectProperty ;
     rdfs:range prov:Agent ;
     rdfs:label "raised by"@en ;
     skos:definition "The agent who raised the issue."@en ;
-    skos:note "Distinct from gsnaug:ownedBy, which says who stands behind a GSN element. The raiser of an ask does not change; who has to answer it does."@en .
+    skos:note "This property is distinct from gsnaug:ownedBy, which names the agent who is responsible for a GSN element. The raiser of an ask does not change. The agent who has to answer the ask can change."@en .
 
 gsnaug:heldBy rdf:type owl:ObjectProperty ;
     rdfs:domain gsnaug:Issue ;
     rdfs:range prov:Agent ;
     rdfs:label "held by"@en ;
-    skos:definition "The agent the issue rests with: whoever has to answer it now."@en ;
-    skos:note "One issue per relay hop, chained with gsnaug:supersedes, rather than one issue whose holder is overwritten. An overwritten holder leaves no trace of the hops, and the number of escalations is a count of them."@en .
+    skos:definition "The agent who has to answer the issue now."@en .
 
 gsnaug:raisedIn rdf:type owl:ObjectProperty ;
     rdfs:domain gsnaug:Issue ;
@@ -320,7 +329,7 @@ gsnaug:instantiatedFrom rdf:type owl:ObjectProperty ;
     rdfs:range gsnaug:ArtefactPart ;
     rdfs:label "instantiated from"@en ;
     skos:definition "The part of an artefact that produced this element."@en ;
-    skos:note "Completes the pattern-instantiation loop. gsn:attachedTo points from the instantiation data reference to the element it governs, and since OntoGSN 1.3.0 gsn:refersTo points from that reference to the artefact holding the data; this says which part of that artefact produced which element. The part reaches its artefact by gsnaug:partOf."@en .
+    skos:note "This property is the last link of pattern instantiation. gsn:attachedTo points from the instantiation data reference to the element that it governs. Since OntoGSN-Main 1.3.0, gsn:refersTo points from that reference to the artefact that holds the data. This property says which part of that artefact produced which element. gsnaug:partOf links the part to its artefact."@en .
 
 gsnaug:instantiableWith rdf:type owl:ObjectProperty ;
     rdfs:domain gsn:InstantiationDataReference ;
@@ -334,7 +343,7 @@ gsnaug:instantiatedWith rdf:type owl:ObjectProperty ;
     rdfs:range gsnaug:Mechanism ;
     rdfs:label "instantiated with"@en ;
     skos:definition "What instantiated the template argument below the reference from its data."@en ;
-    skos:note "The mechanism that ran, which is provenance. Each element it produced names the part of the data it came from with gsnaug:instantiatedFrom."@en .
+    skos:note "The mechanism that ran. This is provenance. Each element that the mechanism produced names the part of the data that it came from, with gsnaug:instantiatedFrom."@en .
 
 gsnaug:linksTo rdf:type owl:ObjectProperty ;
     rdfs:label "links to"@en ;
@@ -361,20 +370,17 @@ gsnaug:tag rdf:type owl:DatatypeProperty ;
                             gsn:Relationship
                             )
             ] ;
+    rdfs:range xsd:string ;
     rdfs:label "tag"@en ;
     skos:definition "An informal keyword for adding custom metadata as literals."@en ;
     skos:note "Informal. Used for custom filtering and grouping."@en .
-
 
 gsnaug:implements rdf:type owl:AnnotationProperty ;
     rdfs:range gsnaug:Mechanism ;
     rdfs:label "implements"@en ;
     skos:definition "The mechanism that this shape, rule, query or other definition carries out."@en ;
-    skos:note "The definition is a separate node from the mechanism, and it can be a blank node. A SWRL rule is one, because Protege reads a rule that has an IRI of its own with an empty body and head from Turtle. The mechanism keeps its IRI, so that an artefact and a report in another file can name it. On a SWRL rule, the link is an annotation of the rule, as its label is."@en .
+    skos:note "The definition is a separate node from the mechanism, and it can be a blank node. On a SWRL rule, the link is an annotation of the rule, as its label is."@en .
 
-#################################################################
-#    Data properties
-#################################################################
 
 gsnaug:automated rdf:type owl:DatatypeProperty ;
     rdfs:domain gsnaug:Mechanism ;
@@ -388,7 +394,7 @@ gsnaug:script rdf:type owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:label "script"@en ;
     skos:definition "The text of the script or command that carries the mechanism out."@en ;
-    skos:note "For a mechanism that is code rather than a shape, a rule or a query, which would be in the graph as a separate node that names the mechanism with gsnaug:implements. A PowerShell or shell script, a command line, a pipeline definition. Name the interpreter in the text itself, as a shebang or a PowerShell #requires line, since the literal carries no language tag. A person can read the text, but no tool here derives gsnaug:readsTerm from it, so the terms are declared by hand."@en .
+    skos:note "Use this property for a mechanism that is code, for example a PowerShell or shell script, a command line or a pipeline definition. A mechanism that is a shape, a rule or a query is in the graph as a separate node, which names the mechanism with gsnaug:implements. Name the interpreter in the text, because the literal has no language tag. A person can read the text, but no tool here derives gsnaug:readsTerm from it, so you declare the terms by hand."@en .
 
 gsnaug:decides rdf:type owl:DatatypeProperty ;
     rdfs:domain gsnaug:Mechanism ;
@@ -397,7 +403,7 @@ gsnaug:decides rdf:type owl:DatatypeProperty ;
                ] ;
     rdfs:label "decides"@en ;
     skos:definition "What a check by the mechanism decides about a solution that refers to the checked artefact. \"truth\": whether the evidence matches what the solution claims. \"validity\": whether the evidence is appropriate for the claim."@en ;
-    skos:note "\"truth\" sets gsn:true through the rules of the group truth_from_report, and \"validity\" sets gsn:valid through the rules of the group validity_from_report. A mechanism that decides both carries both values. A mechanism with no value decides nothing, and the rules read none of its reports."@en .
+    skos:note "\"truth\" sets gsn:true through the rules of the group truth_from_report, and \"validity\" sets gsn:valid through the rules of the group validity_from_report. A mechanism that decides both has both values. A mechanism with no value decides nothing, and the rules read none of its reports."@en .
 
 gsnaug:issueOutcome rdf:type owl:DatatypeProperty ;
     rdfs:domain gsnaug:Issue ;
@@ -406,7 +412,7 @@ gsnaug:issueOutcome rdf:type owl:DatatypeProperty ;
                ] ;
     rdfs:label "issue outcome"@en ;
     skos:definition "How the issue ended."@en ;
-    skos:note "\"resolved\" means the raiser accepted a response. \"cannot answer\", \"declined\" and \"infeasible\" mean the issue ended without one. An issue with no outcome is open, however many responses it has."@en .
+    skos:note "\"resolved\" means the raiser accepted a response. \"cannot answer\", \"declined\" and \"infeasible\" mean the issue ended without one. An issue with no outcome is open, also when it has responses."@en .
 
 gsnaug:issueType rdf:type owl:ObjectProperty ;
     rdfs:domain gsnaug:Issue ;
@@ -416,9 +422,6 @@ gsnaug:issueType rdf:type owl:ObjectProperty ;
     rdfs:label "issue type"@en ;
     skos:definition "Which of the three asks this issue is: clarify, revise or resolve."@en .
 
-#################################################################
-#    Individuals
-#################################################################
 
 gsnaug:clarify rdf:type owl:NamedIndividual ;
     rdfs:label "clarify"@en ;
@@ -432,9 +435,6 @@ gsnaug:resolve rdf:type owl:NamedIndividual ;
     rdfs:label "resolve"@en ;
     skos:definition "An ask to address a defeat of the element."@en .
 
-#################################################################
-#    SWRL rules
-#################################################################
 
 gsnaugswrl:I  rdf:type swrl:Variable .
 gsnaugswrl:E  rdf:type swrl:Variable .
@@ -447,8 +447,6 @@ gsnaugswrl:R  rdf:type swrl:Variable .
 gsnaugswrl:C  rdf:type swrl:Variable .
 gsnaugswrl:D  rdf:type swrl:Variable .
 
-
-###  RL-AUG-revise_issue_challenges_goal
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Revise Issue Challenges Goal" ;
    rdfs:comment "IF Issue I is of type revise AND is raised against Goal E THEN I is a goal that challenges E, and is true"@en ;
@@ -503,8 +501,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-revise_issue_challenges_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Revise Issue Challenges Solution" ;
    rdfs:comment "IF Issue I is of type revise AND is raised against Solution E THEN I is a goal that challenges E, and is true"@en ;
@@ -559,8 +555,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-resolve_issue_defeats_goal
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Resolve Issue Defeats Goal" ;
    rdfs:comment "IF Issue I is of type resolve AND is raised against Goal E THEN I is a goal that challenges E, and E is defeated"@en ;
@@ -615,8 +609,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-resolve_issue_defeats_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Resolve Issue Defeats Solution" ;
    rdfs:comment "IF Issue I is of type resolve AND is raised against Solution E THEN I is a goal that challenges E, and E is defeated"@en ;
@@ -671,8 +663,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-part_inherits_checkable_with
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Part Inherits Checkable With" ;
    rdfs:comment "IF ArtefactPart P is part of Artefact A AND A is checkable with X THEN P is checkable with X"@en ;
@@ -714,7 +704,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-conforming_report_confirms_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Conforming Report Confirms Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides truth, AND a report R generated by M over A conforms AND R is the current report of A THEN S is true"@en ;
@@ -797,7 +786,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-failing_report_refutes_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Failing Report Refutes Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides truth, AND a report R generated by M over A does not conform AND R is the current report of A THEN S is not true"@en ;
@@ -880,7 +868,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-conforming_part_report_confirms_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Conforming Part Report Confirms Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides truth, AND a report R generated by M over P conforms AND R is the current report of P THEN S is true"@en ;
@@ -976,7 +963,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-failing_part_report_refutes_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Failing Part Report Refutes Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides truth, AND a report R generated by M over P does not conform AND R is the current report of P THEN S is not true"@en ;
@@ -1072,7 +1058,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-conforming_report_validates_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Conforming Report Validates Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides validity, AND a report R generated by M over A conforms AND R is the current report of A THEN S is valid"@en ;
@@ -1155,7 +1140,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-failing_report_invalidates_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Failing Report Invalidates Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND A is checkable with Mechanism M, which decides validity, AND a report R generated by M over A does not conform AND R is the current report of A THEN S is not valid"@en ;
@@ -1238,7 +1222,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-conforming_part_report_validates_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Conforming Part Report Validates Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides validity, AND a report R generated by M over P conforms AND R is the current report of P THEN S is valid"@en ;
@@ -1334,7 +1317,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-###  RL-AUG-failing_part_report_invalidates_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Failing Part Report Invalidates Solution" ;
    rdfs:comment "IF Solution S refers to Artefact A AND ArtefactPart P is part of A AND P is checkable with Mechanism M, which decides validity, AND a report R generated by M over P does not conform AND R is the current report of P THEN S is not valid"@en ;
@@ -1430,8 +1412,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-issue_goal_statement
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Issue Goal Statement" ;
    rdfs:comment "IF Issue I is a goal AND has a description D THEN D is the statement of I"@en ;
@@ -1466,8 +1446,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-issue_goal_context
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Issue Goal Context" ;
    rdfs:comment "IF Issue I is a goal AND challenges Goal E AND E is in context of C THEN I is in context of C"@en ;
@@ -1515,8 +1493,6 @@ gsnaugswrl:D  rdf:type swrl:Variable .
              ]
  ] .
 
-
-###  RL-AUG-issue_goal_context_from_solution
 [ swrla:isRuleEnabled "true"^^xsd:boolean ;
    rdfs:label "Issue Goal Context From Solution" ;
    rdfs:comment "IF Issue I is a goal AND challenges Solution E AND E supports P AND P is in context of C THEN I is in context of C"@en ;
@@ -1566,6 +1542,93 @@ gsnaugswrl:D  rdf:type swrl:Variable .
                            swrl:propertyPredicate gsn:inContextOf ;
                            swrl:argument1 gsnaugswrl:I ;
                            swrl:argument2 gsnaugswrl:C
+                         ] ;
+               rdf:rest rdf:nil
+             ]
+ ] .
+
+[ swrla:isRuleEnabled "true"^^xsd:boolean ;
+   rdfs:label "Uninstantiated Invalid" ;
+   rdfs:comment "IF Element E is an instantiation of X AND E is uninstantiated THEN E is not valid"@en ;
+   rdf:type swrl:Imp ;
+   swrl:body [ rdf:type swrl:AtomList ;
+               rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
+                           swrl:propertyPredicate gsn:instantiationOf ;
+                           swrl:argument1 gsnaugswrl:E ;
+                           swrl:argument2 gsnaugswrl:X
+                         ] ;
+               rdf:rest [ rdf:type swrl:AtomList ;
+                          rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
+                                      swrl:propertyPredicate gsn:uninstantiated ;
+                                      swrl:argument1 gsnaugswrl:E ;
+                                      swrl:argument2 "true"^^xsd:boolean
+                                    ] ;
+                          rdf:rest rdf:nil
+                        ]
+             ] ;
+   swrl:head [ rdf:type swrl:AtomList ;
+               rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
+                           swrl:propertyPredicate gsn:valid ;
+                           swrl:argument1 gsnaugswrl:E ;
+                           swrl:argument2 "false"^^xsd:boolean
+                         ] ;
+               rdf:rest rdf:nil
+             ]
+ ] .
+
+[ swrla:isRuleEnabled "true"^^xsd:boolean ;
+   rdfs:label "Invalid Context" ;
+   rdfs:comment "IF Context C is in scope for P AND C is not valid THEN P is not valid"@en ;
+   rdf:type swrl:Imp ;
+   swrl:body [ rdf:type swrl:AtomList ;
+               rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
+                           swrl:propertyPredicate gsn:inScopeOf ;
+                           swrl:argument1 gsnaugswrl:P ;
+                           swrl:argument2 gsnaugswrl:C
+                         ] ;
+               rdf:rest [ rdf:type swrl:AtomList ;
+                          rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
+                                      swrl:propertyPredicate gsn:valid ;
+                                      swrl:argument1 gsnaugswrl:C ;
+                                      swrl:argument2 "false"^^xsd:boolean
+                                    ] ;
+                          rdf:rest rdf:nil
+                        ]
+             ] ;
+   swrl:head [ rdf:type swrl:AtomList ;
+               rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
+                           swrl:propertyPredicate gsn:valid ;
+                           swrl:argument1 gsnaugswrl:P ;
+                           swrl:argument2 "false"^^xsd:boolean
+                         ] ;
+               rdf:rest rdf:nil
+             ]
+ ] .
+
+[ swrla:isRuleEnabled "true"^^xsd:boolean ;
+   rdfs:label "Invalid Support" ;
+   rdfs:comment "IF P is supported by E AND E is not valid THEN P is not valid"@en ;
+   rdf:type swrl:Imp ;
+   swrl:body [ rdf:type swrl:AtomList ;
+               rdf:first [ rdf:type swrl:IndividualPropertyAtom ;
+                           swrl:propertyPredicate gsn:supportedBy ;
+                           swrl:argument1 gsnaugswrl:P ;
+                           swrl:argument2 gsnaugswrl:E
+                         ] ;
+               rdf:rest [ rdf:type swrl:AtomList ;
+                          rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
+                                      swrl:propertyPredicate gsn:valid ;
+                                      swrl:argument1 gsnaugswrl:E ;
+                                      swrl:argument2 "false"^^xsd:boolean
+                                    ] ;
+                          rdf:rest rdf:nil
+                        ]
+             ] ;
+   swrl:head [ rdf:type swrl:AtomList ;
+               rdf:first [ rdf:type swrl:DatavaluedPropertyAtom ;
+                           swrl:propertyPredicate gsn:valid ;
+                           swrl:argument1 gsnaugswrl:P ;
+                           swrl:argument2 "false"^^xsd:boolean
                          ] ;
                rdf:rest rdf:nil
              ]

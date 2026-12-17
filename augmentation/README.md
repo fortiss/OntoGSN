@@ -1,24 +1,25 @@
-# OntoGSN Augmentation
+# OntoGSN-Augmentation
 
 Terms for linking a GSN assurance case to the things GSN deliberately does not model: the people
 and roles behind an element, the tool that produced a piece of evidence and where it is kept, the
 review issues raised against the case, and the regulatory requirement a claim answers to.
 
-Written against **OntoGSN 1.4.0**. Nothing in this repository imports it, and it restates no `gsn:`
+Written against **OntoGSN-Main 1.5.0**. Nothing in this repository imports it, and it restates no `gsn:`
 domain or range.
 
 [count]: <> (augmentation_classes augmentation_properties augmentation_issue_types augmentation_rules augmentation_shapes)
 
 | File | Role |
 | :--- | :--- |
-| `ontogsn-augmentation.ttl` | the vocabulary. 8 classes, 38 properties, 3 issue types, 16 SWRL rules |
+| `ontogsn-augmentation.ttl` | the vocabulary. 8 classes, 38 properties, 3 issue types, 19 SWRL rules |
 | `shapes/ontogsn-augmentation-shapes.ttl` | 26 SHACL shapes |
+| `serializations/` | the vocabulary alone, and together with OntoGSN-Main as one file: complete, pruned and skeletal, each in Turtle, RDF/XML and JSON-LD. Also the shapes of the two as one file, and the shapes of the Augmentation in RDF/XML and JSON-LD. Generated. [`serializations/README.md`](serializations/README.md) describes the files |
 | `HOW-TO.md` | the manual: how to use the vocabulary on a case, for what the vocabulary does not enforce |
-| `rules/*.rq` | a SPARQL twin of each SWRL rule, runnable without a reasoner |
-| `derivations/*.rq` | four SPARQL updates with no SWRL form: the terms that a mechanism reads and writes, and the current report of an artefact. [`derivations/README.md`](derivations/README.md) describes each one |
+| `queries/rules/*.rq` | a SPARQL twin of each SWRL rule, runnable without a reasoner. [`queries/rules/README.md`](queries/rules/README.md) lists how each twin differs from its rule |
+| `queries/derivations/*.rq` | four SPARQL updates with no SWRL form: the terms that a mechanism reads and writes, and the current report of an artefact. [`queries/derivations/README.md`](queries/derivations/README.md) describes each one |
 | `queries/*.rq` | one SPARQL query for each competency question of the compliance process. [`queries/README.md`](queries/README.md) lists them with their parameters |
-| `testdata/example_issues.ttl` | a minimal case exercising every rule branch |
-| `testdata/example_violations.ttl` | a deliberately wrong case, one node per shape |
+| `example/example_issues.ttl` | a minimal case exercising every rule branch |
+| `example/example_violations.ttl` | a deliberately wrong case, one node per shape |
 | `development/dev_tools/augmentation_check.py` | parses, runs each shape mechanism and keeps its report, runs the rules to a fixpoint, and validates both fixtures |
 
 ```bash
@@ -41,6 +42,8 @@ Plus four link properties — `instantiatedFrom`, `requiredBy`, `linksTo`, `tag`
 An `InstantiationDataReference` names the `Mechanism` that turns its data into elements, such as a SPARQL query or a SWRL rule: `instantiableWith` for the one meant to do it, `instantiatedWith` for the one that did.
 
 A SHACL shape, a SWRL rule or a SPARQL query that carries out a mechanism is a separate node. It names the mechanism with `implements`, and it can be a blank node. The mechanism keeps its IRI, so that an artefact and a report in another file can name it.
+
+**A mechanism says what it depends on.** `readsTerm` and `writesTerm` name the domain classes and properties that a mechanism reads and asserts. With them, "if this term changes, which claims are affected" is a query (`RQ-AUG-term_impact`), not a code search. A shape, a rule or a query that `implements` a mechanism holds its terms in the graph, and the derivations of the group `mechanism_terms` read them off that node. A mechanism that is code carries its text in `script`. A person can read it, but no tool here derives terms from it. A mechanism that is neither, for example an interview, can list its terms by hand or carry only its provenance. `RQ-AUG-inspectable_mechanisms` reports which of these states each piece of evidence rests on. The vocabulary requires none of this. A case made only of opaque mechanisms is visibly weaker than one made of inspectable ones.
 
 Every link names what sits at its far end:
 
@@ -98,7 +101,7 @@ An auditor asking for a context to be better expressed is making a remark about 
 contextual element, not a claim about the argument, and it must not move a truth value. The issue is
 still recorded and still queryable.
 
-Where a rule does fire, OntoGSN's own dialectic rules take over: **`RL-GSN-defeater_declaration`** types anything that
+Where a rule does fire, OntoGSN-Main's own dialectic rules take over: **`RL-GSN-defeater_declaration`** types anything that
 `gsn:challenges` as a `gsn:Defeater`, and **`RL-GSN-challenge_doubt`** derives `gsn:inDoubt` from a true goal that
 challenges. Only `gsn:defeated` has to be asserted here, because **`RL-GSN-challenge_defeat`** derives it from a *valid
 `gsn:Solution`* and an issue is an ask rather than evidence.
@@ -113,6 +116,9 @@ challenges. Only `gsn:defeated` has to be asserted here, because **`RL-GSN-chall
 | `RL-AUG-conforming_report_validates_solution` to `RL-AUG-failing_part_report_invalidates_solution` | the same four for `gsn:valid`, from a mechanism that decides validity. The rules of the group `truth_from_report` read only a mechanism that decides truth |
 | `RL-AUG-issue_goal_statement` | the goal that an issue becomes takes the issue's `schema:description` as its statement |
 | `RL-AUG-issue_goal_context` / `RL-AUG-issue_goal_context_from_solution` | that goal takes the contexts of the goal it challenges / of the goal above the solution it challenges |
+| `RL-AUG-uninstantiated_invalid` | an element that is an instantiation of a pattern element, and that is still `gsn:uninstantiated`, is not valid |
+| `RL-AUG-invalid_support` | an element with a support that is not valid is not valid |
+| `RL-AUG-invalid_context` | an element in the scope of a `gsn:Context` that is not valid is not valid |
 
 The groups `revise_issue_challenges` and `resolve_issue_defeats` have two rules each, because a SWRL body is a conjunction and cannot express "a goal **or** a
 solution" in one rule. The group `truth_from_report` has four rules for the same reason: the report is over the artefact or over a
@@ -121,6 +127,19 @@ data. `RL-AUG-part_inherits_checkable_with` copies `checkableWith` only. The oth
 part in their domain, but a part states them for itself. The group `issue_goal` gives the goal that an issue becomes
 the statement and the context that the core shapes ask of every goal. Its SPARQL twins write them
 only to a goal that has none, so a statement or a context that a person wrote wins.
+
+The group `validity_propagation` carries `gsn:valid false` through the argument. OntoGSN-Main carries it upward only beside
+a valid support. With the three rules of the group, a change to one element reaches the top goal.
+`RL-AUG-uninstantiated_invalid` starts at an instance that still has a placeholder. `RL-AUG-invalid_support` carries the
+value from a support to the element above it. `RL-AUG-invalid_context` makes each element in the scope of a
+context that is not valid not valid. The scope is `gsn:inScopeOf` of OntoGSN-Main 1.5.0: the holder of
+the context, and each goal, strategy and solution in the argument that supports the holder. The three
+rules name only terms of OntoGSN-Main. They are rules of the Augmentation, because the GSN Community
+Standard states none of them.
+
+No rule writes `gsn:valid true` on a goal or a strategy. So a SPARQL twin does not take the value back
+after a repair. If you repair an element in a store with no reasoner, delete the derived values of
+`gsn:valid`, and then run the rules again.
 
 ### Run time of the SPARQL rules in rdflib
 
@@ -163,7 +182,7 @@ the report by hand. The fixture has one of each.
 A SWRL rule cannot find the newest report, because SWRL has no maximum and no negation. So the
 SWRL forms of the groups `truth_from_report` and `validity_from_report` read `gsnaug:currentReport`, a link from an artefact or a part to the
 newest report of each mechanism over it that is not struck. The derivation
-`derivations/d04_current_report.rq` sets the link from the reports in the graph, and removes a
+`queries/derivations/RL-AUG-current_report.rq` sets the link from the reports in the graph, and removes a
 link that no longer holds. Run it after each new report and before a reasoner reads the case. A
 writer of reports can also set the link itself. A graph without the link gives no value under
 the SWRL forms. `gsnaugsh:CurrentReportShape` reports a link that names something other than a
@@ -208,8 +227,8 @@ This is why the file carries one axiom whose subject is a `gsn:` term:
 gsn:Artefact rdfs:subClassOf prov:Entity .
 ```
 
-Asserted here and never in `ontology/serializations/ontogsn.ttl` — same call, for the same reason, as the two
-`gsn:` axioms in `alignments/ontogsn-align.ttl`. Without it the three subproperties have a domain of
+Asserted here and never in `ontology/ontogsn-main.ttl` — same call, for the same reason, as the two
+`gsn:` axioms in `alignments/ontogsn-align-argo.ttl`. Without it the three subproperties have a domain of
 `gsn:Artefact` under superproperties whose domain is `prov:Entity`, and a PROV-aware consumer sees
 nothing.
 
@@ -218,7 +237,7 @@ Two more terms are reused as they are, and not minted:
 | Term | Use |
 | :--- | :--- |
 | `prov:wasRevisionOf` | From a revised GSN element to its earlier version, for example a goal with new words. `gsnaug:replaces` is for artefacts only. |
-| `schema:url` | On an artefact, the place where its file is found, such as a path. `gsnaug:storedIn` names the system that keeps it. The term stays an annotation property, as OntoGSN declares it. |
+| `schema:url` | On an artefact, the place where its file is found, such as a path. `gsnaug:storedIn` names the system that keeps it. The term stays an annotation property, as OntoGSN-Main declares it. |
 
 ## No top-level context subclasses
 
@@ -248,7 +267,7 @@ A case that marks its top-level contexts in a diagram loses nothing: the context
 
 ## Versioning
 
-`gsnaug:augmentedOntoGSNVersion "1.4.0"` scopes the whole file, and two things in it would not hold
+`gsnaug:augmentedOntoGSNVersion "1.5.0"` scopes the whole file, and two things in it would not hold
 before that release: `gsnaug:instantiatedFrom` assumes an `InstantiationDataReference` may carry
 `gsn:refersTo`, and the groups `revise_issue_challenges` and `resolve_issue_defeats` assume `gsn:challenges` reaches the class of target the rule matches.
 Re-check this directory whenever that string moves.
@@ -271,3 +290,7 @@ Version 0.7.0 reuses `schema:url` for the location of an artefact and `prov:wasR
 revision of an element. `RQ-AUG-revision_diff` also finds an issue against an earlier version of a
 goal. Two reads are new: `RQ-AUG-element_revisions` and `RQ-AUG-tagged_elements`. No term is
 renamed or removed.
+
+Version 0.8.0 gives `gsnaug:tag`, `gsnaug:readsTerm` and `gsnaug:writesTerm` a range. It declares
+the two SHACL terms that the rules read on a report, `sh:ValidationReport` and `sh:conforms`. The
+header has a version IRI for each release. No term is renamed or removed.

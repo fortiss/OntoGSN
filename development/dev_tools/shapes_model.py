@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Read ontology/shapes/ontogsn-shapes_[1-5]*.ttl as a flat inventory of constraints.
+"""Read ontology/shapes/ontogsn-main-shapes.ttl as a flat inventory of constraints.
 
 The design workbook records one row per decision, so the shapes are flattened to the
 same granularity: a named node shape, one `sh:property` block, or one `sh:sparql`
@@ -12,13 +12,19 @@ import re
 
 from rdflib import RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
 
+import sections
+
 SH = Namespace("http://www.w3.org/ns/shacl#")
 GSN = Namespace("https://w3id.org/OntoGSN/ontology#")
 GSNSH = Namespace("https://w3id.org/OntoGSN/shapes#")
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHAPES_DIR = os.path.join(REPO, "ontology", "shapes")
-SOURCES = sorted(glob.glob(os.path.join(SHAPES_DIR, "ontogsn-shapes_[1-5]*.ttl")))
+# the five sections, in the order of the standard. The design file
+# development/design/ontogsn-design-sections.ttl names the section of a shape.
+SECTIONS = ("core", "pattern", "modular", "confidence", "dialectic")
+# the one source of the shapes. The file of a section is generated from it.
+SOURCES = [os.path.join(SHAPES_DIR, "ontogsn-main-shapes.ttl")]
 
 PREFIXES = {
     str(SH): "sh:", str(GSN): "gsn:", str(GSNSH): "gsnsh:",
@@ -92,9 +98,8 @@ def render_subject(graph, subject, skip=()):
     return f"{qname(subject)} " + " ;\n    ".join(parts) + " ."
 
 
-def _section(graph, shape):
-    value = graph.value(shape, GSN.coreOrExtension)
-    return str(value) if value else ""
+def _section(shape):
+    return sections.load().term(shape)
 
 
 def inventory(paths=None):
@@ -110,7 +115,7 @@ def inventory(paths=None):
 
     units = []
     for shape in sorted(graph.subjects(RDF.type, SH.NodeShape), key=str):
-        section = _section(graph, shape)
+        section = _section(shape)
         source = per_file.get(shape, "")
         comment = graph.value(shape, RDFS.comment)
         message = graph.value(shape, SH.message)

@@ -24,7 +24,8 @@ The diagrams follow three conventions, and the checks follow them too:
     on the Core page is the core view of a restriction that also names gsn:Module. The
     member it leaves out must then appear on some other page of the same ontology, so the
     pages together still show the whole axiom.
-  * A term is drawn on the page of the section its gsn:coreOrExtension names.
+  * A term is drawn on the page of the section that the design file
+    development/design/ontogsn-design-sections.ttl names for it.
 
 ACCEPTED lists the differences that are known and deliberate, each with its reason. An
 entry that no longer matches anything is reported, so the list cannot outlive its reason.
@@ -39,6 +40,7 @@ import xml.etree.ElementTree as ET
 from rdflib import Graph, RDF, RDFS, OWL, URIRef, Literal, BNode, Namespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sections  # noqa: E402
 import ttl_model as tm  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -46,8 +48,9 @@ DRAWIO = os.path.join(REPO, "development", "design", "Graffoo Diagram.drawio")
 GSN = Namespace("https://w3id.org/OntoGSN/ontology#")
 SKOS = Namespace("http://www.w3.org/2004/02/skos/core#")
 
-ONTOGSN = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
-ALIGN = os.path.join(REPO, "alignments", "ontogsn-align.ttl")
+ONTOGSN = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
+# the page "OntoGSN-Aligned" draws the alignment with ARGO, which declares the bridge terms
+ALIGN = os.path.join(REPO, "alignments", "ontogsn-align-argo.ttl")
 AUGMENT = os.path.join(REPO, "augmentation", "ontogsn-augmentation.ttl")
 DESIGN = os.path.join(REPO, "development", "design", "ontogsn-design.ttl")
 
@@ -87,6 +90,25 @@ ACCEPTED = {
         "then delete this entry.",
     ("missing", "OntoGSN-Provenance", "gsndesign:differsBy"):
         "As above: new in design record 1.4.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:StandardStatement"):
+        "New in design record 2.0.0, with the eight terms after it. Draw them when the "
+        "Provenance page is laid out again, then delete these entries.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:StatementKind"):
+        "As above: new in design record 2.0.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:CoverageStatus"):
+        "As above: new in design record 2.0.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:statementKind"):
+        "As above: new in design record 2.0.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:quotedIn"):
+        "As above: new in design record 2.0.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:coverageOverride"):
+        "As above: new in design record 2.0.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:restates"):
+        "As above: new in design record 2.0.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:modalVerb"):
+        "As above: new in design record 2.0.0, not drawn yet.",
+    ("missing", "OntoGSN-Provenance", "gsndesign:ordinal"):
+        "As above: new in design record 2.0.0, not drawn yet.",
 }
 
 # Graffoo fill colours -> what a box is. The newer pages wrap them in light-dark().
@@ -260,9 +282,11 @@ class Ontology:
             for s in g.subjects(RDF.type, t):
                 if isinstance(s, URIRef):
                     self.terms[self.qn(s)] = k
-        for s, o in g.subject_objects(GSN.coreOrExtension):
-            if isinstance(s, URIRef):
-                self.section[self.qn(s)] = str(o)
+        # only OntoGSN-Main has sections. A term of another file has no entry
+        placed = sections.load()
+        for s in set(g.subjects()):
+            if isinstance(s, URIRef) and placed.term(s):
+                self.section[self.qn(s)] = placed.term(s)
         for s, o in g.subject_objects(GSN.inferredOnly):
             if isinstance(o, Literal) and o.toPython() is True:
                 self.inferred.add(self.qn(s))

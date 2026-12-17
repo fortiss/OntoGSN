@@ -1,0 +1,55 @@
+PREFIX schema: <http://schema.org/>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?entity ?s ?p ?o
+WHERE {
+  {
+    ?entity schema:identifier ?id .
+    FILTER(LCASE(STR(?id)) = LCASE({{TAG}}))
+  }
+  UNION
+  {
+    ?entity a ?class .
+    FILTER(
+      STRENDS(STR(?entity), CONCAT("#", {{TAG}})) ||
+      STRENDS(STR(?entity), CONCAT("/", {{TAG}}))
+    )
+  }
+  UNION
+  {
+    ?entity schema:name ?name .
+    FILTER(LCASE(STR(?name)) = LCASE({{TAG}}))
+  }
+  UNION
+  {
+    ?entity schema:identifier ?id .
+    FILTER(CONTAINS(LCASE(STR(?id)), LCASE({{TAG}})))
+    FILTER NOT EXISTS {
+      ?exact schema:identifier ?exactId .
+      FILTER(LCASE(STR(?exactId)) = LCASE({{TAG}}))
+    }
+    FILTER NOT EXISTS {
+      ?exact a ?exactClass .
+      FILTER(
+        STRENDS(STR(?exact), CONCAT("#", {{TAG}})) ||
+        STRENDS(STR(?exact), CONCAT("/", {{TAG}}))
+      )
+    }
+    FILTER NOT EXISTS {
+      ?exact schema:name ?exactName .
+      FILTER(LCASE(STR(?exactName)) = LCASE({{TAG}}))
+    }
+  }
+
+  {
+    ?entity ?p ?o .
+    BIND(?entity AS ?s)
+  }
+  UNION
+  {
+    ?s ?p ?entity .
+    BIND(?entity AS ?o)
+  }
+}
+ORDER BY ?entity
+LIMIT 40

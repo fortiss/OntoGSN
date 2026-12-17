@@ -1,0 +1,308 @@
+# One wrong node for each SHACL shape of OntoGSN-Main, for development/dev_tools/shacl_check.py.
+#
+# This file is test data, and no assurance case. The node of a shape has the local name of
+# the shape, for example bad:GoalShape for gsnsh:GoalShape. The check makes sure that each
+# shape reports its node. The identifier of gsnsh:IdentifierPropertyShape is the one
+# exception: the shape reports a literal, so the literal has the name of the shape.
+#
+# The nodes of the first section are correct, and the wrong nodes point at them.
+
+@prefix bad:    <https://w3id.org/OntoGSN/example/violations#> .
+@prefix gsn:    <https://w3id.org/OntoGSN/ontology#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix schema: <http://schema.org/> .
+
+
+#################################################################
+#    Correct nodes
+#################################################################
+
+bad:argument a gsn:Argument ; schema:identifier "A-ok" ; gsn:statement "An argument." .
+bad:artefact a gsn:Artefact .
+bad:goal a gsn:Goal ; schema:identifier "G-ok" ; gsn:statement "A claim." ; gsn:top true ; gsn:inContextOf bad:context .
+bad:challenger a gsn:Goal ; schema:identifier "G-challenger" ; gsn:statement "A counter-claim." ; gsn:inContextOf bad:context .
+bad:awayGoal a gsn:Goal ; schema:identifier "G-away" ; gsn:statement "A claim." ; gsn:away true ; gsn:top true ; gsn:inContextOf bad:context .
+bad:context a gsn:Context ; schema:identifier "C-ok" ; gsn:statement "A context." .
+bad:context2 a gsn:Context ; schema:identifier "C-ok2" ; gsn:statement "A context." .
+bad:justification a gsn:Justification ; schema:identifier "J-ok" ; gsn:statement "A justification." .
+bad:solution a gsn:Solution ; schema:identifier "Sn-ok" ; gsn:statement "Evidence." ; gsn:refersTo bad:artefact .
+bad:solution2 a gsn:Solution ; schema:identifier "Sn-ok2" ; gsn:statement "Evidence." .
+bad:pattern a gsn:Pattern ; schema:description "A pattern." ; gsn:intent "An intent." ; gsn:applicability "Always." .
+bad:module a gsn:Module ; schema:identifier "M-ok" ; gsn:contains bad:argument .
+bad:view a gsn:View ; gsn:viewType "argument" .
+bad:idr a gsn:InstantiationDataReference ; gsn:attachedTo bad:goal .
+
+
+#################################################################
+#    Wrong nodes, one for each shape
+#################################################################
+
+# gsnsh:ArgumentContentShape: an argument with no content and no statement
+bad:ArgumentContentShape a gsn:Argument ; schema:identifier "A-content" .
+
+# gsnsh:ArgumentShape: an argument with no identifier
+bad:ArgumentShape a gsn:Argument ; gsn:statement "An argument." .
+
+# gsnsh:ArgumentTypePropertyShape: an argument type on something that is not an argument
+bad:ArgumentTypePropertyShape gsn:argumentType "confidence" .
+
+# gsnsh:ArtefactReferenceShape: an artefact reference that refers to something that is not an artefact
+bad:ArtefactReferenceShape a gsn:ArtefactReference ; schema:identifier "AR1" ; gsn:refersTo bad:thing .
+
+# gsnsh:AssociatedWithPropertyShape: an association from something that is no artefact reference
+bad:AssociatedWithPropertyShape gsn:associatedWith bad:argument .
+
+# gsnsh:AssociatedWithRangePropertyShape: an association to something that is not an argument
+bad:solution gsn:associatedWith bad:AssociatedWithRangePropertyShape .
+
+# gsnsh:AssumptionShape: an assumption with no statement
+bad:AssumptionShape a gsn:Assumption ; schema:identifier "A1" .
+
+# gsnsh:AssuranceCaseShape: an assurance case that contains a goal directly
+bad:AssuranceCaseShape a gsn:AssuranceCase ; gsn:contains bad:goal .
+
+# gsnsh:AssuranceClaimPointHasArgumentShape: an assurance claim point with no confidence argument
+bad:AssuranceClaimPointHasArgumentShape a gsn:Solution ; schema:identifier "Sn-acp" ; gsn:statement "Evidence." ; gsn:refersTo bad:artefact ; gsn:assuranceClaimPoint true .
+
+# gsnsh:AssuranceClaimPointPropertyShape: an assurance claim point on something that is no artefact reference
+bad:AssuranceClaimPointPropertyShape gsn:assuranceClaimPoint true .
+
+# gsnsh:AttachedToPropertyShape: something that is no instantiation data reference, attached to an element
+bad:AttachedToPropertyShape gsn:attachedTo bad:goal .
+
+# gsnsh:AttachedToRangePropertyShape: instantiation data attached to something that is no element and no template
+bad:idr gsn:attachedTo bad:AttachedToRangePropertyShape .
+
+# gsnsh:AwayPropertyShape: a strategy marked as away
+bad:AwayPropertyShape a gsn:Strategy ; schema:identifier "S-away" ; gsn:statement "A strategy." ; gsn:away true .
+
+# gsnsh:CardinalityPropertyShape: a minimum cardinality on something that is not a relationship
+bad:CardinalityPropertyShape gsn:minCardinality 1 .
+
+# gsnsh:CatalogueShape: a catalogue with no pattern
+bad:CatalogueShape a gsn:Catalogue .
+
+# gsnsh:ChallengeCycleShape: a goal in a cycle of challenges
+bad:ChallengeCycleShape a gsn:Goal ; schema:identifier "G-cc1" ; gsn:statement "A claim." ; gsn:challenges bad:cycleGoal .
+bad:cycleGoal a gsn:Goal ; schema:identifier "G-cc2" ; gsn:statement "A claim." ; gsn:challenges bad:ChallengeCycleShape .
+
+# gsnsh:ChallengesIrreflexiveShape: a goal that challenges itself
+bad:ChallengesIrreflexiveShape a gsn:Goal ; schema:identifier "G-self" ; gsn:statement "A claim." ; gsn:challenges bad:ChallengesIrreflexiveShape .
+
+# gsnsh:ChallengesPropertyShape: a strategy that challenges a goal
+bad:ChallengesPropertyShape a gsn:Strategy ; schema:identifier "S-ch" ; gsn:statement "A strategy." ; gsn:challenges bad:goal .
+
+# gsnsh:ChallengesRangePropertyShape: a challenge of something that is no element and no relationship
+bad:challenger gsn:challenges bad:ChallengesRangePropertyShape .
+
+# gsnsh:ChoicePropertyShape: a choice on something that is not a relationship
+bad:ChoicePropertyShape gsn:choice true .
+
+# gsnsh:ConsistentWithPropertyShape: a goal that is consistent with a context
+bad:ConsistentWithPropertyShape a gsn:Goal ; schema:identifier "G-cw" ; gsn:statement "A claim." ; gsn:consistentWith bad:context .
+
+# gsnsh:ConsistentWithRangePropertyShape: a context that is consistent with a goal
+bad:ConsistentWithRangePropertyShape a gsn:Goal ; schema:identifier "G-cwr" ; gsn:statement "A claim." .
+bad:context gsn:consistentWith bad:ConsistentWithRangePropertyShape .
+
+# gsnsh:ConsistentWithSymmetricShape: a consistency that is stated in one direction only
+bad:ConsistentWithSymmetricShape a gsn:Context ; schema:identifier "C-sym" ; gsn:statement "A context." ; gsn:consistentWith bad:context2 .
+
+# gsnsh:ContainsPropertyShape: a goal that contains a goal
+bad:ContainsPropertyShape a gsn:Goal ; schema:identifier "G-cont" ; gsn:statement "A claim." ; gsn:contains bad:goal .
+
+# gsnsh:ContextShape: a context with no statement
+bad:ContextShape a gsn:Context ; schema:identifier "C1" .
+
+# gsnsh:ContractPropertyShape: a goal marked as a contract module
+bad:ContractPropertyShape a gsn:Goal ; schema:identifier "G-contract" ; gsn:statement "A claim." ; gsn:contract true .
+
+# gsnsh:DefeatedElementIsNotTrueShape: a goal that is defeated and true
+bad:DefeatedElementIsNotTrueShape a gsn:Goal ; schema:identifier "G-dt" ; gsn:statement "A claim." ; gsn:defeated true ; gsn:true true .
+
+# gsnsh:DefeatedPropertyShape: a defeat of something that is no element and no relationship
+bad:DefeatedPropertyShape gsn:defeated true .
+
+# gsnsh:DefeaterShape: a strategy typed as a defeater
+bad:DefeaterShape a gsn:Defeater , gsn:Strategy ; schema:identifier "S-def" ; gsn:statement "A strategy." .
+
+# gsnsh:DepictsPropertyShape: something that is not a view and depicts a module
+bad:DepictsPropertyShape gsn:depicts bad:module .
+
+# gsnsh:DepictsRangePropertyShape: a view that depicts something that is not a module
+bad:view gsn:depicts bad:DepictsRangePropertyShape .
+
+# gsnsh:FinalArgumentIsDevelopedShape: a goal with no support in a final argument
+bad:FinalArgumentIsDevelopedShape a gsn:Goal ; schema:identifier "G-final" ; gsn:statement "A claim." .
+bad:finalArgument a gsn:Argument ; schema:identifier "A-final" ; gsn:statement "A final argument." ; gsn:final true ; gsn:contains bad:FinalArgumentIsDevelopedShape .
+
+# gsnsh:FinalPropertyShape: a goal marked as final
+bad:FinalPropertyShape a gsn:Goal ; schema:identifier "G-fin" ; gsn:statement "A claim." ; gsn:final true .
+
+# gsnsh:GSNElementShape: an element with no identifier
+bad:GSNElementShape a gsn:GSNElement .
+
+# gsnsh:GoalInScopeOfContextShape: a goal with no context above it
+bad:GoalInScopeOfContextShape a gsn:Goal ; schema:identifier "G-noctx" ; gsn:statement "A claim." ; gsn:top true .
+
+# gsnsh:GoalShape: a goal supported by a context
+bad:GoalShape a gsn:Goal ; schema:identifier "G-sup" ; gsn:statement "A claim." ; gsn:supportedBy bad:context .
+
+# gsnsh:IdentifierPropertyShape: an identifier that is not a plain string
+bad:identifierHolder a gsn:Goal ; gsn:statement "A claim." ; schema:identifier "IdentifierPropertyShape"@en .
+
+# gsnsh:InContextOfIrreflexiveShape: a goal in the context of itself
+bad:InContextOfIrreflexiveShape a gsn:Goal ; schema:identifier "G-ctxself" ; gsn:statement "A claim." ; gsn:inContextOf bad:InContextOfIrreflexiveShape .
+
+# gsnsh:InContextOfPropertyShape: a solution in a context
+bad:InContextOfPropertyShape a gsn:Solution ; schema:identifier "Sn-ctx" ; gsn:statement "Evidence." ; gsn:refersTo bad:artefact ; gsn:inContextOf bad:context .
+
+# gsnsh:InContextOfRangePropertyShape: a goal in the context of a solution
+bad:InContextOfRangePropertyShape a gsn:Solution ; schema:identifier "Sn-asctx" ; gsn:statement "Evidence." ; gsn:refersTo bad:artefact .
+bad:goal gsn:inContextOf bad:InContextOfRangePropertyShape .
+
+# gsnsh:InDoubtPropertyShape: a doubt on something that is no case, element or relationship
+bad:InDoubtPropertyShape gsn:inDoubt true .
+
+# gsnsh:InstantiationDataReferenceShape: an instantiation data reference that is attached to nothing
+bad:InstantiationDataReferenceShape a gsn:InstantiationDataReference .
+
+# gsnsh:InstantiationOfPropertyShape: an instantiation by something that is no argument and no element
+bad:InstantiationOfPropertyShape gsn:instantiationOf bad:pattern .
+
+# gsnsh:InstantiationOfRangePropertyShape: an instantiation of something that is no pattern and no element
+bad:goal gsn:instantiationOf bad:InstantiationOfRangePropertyShape .
+
+# gsnsh:JustificationShape: a justification with no statement
+bad:JustificationShape a gsn:Justification ; schema:identifier "J1" .
+
+# gsnsh:MaxCardinalityPropertyShape: a maximum cardinality on something that is not a relationship
+bad:MaxCardinalityPropertyShape gsn:maxCardinality 2 .
+
+# gsnsh:ModuleContextCycleShape: a module in a cycle of contexts
+bad:ModuleContextCycleShape a gsn:Module ; schema:identifier "M-c1" ; gsn:contains bad:argument ; gsn:inContextOf bad:cycleModule .
+bad:cycleModule a gsn:Module ; schema:identifier "M-c2" ; gsn:contains bad:argument ; gsn:inContextOf bad:ModuleContextCycleShape .
+
+# gsnsh:ModuleShape: a module with no argument
+bad:ModuleShape a gsn:Module ; schema:identifier "M-empty" .
+
+# gsnsh:MultiplePropertyShape: a multiplicity on something that is not a relationship
+bad:MultiplePropertyShape gsn:multiple true .
+
+# gsnsh:OffDiagramPropertyShape: an off-diagram mark on something that is not an element
+bad:OffDiagramPropertyShape gsn:offDiagram true .
+
+# gsnsh:OptionalPropertyShape: an optional mark on something that is not a relationship
+bad:OptionalPropertyShape gsn:optional true .
+
+# gsnsh:PatternSectionDomainShape: an intent on something that is not a pattern
+bad:PatternSectionDomainShape gsn:intent "An intent." .
+
+# gsnsh:PatternShape: a pattern with no description
+bad:PatternShape a gsn:Pattern ; gsn:intent "An intent." ; gsn:applicability "Always." .
+
+# gsnsh:PublicPropertyShape: a strategy marked as public
+bad:PublicPropertyShape a gsn:Strategy ; schema:identifier "S-pub" ; gsn:statement "A strategy." ; gsn:public true .
+
+# gsnsh:PublishedPropertyShape: a goal marked as published
+bad:PublishedPropertyShape a gsn:Goal ; schema:identifier "G-publ" ; gsn:statement "A claim." ; gsn:published true .
+
+# gsnsh:RefersToPropertyShape: a goal that refers to an artefact
+bad:RefersToPropertyShape a gsn:Goal ; schema:identifier "G-ref" ; gsn:statement "A claim." ; gsn:refersTo bad:artefact .
+
+# gsnsh:RefersToRangePropertyShape: a reference to something that is not an artefact
+bad:solution2 gsn:refersTo bad:RefersToRangePropertyShape .
+
+# gsnsh:RelatedToPropertyShape: something that is not a pattern and is related to a pattern
+bad:RelatedToPropertyShape gsn:relatedTo bad:pattern .
+
+# gsnsh:RelatedToRangePropertyShape: a pattern related to something that is not a pattern
+bad:pattern gsn:relatedTo bad:RelatedToRangePropertyShape .
+
+# gsnsh:RelatedToSelfShape: a pattern related to itself
+bad:RelatedToSelfShape a gsn:Pattern ; schema:description "A pattern." ; gsn:intent "An intent." ; gsn:applicability "Always." ; gsn:relatedTo bad:RelatedToSelfShape .
+
+# gsnsh:RelationshipShape: a relationship that starts at a context
+bad:RelationshipShape a gsn:Relationship ; rdf:subject bad:context ; rdf:predicate gsn:supportedBy ; rdf:object bad:goal .
+
+# gsnsh:RelationshipTypePropertyShape: a relationship type on something that is not a relationship
+bad:RelationshipTypePropertyShape gsn:relationshipType "evidential" .
+
+# gsnsh:RelationshipWithConfidenceShape: a relationship with confidence that has no identifier and no claim point value
+bad:RelationshipWithConfidenceShape a gsn:RelationshipWithConfidence ; rdf:subject bad:goal ; rdf:predicate gsn:supportedBy ; rdf:object bad:solution .
+
+# gsnsh:SolutionEvidenceShape: a solution that refers to no artefact
+bad:SolutionEvidenceShape a gsn:Solution ; schema:identifier "Sn-noart" ; gsn:statement "Evidence." .
+
+# gsnsh:SolutionShape: a solution with no statement
+bad:SolutionShape a gsn:Solution ; schema:identifier "Sn-nost" ; gsn:refersTo bad:artefact .
+
+# gsnsh:StatementPropertyShape: a statement on something that is no case, argument or element
+bad:StatementPropertyShape gsn:statement "A statement." .
+
+# gsnsh:StrategyShape: a strategy supported by a solution
+bad:StrategyShape a gsn:Strategy ; schema:identifier "S-sol" ; gsn:statement "A strategy." ; gsn:supportedBy bad:solution .
+
+# gsnsh:StructuredPropertyShape: a structured mark on something that is not an argument
+bad:StructuredPropertyShape gsn:structured true .
+
+# gsnsh:SubstitutedByPropertyShape: a goal that is substituted by an away goal
+bad:SubstitutedByPropertyShape a gsn:Goal ; schema:identifier "G-subst" ; gsn:statement "A claim." ; gsn:substitutedBy bad:awayGoal .
+
+# gsnsh:SubstitutedByRangePropertyShape: a justification substituted by a goal that is not away
+bad:SubstitutedByRangePropertyShape a gsn:Goal ; schema:identifier "G-notaway" ; gsn:statement "A claim." .
+bad:justification gsn:substitutedBy bad:SubstitutedByRangePropertyShape .
+
+# gsnsh:SuccessfulChallengeCastsDoubtShape: a true goal that challenges a goal with no doubt
+bad:SuccessfulChallengeCastsDoubtShape a gsn:Goal ; schema:identifier "G-chal" ; gsn:statement "A claim." ; gsn:true true ; gsn:challenges bad:goal .
+
+# gsnsh:SupportCycleShape: a goal in a cycle of support
+bad:SupportCycleShape a gsn:Goal ; schema:identifier "G-sc" ; gsn:statement "A claim." ; gsn:supportedBy bad:cycleStrategy .
+bad:cycleStrategy a gsn:Strategy ; schema:identifier "S-sc" ; gsn:statement "A strategy." ; gsn:supportedBy bad:SupportCycleShape .
+
+# gsnsh:SupportedByIrreflexiveShape: a goal that supports itself
+bad:SupportedByIrreflexiveShape a gsn:Goal ; schema:identifier "G-supself" ; gsn:statement "A claim." ; gsn:supportedBy bad:SupportedByIrreflexiveShape .
+
+# gsnsh:SupportedByPropertyShape: a solution supported by a goal
+bad:SupportedByPropertyShape a gsn:Solution ; schema:identifier "Sn-sup" ; gsn:statement "Evidence." ; gsn:refersTo bad:artefact ; gsn:supportedBy bad:goal .
+
+# gsnsh:SupportedByRangePropertyShape: support that comes from a context
+bad:SupportedByRangePropertyShape a gsn:Context ; schema:identifier "C-sup" ; gsn:statement "A context." .
+bad:goal gsn:supportedBy bad:SupportedByRangePropertyShape .
+
+# gsnsh:ToBeSupportedByContractPropertyShape: a strategy marked as to be supported by contract
+bad:ToBeSupportedByContractPropertyShape a gsn:Strategy ; schema:identifier "S-tbc" ; gsn:statement "A strategy." ; gsn:toBeSupportedByContract true .
+
+# gsnsh:TopGoalHasNoParentShape: a top goal with a parent
+bad:TopGoalHasNoParentShape a gsn:Goal ; schema:identifier "G-top" ; gsn:statement "A claim." ; gsn:top true .
+bad:parentGoal a gsn:Goal ; schema:identifier "G-parent" ; gsn:statement "A claim." ; gsn:top true ; gsn:supportedBy bad:TopGoalHasNoParentShape .
+
+# gsnsh:TopPropertyShape: a strategy marked as top
+bad:TopPropertyShape a gsn:Strategy ; schema:identifier "S-top" ; gsn:statement "A strategy." ; gsn:top true .
+
+# gsnsh:TrueClaimSolutionShape: a true goal over a solution that is not true
+bad:TrueClaimSolutionShape a gsn:Goal ; schema:identifier "G-true" ; gsn:statement "A claim." ; gsn:true true ; gsn:supportedBy bad:solution .
+
+# gsnsh:TruePropertyShape: a truth value on something that is no element and no relationship
+bad:TruePropertyShape gsn:true true .
+
+# gsnsh:UndevelopedHasNoSupportShape: an undeveloped goal with support
+bad:UndevelopedHasNoSupportShape a gsn:Goal ; schema:identifier "G-undev" ; gsn:statement "A claim." ; gsn:undeveloped true ; gsn:supportedBy bad:solution .
+
+# gsnsh:UndevelopedPropertyShape: a solution marked as undeveloped
+bad:UndevelopedPropertyShape a gsn:Solution ; schema:identifier "Sn-undev" ; gsn:statement "Evidence." ; gsn:refersTo bad:artefact ; gsn:undeveloped true .
+
+# gsnsh:UninstantiatedPropertyShape: an uninstantiated mark on something that is not an element
+bad:UninstantiatedPropertyShape gsn:uninstantiated true .
+
+# gsnsh:UnparentedGoalIsTopShape: a goal with no parent and no top mark
+bad:UnparentedGoalIsTopShape a gsn:Goal ; schema:identifier "G-orphan" ; gsn:statement "A claim." .
+
+# gsnsh:ValidPropertyShape: a validity on something that is no argument, pattern, element or relationship
+bad:ValidPropertyShape gsn:valid true .
+
+# gsnsh:ViewShape: a view with no view type
+bad:ViewShape a gsn:View .
+
+# gsnsh:ViewTypePropertyShape: a view type on something that is not a view
+bad:ViewTypePropertyShape gsn:viewType "argument" .

@@ -1,0 +1,126 @@
+<!-- The Audit pane. audit.app.js draws the map, the glance and the detail panel from the
+     data file of the example. Each id of this template is in use there. -->
+<div class="ac-pane">
+  <div class="ac-toolbar">
+    <span class="ac-row-label">View</span>
+
+    <!-- The model that the map draws. Template draws the audit pattern. Example draws the
+         public example as built: the instances stand, and the placeholders are hidden. -->
+    <div class="ac-subtabs" id="audit-subtabs" role="tablist" aria-label="View">
+      <button type="button" class="ac-subtab" role="tab" data-mode="template"
+        title="The audit pattern: the generic template that an audit argument is an instance of. It is read only.">Template</button>
+      <button type="button" class="ac-subtab active" role="tab" aria-selected="true" data-mode="example"
+        title="The public example: a complete, fictional case (the Regulatory Software Controls audit of N Financials) built from the pattern, with automated and manual mechanisms and resolved issues. It is read only.">Example</button>
+    </div>
+
+    <!-- The part of the model. Map draws the whole argument, with each challenge as a badge
+         on its target. Defeaters draws the challenged elements alone. -->
+    <div class="ac-subtabs" id="audit-viewtabs" role="tablist" aria-label="Part">
+      <button type="button" class="ac-subtab active" role="tab" aria-selected="true" data-view="map"
+        title="The whole argument. A challenge is a badge on the corner of what it challenges. Select a badge to see the line to its answer, and open it to see its argument.">Map</button>
+      <button type="button" class="ac-subtab" role="tab" data-view="defeaters"
+        title="The challenged elements alone: each with its defeaters, the argument of each defeater, and a hollow copy of each answer.">Defeaters</button>
+    </div>
+
+    <input class="ac-search" id="audit-search" type="text" placeholder="Search, or module:M-RSC kind:goal…"
+      title="Free text searches ids, statements, descriptions, modules, arguments and artefacts. Narrow by field with name:value: id, kind, status, module, argument, uninstantiated, away, artefact. Quote values with spaces, prefix with - to exclude. Terms combine." />
+
+    <span class="ac-count" id="audit-count"></span>
+  </div>
+
+  <div class="ac-toolbar">
+    <span class="ac-row-label">Show</span>
+
+    <label class="ac-filterwrap">Status
+      <select id="audit-filter">
+        <option value="all">everything</option>
+        <option value="notsat">not satisfied</option>
+        <option value="doubt">in doubt</option>
+        <option value="sat">satisfied</option>
+        <option value="none">no verdict yet</option>
+        <option value="na">undeveloped</option>
+      </select>
+    </label>
+    <label class="ac-filterwrap" title="Software: only the claims about one software, with everything under them">Software
+      <select id="audit-facet-software"><option value="">all</option></select>
+    </label>
+    <label class="ac-filterwrap" title="Control: only the claims about one control, with everything under them">Control
+      <select id="audit-facet-control"><option value="">all</option></select>
+    </label>
+    <label class="ac-filterwrap" title="Evidence type: only the solutions of one test, with everything under them">Evidence type
+      <select id="audit-facet-test"><option value="">all</option></select>
+    </label>
+
+    <span class="ac-checks">
+      <label class="ac-check" title="Context, assumptions, justifications">
+        <input type="checkbox" id="audit-hide-context" checked /> context</label>
+      <label class="ac-check" title="Defeaters: the dialectic elements that challenge a claim, its evidence or a link. The map shows each as a badge on its target">
+        <input type="checkbox" id="audit-hide-challenge" checked /> defeaters</label>
+      <label class="ac-check" title="Artefacts: the files and data an element refers to as its evidence">
+        <input type="checkbox" id="audit-hide-artefact" checked /> artefacts</label>
+      <label class="ac-check" title="Mechanisms: what fetches, checks or produces an artefact">
+        <input type="checkbox" id="audit-hide-mechanism" checked /> mechanisms</label>
+      <label class="ac-check" title="Data references: the instantiation data an element is made from, and the selection each one refers to">
+        <input type="checkbox" id="audit-hide-idr" checked /> data references</label>
+      <label class="ac-check" title="Snippets: an opened artefact, part or mechanism shows its snippet (a query's result as a table, a text, a query or code) under its statement. The Snippet row of a box shows or hides the snippet of that box alone">
+        <input type="checkbox" id="audit-snippets" checked /> snippets</label>
+    </span>
+  </div>
+
+  <div class="ac-toolbar">
+    <span class="ac-row-label">Map</span>
+
+    <button type="button" class="btn btn-ghost btn-sm" id="audit-minimize"
+      title="Close every branch at every level: a branch then opens one step at a time from the root">Minimize all</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="audit-expand" title="Open every branch again">Expand all</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="audit-rotate"
+      title="Rotate the map: it runs left to right, or top to bottom">Top to bottom</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="audit-reset"
+      title="Back to the dot map: everything open, no boxes, no filter">Reset view</button>
+
+    <!-- Reads the data file again. The button shows an icon only, so it has its name in aria-label. -->
+    <button type="button" class="btn btn-ghost btn-sm ac-iconbtn" id="audit-refresh" aria-label="Read the data again"
+      title="Read the data file of the example again. Your zoom, filter, open branches and place on the map stay as they are.">
+      <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">
+        <path d="M11.52 5.04A4.6 4.6 0 1 1 5.7 4.02" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        <path d="M8.64 2.32 L6.65 5.67 L4.75 2.37 Z" fill="currentColor" />
+      </svg>
+    </button>
+    <span class="ac-note-status" id="audit-refresh-status"></span>
+
+    <span class="ac-zoom">
+      <button type="button" class="btn btn-ghost btn-sm" id="audit-zoomout" aria-label="Zoom out">−</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="audit-zoomreset"><span id="audit-zoomlabel">100%</span></button>
+      <button type="button" class="btn btn-ghost btn-sm" id="audit-zoomin" aria-label="Zoom in">+</button>
+    </span>
+  </div>
+
+  <div class="ac-legend">
+    <span><i class="ac-lg ac-sat"></i> satisfied</span>
+    <span><i class="ac-lg ac-notsat"></i> not satisfied</span>
+    <span><i class="ac-lg ac-lg-doubt"></i> in doubt</span>
+    <span><i class="ac-lg ac-lg-open"></i> no verdict yet</span>
+    <span><i class="ac-lg ac-lg-undev"></i> undeveloped</span>
+    <span class="ac-lg-sep"></span>
+    <span><i class="ac-lg ac-lg-context"></i> contextual element</span>
+    <span><i class="ac-lg ac-lg-defeater"></i> defeater</span>
+    <span><i class="ac-lg ac-lg-defeater ac-lg-defeated"></i> defeated</span>
+    <span><i class="ac-lg ac-lg-copy"></i> copy of a challenger</span>
+    <span><i class="ac-lg ac-lg-artefact"></i> artefact</span>
+    <span><i class="ac-lg ac-lg-part"></i> artefact part</span>
+    <span><i class="ac-lg ac-lg-mechanism"></i> mechanism</span>
+    <span><i class="ac-lg ac-lg-idr"></i> data reference</span>
+  </div>
+
+  <div class="ac-grid">
+    <!-- The map takes keys: the arrows move between elements, Shift with left or right closes
+         and opens a branch, and B opens the element as a box. So the scroller has a tab stop. -->
+    <div class="ac-canvas" id="audit-canvas" tabindex="0"
+      aria-label="Assurance case map: arrow keys move between elements, Shift and left or right closes and opens a branch, B opens the element as a box"></div>
+
+    <aside class="ac-side">
+      <div class="ac-summary" id="audit-summary"></div>
+      <div class="ac-detail" id="audit-detail"></div>
+    </aside>
+  </div>
+</div>

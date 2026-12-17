@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """The registries of the stored queries and rules, and the test that keeps them in step with the files.
 
-    ontology/queries/registry.csv   the queries and rules of OntoGSN, scope GSN
-    augmentation/registry.csv       the queries, rules and derivations of the Augmentation, scope AUG
+    ontology/queries/registry.csv   the queries and rules of OntoGSN-Main, scope GSN
+    augmentation/queries/registry.csv       the queries, rules and derivations of the Augmentation, scope AUG
 
 The file name of a query or a rule is its ID, <KIND>-<SCOPE>-<slug>. The section "Stored
 queries" of development/dev_tools/README.md gives the standard. doc_counts.py reports what
@@ -18,8 +18,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # scope -> (registry, the folders whose .rq files it lists)
 REGISTRIES = {
     "GSN": ("ontology/queries/registry.csv", ("ontology/queries",)),
-    "AUG": ("augmentation/registry.csv",
-            ("augmentation/queries", "augmentation/rules", "augmentation/derivations")),
+    "AUG": ("augmentation/queries/registry.csv",
+            ("augmentation/queries", "augmentation/queries/rules", "augmentation/queries/derivations")),
 }
 COLUMNS = ("id", "file", "text", "parameters", "role", "origin", "group", "order", "replaces")
 ORIGINS = ("core", "rsc-audit")
@@ -131,7 +131,8 @@ def problems():
             names_aug = bool(AUG_TERM_RE.search(text))
             if scope == "GSN" and names_aug:
                 found.append(f"{where}: {identifier} names a gsnaug: term, so its scope is AUG")
-            if scope == "AUG" and not names_aug:
+            # The twin of a SWRL rule takes the scope of the component that holds the rule.
+            if scope == "AUG" and not names_aug and "/rules/" not in file:
                 found.append(f"{where}: {identifier} names no gsnaug: term, so its scope is GSN")
             if kind == "RL":
                 name = NAME_RE.search(text)

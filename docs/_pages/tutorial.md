@@ -8,7 +8,7 @@ toc_label: "Steps"
 toc_sticky: true
 ---
 
-This tutorial builds a small assurance case for a kettle. You apply the rules of the GSN Community Standard to the case, validate the case, and ask questions about it. The output on this page comes from OntoGSN 1.4.0.
+This tutorial builds a small assurance case for a kettle. You apply the rules of the GSN Community Standard to the case, validate the case, and ask questions about it. The output on this page comes from OntoGSN-Main 1.5.0.
 
 You need Python 3 and a copy of the [OntoGSN repository](https://github.com/fortiss/OntoGSN). Run the commands from the root folder of the repository.
 
@@ -20,12 +20,12 @@ You need Python 3 and a copy of the [OntoGSN repository](https://github.com/fort
 ```sh
 git clone https://github.com/fortiss/OntoGSN.git
 cd OntoGSN
-pip install rdflib pyshacl
+pip install rdflib pyshacl pyoxigraph
 ```
 
-The ontology is in `ontology/serializations/ontogsn.ttl`. Its permanent IRI is `https://w3id.org/OntoGSN/ontology`. The front page also has RDF/XML, JSON-LD, and one file for each section of the standard.
+The ontology is in `ontology/ontogsn-main.ttl`. Its permanent IRI is `https://w3id.org/OntoGSN/ontology`. The front page also has RDF/XML, JSON-LD, and one file for each section of the standard.
 
-If you prefer an editor, open `ontogsn.ttl` in [Protégé](https://protege.stanford.edu/). If you prefer a graph store, load it into a store such as [GraphDB](https://graphdb.ontotext.com/). The steps below use plain files and Python, so that you can follow them without a store.
+If you prefer an editor, open `ontogsn-main.ttl` in [Protégé](https://protege.stanford.edu/). If you prefer a graph store, load it into a store such as [GraphDB](https://graphdb.ontotext.com/). The steps below use plain files and Python, so that you can follow them without a store.
 
 ## 2. Write the case
 
@@ -102,7 +102,7 @@ The case uses these terms:
 
 ## 3. Apply the rules
 
-The ontology has 61 SWRL rules from the standard. Each rule is also a SPARQL update in `ontology/queries/rules/`, for stores with no reasoner. The script `run_rules.py` applies the updates until no rule adds a new fact.
+The ontology has 63 SWRL rules from the standard. Each rule is also a SPARQL update in `ontology/queries/rules/`, for stores with no reasoner. The script `run_rules.py` applies the updates until no rule adds a new fact.
 
 ```sh
 python ontology/example/run_rules.py my-case.ttl --out my-case-materialised.ttl
@@ -111,9 +111,9 @@ python ontology/example/run_rules.py my-case.ttl --out my-case-materialised.ttl
 The script reports which rules fired:
 
 ```text
-reached a fixpoint after 3 pass(es)
+reached a fixpoint after 4 pass(es)
 
-9 of 61 rules fired; 4,166 -> 4,216 triples
+11 of 63 rules fired; 4,074 -> 4,130 triples
   ...
   RL-GSN-goal_top_flag                                   fired in 1 pass(es)
   RL-GSN-solution_propagation_false                      fired in 1 pass(es)
@@ -129,8 +129,8 @@ In Protégé, a reasoner that supports SWRL, for example Pellet, applies the SWR
 The SHACL shapes in `ontology/shapes/` check the case against the standard. Run the validation on the output of step 3, because some shapes expect the facts that the rules add.
 
 ```sh
-pyshacl -s ontology/shapes/ontogsn-shapes_0_full.ttl \
-        -e ontology/serializations/ontogsn.ttl \
+pyshacl -s ontology/shapes/ontogsn-main-shapes.ttl \
+        -e ontology/ontogsn-main.ttl \
         -a -f human \
         my-case-materialised.ttl
 ```
@@ -148,7 +148,7 @@ A warning is not a violation. To accept the warnings, add `--allow-warnings`. A 
 
 ## 5. Ask questions
 
-The folder `ontology/queries/` has 50 stored SPARQL queries. Each query answers one question about a case. The questions are in the [query catalogue](https://github.com/fortiss/OntoGSN/blob/main/ontology/queries/README.md). Parameters are in a `VALUES` block near the top of the query.
+The folder `ontology/queries/` has {{ site.data.counts.queries }} stored SPARQL queries. Each query answers one question about a case. The questions are in the [query catalogue](https://github.com/fortiss/OntoGSN/blob/main/ontology/queries/README.md). Parameters are in a `VALUES` block near the top of the query.
 
 Save this script as `query.py`:
 
@@ -198,7 +198,7 @@ The [Playground]({{ '/playground/' | relative_url }}) shows this with a car and 
 
 ## How the ontology is built
 
-Every term of OntoGSN comes from the [GSN Community Standard v3](https://scsc.uk/gsn?page=gsn%202standard) (SCSC-141C). The download of the standard needs an SCSC login. The ontology covers the five sections of the standard: core GSN, and the argument pattern, modular, confidence and dialectic extensions.
+OntoGSN-Main closely follows the [GSN Community Standard v3](https://scsc.uk/gsn?page=gsn%202standard) (SCSC-141C). The download of the standard needs an SCSC login. The ontology covers the five sections of the standard: core GSN, and the argument pattern, modular, confidence and dialectic extensions.
 
 The work had two parts, done in many cycles:
 
@@ -211,7 +211,7 @@ The [design record](https://github.com/fortiss/OntoGSN/tree/main/development/des
 
 | Artifact | Format | Folder |
 | :--- | :--- | :--- |
-| Ontology | [OWL 2](https://www.w3.org/TR/owl2-overview/), in Turtle, RDF/XML and JSON-LD | [`ontology/serializations/`](https://github.com/fortiss/OntoGSN/tree/main/ontology/serializations) |
+| Ontology | [OWL 2](https://www.w3.org/TR/owl2-overview/), in Turtle, RDF/XML and JSON-LD | [`ontology/ontogsn-main.ttl`](https://github.com/fortiss/OntoGSN/blob/main/ontology/ontogsn-main.ttl), [`ontology/serializations/`](https://github.com/fortiss/OntoGSN/tree/main/ontology/serializations) |
 | Rules | [SWRL](https://www.w3.org/submissions/SWRL/) in the ontology, and [SPARQL 1.1](https://www.w3.org/TR/sparql11-update/) updates | [`ontology/queries/rules/`](https://github.com/fortiss/OntoGSN/tree/main/ontology/queries/rules) |
 | Shapes | [SHACL](https://www.w3.org/TR/shacl/) | [`ontology/shapes/`](https://github.com/fortiss/OntoGSN/tree/main/ontology/shapes) |
 | Stored queries | SPARQL 1.1 | [`ontology/queries/`](https://github.com/fortiss/OntoGSN/tree/main/ontology/queries) |

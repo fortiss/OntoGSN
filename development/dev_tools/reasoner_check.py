@@ -10,19 +10,35 @@ SHACL answers whether data matches the constraints the ontology's axioms imply. 
 answer whether those axioms can all hold at once, and it cannot: a shape is checked against
 a graph, an inconsistency is a property of the axioms themselves. That is what this asks.
 
-Four graphs are checked, and one of them is expected to fail:
+Eight graphs are checked, and two of them are expected to fail:
 
-    ontology alone            consistent, and no class unsatisfiable
-    + the well-formed case    consistent - a real assurance case has to reason
-    + one trigger per rule    consistent
-    + the whole fixture       INCONSISTENT, and the reason is known
+    ontology alone                         consistent, and no class unsatisfiable
+    + the well-formed case                 consistent - a real assurance case has to reason
+    + one trigger per rule                 consistent
+    + the whole fixture                    INCONSISTENT, and the reason is known
+    ontology + Augmentation                consistent, and no class unsatisfiable
+    + the Augmentation's example case      consistent
+    + the Augmentation's violations        INCONSISTENT, and the reason is known
+    ontology + ARGO alignment + ARGO       recorded as the reasoner reports it
 
-The last one is why this records a baseline instead of asserting "consistent". The tail of
+The fourth one is why this records a baseline instead of asserting "consistent". The tail of
 example_case.ttl is deliberately malformed so the diagnostic queries have something to find,
 and it closes a support cycle. gsn:supportedBy is asymmetric and irreflexive, so that cycle
 is not merely bad practice - it is an OWL contradiction, and a reasoner is right to reject
 it. "Consistent" is the wrong expectation for that graph; "inconsistent, for this reason,
 and nothing else changed" is the right one.
+
+The Augmentation is not a standalone ontology. It extends OntoGSN-Main, so its three graphs hold
+OntoGSN-Main too. augmentation/example/example_violations.ttl is wrong on purpose, one node for
+each SHACL shape. One of its issues supersedes itself, and gsnaug:supersedes is irreflexive,
+so the reasoner rejects that graph for the same kind of reason. The import of PROV-O is not
+followed (--ignore-imports), as for OntoGSN-Main.
+
+The last graph holds OntoGSN-Main, alignments/ontogsn-align-argo.ttl and the vendored copy of
+ARGO, alignments/vendor/argo.ttl. align_check.py only looks up the terms that the alignment
+names. This graph asks if the axioms of the alignment can hold together with the axioms of
+ARGO. The import of BFO by ARGO is not followed. A finding in this graph can belong to ARGO
+and not to the alignment, so read the reason before you change a file here.
 
 The well-formed graph is the same file cut at the banner announcing the malformed section,
 so the split follows the fixture rather than a line number that would rot.
@@ -47,9 +63,14 @@ import sys
 import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ONTOLOGY = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
+ONTOLOGY = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
 TESTDATA = os.path.join(REPO, "development", "dev_tools", "testdata")
 FIXTURE = os.path.join(REPO, "ontology", "example", "example_case.ttl")
+AUGMENTATION = os.path.join(REPO, "augmentation", "ontogsn-augmentation.ttl")
+AUGMENTATION_CASE = os.path.join(REPO, "augmentation", "example", "example_issues.ttl")
+AUGMENTATION_VIOLATIONS = os.path.join(REPO, "augmentation", "example", "example_violations.ttl")
+ALIGNMENT_ARGO = os.path.join(REPO, "alignments", "ontogsn-align-argo.ttl")
+ARGO = os.path.join(REPO, "alignments", "vendor", "argo.ttl")
 RULE_FIXTURE = os.path.join(TESTDATA, "rule_cases.ttl")
 BASELINE = os.path.join(TESTDATA, "reasoner_baseline.txt")
 
@@ -61,7 +82,9 @@ def _ontology_rules():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import ttl_model
     from rdflib import Graph
-    return ttl_model.rules(Graph().parse(ONTOLOGY, format="turtle"))
+    graph = Graph().parse(ONTOLOGY, format="turtle")
+    graph.parse(AUGMENTATION, format="turtle")
+    return ttl_model.rules(graph)
 
 
 ONTOLOGY_RULES = _ontology_rules()
@@ -69,20 +92,32 @@ ONTOLOGY_RULES = _ontology_rules()
 JAVA_MEMORY = "2000"
 
 SCENARIOS = [
-    ("ontology", "ontology/serializations/ontogsn.ttl alone - the TBox"),
+    ("ontology", "ontology/ontogsn-main.ttl alone - the TBox"),
     ("well-formed case", "the ontology and example_case.ttl up to the malformed section"),
     ("rule triggers", "the ontology and rule_cases.ttl"),
     ("whole fixture", "the ontology and all of example_case.ttl, malformed tail included"),
+    ("augmentation", "the ontology and augmentation/ontogsn-augmentation.ttl - the TBox"),
+    ("augmentation case", "the ontology, the Augmentation and augmentation/example/example_issues.ttl"),
+    ("augmentation violations", "the ontology, the Augmentation and "
+                                "augmentation/example/example_violations.ttl"),
+    ("alignment with ARGO", "the ontology, alignments/ontogsn-align-argo.ttl and "
+                            "alignments/vendor/argo.ttl - the TBox"),
 ]
+
+# the graphs without a case, for which unsatisfiable classes are asked
+TBOXES = ("ontology", "augmentation", "alignment with ARGO")
 
 IGNORED_RULE_RE = re.compile(r"Ignoring rule Rule\((\w+)[^)]*\)[^:]*: No builtin for (\S+)")
 
 HEADER = """# Generated by development/dev_tools/reasoner_check.py. Do not edit by hand.
 #
-# What Pellet concludes about the ontology and the fixtures. One graph is expected to be
-# INCONSISTENT: the tail of example_case.ttl is malformed on purpose and closes a
-# gsn:supportedBy cycle, which contradicts that property's asymmetry. The expectation is
-# not "consistent" but "exactly this, and nothing new".
+# What Pellet concludes about the ontology, the Augmentation, the fixtures and the alignment
+# with ARGO. Two graphs
+# are expected to be INCONSISTENT. The tail of example_case.ttl is malformed on purpose and
+# closes a gsn:supportedBy cycle, which contradicts that property's asymmetry.
+# example_violations.ttl of the Augmentation is wrong on purpose, and one of its issues
+# supersedes itself, which contradicts the irreflexivity of gsnaug:supersedes. The
+# expectation is not "consistent" but "exactly this, and nothing new".
 #
 # The ignored-rule lines are a limitation of this reasoner, not a defect in the ontology:
 # the bundled Pellet has no swrlx:makeOWLThing builtin, so rules that mint an individual
@@ -153,7 +188,16 @@ def graph_for(scenario):
         graph.parse(RULE_FIXTURE, format="turtle")
     elif scenario == "whole fixture":
         graph.parse(FIXTURE, format="turtle")
-    if scenario != "ontology":
+    if scenario.startswith("augmentation"):
+        graph.parse(AUGMENTATION, format="turtle")
+    if scenario == "augmentation case":
+        graph.parse(AUGMENTATION_CASE, format="turtle")
+    elif scenario == "augmentation violations":
+        graph.parse(AUGMENTATION_VIOLATIONS, format="turtle")
+    if scenario == "alignment with ARGO":
+        graph.parse(ALIGNMENT_ARGO, format="turtle")
+        graph.parse(ARGO, format="turtle")
+    if scenario not in TBOXES:
         declare_all_different(graph)
     return graph
 
@@ -250,9 +294,9 @@ def evaluate(verbose):
             elif state == "unknown":
                 report.append("the reasoner printed no verdict; run with -v to see why")
 
-            # Unsatisfiability is a property of the TBox, so asking once is enough - and
-            # asking at all is meaningless once a graph is already inconsistent.
-            if scenario == "ontology":
+            # Unsatisfiability is a property of the TBox, so asking once per TBox is enough -
+            # and asking at all is meaningless once a graph is already inconsistent.
+            if scenario in TBOXES:
                 unsat_out, _ = run_pellet("unsat", path, classpath, java)
                 found = unsatisfiable(unsat_out)
                 report.append("unsatisfiable classes: " + (", ".join(found) if found else "none"))

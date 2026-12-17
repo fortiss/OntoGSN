@@ -6,8 +6,8 @@
     python ontology/example/run_rules.py case.ttl --only RL-GSN-assumption_invalidation,RL-GSN-defeated_invalidation
     python ontology/example/run_rules.py case.ttl --section "Dialectic Extension"
 
-With no input file it runs over ontology/example/example_case.ttl and development/dev_tools/testdata/,
-which is how the rule set is smoke-tested.
+With no input file it runs over ontology/example/example_case.ttl and
+development/dev_tools/testdata/rule_cases.ttl, which is how the rule set is smoke-tested.
 
 Each rule is one SPARQL update and derives one step. Running them once is not the same as
 running a reasoner: a conclusion drawn by RL-GSN-defeated_invalidation may be the premise
@@ -34,16 +34,23 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RULE_DIR = os.path.join(REPO, "ontology", "queries", "rules")
 REGISTRY = os.path.join(REPO, "ontology", "queries", "registry.csv")
-ONTOLOGY = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
+ONTOLOGY = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
+# the section of each rule, and the names of the sections
+SECTION_FILES = [os.path.join(REPO, "development", "design", "ontogsn-design-sections.ttl"),
+                 os.path.join(REPO, "development", "design", "ontogsn-design.ttl")]
 EXAMPLE = os.path.join(REPO, "ontology", "example", "example_case.ttl")
-TESTDATA = os.path.join(REPO, "development", "dev_tools", "testdata")
+RULE_FIXTURE = os.path.join(REPO, "development", "dev_tools", "testdata", "rule_cases.ttl")
 
 HEADER_RE = re.compile(r"(?m)^#\s+(name):\s+(.*)$")
 SECTIONS = """
-PREFIX gsn:  <https://w3id.org/OntoGSN/ontology#>
+PREFIX gsndesign: <https://w3id.org/OntoGSN/design#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX swrl: <http://www.w3.org/2003/11/swrl#>
-SELECT ?name ?section WHERE { ?rule a swrl:Imp ; rdfs:label ?name ; gsn:coreOrExtension ?section }
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?name ?section WHERE {
+    ?rule rdfs:label ?name ; gsndesign:section ?node .
+    ?node skos:prefLabel ?section .
+    FILTER (isBlank(?rule))
+}
 """
 
 
@@ -56,13 +63,31 @@ def rule_order():
     return lambda path: (order.get(os.path.basename(path), 10 ** 9), os.path.basename(path))
 
 
-def load_rules(store):
+def rule_sections():
+    """The name of a SWRL rule -> the name of its section, for example "Dialectic Extension".
+
+    OntoGSN-Main does not state the section of a rule. The design file
+    development/design/ontogsn-design-sections.ttl states it, under the rdfs:label of the
+    rule. The files are read into a store of their own, so that no triple of the design
+    record reaches the case. Without the files, no rule has a section.
+    """
+    import pyoxigraph
+    if not all(os.path.isfile(path) for path in SECTION_FILES):
+        return {}
+    design = pyoxigraph.Store()
+    for path in SECTION_FILES:
+        design.load(path=path, format=pyoxigraph.RdfFormat.TURTLE)
+    return {row["name"].value: row["section"].value for row in design.query(SECTIONS)}
+
+
+def load_rules(store=None):
     """Each rule file, with the section of the SWRL rule it translates.
 
-    The file name is the ID of the rule, and '# name:' names its SWRL rule. The section is read from the
-    ontology in the store, from the gsn:coreOrExtension of the SWRL rule with that name.
+    The file name is the ID of the rule, and '# name:' names its SWRL rule. rule_sections()
+    gives the section of the rule with that name. `store` is not read. It stays as an
+    argument for a caller that passes the store of the case.
     """
-    sections = {row["name"].value: row["section"].value for row in store.query(SECTIONS)}
+    sections = rule_sections()
     rules = []
     for path in sorted(glob.glob(os.path.join(RULE_DIR, "*.rq")), key=rule_order()):
         with open(path, encoding="utf-8") as fh:
@@ -102,9 +127,7 @@ def main():
     except ImportError:
         sys.exit("pyoxigraph is not installed - pip install -r development/dev_tools/requirements.txt")
 
-    inputs = args.inputs or [EXAMPLE] + sorted(glob.glob(os.path.join(TESTDATA, "*.ttl")))
-    if not inputs:
-        sys.exit("no input files")
+    inputs = args.inputs or [EXAMPLE, RULE_FIXTURE]
 
     store = pyoxigraph.Store()
     store.load(path=ONTOLOGY, format=pyoxigraph.RdfFormat.TURTLE)

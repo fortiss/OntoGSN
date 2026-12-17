@@ -1,8 +1,8 @@
 # OntoGSN SHACL Shapes
 
-SHACL shapes for validating assurance-case *data* expressed with the [OntoGSN ontology](../serializations/ontogsn.ttl). They are derived from that file: class axioms, `rdfs:domain`/`rdfs:range`, `owl:oneOf` enumerations, property characteristics and the general class axioms.
+SHACL shapes for validating assurance-case *data* expressed with the [OntoGSN-Main ontology](../ontogsn-main.ttl). They are derived from that file: class axioms, `rdfs:domain`/`rdfs:range`, `owl:oneOf` enumerations, property characteristics and the general class axioms.
 
-Every shape carries `gsn:coreOrExtension`, exactly as the ontology terms do, so the graph can be sliced back into its GSN Community Standard v3 sections at any time.
+The shapes file does not state the section of a shape. [`development/design/ontogsn-design-sections.ttl`](../../development/design/ontogsn-design-sections.ttl) states the section of the GSN Community Standard v3 of each shape, as it does for each term and each rule of OntoGSN-Main.
 
 ## Where the rationale lives
 
@@ -17,46 +17,50 @@ Shape records carry the same `part` and `section` as the ontology terms they val
 five sections sit in Part 1 of the GSN Community Standard — and are keyed `…​.SH###`, so a
 section's axioms and its shapes sort together (`S04.R135` then `S04.SH001`).
 
-`#` comments in these files are section headings only. Prose belongs in the design
-record, so the executable shape stays executable.
+The shapes file holds no `#` comment. Prose belongs in the design record and in this
+document.
 
 ## Files
 
-| File | Section | Ontology IRI |
-| :--- | :------ | :----------- |
-| `ontogsn-shapes_0_full.ttl` | Everything (generated) | `https://w3id.org/OntoGSN/shapes` |
-| `ontogsn-shapes_1_core.ttl` | Core GSN | `https://w3id.org/OntoGSN/shapes/core` |
-| `ontogsn-shapes_2_pattern.ttl` | Argument Pattern Extension | `https://w3id.org/OntoGSN/shapes/pattern` |
-| `ontogsn-shapes_3_modular.ttl` | Modular Extension | `https://w3id.org/OntoGSN/shapes/modular` |
-| `ontogsn-shapes_4_confidence.ttl` | Confidence Argument Extension | `https://w3id.org/OntoGSN/shapes/confidence` |
-| `ontogsn-shapes_5_dialectic.ttl` | Dialectic Extension | `https://w3id.org/OntoGSN/shapes/dialectic` |
+| File | Content |
+| :--- | :--- |
+| `ontogsn-main-shapes.ttl` | The shapes of all sections. It is the source, and a person edits only this file. |
 
-The naming mirrors [`ontology/serializations/separated/`](../serializations/separated/README.md).
-
-The five per-section files are the source of truth. `ontogsn-shapes_0_full.ttl` is **generated** by concatenating them — regenerate it after any edit:
+The repository does not store the shapes of one section, or a shapes file in RDF/XML or
+JSON-LD. The [download table of the website](https://fortiss.github.io/OntoGSN/) makes such a
+file in the browser when you click its cell. The script `development/dev_tools/variants.py`
+makes the same file in a copy of the repository:
 
 ```sh
-python development/dev_tools/build_full.py
+python development/dev_tools/variants.py --row main --scope shapes --section core -o ontogsn-main-shapes-core.ttl
 ```
 
-Each section file is a standalone, self-sufficient shapes graph: load only `ontogsn-shapes_1_core.ttl` to validate a core-only assurance case, or load any combination.
+The name of a file is `ontogsn-main-shapes[-<section>].<format>`. The sections and the
+formats are those of the [files of OntoGSN-Main](../serializations/README.md). The script
+puts each shape into the file of the section that `ontogsn-design-sections.ttl` states for it.
+
+No section has an IRI of its own. Each SPARQL constraint reads its prefixes from the node `https://w3id.org/OntoGSN/shapes`, so each section file holds that node with the three prefix declarations. In the file of Core GSN, that node is the ontology node. In the file of an extension, the ontology node is a blank node, so that a tool can load the file together with the file of Core GSN.
+
+Each section file is a standalone, self-sufficient shapes graph: load only `ontogsn-main-shapes-core.ttl` to validate a core-only assurance case, or load any combination.
+
+A shape is in the file of the section of the element that it targets with `sh:targetClass`. A shape of a core element can name a term of an extension. For example, `gsnsh:SolutionEvidenceShape` is in the core file and names `gsn:uninstantiated` of the Argument Pattern Extension. The core file alone then holds each constraint on a core element.
 
 ## Slicing by section
 
-Because every shape is annotated, the full graph can also be split at query time:
+Load the shapes file together with `ontogsn-design-sections.ttl`. A query then gives the shapes of one section:
 
 ```sparql
-PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
+PREFIX gsndesign: <https://w3id.org/OntoGSN/design#>
 PREFIX sh:  <http://www.w3.org/ns/shacl#>
 
 DESCRIBE ?shape
 WHERE {
     ?shape a sh:NodeShape ;
-           gsn:coreOrExtension "Modular Extension"@en .
+           gsndesign:section gsndesign:sec-modular .
 }
 ```
 
-The five section values are `"Core GSN"`, `"Argument Pattern Extension"`, `"Modular Extension"`, `"Confidence Argument Extension"` and `"Dialectic Extension"`.
+The five sections are `gsndesign:sec-core`, `gsndesign:sec-pattern`, `gsndesign:sec-modular`, `gsndesign:sec-confidence` and `gsndesign:sec-dialectic`.
 
 ## Running the validation
 
@@ -65,8 +69,8 @@ The shapes use `sh:class`, which walks `rdfs:subClassOf*`. **The ontology must t
 With [pySHACL](https://github.com/RDFLib/pySHACL):
 
 ```sh
-pyshacl -s ontology/shapes/ontogsn-shapes_0_full.ttl \
-        -e ontology/serializations/ontogsn.ttl \
+pyshacl -s ontology/shapes/ontogsn-main-shapes.ttl \
+        -e ontology/ontogsn-main.ttl \
         -a -f human \
         my-assurance-case.ttl
 ```
@@ -75,7 +79,7 @@ pyshacl -s ontology/shapes/ontogsn-shapes_0_full.ttl \
 * `-a` enables the SHACL advanced features (the SPARQL-based constraints).
 * Add `--allow-warnings` to treat `sh:Warning` and `sh:Info` results as conforming.
 
-In GraphDB, load a section file into a named graph under the SHACL shapes graph; in TopBraid, the `owl:imports` in `ontogsn-shapes_0_full.ttl` resolve the five sections.
+In GraphDB, load a section file into a named graph under the SHACL shapes graph; in TopBraid, the `owl:imports` in `ontogsn-main-shapes.ttl` resolve the five sections.
 
 ## Severity policy
 
@@ -97,15 +101,15 @@ The three pieces of information a result carries are deliberately kept in separa
 
 The IRIs are deliberately **not** repeated inside `sh:message`. Every SHACL engine already reports them (pySHACL's `human` format prints `Focus Node` / `Result Path` / `Source Shape` next to the message), so duplicating them into prose only creates a copy that can drift out of step with `sh:path`.
 
-Why a constraint exists — which OWL axiom it came from, whether it is a tightening or a widening — is recorded in `rdfs:comment` on the shape, where a maintainer reading the shapes file will find it, rather than in the error text an author sees.
+Why a constraint exists, for example which OWL axiom it came from, or whether it is a tightening or a widening, is in the design record, as the rationale of the decision on the shape (`development/design/`). It is not in the error text that an author sees. Since shapes 1.4.0, an `rdfs:comment` on a shape quotes the standard or says how to use the shape, and it gives no reason.
 
 All messages carry `@en`, so translations can be added as extra `sh:message` values without restructuring anything.
 
 ## Scope and deliberate deviations
 
-**Not covered.** The 61 SWRL rules in the ontology are *inference* rules: they derive new facts (validity, doubt, defeat, propagation of `gsn:true`) rather than reject data. They are left to a rule engine. Run the reasoner first, then validate — the two are complementary, and a couple of `sh:Info` shapes flag where a reasoner would have filled a gap.
+**Not covered.** The 63 SWRL rules in the ontology are *inference* rules: they derive new facts (validity, doubt, defeat, propagation of `gsn:true`) rather than reject data. They are left to a rule engine. Run the reasoner first, then validate — the two are complementary, and a couple of `sh:Info` shapes flag where a reasoner would have filled a gap.
 
-**Tightenings** — reasonable for data validation, but not stated in the ontology; each is marked with an `rdfs:comment` in place:
+**Tightenings** — reasonable for data validation, but not stated in the ontology. The design record gives the reason for each:
 
 * `sh:maxCount 1` on the boolean decorators (`gsn:top`, `gsn:true`, `gsn:valid`, `gsn:away`, `gsn:undeveloped`, …). OWL does not declare them functional, but an element cannot be both valid and invalid.
 * `gsn:statement` is split by severity: **at most one** is a Violation (the standard requires a single statement per element, and two competing statements is a defect), **at least one** is only a Warning (an element with no statement yet is unfinished, not incorrect — cases get validated while being authored). The "noun phrase + verb phrase" rule is documentation only: it lives in `sh:description`, where form generators and report tools surface it to the author, and is never enforced.
@@ -117,13 +121,16 @@ All messages carry `@en`, so translations can be added as extra `sh:message` val
 * Pattern identifiers must be unique within a `gsn:Catalogue`.
 * A `gsn:Pattern` should declare `gsn:intent` and `gsn:applicability` (Warning).
 
-**Widenings** — places where a declared domain or range is narrower than the class axioms that use the same property, so validating the declaration literally would reject legitimate GSN. Each is documented with an `rdfs:comment` on the shape:
+**Widenings** — places where a declared domain or range is narrower than the class axioms that use the same property, so validating the declaration literally would reject legitimate GSN. The design record gives the reason for each:
 
 * `gsn:contains` — `rdfs:domain` is `Argument ⊔ AssuranceCase ⊔ Module`, but `gsn:Catalogue` carries `contains only Pattern`; `gsn:Catalogue` was added to the domain shape. The `rdfs:range` (`Argument ⊔ Artefact ⊔ Module`) excludes both `gsn:GSNElement` (required by `gsn:Argument`) and `gsn:Pattern` (required by `gsn:Catalogue`), so **no global range shape is emitted for `gsn:contains`** — the range is validated per containing class instead.
 * `gsn:inContextOf` and `gsn:supportedBy` — `rdfs:domain` is `Goal ⊔ Strategy`, but `gsn:Module` carries `owl:allValuesFrom` restrictions on both properties; `gsn:Module` was added to the domain shapes.
 * `gsn:challenges` — `rdfs:range` is `GSNElement`, but `gsn:Goal` and `gsn:Solution` both restrict it to `GSNElement ⊔ Relationship`, and the standard states that a challenge may be directed at any part of an argument; `gsn:Relationship` was added to the range shape.
 
-**Placement note.** The axiom `Argument ⊑ (contains some ArtefactReference and contains some Goal) or (statement some string)` is asserted on the Core class `gsn:Argument` but annotated `coreOrExtension "Confidence Argument Extension"`. The annotation was honoured, so the shape lives in `ontogsn-shapes_4_confidence.ttl` as `gsnsh:ArgumentContentShape`.
+
+## Tests
+
+[`shape_violations.ttl`](../../development/dev_tools/testdata/shape_violations.ttl) has one wrong node for each shape. `development/dev_tools/shacl_check.py` makes sure that each shape reports its node, and it compares all findings with a baseline.
 
 ## Namespaces
 

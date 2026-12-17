@@ -1,0 +1,13 @@
+PREFIX gsn:    <https://w3id.org/OntoGSN/ontology#>
+PREFIX gsnaug: <https://w3id.org/OntoGSN/augmentation#>
+PREFIX schema: <http://schema.org/>
+
+SELECT DISTINCT ?iri WHERE {
+  ?iri gsn:refersTo|gsnaug:linksTo ?part .
+  ?part a gsnaug:ArtefactPart ;
+        gsnaug:partOf ?doc ;
+        gsnaug:tag    ?key .
+  ?doc a schema:DigitalDocument .
+  FILTER(STR(?key) = {{KEY}} || STR(?key) = {{TAG}})
+}
+LIMIT 10

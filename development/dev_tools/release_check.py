@@ -3,6 +3,8 @@
 
     python development/dev_tools/release_check.py            # report, exit 1 on a disagreement
     python development/dev_tools/release_check.py --check    # the same, the form check_all.py calls
+    python development/dev_tools/release_check.py --online   # after a release: also Zenodo and upstream
+    python development/dev_tools/release_check.py --online --no-upstream   # the same, without upstream
 
 It also makes sure that each CHANGELOG entry under the version protocol of
 development/README.md states the version part that it moves, and that the part agrees with
@@ -16,34 +18,62 @@ A disagreement fails the check. A note does not: it marks a place that legitimat
 behind a release, such as the alignment, which a person checks again after each ontology
 release, and the website pages that show the output of a report.
 
-The fields are single header lines, so the script reads them with regular expressions, as
-build_full.py does for the shapes version. It parses no graph, so it costs well under a second
-in the pre-commit hook.
+With --online, the script also asks three hosts, as the last step of a release (see the
+checklist in development/README.md, "Releases"). It asks Zenodo for the newest version of the
+record of the framework, and it compares that version with the version of the framework in
+docs/assets/versions/ontogsn-versions.ttl, if the release moves the major number of a
+component. It asks the two remotes of this clone, origin and upstream, for their branch
+main and their tags, and it compares them. With --no-upstream, it leaves this comparison
+out: the weekly job of reports.yml passes the option, because upstream can be behind origin
+between two releases. It asks w3id.org for the version IRI of the
+ontology and of the Augmentation, which answer when the tag of the version exists. It also
+asks for the IRI of each alignment file, which answers when its rule at w3id.org exists. check_all.py and the pre-commit hook do not pass
+--online, because a check of each commit must not depend on a network or on a release.
+
+The fields are single header lines, so the script reads them with regular expressions. It
+parses no graph, so it costs well under a second in the pre-commit hook.
 """
 import argparse
 import glob
 import io
+import json
 import os
 import re
+import subprocess
 import sys
+import urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-ONTOLOGY = "ontology/serializations/ontogsn.ttl"
-SHAPES_FULL = "ontology/shapes/ontogsn-shapes_0_full.ttl"
-SHAPES = sorted("ontology/shapes/" + name for name in (
-    "ontogsn-shapes_0_full.ttl", "ontogsn-shapes_1_core.ttl", "ontogsn-shapes_2_pattern.ttl",
-    "ontogsn-shapes_3_modular.ttl", "ontogsn-shapes_4_confidence.ttl",
-    "ontogsn-shapes_5_dialectic.ttl"))
+ONTOLOGY = "ontology/ontogsn-main.ttl"
+# the name of the ontology of the GSN standard; "OntoGSN" alone is the framework
+MAIN_NAME = "OntoGSN-Main"
+SHAPES_FULL = "ontology/shapes/ontogsn-main-shapes.ttl"
 AUGMENTATION = "augmentation/ontogsn-augmentation.ttl"
 AUGMENTATION_SHAPES = "augmentation/shapes/ontogsn-augmentation-shapes.ttl"
 AUGMENTATION_README = "augmentation/README.md"
 ALIGNMENT = "alignments/ontogsn-align.ttl"
+# one file for each aligned model; ALIGNMENT imports them, and each has its own version
+ALIGNMENT_SACM = "alignments/ontogsn-align-sacm.ttl"
+ALIGNMENT_PARTS = sorted(["alignments/ontogsn-align-argo.ttl", "alignments/ontogsn-align-aif.ttl",
+                          "alignments/ontogsn-align-amo.ttl", ALIGNMENT_SACM])
 CITATION = "CITATION.cff"
 CHANGELOG = "CHANGELOG.md"
 RELEASES_PAGE = "docs/_pages/releases.md"
 FRONT_PAGE = "docs/index.html"
 RULES_DIR = "ontology/queries/rules"
+
+# The versions of the framework and of its components, and the Zenodo record of the
+# framework. The number is the one of the DOI 10.5281/zenodo.17808330, which stands for
+# every version of the record.
+VERSION_GRAPH = "docs/assets/versions/ontogsn-versions.ttl"
+ZENODO_RECORD = "17808330"
+ZENODO_LATEST = "https://zenodo.org/api/records/{}/versions/latest".format(ZENODO_RECORD)
+# a component of the version graph, and its name in the headings of the CHANGELOG
+GRAPH_COMPONENTS = {"main": "Ontology", "augmentation": "Augmentation",
+                    "alignments": "Alignment", "design": "Design record"}
+# the two remotes of development/README.md, "Releases", by their names in a clone
+WORK_REMOTE, RELEASE_REMOTE = "origin", "upstream"
 
 # the design records that hold a gsndesign:FormalGraph node per described file
 DESIGN_RECORDS = (
@@ -61,7 +91,6 @@ RULE_COUNT_FILES = (
     "development/dev_tools/README.md",
     "docs/_pages/tutorial.md",
     "ontology/queries/README.md",
-    "ontology/serializations/separated/README.md",
     "ontology/shapes/README.md",
 )
 RULE_COUNT_PATTERNS = (r"\b(\d+)\s+SWRL rules\b", r"\bof (\d+) rules fired\b",
@@ -70,8 +99,9 @@ RULE_COUNT_PATTERNS = (r"\b(\d+)\s+SWRL rules\b", r"\bof (\d+) rules fired\b",
 # Pages that show the output of a report or of a run. They follow a release, so a
 # difference here is a note.
 LAGGING_PAGES = (
-    ("docs/evaluation/index.md", r"\|\s*(\d+\.\d+(?:\.\d+)?)\s*\|\s*(?:OOPS!|FOOPS!)"),
-    ("docs/_pages/tutorial.md", r"comes from OntoGSN (\d+\.\d+(?:\.\d+)?)"),
+    # the Evaluation page reads the versions of its reports from the data file of the website
+    ("docs/_data/counts.json", r'"(?:oops|foops)_ontology_version": "(\d+\.\d+(?:\.\d+)?)"'),
+    ("docs/_pages/tutorial.md", r"comes from OntoGSN-Main (\d+\.\d+(?:\.\d+)?)"),
 )
 
 # the component rows of the CHANGELOG that have a "## <name> <version>" heading
@@ -145,9 +175,15 @@ class Report:
             self.errors.append(line)
 
 
+def ontology_header(text):
+    """The block of the ontology node: from its declaration to the `.` before an empty line."""
+    match = re.search(r"^<https://w3id\.org/OntoGSN/ontology>\s+(?:rdf:type|a)\s+owl:Ontology\b"
+                      r".*?\.[ \t]*\r?\n(?=[ \t]*\r?\n|\Z)", text, re.M | re.S)
+    return match.group(0) if match else ""
+
+
 def check_ontology(report):
-    text = read(ONTOLOGY)
-    header = text.split("#################################################################")[0]
+    header = ontology_header(read(ONTOLOGY))
     version = first(r'owl:versionInfo\s+"([^"]+)"', header)
     issued = first(r'terms:issued\s+"([^"]+)"', header)
     modified = first(r'terms:modified\s+"([^"]+)"', header)
@@ -155,10 +191,22 @@ def check_ontology(report):
     if version is None:
         return None, None
 
+    # The ontology has the name OntoGSN-Main. OntoGSN is the name of the framework, as the
+    # section "Names" of development/README.md states.
+    report.same("dc:title", first(r'dc:title\s+"([^"]+)"', header), MAIN_NAME, ONTOLOGY)
+    report.holds((MAIN_NAME + " (Version ") in header,
+                 "{}: terms:bibliographicCitation does not name {}".format(ONTOLOGY, MAIN_NAME))
+    # A citation names the component, and then the framework with its calendar version,
+    # because the Zenodo record holds the framework.
+    framework = framework_version()
+    for path, text in ((ONTOLOGY, header), (AUGMENTATION, read(AUGMENTATION))):
+        report.same("the version of the framework in terms:bibliographicCitation",
+                    first(r'terms:bibliographicCitation\s+"[^"]*In OntoGSN \(Version ([^)]+)\)', text),
+                    framework, path)
     report.same("owl:versionIRI", first(r"owl:versionIRI\s+<([^>]+)>", header),
                 "https://w3id.org/OntoGSN/ontology/" + version, ONTOLOGY)
     report.same("the version in terms:bibliographicCitation",
-                first(r'terms:bibliographicCitation\s+"[^"]*\(Version ([^)]+)\)', header),
+                first(r'terms:bibliographicCitation\s+"[^"]*?\(Version ([^)]+)\)', header),
                 version, ONTOLOGY)
     prior = first(r"owl:priorVersion\s+<([^>]+)>", header)
     report.holds(prior is not None and not prior.endswith("/" + version),
@@ -169,27 +217,31 @@ def check_ontology(report):
                      ONTOLOGY, modified, issued))
 
     cff = read(CITATION)
-    report.same("version", first(r'^version:\s*"?([^"\n]+)"?', cff, re.M), version, CITATION)
+    # CITATION.cff cites the framework, so it has the name and the version of the framework
+    report.same("title", first(r'^title:\s*"?([^"\n]+)"?', cff, re.M), "OntoGSN", CITATION)
+    report.same("version", first(r'^version:\s*"?([^"\n]+)"?', cff, re.M), framework, CITATION)
     report.same("date-released", first(r'^date-released:\s*"?([^"\n]+)"?', cff, re.M),
                 issued, CITATION)
 
     report.same("gsnaug:augmentedOntoGSNVersion",
                 first(r'gsnaug:augmentedOntoGSNVersion\s+"([^"]+)"', read(AUGMENTATION)),
                 version, AUGMENTATION)
-    report.same('"Written against OntoGSN"',
-                first(r"Written against \*\*OntoGSN ([^*]+)\*\*", read(AUGMENTATION_README)),
+    report.same('"Written against OntoGSN-Main"',
+                first(r"Written against \*\*OntoGSN-Main ([^*]+)\*\*", read(AUGMENTATION_README)),
                 version, AUGMENTATION_README)
     report.same("the version in the citation",
-                first(r"OntoGSN \(Version ([^)]+)\)", read(FRONT_PAGE)), version, FRONT_PAGE)
+                first(r"OntoGSN \(Version ([^)]+)\)", read(FRONT_PAGE)), framework, FRONT_PAGE)
     report.holds(re.search(r"\|\s*Ontology\s*\|\s*\[" + re.escape(version) + r"\]",
                            read(RELEASES_PAGE)) is not None,
                  "{}: no row for ontology {}".format(RELEASES_PAGE, version))
 
     # The alignment is checked by a person after each ontology release, and the annotation
     # records the release of the last check. A difference is the signal to check again.
-    report.same("gsnalign:alignedOntoGSNVersion",
-                first(r'gsnalign:alignedOntoGSNVersion\s+"([^"]+)"', read(ALIGNMENT)),
-                version, ALIGNMENT, note=True)
+    # Each alignment file states the annotation, because each can be loaded alone.
+    for path in [ALIGNMENT] + ALIGNMENT_PARTS:
+        report.same("gsnalign:alignedOntoGSNVersion",
+                    first(r'gsnalign:alignedOntoGSNVersion\s+"([^"]+)"', read(path)),
+                    version, path, note=True)
     for path, pattern in LAGGING_PAGES:
         for found in re.findall(pattern, read(path)):
             report.same("the ontology version", found, version, path, note=True)
@@ -197,11 +249,13 @@ def check_ontology(report):
 
 
 def check_components(report):
-    versions = {path: version_info(path) for path in SHAPES}
-    for path in SHAPES:
-        report.same("owl:versionInfo", versions[path], versions[SHAPES_FULL], path)
     report.same("owl:versionInfo", version_info(AUGMENTATION_SHAPES),
                 version_info(AUGMENTATION), AUGMENTATION_SHAPES)
+    # The SACM file maps terms of the Augmentation, so it also records that version. As for
+    # the ontology version, a difference is a note: a person checks the file again.
+    report.same("gsnalign:alignedAugmentationVersion",
+                first(r'gsnalign:alignedAugmentationVersion\s+"([^"]+)"', read(ALIGNMENT_SACM)),
+                version_info(AUGMENTATION), ALIGNMENT_SACM, note=True)
 
 
 def check_changelog(report, version, issued):
@@ -345,11 +399,138 @@ def check_rule_counts(report):
     return rules
 
 
+def framework_version():
+    """The newest version of the framework in the version graph, or None."""
+    releases = framework_releases()
+    return releases[0][0] if releases else None
+
+
+def framework_releases(text=None):
+    """[(version of the framework, {name in the CHANGELOG: version of the component})], newest
+    first, from the version graph, or from the text of another revision of it."""
+    found = []
+    for block in re.split(r"\n\s*\n", read(VERSION_GRAPH) if text is None else text):
+        version = first(r"^ver:ontogsn-(\d{4}\.\d+\.\d+)\b", block, re.M)
+        if not version:
+            continue
+        parts = {GRAPH_COMPONENTS[key]: number
+                 for key, number in re.findall(r"\bver:([a-z]+)-(\d+\.\d+(?:\.\d+)?)\b", block)
+                 if key in GRAPH_COMPONENTS}
+        found.append((version, parts))
+    return sorted(found, key=lambda release: version_tuple(release[0]), reverse=True)
+
+
+def highest_part(release, before):
+    """The highest version part that a component moves in a release of the framework, and
+    the components of the release without an entry that states a part."""
+    stated = {(name, version): first(r"^Version part: (\w+)\.", body, re.M)
+              for name, version, _, body in changelog_entries(read(CHANGELOG))}
+    moved = [(name, version) for name, version in sorted(release[1].items())
+             if not before or before[1].get(name) != version]
+    parts = [stated.get(key) for key in moved]
+    unknown = ["{} {}".format(*key) for key, part in zip(moved, parts) if part not in PARTS]
+    known = [part for part in parts if part in PARTS]
+    return (min(known, key=PARTS.index) if known else None), unknown
+
+
+def check_zenodo(report):
+    """A release of the framework that moves the major number of a component has a Zenodo
+    copy. One copy is an exception to the rule: the one of the release that the paper states,
+    which a person adds when the paper is submitted."""
+    releases = framework_releases()
+    report.holds(bool(releases), VERSION_GRAPH + ": no version of the framework")
+    if not releases:
+        return
+    newest, before = releases[0], (releases[1] if len(releases) > 1 else None)
+    part, unknown = highest_part(newest, before)
+    for name in unknown:
+        report.notes.append("{}: no entry with a version part for {}".format(CHANGELOG, name))
+    try:
+        request = urllib.request.Request(ZENODO_LATEST, headers={
+            "User-Agent": "release_check", "Accept": "application/json"})
+        with urllib.request.urlopen(request, timeout=30) as answer:
+            record = json.load(answer)
+    except (OSError, ValueError) as error:
+        report.errors.append("{} did not answer ({})".format(ZENODO_LATEST, type(error).__name__))
+        return
+    archived = (record.get("metadata") or {}).get("version")
+    where = "the newest version of the Zenodo record {}".format(ZENODO_RECORD)
+    if part == "major":
+        # the copy of the framework has the version of the framework
+        report.same("the version", archived, newest[0], where)
+    else:
+        report.notes.append("{} is {}. OntoGSN {} moves no major number, so it needs no copy"
+                            .format(where, archived, newest[0]))
+
+
+def remote_refs(remote):
+    """{name of the branch main or of a tag: commit} of a remote, or None with the reason."""
+    done = subprocess.run(["git", "ls-remote", "--heads", "--tags", remote],
+                          cwd=REPO, capture_output=True, text=True)
+    if done.returncode:
+        return None, (done.stderr.strip().splitlines() or ["no answer"])[-1]
+    refs = {}
+    for line in done.stdout.splitlines():
+        commit, _, name = line.partition("\t")
+        # "^{}" is the commit behind an annotated tag, and that is the one to compare
+        if name == "refs/heads/main" or name.startswith("refs/tags/"):
+            refs[name[:-3] if name.endswith("^{}") else name] = commit
+    return refs, None
+
+
+def check_upstream(report):
+    """After a release, upstream has the branch main and the tags of origin."""
+    work, why = remote_refs(WORK_REMOTE)
+    release, why_not = remote_refs(RELEASE_REMOTE)
+    for remote, refs, reason in ((WORK_REMOTE, work, why), (RELEASE_REMOTE, release, why_not)):
+        report.holds(refs is not None, "the remote {} did not answer: {}".format(remote, reason))
+    if work is None or release is None:
+        return
+    for name in sorted(work):
+        short = name.replace("refs/heads/", "the branch ").replace("refs/tags/", "the tag ")
+        report.same(short, release.get(name, None) and release[name][:7], work[name][:7],
+                    "the remote " + RELEASE_REMOTE)
+
+
+def answers(iri):
+    """Does the IRI answer 200, to a request for Turtle?"""
+    request = urllib.request.Request(iri, headers={"Accept": "text/turtle",
+                                                   "User-Agent": "release_check"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as answer:
+            return answer.status == 200
+    except (OSError, ValueError):
+        return False
+
+
+def check_iris(report):
+    """After a release, the version IRI of the ontology and of the Augmentation answers,
+    because the tag of the version exists. The IRI of each alignment file answers, because
+    its rule at w3id.org exists."""
+    for path in (ONTOLOGY, AUGMENTATION):
+        iri = first(r"owl:versionIRI\s+<([^>]+)>", read(path))
+        report.holds(iri is not None and answers(iri),
+                     "{}: the version IRI {} does not answer 200".format(path, iri))
+    for path in ALIGNMENT_PARTS:
+        iri = first(r"^<(https://w3id\.org/OntoGSN/alignment/[^>]+)>", read(path), re.M)
+        report.holds(iri is not None and answers(iri),
+                     "{}: the ontology IRI {} does not answer 200".format(path, iri))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true",
                     help="accepted for symmetry with the other checks; the script never writes")
-    ap.parse_args()
+    ap.add_argument("--online", action="store_true",
+                    help="after a release: also compare the newest Zenodo version with the "
+                         "version of the framework, the remote upstream with origin, and "
+                         "the IRIs with what w3id.org answers")
+    ap.add_argument("--no-upstream", action="store_true",
+                    help="with --online: leave out the comparison of the remote upstream "
+                         "with origin")
+    args = ap.parse_args()
+    if args.no_upstream and not args.online:
+        ap.error("--no-upstream needs --online")
 
     report = Report()
     version, issued = check_ontology(report)
@@ -358,6 +539,11 @@ def main():
     check_version_parts(report)
     check_design_records(report)
     rules = check_rule_counts(report)
+    if args.online:
+        check_zenodo(report)
+        if not args.no_upstream:
+            check_upstream(report)
+        check_iris(report)
 
     for line in report.notes:
         print("note: " + line)

@@ -1,0 +1,768 @@
+/* =========================================================================
+   Hub: fortiss light theme, the subset the assurance-case app uses: the
+   shared :root palette and layout primitives, and the .ac-* block.
+   ========================================================================= */
+:root {
+  --fortiss-blue: #284AC4;
+  --deep-blue:    #004696;
+  --navy:         #13294B;
+  --dark-navy:    #192846;
+  --light-blue:   #7FA2D5;
+  --yellow:       #FFCD1C;
+  --orange:       #FBAE40;
+  --white:        #FFFFFF;
+
+  --bg:           #FFFFFF;
+  --surface:      #FFFFFF;
+  --surface-2:    #F4F6FA;
+  --line:         #E7E6E6;
+  --line-blue:    #C9D1DE;
+  --text:         var(--navy);
+  --muted:        #4A5A75;
+
+  --shadow:       0 1px 2px rgba(19, 41, 75, 0.08);
+  --cat-neutral:  #6E7A8F;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.5 "Museo Sans", "Nunito Sans", "Source Sans 3", Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-kerning: normal;
+  height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* ---------- header (signature deep-blue block) ---------- */
+.app-header {
+  flex: none;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 26px; background: var(--deep-blue); z-index: 10;
+}
+.brand { display: flex; align-items: center; gap: 16px; }
+.brand .logo { height: 30px; width: auto; display: block; }
+.brand .brand-sep { width: 1px; height: 30px; background: var(--light-blue); opacity: .5; }
+.app-header h1 { font-size: 17px; font-weight: 700; margin: 0; color: var(--white); letter-spacing: .2px; }
+
+.tabs { display: flex; gap: 4px; background: rgba(255, 255, 255, .12); padding: 4px; border-radius: 4px; }
+.tab {
+  background: transparent; color: var(--light-blue); border: 0; cursor: pointer;
+  padding: 7px 18px; border-radius: 3px; font-size: 13px; font-weight: 500;
+  transition: .15s;
+}
+.tab:hover { color: var(--white); }
+.tab.active { background: var(--white); color: var(--deep-blue); font-weight: 700; }
+
+main { flex: 1 1 auto; min-height: 0; padding: 20px 26px; display: flex; flex-direction: column; }
+.panel { display: none; }
+.panel.active { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+
+.panel-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; gap: 16px; flex-wrap: wrap; }
+.panel-head h2 { margin: 0 0 2px; font-size: 22px; font-weight: 700; color: var(--deep-blue); }
+.muted, .sub { color: var(--muted); }
+.muted { font-size: 14px; margin: 0; }
+
+.legend { display: flex; gap: 18px; font-size: 12px; color: var(--muted); align-items: center; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: var(--shadow);
+}
+
+.search { flex: none; padding: 12px; border-bottom: 1px solid var(--line); }
+.search input {
+  width: 100%; padding: 9px 12px; border-radius: 3px; border: 1px solid var(--line-blue);
+  background: var(--white); color: var(--text); font-size: 14px; outline: none;
+  font-family: inherit;
+}
+.search input::placeholder { color: var(--muted); }
+.search input:focus { border-color: var(--fortiss-blue); border-width: 2px; padding: 8px 11px; }
+
+.empty { padding: 20px; text-align: center; color: var(--muted); font-size: 13px; }
+
+.btn {
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  background: var(--deep-blue); color: var(--white); border: 1px solid var(--deep-blue);
+  border-radius: 3px; padding: 6px 14px; transition: .15s;
+}
+.btn:hover { background: var(--fortiss-blue); border-color: var(--fortiss-blue); }
+.btn-ghost { background: var(--white); color: var(--deep-blue); border-color: var(--line-blue); }
+.btn-ghost:hover { background: var(--white); border-color: var(--fortiss-blue); color: var(--fortiss-blue); }
+.btn-sm { font-size: 12px; padding: 4px 10px; }
+
+/* =========================================================================
+   ASSURANCE CASE (GSN)
+   The case opens as a dot map and any element can be double-clicked into a
+   text box. Colour carries status; the GSN shapes come back the moment an
+   element is boxed (rectangle = goal, parallelogram = strategy, circle =
+   solution). The interaction pattern: a clickable structure tree beside a
+   detail panel.
+   ========================================================================= */
+#tab-assurance, #tab-links {
+  --ac-sat:    #1E8E3E;
+  --ac-notsat: #C8332E;
+  --ac-doubt:  #9C6F00;
+  --ac-defeater: #7A1C1C;
+  --ac-na:     #8794A8;
+  --ac-goal:   var(--deep-blue);
+  --ac-strat:  #B4741A;
+  --ac-ctx:    #7FA2D5;
+  /* A goal that is stated and carries no truth value yet: nothing has said
+     satisfied or not satisfied about it. A brighter, cyan-leaning blue
+     separates it from the muted periwinkle the context elements own. */
+  --ac-open:   #2F9BE0;
+  /* The evidence behind the argument: an artefact, and a mechanism that fetches,
+     checks or produces one. Two colours no status and no other kind uses: a
+     magenta, well away from a satisfied solution's green. */
+  --ac-art:    #B5408A;
+  --ac-mech:   #8A6BB1;
+  /* An artefact part: the artefact's colour, lighter. */
+  --ac-part:   #DFA3C8;
+  /* A data reference: the selection a template is instantiated from. */
+  --ac-data:   #7D8A2E;
+  --ac-edge:   #D2D7E0;   /* the curves: light grey, they are the background */
+  --ac-head:   #8B94A6;   /* the arrowheads: medium grey, they point */
+  position: relative;
+}
+
+.ac-legend { flex-wrap: wrap; gap: 5px 13px; }
+.ac-lg { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+/* Every element on the map is the same dot, kind and status carried by colour:
+   so every legend swatch is that dot, in that colour. */
+.ac-lg.ac-sat { background: var(--ac-sat); }
+.ac-lg.ac-notsat { background: var(--ac-notsat); }
+.ac-lg.ac-na { background: var(--ac-na); }
+.ac-lg.ac-none, .ac-lg-open { background: var(--ac-open); }
+/* The undeveloped mark: outline only, dashed, nothing inside: as on the map. */
+.ac-lg-undev { background: none; border: 1px dashed var(--ac-na); }
+.ac-lg.ac-doubt { background: var(--ac-doubt); }
+.ac-lg-doubt { background: var(--white); box-shadow: 0 0 0 2px var(--ac-doubt); }
+.ac-lg-context { background: var(--ac-ctx); }
+.ac-lg-defeater { background: var(--ac-defeater); }
+/* GSN's cross over a defeated element: two diagonals over the dot. */
+.ac-lg-defeated { position: relative; }
+.ac-lg-defeated::before, .ac-lg-defeated::after {
+  content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1.4px; margin-left: -.7px;
+  background: var(--navy); box-shadow: 0 0 0 .8px var(--white); transform: rotate(45deg);
+}
+.ac-lg-defeated::after { transform: rotate(-45deg); }
+/* A copy: the hollow mark of an element that is drawn in another place. */
+.ac-lg-copy { background: var(--white); box-shadow: inset 0 0 0 2px var(--ac-sat); }
+.ac-lg-artefact { background: var(--ac-art); }
+.ac-lg-mechanism { background: var(--ac-mech); }
+.ac-lg-part { background: var(--ac-part); }
+/* A data reference is a triangle on the map, so its swatch is one too. */
+.ac-lg-idr { background: var(--ac-data); border-radius: 0; clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+.ac-lg-sep { width: 1px; height: 14px; background: var(--line); }
+/* Uninstantiated: the same dot at half strength: a placeholder, not yet real. */
+
+.ac-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px; }
+.ac-graphcard { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+/* The column scrolls as one: every card takes the height it needs, and a
+   card that sits above the fold pushes the rest
+   down rather than squeezing it. */
+.ac-side { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.ac-side > .card { flex: none; }
+
+.ac-toolbar { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+/* The two views of the case sit first in the row, before the search. */
+.ac-subtabs { display: inline-flex; gap: 2px; padding: 2px; border-radius: 4px; background: var(--surface-2); }
+.ac-subtab { font: inherit; font-size: 12px; padding: 4px 10px; border: 1px solid transparent; border-radius: 3px;
+             background: none; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.ac-subtab:hover { color: var(--fortiss-blue); }
+.ac-subtab.active { background: var(--white); color: var(--deep-blue); font-weight: 700; border-color: var(--line-blue); }
+.ac-toolbar .search { flex: 1 1 150px; max-width: 260px; padding: 0; border: 0; min-width: 150px; }
+.ac-filterwrap { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+.ac-filterwrap[hidden] { display: none; }
+.ac-filterwrap select { font: inherit; font-size: 12px; padding: 4px 6px; border: 1px solid var(--line-blue); border-radius: 3px; background: var(--white); color: var(--text); }
+.ac-checks { display: flex; align-items: center; gap: 10px; padding: 0 2px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); padding-left: 10px; padding-right: 10px; }
+.ac-check { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; }
+.ac-check input { margin: 0; cursor: pointer; }
+/* A control whose glyph is its label: square padding, and the name it would
+   have carried lives in aria-label. Dimmed while it is in flight. */
+.ac-iconbtn { display: inline-flex; align-items: center; justify-content: center;
+              padding: 4px 8px; line-height: 0; }
+.ac-iconbtn svg { display: block; }
+.ac-iconbtn:disabled { opacity: .45; cursor: default; border-color: var(--line-blue); }
+#ac-refresh-status:empty { display: none; }
+.ac-zoom { display: inline-flex; gap: 2px; }
+.ac-zoom .btn-sm { min-width: 30px; }
+.ac-count { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+.ac-canvas { flex: 1 1 auto; min-height: 0; overflow: auto; background: var(--surface-2); }
+/* The map runs left to right and grows downwards, so it is pinned to the top
+   left and the page scrolls vertically. A horizontal scrollbar appears only
+   once a text box widens a column. */
+.ac-svg { display: block; }
+.ac-canvas:focus-visible { outline: 2px solid var(--fortiss-blue); outline-offset: -2px; }
+
+/* ---- edges ----
+   One treatment for all of them: a thin light-grey curve with a medium-grey
+   head, so the lines read as background and the marks read as content. What
+   kind of link it is stays legible in the dash pattern, not in a colour:
+   colour on the map belongs to status. */
+.ac-edge { fill: none; stroke: var(--ac-edge); stroke-width: .8; }
+.ac-edge-context { stroke-width: .7; }
+.ac-edge-challenge { stroke-dasharray: 3 2; }
+/* The Defeaters view: the short arrow from the hollow copy of an answer to
+   what it challenges. Same dash, a shade darker than a defeater's own arrow. */
+.ac-edge-copy { stroke: var(--ac-head); stroke-opacity: .75; }
+/* The line of the selection: from an element to a hollow copy of it. It is
+   drawn for the selected element only, so it carries the selection's blue. */
+.ac-edge-sel { stroke: var(--fortiss-blue); stroke-width: 1.1; stroke-opacity: 1; }
+.ac-arrowhead-sel { fill: var(--fortiss-blue); }
+/* A solution cited from several places draws several lines into one dot; at
+   full opacity the fan is a solid wedge, so the reuse reads better faint. */
+.ac-edge-shared { stroke-opacity: .38; }
+/* "refers to" and "fetched / checked with": dotted, so the evidence reads as
+   attached to the argument rather than part of it. */
+.ac-edge-artefact, .ac-edge-mechanism, .ac-edge-part { stroke-dasharray: 1.5 2; stroke-width: .7; }
+/* An element to its data reference: dotted, with no head, as GSN draws it. */
+.ac-edge-dataref { stroke-dasharray: 1 1.6; stroke-width: .7; }
+/* A challenge to a link ends on the link's dot, not on an element. */
+.ac-edge-link { stroke: var(--ac-head); stroke-opacity: .7; }
+/* A link a standing challenge puts in doubt. */
+.ac-edge-doubt { stroke: var(--ac-doubt); stroke-opacity: .7; }
+/* The dot on a relationship, at the middle of its edge: GSN's decorators, a
+   size under an element's dot. Plain: a link. Solid: multiple. Hollow:
+   optional. Diamond: a choice. Doubt colour: a standing challenge to it.
+   Drawn on a template's decorated links only, and on any link a challenge
+   ends on or puts in doubt. A plain or instantiated link has none. */
+.ac-reldot { fill: var(--ac-head); stroke: none; }
+.ac-reldot-multi, .ac-reldot-choice { fill: var(--deep-blue); }
+.ac-reldot-opt { fill: var(--white); stroke: var(--deep-blue); stroke-width: .6; }
+.ac-reldot-doubt { fill: var(--ac-doubt); stroke: var(--ac-doubt); }
+.ac-reldot-opt.ac-reldot-doubt { fill: var(--white); }
+.ac-arrowhead { fill: var(--ac-head); }
+/* GSN's hollow head: "in context of", not "supported by". Shape, not colour. */
+.ac-arrowhead-ctx { fill: none; stroke: var(--ac-head); stroke-width: 1.6; }
+.ac-arrowhead-ch { fill: var(--ac-head); }
+.ac-arrowhead-ev { fill: var(--ac-head); }
+
+/* ---- nodes: dots ---- */
+.ac-node { cursor: pointer; }
+.ac-hitbox { fill: transparent; }
+.ac-dot { stroke: none; }
+.ac-shape { fill: var(--ac-goal); }
+.ac-k-context .ac-shape, .ac-k-assumption .ac-shape, .ac-k-justification .ac-shape,
+.ac-k-module .ac-shape { fill: var(--ac-ctx); }
+.ac-k-module .ac-shape { fill: var(--deep-blue); }
+/* A defeater is dark red whatever its status: the status rules below would
+   paint a standing issue (a true goal) green. */
+.ac-node.ac-k-defeater .ac-shape { fill: var(--ac-defeater); }
+.ac-k-artefact .ac-shape { fill: var(--ac-art); }
+.ac-k-mechanism .ac-shape { fill: var(--ac-mech); }
+.ac-k-part .ac-shape { fill: var(--ac-part); }
+.ac-k-idr .ac-shape { fill: var(--ac-data); }
+.ac-s-sat .ac-shape { fill: var(--ac-sat); }
+.ac-s-notsat .ac-shape { fill: var(--ac-notsat); }
+.ac-s-na .ac-shape { fill: var(--ac-na); }
+/* A goal with no verdict on it at all. See --ac-open. */
+.ac-k-goal.ac-s-none .ac-shape { fill: var(--ac-open); }
+/* Undeveloped: GSN's "stated, nothing argues it yet". An outline with nothing
+   inside says that better than a white disc, which reads as a hole punched in
+   the map. Opened boxes keep their fill: text has to stay readable where an
+   edge passes behind it, and their dashed border already carries the same. */
+.ac-isundev .ac-dot { fill: none; stroke: var(--ac-na); stroke-width: 1; stroke-dasharray: 1.7 1.3; }
+.ac-ring { fill: none; stroke: var(--ac-doubt); stroke-width: 1; }
+.ac-isdefeated .ac-ring { stroke: var(--ac-notsat); stroke-dasharray: 2 1.4; }
+.ac-hit .ac-dot { stroke: var(--yellow); stroke-width: 2.4; }
+.ac-node:hover .ac-dot, .ac-node:focus-visible .ac-dot { stroke: var(--navy); stroke-width: 1.6; }
+/* The other drawn copies of the element under the pointer (.ac-twin) or
+   selected (.ac-same): a context or a piece of evidence stands beside each
+   of its owners, and these marks say it is one element. */
+.ac-node.ac-twin .ac-dot { stroke: var(--fortiss-blue); stroke-width: 1.8; }
+.ac-node.ac-same .ac-dot { stroke: var(--fortiss-blue); stroke-width: 2.4; }
+.ac-isbox.ac-twin .ac-shape, .ac-isbox.ac-same .ac-shape { stroke: var(--fortiss-blue); stroke-width: 3; }
+/* Written .ac-node.ac-sel, not .ac-sel, so it outweighs the hover rule above:
+   the thicker border is the whole of the selection cue now, and it must not
+   thin out again the moment the pointer rests on what was just clicked. */
+.ac-node.ac-sel .ac-dot { stroke: var(--navy); stroke-width: 2.4; }
+.ac-node:focus, .ac-node:focus-visible { outline: none; }
+
+/* ---- nodes: badges, copies, the cross ----
+   A badge is a challenger drawn small on the corner of what it challenges.
+   Its halo, in the canvas colour, keeps it apart from the mark and the lines
+   under it. */
+.ac-badgehalo { fill: var(--surface-2); stroke: var(--surface-2); stroke-width: 2; }
+.ac-isbadge .ac-ring { stroke-width: .9; }
+/* A copy stands for an element that is drawn in another place: hollow, its
+   outline in the colour the element has there. */
+.ac-node.ac-iscopy .ac-shape { fill: var(--surface-2); stroke: var(--ac-goal); stroke-width: 1.1; }
+.ac-node.ac-iscopy.ac-s-sat .ac-shape { stroke: var(--ac-sat); }
+.ac-node.ac-iscopy.ac-s-notsat .ac-shape { stroke: var(--ac-notsat); }
+.ac-node.ac-iscopy.ac-s-na .ac-shape { stroke: var(--ac-na); }
+.ac-node.ac-iscopy.ac-k-goal.ac-s-none .ac-shape { stroke: var(--ac-open); }
+.ac-node.ac-iscopy.ac-k-defeater .ac-shape { stroke: var(--ac-defeater); }
+/* The marks of the pointer and of the selection, which the rules above
+   would otherwise outweigh on a copy, and which a badge shows on its shape. */
+.ac-node.ac-isbadge:hover .ac-shape, .ac-node.ac-iscopy:hover .ac-shape,
+.ac-node.ac-isbadge:focus-visible .ac-shape, .ac-node.ac-iscopy:focus-visible .ac-shape { stroke: var(--navy); stroke-width: 1.4; }
+.ac-node.ac-isbadge.ac-twin .ac-shape, .ac-node.ac-iscopy.ac-twin .ac-shape { stroke: var(--fortiss-blue); stroke-width: 1.6; }
+.ac-node.ac-isbadge.ac-same .ac-shape, .ac-node.ac-iscopy.ac-same .ac-shape { stroke: var(--fortiss-blue); stroke-width: 2; }
+.ac-node.ac-isbadge.ac-sel .ac-shape, .ac-node.ac-iscopy.ac-sel .ac-shape { stroke: var(--navy); stroke-width: 2; }
+.ac-node.ac-isbadge.ac-hit .ac-shape { stroke: var(--yellow); stroke-width: 2; }
+/* GSN's cross over a defeated element or a cleared defeater: two dark
+   diagonals over a light casing, so the cross reads on a dark mark too.
+   Over an opened box it is thin and faint, and the words stay readable. */
+.ac-cross-case { fill: none; stroke: var(--surface-2); stroke-width: 1.5; stroke-linecap: round; pointer-events: none; }
+.ac-cross { fill: none; stroke: var(--navy); stroke-width: .7; stroke-linecap: round; pointer-events: none; }
+.ac-cross-case.ac-cross-box { stroke: none; }
+.ac-cross.ac-cross-box { stroke-width: 1; stroke-opacity: .28; }
+
+/* ---- nodes: boxes (double-clicked open) ---- */
+.ac-isbox .ac-shape { fill: var(--white); stroke: var(--ac-goal); stroke-width: 1.4; }
+.ac-isbox.ac-k-module .ac-shape { stroke: var(--deep-blue); stroke-dasharray: 5 3; }
+.ac-isbox.ac-k-context .ac-shape, .ac-isbox.ac-k-assumption .ac-shape,
+.ac-isbox.ac-k-justification .ac-shape { stroke: var(--ac-ctx); }
+.ac-node.ac-isbox.ac-k-defeater .ac-shape { stroke: var(--ac-defeater); stroke-dasharray: 4 2; }
+.ac-isbox.ac-k-artefact .ac-shape { stroke: var(--ac-art); }
+.ac-isbox.ac-k-mechanism .ac-shape { stroke: var(--ac-mech); stroke-dasharray: 2 2; }
+.ac-isbox.ac-k-part .ac-shape { stroke: var(--ac-part); stroke-dasharray: 2 2; }
+.ac-isbox.ac-k-idr .ac-shape { stroke: var(--ac-data); stroke-linejoin: round; }
+.ac-isbox.ac-s-sat .ac-shape { stroke: var(--ac-sat); }
+.ac-isbox.ac-s-notsat .ac-shape { stroke: var(--ac-notsat); }
+.ac-isbox.ac-s-na .ac-shape { stroke: var(--ac-na); stroke-dasharray: 4 3; }
+.ac-isbox.ac-doubted .ac-shape { stroke-dasharray: 6 2; }
+/* An uninstantiated box: dashed border, full fill (text has to stay readable),
+   and the GSN marker: a hollow triangle under the element: drawn by drawBox. */
+.ac-isbox.ac-isuninst .ac-shape { stroke-dasharray: 3 2.5; fill-opacity: 1; }
+/* GSN's uninstantiated triangle: hollow, pointing at its element from the
+   side its arrows leave, the drawing's triangle turned with the tree. */
+.ac-uninstmark { fill: var(--white); stroke: var(--ac-na); stroke-width: .9; }
+.ac-uninstmark-dot { stroke-width: .5; }
+/* An away goal: the module it belongs to is written in its own tab below. */
+.ac-awaytab { fill: var(--surface-2); stroke: var(--ac-goal); stroke-width: 1; }
+.ac-awaytext { font-size: 8.5px; font-weight: 700; fill: var(--deep-blue); letter-spacing: .3px; }
+.ac-isbox.ac-sel .ac-shape { stroke-width: 3; fill: #F3F7FF; }
+.ac-isbox.ac-hit .ac-shape { fill: #FFF8DC; }
+
+/* The statement of an opened solution sits on a plate laid over the circle, so
+   the circle can stay small while the text wraps across it. */
+.ac-plate { fill: rgba(255, 255, 255, .88); stroke: none; }
+/* Its id stands above the plate, half on the page and half on the circle:
+   dark text with a white halo reads on both. */
+.ac-isbox .ac-id.ac-id-plate {
+  fill: var(--deep-blue); stroke: rgba(255, 255, 255, .88); stroke-width: 3px;
+  stroke-linejoin: round; paint-order: stroke;
+}
+
+.ac-id { font-size: 10.5px; font-weight: 700; fill: var(--deep-blue); font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.ac-crit { font-size: 9.5px; font-weight: 700; fill: var(--muted); letter-spacing: .3px; text-transform: uppercase; }
+.ac-line { font-size: 11.5px; fill: var(--text); }
+.ac-s-na .ac-line { fill: var(--muted); }
+
+/* The number beside a mark: how much of a goal's support stands. One ink on a
+   tinted pill, so it annotates the map instead of competing with it. Sizes
+   come from rail() in assurance.js, which measures the pill from them. */
+.ac-badge { fill: rgba(19, 41, 75, .07); stroke: none; }
+.ac-share { font-weight: 700; font-variant-numeric: tabular-nums; fill: var(--muted); }
+
+/* The minimise handle is the glyph and nothing else: no disc, no outline. */
+.ac-toggle { cursor: pointer; }
+/* The row under a box's words that shows or hides its snippet, and the
+   title over a snippet in the detail panel. */
+.ac-sniptoggle { cursor: pointer; }
+.ac-sniptoggle text { font-size: 9.5px; font-weight: 700; fill: var(--muted); letter-spacing: .3px; text-transform: uppercase; }
+.ac-sniptoggle:hover text { fill: var(--fortiss-blue); }
+.ac-snipline { stroke: var(--line-blue); stroke-width: 1; }
+.ac-sniptitle { font-weight: 700; margin: 2px 0 3px; }
+.ac-togglehit { fill: transparent; }
+.ac-toggle text { font-size: 7.5px; font-weight: 700; fill: var(--ac-head); }
+.ac-isbox .ac-toggle text { font-size: 12px; }
+.ac-toggle:hover text { fill: var(--fortiss-blue); }
+
+/* ---- side panels ---- */
+.ac-summary, .ac-detail { padding: 14px 16px; font-size: 13px; }
+.ac-summary { flex: none; }
+.ac-detail { flex: none; }
+.ac-summary h3 { margin: 0 0 6px; font-size: 15px; color: var(--deep-blue); }
+.ac-summary h4, .ac-detail h4 { margin: 16px 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.ac-acts { display: flex; gap: 6px; margin-bottom: 10px; }
+
+/* ---- the one action in the glance: rebuild ----
+   Deliberately plain. It re-runs the builder over argument/, nothing more. */
+.ac-flows { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 2px; align-items: center; }
+.ac-flow { display: inline-flex; align-items: center; gap: 6px; font: inherit;
+  font-size: 11.5px; padding: 4px 9px; border: 1px solid var(--line-blue);
+  border-radius: 3px; background: var(--white); color: var(--deep-blue);
+  cursor: pointer; }
+.ac-flow:hover:not(:disabled) { border-color: var(--fortiss-blue); background: var(--surface-2); }
+.ac-flow:disabled { color: var(--muted); border-color: var(--line); cursor: default; }
+.ac-flows-wide { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.ac-refusal { margin: 8px 0 0; padding: 7px 9px; font-size: 11.5px; line-height: 1.45;
+  border-left: 3px solid var(--ac-notsat); background: rgba(200, 51, 46, .07);
+  color: var(--navy); border-radius: 0 3px 3px 0; white-space: pre-wrap; }
+
+.ac-noteacts { display: flex; align-items: center; gap: 7px; margin-top: 7px; }
+.ac-note-status { font-size: 11px; color: var(--muted); }
+.ac-stamp { margin: -2px 0 10px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+/* The Example view's note that the example is fictional. */
+.ac-info { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px;
+  margin-left: 4px; vertical-align: 2px; border: 1px solid var(--deep-blue); border-radius: 50%;
+  font: italic 700 10px/1 Georgia, serif; color: var(--deep-blue); cursor: help; }
+.ac-info:hover, .ac-info:focus-visible { outline: none; background: var(--deep-blue); color: var(--white); }
+/* "Run now" in the Example view: what a mechanism's query answers now. */
+.ac-live-wrap { max-height: 260px; overflow: auto; margin: 4px 0 8px; border: 1px solid var(--line-blue); }
+.ac-live { border-collapse: collapse; font-size: 11px; width: 100%; }
+.ac-live th, .ac-live td { padding: 2px 6px; text-align: left; vertical-align: top;
+  border-bottom: 1px solid var(--line-blue); }
+.ac-live th { position: sticky; top: 0; background: var(--white); font-weight: 600; }
+/* The Audit card reads the case alone; it stands aside in the Example view. */
+.ac-audit-card[hidden] { display: none; }
+/* The bar carries its own counts, so a segment gets a floor wide enough to hold
+   two digits. */
+.ac-bar { display: flex; height: 22px; border-radius: 3px; overflow: hidden; }
+.ac-bar i { display: flex; align-items: center; justify-content: center; min-width: 30px; }
+.ac-bar i b { font-size: 11.5px; font-weight: 700; color: var(--white); font-variant-numeric: tabular-nums; }
+.ac-bar i.ac-sat { background: var(--ac-sat); }
+.ac-bar i.ac-doubt { background: var(--ac-doubt); }
+.ac-bar i.ac-notsat { background: var(--ac-notsat); }
+.ac-bar i.ac-na { background: var(--ac-na); }
+.ac-bar i.ac-none { background: var(--ac-open); }
+.ac-barkey { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 7px 0 2px; }
+.ac-key { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.ac-note { margin: 6px 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.ac-gen { margin: 12px 0 0; font-size: 11px; color: var(--muted); }
+.ac-xref, .ac-attn { list-style: none; margin: 0; padding: 0; }
+/* Modules and the arguments each holds: the shape of the case, in one list. */
+/* What is waiting on a person: the worklist, where the person is. */
+.ac-attn li { font-size: 12px; margin: 4px 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.ac-props { border-collapse: collapse; font-size: 12px; width: 100%; margin: 4px 0 6px; }
+.ac-props + .ac-props { margin-top: 10px; }
+.ac-props th { text-align: left; font-weight: 700; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em;
+               color: var(--muted); white-space: nowrap; width: 1%; padding: 3px 10px 3px 0; vertical-align: top;
+               border-bottom: 1px solid var(--line); }
+.ac-props td { padding: 3px 0; vertical-align: top; border-bottom: 1px solid var(--line); word-break: break-word; }
+.ac-props a { color: var(--fortiss-blue); }
+.ac-props pre.ac-snippet { margin: 0; }
+.ac-snippet { margin: 3px 0 0; padding: 6px 8px; font-size: 11px; overflow-x: auto;
+  background: rgba(0, 40, 80, .05); border-left: 3px solid var(--fortiss-blue);
+  border-radius: 0 3px 3px 0; white-space: pre; }
+  margin: 6px 0 0; font-size: 11.5px; color: var(--muted); }
+
+.ac-goto { font: inherit; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; background: none; border: 0; padding: 0; cursor: pointer; color: var(--fortiss-blue); }
+.ac-goto:hover { text-decoration: underline; }
+.ac-dhead { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 6px; }
+.ac-did { font-size: 13px; font-weight: 700; color: var(--deep-blue); }
+.ac-kind { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ac-stmt { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; }
+/* The Snippets view: a property's name over its value (the snippet), and
+   an opened artefact's query result inside its box on the map. */
+.ac-props tr.ac-wide-name th { border-bottom: 0; padding-bottom: 0; }
+/* The table takes the card's width, not the snippet's: the snippet scrolls. */
+.ac-props td[colspan] .ac-snippet { width: 0; min-width: 100%; box-sizing: border-box; }
+.ac-snipbox { width: 100%; height: 100%; box-sizing: border-box; overflow: auto; margin: 0;
+  padding: 4px 6px; font: 9px/11px ui-monospace, "Cascadia Mono", Consolas, monospace;
+  white-space: pre; color: var(--text); background: transparent;
+  border: 0; cursor: text; }
+/* A tabular result (hub:snippetTable): the page's face, prose columns wrap
+   (ac-sw), the others stay on one line (ac-sn). On the map the columns
+   have the widths tableLayout gave them. */
+.ac-snipbox-table, .ac-snippet-table { white-space: normal; font-family: inherit; }
+.ac-snipbox-table { font-size: 9px; line-height: 11px; }
+.ac-snippet-table { font-size: 10.5px; line-height: 1.35; max-height: 260px; overflow: auto; }
+/* A mechanism's query or code, as it is: its lines kept, a long one wrapped. */
+.ac-snipbox-wrap, .ac-snippet-wrap { white-space: pre-wrap; overflow-wrap: break-word; }
+.ac-snippet-wrap { max-height: 260px; overflow-y: auto; }
+/* One line of a mechanism's code on the map, as a block of its own
+   (fillHanging in assurance.js): the rest of a wrapped line hangs. The
+   padding and the indent of a line are on the element. An empty line
+   keeps its height. */
+.ac-snipw { display: block; min-height: 11px; }
+/* Thin scroll bars on a snippet, 6px against the browser's 15px (SNIP_SCROLL
+   in assurance.js). Chrome and Edge read the ::-webkit-scrollbar rules only
+   while scrollbar-width is unset, so Firefox alone gets its `thin`. */
+.ac-snipbox::-webkit-scrollbar, .ac-snippet::-webkit-scrollbar { width: 6px; height: 6px; }
+.ac-snipbox::-webkit-scrollbar-thumb, .ac-snippet::-webkit-scrollbar-thumb {
+  background: rgba(19, 41, 75, .28); border-radius: 3px; }
+.ac-snipbox::-webkit-scrollbar-track, .ac-snippet::-webkit-scrollbar-track { background: transparent; }
+.ac-snipbox::-webkit-scrollbar-corner, .ac-snippet::-webkit-scrollbar-corner { background: transparent; }
+@-moz-document url-prefix() { .ac-snipbox, .ac-snippet { scrollbar-width: thin; } }
+.ac-stable { border-collapse: collapse; }
+.ac-snipbox-table .ac-stable[style] { table-layout: fixed; }  /* the estimate's widths, without a browser measure */
+.ac-stable th, .ac-stable td { padding: 0 4px 2px 4px; text-align: left; vertical-align: top;
+  border: 0; border-bottom: 1px solid var(--line); font-size: inherit; line-height: inherit;
+  text-transform: none; letter-spacing: 0; width: auto; }
+.ac-stable th { font-weight: 700; color: var(--muted); border-bottom-color: var(--line-blue); }
+.ac-stable .ac-sn { white-space: nowrap; }
+/* A prose column keeps a least width: a table too wide for its box scrolls,
+   and does not squeeze its prose to one word per line. */
+.ac-stable .ac-sw { white-space: normal; overflow-wrap: break-word; min-width: 120px; }
+.ac-smore { color: var(--muted); padding: 2px 4px; }
+.ac-dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: 12px; }
+.ac-dl dt { color: var(--muted); text-transform: uppercase; font-size: 10.5px; letter-spacing: .05em; font-weight: 700; }
+.ac-dl dd { margin: 0; }
+.ac-muted { color: var(--muted); }
+/* The multiplicity a relationship declares: "1..N", "optional": as a small
+   tag beside the element it leads to. The diagram's label, kept. */
+.ac-mult { font-size: 10px; font-weight: 700; color: var(--muted); border: 1px solid var(--line-blue);
+  border-radius: 8px; padding: 0 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.ac-chip { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 9px; color: var(--white); white-space: nowrap; }
+.ac-chip.ac-sat { background: var(--ac-sat); }
+.ac-chip.ac-notsat { background: var(--ac-notsat); }
+.ac-chip.ac-doubt, .ac-chip.ac-defeated { background: var(--ac-doubt); }
+.ac-chip.ac-na, .ac-chip.ac-undev { background: var(--ac-na); }
+.ac-chip.ac-none { background: var(--ac-open); }
+.ac-chip.ac-uninst { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line-blue); }
+.ac-chip.ac-inst { background: var(--white); color: var(--fortiss-blue); border: 1px solid var(--fortiss-blue); }
+.ac-chip.ac-tag { background: var(--white); color: var(--muted); border: 1px dashed currentColor; }
+.ac-chip.ac-away { background: var(--white); color: var(--deep-blue); border: 1px solid var(--deep-blue); }
+.ac-chip.ac-cleared { background: var(--ac-sat); }
+
+.ac-xref code { font-size: 11px; color: var(--deep-blue); }
+
+.ac-xref li { font-size: 12px; margin: 3px 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+/* ---------- the Links tab: one branch, the knowledge graph under it ---------- */
+a.tab { text-decoration: none; display: inline-flex; align-items: center; }
+.lk-head { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 12px; }
+.lk-head label { font-size: 12.5px; color: var(--muted); display: inline-flex; gap: 8px; align-items: center; }
+.lk-head select { font: inherit; font-size: 12.5px; max-width: 520px; padding: 3px 6px; border: 1px solid var(--line-blue); border-radius: 4px; background: var(--white); color: var(--navy); }
+.lk-intro { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; max-width: 980px; }
+.lk-segment { margin-bottom: 16px; }
+.lk-segment h3 { margin: 0 0 2px; font-size: 15px; color: var(--deep-blue); }
+.lk-segment h4 { margin: 10px 0 2px; font-size: 12.5px; color: var(--deep-blue); text-transform: none; letter-spacing: 0; }
+.lk-segment .lk-note { font-size: 12px; color: var(--muted); margin: 0 0 8px; max-width: 980px; }
+/* The Links page scrolls as a page: the shell keeps the body fixed, so the
+   panel itself takes the vertical scrollbar. */
+#tab-links.panel.active { overflow-y: auto; overflow-x: hidden; padding-right: 6px; }
+.lk-scroll { overflow: auto; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; }
+/* A drawing scales down to the card's width (never up, never below 72 %), so
+   nothing is cut off; narrower than that, the card scrolls sideways. */
+.lk-svg { display: block; font-family: inherit; width: 100%; height: auto; }
+.lk-svg .ac-dot { stroke: none; }
+.lk-svg .ac-node { cursor: pointer; }
+.lk-svg .ac-node:hover .ac-dot { stroke: var(--navy); stroke-width: 1.6; }
+.lk-svg .ac-node.ac-sel .ac-dot { stroke: var(--navy); stroke-width: 2.2; }
+.lk-id { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 9.5px; fill: var(--deep-blue); }
+.lk-stmt { font-size: 9.5px; fill: var(--muted); }
+.lk-edge, .lk-link, .lk-dedge, .lk-dlabel, .lk-linklabel, .lk-id, .lk-stmt { pointer-events: none; }
+.lk-edge { fill: none; stroke: var(--ac-head); stroke-width: 1; }
+.lk-edge-challenge { stroke-dasharray: 3 2; stroke: var(--ac-doubt); }
+.lk-link { fill: none; stroke: var(--ac-head); stroke-width: .9; stroke-dasharray: 2.5 2.5; stroke-opacity: .75; }
+.lk-linklabel { font-size: 8.5px; fill: var(--muted); }
+.lk-node rect { fill: var(--white); stroke: var(--line-blue); stroke-width: 1; }
+.lk-node.lk-item rect { stroke: var(--light-blue); }
+.lk-node.lk-mech rect { stroke: var(--ac-strat); }
+.lk-node.lk-mech-check rect { stroke: var(--ac-doubt); }
+.lk-node.lk-store rect { stroke-dasharray: 4 2; }
+.lk-node.lk-artefact rect { stroke: var(--navy); }
+.lk-node.lk-agent rect { stroke: var(--ac-sat); }
+.lk-node.lk-statement rect { stroke: var(--ac-na); }
+.lk-badge { font-size: 8.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; fill: var(--muted); }
+.lk-label { font-size: 10.5px; fill: var(--navy); font-weight: 600; }
+.lk-sub { font-size: 9px; fill: var(--muted); }
+.lk-dedge { fill: none; stroke: var(--deep-blue); stroke-width: 1; stroke-opacity: .7; }
+.lk-dlabel { font-size: 8.5px; fill: var(--deep-blue); font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+/* A halo in the card's colour keeps a label legible where lines cross it. */
+.lk-dlabel, .lk-linklabel { paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; stroke-linejoin: round; }
+.lk-arrow { fill: var(--deep-blue); fill-opacity: .7; }
+.lk-arrow-grey { fill: var(--ac-head); }
+.lk-detail .ac-dl { margin-top: 6px; }
+.ac-query summary { cursor: pointer; font-size: 11.5px; color: var(--deep-blue); margin-top: 2px; }
+.ac-query pre { font-size: 10.5px; line-height: 1.35; max-height: 260px; overflow: auto; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; white-space: pre-wrap; }
+/* Instantiation data: the variable and the datum it took, nothing else. */
+.ac-idrtab { border-collapse: collapse; font-size: 12px; width: 100%; }
+.ac-idrtab td { padding: 3px 8px 3px 0; vertical-align: top; border-bottom: 1px solid var(--line); word-break: break-all; }
+.ac-idrtab td:first-child { white-space: nowrap; width: 1%; }
+.ac-idrtab code { font-size: 11px; color: var(--deep-blue); }
+
+/* ---- sidebar folds ----
+   A card has a head that stays and a body its chevron hides; a subsection
+   is a <details> whose summary is drawn like the h4 it replaced. */
+.ac-cardhead { display: flex; align-items: flex-start; gap: 8px; }
+.ac-cardhead > :first-child { flex: 1 1 auto; min-width: 0; }
+.ac-cardfold { flex: none; width: 22px; height: 22px; padding: 0; border: 1px solid var(--line-blue); border-radius: 3px;
+               background: var(--white); color: var(--deep-blue); cursor: pointer; font-size: 12px; line-height: 1; }
+.ac-cardfold::before { content: "\25BE"; display: inline-block; transition: transform .15s; }
+.ac-cardfold:hover { border-color: var(--fortiss-blue); color: var(--fortiss-blue); }
+.ac-folded .ac-cardfold::before { transform: rotate(-90deg); }
+.ac-folded .ac-cardbody { display: none; }
+.ac-folded.ac-summary, .ac-folded.ac-detail { flex: none; }
+.ac-fold > summary { cursor: pointer; list-style: none; margin: 16px 0 6px; font-size: 11px; font-weight: 700;
+                     text-transform: uppercase; letter-spacing: .07em; color: var(--muted);
+                     display: flex; align-items: center; gap: 5px; user-select: none; }
+.ac-fold > summary::-webkit-details-marker { display: none; }
+.ac-fold > summary::before { content: "\25B8"; font-size: 10px; width: 8px; }
+.ac-fold[open] > summary::before { content: "\25BE"; }
+.ac-fold > summary:hover { color: var(--deep-blue); }
+
+@media (max-width: 1180px) {
+  .ac-grid { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 1fr) auto; }
+  .ac-side { max-height: 420px; overflow: auto; }
+  .ac-summary { max-height: none; }
+}
+
+/* ---- block charts ----
+   One block per item, one row per kind; a block tells on hover (data-tip)
+   and opens its element on click. The symbol says what the block found,
+   so the colour never stands alone. */
+.ac-blockchart { margin: 4px 0 2px; }
+.ac-blockscroll { max-height: 160px; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
+.ac-blockrow { display: flex; align-items: flex-start; gap: 8px; margin: 3px 0; }
+.ac-blocklabel { flex: none; width: 104px; font-size: 11px; color: var(--muted); text-align: right; line-height: 14px;
+                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-blocks { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
+.ac-block { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; padding: 0;
+            border: 1px solid transparent; border-radius: 3px; cursor: pointer; box-sizing: border-box;
+            background: color-mix(in srgb, var(--muted) 22%, var(--white)); color: var(--white);
+            font: 700 10px/1 ui-sans-serif, system-ui, sans-serif; }
+.ac-block:hover, .ac-block:focus-visible { outline: none; border-color: var(--navy); }
+.ac-block.ok { background: var(--ac-sat); }
+.ac-block.ok::after { content: "\2713"; }
+.ac-block.false { background: var(--ac-doubt); }
+.ac-block.false::after { content: "!"; }
+.ac-block.error { background: var(--ac-notsat); }
+.ac-block.error::after { content: "\2715"; font-size: 9px; }
+.ac-block.none { background: color-mix(in srgb, var(--muted) 22%, var(--white)); }
+.ac-block.wait { background: var(--light-blue); }
+.ac-blockchart-rel .ac-blocklabel { width: 132px; }
+.ac-blockkey { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--muted); margin: 6px 0 0; }
+.ac-blockkey span { display: inline-flex; align-items: center; gap: 4px; }
+.ac-blockkey .ac-block { width: 12px; height: 12px; font-size: 8px; cursor: default; }
+.ac-blockkey .ac-block.error::after { font-size: 7px; }
+.ac-tip { position: fixed; z-index: 60; max-width: 360px; padding: 5px 8px; font-size: 12px; line-height: 1.35; color: var(--white); white-space: pre-line;
+          background: var(--deep-blue); border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); pointer-events: none;
+          word-break: break-word; }
+
+/* ---------- the Audit page: the process diagram, drawn from views/audit-process.drawio ---------- */
+.au-card { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 14px; }
+/* The whole process at once: the drawing scales to the card, both ways. */
+.au-svg { display: block; width: 100%; height: 100%; margin: 0 auto; font-family: inherit; }
+.au-lane-box { fill: var(--white); stroke: var(--line-blue); stroke-width: 1; }
+.au-lane-head { fill: var(--surface-2); stroke: var(--line-blue); stroke-width: 1; }
+.au-label {
+  display: flex; align-items: center; justify-content: center; height: 100%;
+  padding: 0 2px; text-align: center; font-size: 12px; line-height: 1.2;
+  color: var(--navy); overflow: visible; pointer-events: none;
+}
+.au-label.au-lane-title { justify-content: flex-start; padding-left: 6px; font-weight: 700; color: var(--deep-blue); }
+.au-node rect, .au-node ellipse { fill: var(--white); stroke: var(--navy); stroke-width: 1; transition: fill .15s, stroke .15s; }
+.au-node.au-filled rect, .au-node.au-filled ellipse { fill: var(--au-filled); }
+.au-edge-line { fill: none; stroke: var(--navy); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
+.au-edge.au-thick .au-edge-line { stroke-width: 2.5; }
+.au-arrowhead { fill: var(--navy); }
+/* The process over the drawing: a step is coded (a query stands behind the
+   box or arrow), done (it ran), current (running now), selected (shown). */
+.au-grid { flex: 1 1 auto; min-height: 0; display: flex; gap: 14px; }
+.au-grid .au-card { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.au-toolbar { flex: none; display: flex; align-items: center; gap: 12px; padding-bottom: 10px; }
+.au-canvas { flex: 1 1 auto; min-height: 0; }
+/* The legend sits left of the diagram: the coverage colours, or the
+   drawing's own when the coverage is hidden. */
+.au-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 12px; }
+.au-body .au-canvas { min-width: 0; }
+.au-legend { flex: none; align-self: flex-start; display: grid; align-content: start; gap: 8px;
+             padding: 8px 10px; font-size: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; }
+.au-legend-toggle { grid-row: 1; display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.au-legend-toggle[hidden] { display: none; }
+/* The vocabulary the coverage colours and the sidebar follow. */
+.au-legend-vocab { grid-row: 2; display: flex; flex-direction: column; gap: 4px; padding-left: 4px; }
+.au-legend-vocab[hidden] { display: none; }
+.au-legend-vocab label { display: flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+/* Both lists share one cell, and the hidden one keeps its room, so the
+   legend keeps its width and the diagram does not move on a toggle. */
+.au-legend-list { grid-row: 3; grid-column: 1; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.au-legend-list[hidden] { display: flex; visibility: hidden; }
+.au-legend-list li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.au-swatch { flex: none; width: 18px; height: 12px; box-sizing: border-box; border: 1px solid var(--navy); background: var(--white); }
+.au-swatch-covered { background: var(--au-covered-fill); }
+.au-swatch-partial { background: var(--au-partial-fill); }
+.au-swatch-augment { background: var(--au-augment-fill); }
+.au-swatch-happy { background: var(--au-filled); border-width: 2px; }
+.au-detail { flex: 0 0 380px; overflow: auto; padding: 14px 16px; font-size: 12.5px; }
+.au-detail h3 { margin: 0 0 4px; font-size: 15px; color: var(--deep-blue); }
+.au-detail .au-meta { margin: 0 0 6px; color: var(--muted); }
+.au-detail .au-about { margin: 0 0 10px; }
+.au-query { margin: 10px 0 0; padding: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; font-size: 11px; line-height: 1.4; white-space: pre; overflow: auto; }
+/* The Overview subtab: how far OntoGSN proper covers each box and arrow.
+   Green covered, yellow some data missing, red needs the Augmentation. A
+   step shows it in its fill only; every border stays navy. An arrow has
+   only its line, so the line takes the colour. The states of a run (done,
+   current, selected) below still mark over them. */
+#tab-audit {
+  --au-filled:  #E3E8F0;   /* the drawing's darker steps: the happy path */
+  --au-covered: #2D9B2B;   /* forest green */
+  --au-partial: #FFD700;   /* gold */
+  --au-augment: #E12C2C;   /* red */
+  --au-partial-line: #FFA500;   /* orange: gold is too faint as a line on white */
+  /* The fills: the same colours, lightened with white. */
+  --au-covered-fill: color-mix(in srgb, var(--au-covered) 65%, white);
+  --au-partial-fill: color-mix(in srgb, var(--au-partial) 65%, white);
+  --au-augment-fill: color-mix(in srgb, var(--au-augment) 65%, white);
+}
+/* The happy path: a wider border on its steps; its arrows are the thick ones. */
+.au-node.au-happy rect, .au-node.au-happy ellipse { stroke-width: 2.5; }
+.au-edge[class*="au-cov-"] .au-edge-line { stroke-width: 1.4; }
+.au-edge.au-thick[class*="au-cov-"] .au-edge-line { stroke-width: 2.5; }
+.au-node.au-cov-covered rect, .au-node.au-cov-covered ellipse { fill: var(--au-covered-fill); }
+.au-node.au-cov-partial rect, .au-node.au-cov-partial ellipse { fill: var(--au-partial-fill); }
+.au-node.au-cov-needs-augmentation rect, .au-node.au-cov-needs-augmentation ellipse { fill: var(--au-augment-fill); }
+.au-edge.au-cov-covered .au-edge-line { stroke: var(--au-covered); marker-end: url(#au-arrow-covered); }
+.au-edge.au-cov-partial .au-edge-line { stroke: var(--au-partial-line); marker-end: url(#au-arrow-partial); }
+.au-edge.au-cov-needs-augmentation .au-edge-line { stroke: var(--au-augment); marker-end: url(#au-arrow-needs-augmentation); }
+.au-arrowhead-covered { fill: var(--au-covered); }
+.au-arrowhead-partial { fill: var(--au-partial-line); }
+.au-arrowhead-needs-augmentation { fill: var(--au-augment); }
+.au-detail .au-missing { margin: 0 0 10px; padding: 6px 8px; border-left: 3px solid; border-radius: 2px; }
+.au-detail .au-missing.au-cov-partial { border-color: var(--au-partial); background: color-mix(in srgb, var(--au-partial) 22%, white); }
+.au-detail .au-missing.au-cov-needs-augmentation { border-color: var(--au-augment); background: color-mix(in srgb, var(--au-augment) 14%, white); }
+.au-node.au-coded { cursor: pointer; }
+/* The Run subtab: boxes with work waiting, and the run panel. */
+.au-node.au-pending rect, .au-node.au-pending ellipse { stroke: var(--deep-blue); stroke-width: 3; fill: color-mix(in srgb, var(--deep-blue) 10%, white); }
+.au-swatch-pending { border: 3px solid var(--deep-blue); background: color-mix(in srgb, var(--deep-blue) 10%, white); }
+.au-run { flex-basis: 430px; }
+/* A recorded run: its steps, and the case after the step picked, below the diagram. */
+.au-run .au-steps { margin: 0 0 6px; padding-left: 26px; max-height: 340px; overflow-y: auto; font-size: 12px; }
+.au-run .au-step { font: inherit; background: none; border: 0; padding: 1px 4px; color: var(--deep-blue); cursor: pointer; text-align: left; }
+.au-run .au-step:hover { text-decoration: underline; }
+.au-run .au-step.active { background: color-mix(in srgb, var(--deep-blue) 12%, white); border-radius: 3px; font-weight: 600; }
+.au-state { flex: none; margin-top: 14px; padding: 10px 14px; }
+/* While a step is shown, the page scrolls: the diagram keeps its height,
+   and the case of the step follows below it. */
+#tab-audit.au-stepping { overflow-y: auto; }
+#tab-audit.au-stepping .au-grid { flex: none; height: calc(100vh - 150px); }
+.au-state-head { display: flex; gap: 8px; align-items: center; margin: 0 0 6px; font-size: 13px; }
+.au-state iframe { width: 100%; height: 88vh; border: 1px solid var(--line); border-radius: 4px; background: white; }
+.au-run h4 { margin: 14px 0 6px; font-size: 13px; color: var(--deep-blue); }
+.au-run .au-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; }
+.au-run select, .au-run input[type="text"] { font: inherit; font-size: 12px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 3px; }
+.au-run textarea { font: inherit; font-size: 12px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 3px; resize: vertical; min-width: 0; }
+/* An identifier the runner makes: shown, greyed, never typed. */
+.au-run .au-auto { background: var(--surface-2); color: var(--muted); border-style: dashed; cursor: default; resize: none; }
+.au-run .au-ns { margin: 0 0 6px; overflow-wrap: anywhere; }
+.au-run .au-new { margin: 4px 0 8px; }
+.au-run .au-new summary { cursor: pointer; color: var(--deep-blue); font-weight: 600; margin: 0 0 6px; }
+.au-run .au-toggle { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.au-run .au-toggle .au-auto { flex: 1 1 auto; min-width: 0; }
+.au-run .au-task { border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; margin: 0 0 8px; }
+.au-run .au-task h5 { margin: 0 0 2px; font-size: 13px; }
+.au-run .au-keys { color: var(--muted); margin: 0 0 6px; }
+.au-run .au-field { display: grid; grid-template-columns: 130px 1fr; gap: 6px; align-items: center; margin: 0 0 4px; }
+.au-run .au-field label { color: var(--muted); overflow-wrap: anywhere; }
+.au-run .au-field.au-required label { color: var(--navy); font-weight: 600; }
+.au-run .au-error { color: #a4161a; margin: 0 0 8px; }
+/* A mandatory field left empty: Enter stops at it. */
+.au-run .au-unfilled { border-color: #a4161a; box-shadow: 0 0 0 1px #a4161a; outline-color: #a4161a; }
+.au-run .au-log { margin: 0; padding-left: 18px; color: var(--muted); }
+.au-run .au-log .au-rules { display: block; font-size: 0.9em; overflow-wrap: anywhere; }
+.au-run .au-entries { margin: 0; padding-left: 18px; }
+/* What the queries of a run cost: one table per group, and the time of each
+   box beside it in the diagram. */
+.au-run .au-timing { margin: 14px 0 8px; }
+.au-run .au-timing summary { cursor: pointer; color: var(--deep-blue); font-weight: 600; font-size: 13px; }
+.au-run .au-times { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12px; table-layout: fixed; }
+.au-run .au-times caption { text-align: left; font-weight: 600; color: var(--navy); padding: 0 0 2px; }
+.au-run .au-times th { font-weight: 600; color: var(--muted); text-align: right; padding: 1px 4px; width: 15%; }
+.au-run .au-times th:first-child { width: auto; }
+.au-run .au-times td { text-align: right; padding: 1px 4px; border-top: 1px solid var(--line); white-space: nowrap; }
+.au-run .au-times td:first-child { text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.au-time { font-size: 10px; fill: var(--muted); pointer-events: none; }
+.au-edge.au-coded { cursor: pointer; }
+.au-edge.au-coded .au-edge-line { pointer-events: stroke; }
+.au-node.au-coded:hover rect, .au-node.au-coded:hover ellipse { stroke-width: 2; }
+.au-node.au-happy.au-coded:hover rect, .au-node.au-happy.au-coded:hover ellipse { stroke-width: 3.25; }
+.au-node.au-selected rect, .au-node.au-selected ellipse { stroke: var(--fortiss-blue); stroke-width: 3; }
+.au-edge.au-selected .au-edge-line { stroke: var(--fortiss-blue); stroke-width: 3; }

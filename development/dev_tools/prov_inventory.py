@@ -15,7 +15,8 @@ The point is to make the chains explicit and therefore checkable:
 
     requirement -> competency question -> query -> the ontology terms it names
                                                -> the axioms it rests on or translates
-    ontogsn.ttl -> build.py -> ontogsn.rdf, ontogsn.jsonld
+    ontogsn-main.ttl -> build.py -> ontogsn-main.rdf, ontogsn-main.jsonld
+    ontogsn-design-coverage.ttl -> coverage_check.py -> coverage_baseline.txt
 
 The second query chain reaches into the hand-maintained record: a query points at the
 StatementRecord of an axiom, and that record carries the design decision, the rationale
@@ -50,6 +51,11 @@ OUT = os.path.join(REPO, "development", "design", "ontogsn-design-inventory.ttl"
 RECORD = os.path.join(REPO, "development", "design", "ontogsn-design-data.ttl")
 REQUIREMENTS = os.path.join(REPO, "development", "design", "requirements.csv")
 CORE_RULE_DIR = "ontology/queries/rules/"
+# the record of the Augmentation, which holds one statement record for each of its SWRL rules,
+# and the folder of their SPARQL twins
+AUGMENTATION_RECORD = os.path.join(REPO, "development", "design",
+                                   "ontogsn-augmentation-design.ttl")
+AUGMENTATION_RULE_DIR = "augmentation/queries/rules/"
 
 PROV_NS = "https://w3id.org/OntoGSN/design#"
 # the structural keys that declare a term to exist, as opposed to constraining one that
@@ -210,7 +216,7 @@ def statement_index():
 
     Both are looked up in the hand-maintained record rather than recomputed from the
     ontology, because the point of the link is to reach a design decision. A statement
-    record is what carries one; the axiom in ontogsn.ttl does not.
+    record is what carries one; the axiom in ontogsn-main.ttl does not.
 
     The declaring axiom is the one that says a term exists at all - 'Goal a Class',
     'supportedBy a ObjectProperty'. Everything else said about a term constrains
@@ -239,6 +245,25 @@ def statement_index():
     return by_rule, {term: sorted(set(sts)) for term, sts in by_term.items()}, texts
 
 
+def augmentation_rules():
+    """The rule statements of the record of the Augmentation.
+
+    -> (rule name -> statement, statement -> its text)
+
+    A statement is a full IRI in angle brackets, because this file declares no prefix for the
+    namespace of that record. record_check.py makes sure that each text is the rule.
+    """
+    from rdflib import Graph, Namespace
+
+    P = Namespace(PROV_NS)
+    graph = Graph()
+    graph.parse(AUGMENTATION_RECORD, format="turtle")
+    by_rule = {str(name): "<{}>".format(st) for st, name in graph.subject_objects(P.ruleName)}
+    texts = {"<{}>".format(st): str(graph.value(st, P.statementText))
+             for st in graph.subjects(P.ruleName)}
+    return by_rule, texts
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=OUT)
@@ -265,7 +290,7 @@ def main():
 
     blocks.append(prov_ttl.header(
         f"Requirements ({len(requirements)})",
-        "What OntoGSN set out to do, before any of it was built."))
+        "The requirements that were set for OntoGSN before the work started."))
     for row in requirements:
         pairs = [("a", ["gsndesign:Requirement"]),
                  ("rdfs:label", [Lit(row["ID"], lang="en")]),
@@ -298,23 +323,29 @@ def main():
 
     # --- stored queries -------------------------------------------------------------
     by_rule, by_term, texts = statement_index()
+    # the folder of the SPARQL twins -> the rule statements that the twins translate
+    rule_sources = {CORE_RULE_DIR: (by_rule, texts),
+                    AUGMENTATION_RULE_DIR: augmentation_rules()}
     blocks.append(prov_ttl.header(
         f"Stored queries ({len(rows)})",
         "The IRI and the label of a query are its ID, which is also its file name.\n"
         "skos:hiddenLabel keeps each ID and file name that the ID replaced, so an old name\n"
         "still finds the query.\n\n"
-        "gsndesign:declaresNamespace records what each file binds its prefixes to, which is\n"
-        "how a query pointing at the wrong namespace becomes findable.\n\n"
-        "gsndesign:queryText holds the query verbatim, so the record says what was asked at\n"
-        "a given version without the file having to still exist. gsndesign:fileChecksum is\n"
-        "what detects that it changed.\n\n"
-        "Two links reach back into the ontology, and they are not the same strength.\n"
-        "gsndesign:translatesStatement joins each file under ontology/queries/rules/ to the SWRL\n"
-        "rule that it re-expresses for a store with no reasoner, and the join is the rule's\n"
-        "name. gsndesign:differsBy says where the update does what the rule cannot: it\n"
-        "retracts an old value, or it has a guard. gsndesign:restsOnStatement is weaker and derived: the\n"
-        "axiom declaring each gsn: term the query names. Either way the target is a\n"
-        "StatementRecord, so one hop further reaches why that axiom exists at all."))
+        "gsndesign:declaresNamespace records the namespace of each prefix of the file. With it,\n"
+        "a reader can find a query that names the wrong namespace.\n\n"
+        "gsndesign:queryText holds the text of the query, so the record gives the query of a\n"
+        "version also after the file is gone. gsndesign:fileChecksum shows that the file\n"
+        "changed.\n\n"
+        "Two properties link a query to the ontology. gsndesign:translatesStatement joins each\n"
+        "file under ontology/queries/rules/ and augmentation/queries/rules/ to the SWRL rule that it\n"
+        "expresses for a store with no reasoner. The join is the name of the rule. The\n"
+        "statement of a rule of the Augmentation is in the record of the Augmentation,\n"
+        "ontogsn-augmentation-design.ttl. gsndesign:differsBy says where the\n"
+        "update does a thing that the rule cannot do: it retracts an old value, or it has a\n"
+        "guard. gsndesign:restsOnStatement is weaker, and a script derives it. It links the\n"
+        "query to the axiom that declares each gsn: term that the query names. The target of\n"
+        "both properties is a StatementRecord. From the StatementRecord, one more link gives\n"
+        "the reason for the axiom."))
     unanswered = dict(by_query)
     unjoined = []
     for row in rows:
@@ -342,16 +373,18 @@ def main():
         if identifier.startswith("RL-") and rule:
             rule_name = rule.group(1).strip()
             pairs.append(("gsndesign:ruleName", [Lit(rule_name)]))
-            # the core rule this file carries out, as the ontology states it. Missing only
+            # the SWRL rule this file carries out, as its record states it. Missing only
             # if the rule was renamed on one side and not the other, which is worth seeing.
-            # The record holds no statement of an Augmentation rule.
-            if file.startswith(CORE_RULE_DIR):
-                if rule_name in by_rule:
-                    pairs.append(("gsndesign:translatesStatement", [by_rule[rule_name]]))
+            # A derivation of the Augmentation has no SWRL rule, and its folder is not here.
+            for folder, (names, rule_texts) in rule_sources.items():
+                if not file.startswith(folder):
+                    continue
+                if rule_name in names:
+                    pairs.append(("gsndesign:translatesStatement", [names[rule_name]]))
                 else:
                     unjoined.append((identifier, rule_name))
                 differences = translation_differences(
-                    body, texts.get(by_rule.get(rule_name)))
+                    body, rule_texts.get(names.get(rule_name)))
                 if differences:
                     pairs.append(("gsndesign:differsBy", differences))
         rests = sorted({st for term in mentions
@@ -366,31 +399,42 @@ def main():
 
     # --- generated files -------------------------------------------------------------
     blocks.append(prov_ttl.header(
-        "Generated files and what generates them",
-        "A derived file with no generating activity is one nobody knows how to rebuild.\n"
-        "The slices under ontology/serializations/separated/ are exactly that, which is why they\n"
-        "appear here with prov:wasDerivedFrom but no prov:wasGeneratedBy."))
+        "Generated files and the activities that generate them",
+        "Each generated file of ontology/serializations/ and of\n"
+        "augmentation/serializations/ is here with its sources and its activity. The\n"
+        "activity tells a reader how to build the file again. A file that variants.py\n"
+        "makes on request is not stored, and it is not here."))
 
-    source_ttl = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
-    blocks.append(file_block("gsndesign:file-ontogsn-ttl", source_ttl, [
+    source_ttl = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
+    blocks.append(file_block("gsndesign:file-ontogsn-main-ttl", source_ttl, [
         ("gsndesign:declaredVersion", [Lit(declared_version(source_ttl) or "unknown")]),
         ("prov:specializationOf", ["<https://w3id.org/OntoGSN/ontology>"]),
     ]))
 
     derived = []
-    for name in ("ontogsn.rdf", "ontogsn.jsonld"):
+    for name in ("ontogsn-main.rdf", "ontogsn-main.jsonld"):
         path = os.path.join(REPO, "ontology", "serializations", name)
         iri = "gsndesign:file-" + slug(name)
         derived.append(iri)
         blocks.append(file_block(iri, path, [
-            ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-ttl"]),
+            ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-main-ttl"]),
             ("prov:specializationOf", ["<https://w3id.org/OntoGSN/ontology>"]),
+            ("prov:wasGeneratedBy", ["gsndesign:build-serializations"]),
+        ]))
+    # build.py writes the same two formats of the Augmentation
+    for name in ("ontogsn-augmentation.rdf", "ontogsn-augmentation.jsonld"):
+        path = os.path.join(REPO, "augmentation", "serializations", name)
+        iri = "gsndesign:file-" + slug(name)
+        derived.append(iri)
+        blocks.append(file_block(iri, path, [
+            ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-augmentation-ttl"]),
+            ("prov:specializationOf", ["<https://w3id.org/OntoGSN/augmentation>"]),
             ("prov:wasGeneratedBy", ["gsndesign:build-serializations"]),
         ]))
     blocks.append(("gsndesign:build-serializations", [
         ("a", ["prov:Activity"]),
         ("rdfs:label", [Lit("development/dev_tools/build.py", lang="en")]),
-        ("prov:used", ["gsndesign:file-ontogsn-ttl"]),
+        ("prov:used", ["gsndesign:file-ontogsn-main-ttl", "gsndesign:file-ontogsn-augmentation-ttl"]),
         ("prov:generated", derived),
         ("prov:wasAssociatedWith", ["gsndesign:agent-build-py"]),
     ]))
@@ -400,75 +444,98 @@ def main():
         ("gsndesign:path", [Lit("development/dev_tools/build.py")]),
     ]))
 
-    sections = sorted(glob.glob(os.path.join(REPO, "ontology", "shapes",
-                                             "ontogsn-shapes_[1-5]*.ttl")))
-    section_iris = []
-    for path in sections:
-        iri = "gsndesign:file-" + slug(os.path.basename(path)[:-4])
-        section_iris.append(iri)
-        blocks.append(file_block(iri, path, [
-            ("gsndesign:declaredVersion", [Lit(declared_version(path) or "unknown")]),
-            ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-ttl"]),
-        ]))
-    full = os.path.join(REPO, "ontology", "shapes", "ontogsn-shapes_0_full.ttl")
-    blocks.append(file_block("gsndesign:file-ontogsn-shapes-0-full", full, [
+    # The file with the shapes of all sections is the source. A person derives it from the
+    # ontology and edits it.
+    full = os.path.join(REPO, "ontology", "shapes", "ontogsn-main-shapes.ttl")
+    blocks.append(file_block("gsndesign:file-ontogsn-main-shapes", full, [
         ("gsndesign:declaredVersion", [Lit(declared_version(full) or "unknown")]),
-        ("prov:wasDerivedFrom", section_iris),
-        ("prov:wasGeneratedBy", ["gsndesign:build-shapes"]),
+        ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-main-ttl"]),
     ]))
-    blocks.append(("gsndesign:build-shapes", [
+    # The four files of Everything in augmentation/serializations/. Each one holds the
+    # Augmentation together with OntoGSN-Main, or the shapes of the two, so it has two
+    # sources. variants.py makes each other file on request, and no folder stores it,
+    # so it has no record here.
+    augmentation_ttl = os.path.join(REPO, "augmentation", "ontogsn-augmentation.ttl")
+    augmentation_shapes = os.path.join(REPO, "augmentation", "shapes",
+                                       "ontogsn-augmentation-shapes.ttl")
+    blocks.append(file_block("gsndesign:file-ontogsn-augmentation-ttl", augmentation_ttl, [
+        ("gsndesign:declaredVersion", [Lit(declared_version(augmentation_ttl) or "unknown")]),
+        ("prov:specializationOf", ["<https://w3id.org/OntoGSN/augmentation>"]),
+    ]))
+    blocks.append(file_block("gsndesign:file-ontogsn-augmentation-shapes-ttl",
+                             augmentation_shapes, [
+        ("gsndesign:declaredVersion", [Lit(declared_version(augmentation_shapes) or "unknown")]),
+        ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-augmentation-ttl"]),
+    ]))
+    everything = sorted(path for extension in ("ttl", "rdf", "jsonld")
+                        for path in glob.glob(os.path.join(REPO, "augmentation", "serializations",
+                                                           "ontogsn-everything*." + extension)))
+    everything_iris = []
+    for path in everything:
+        base, extension = os.path.basename(path).rsplit(".", 1)
+        iri = "gsndesign:file-" + slug(base + "-" + extension)
+        everything_iris.append(iri)
+        shapes = base.endswith("-shapes")
+        if shapes:
+            sources = ["gsndesign:file-ontogsn-augmentation-shapes-ttl",
+                       "gsndesign:file-ontogsn-main-shapes"]
+        else:
+            sources = ["gsndesign:file-ontogsn-augmentation-ttl", "gsndesign:file-ontogsn-main-ttl"]
+        extra = [("prov:wasDerivedFrom", sources)]
+        if not shapes:
+            extra.append(("prov:specializationOf", ["<https://w3id.org/OntoGSN/augmentation>"]))
+        extra.append(("prov:wasGeneratedBy", ["gsndesign:build-augmentation"]))
+        blocks.append(file_block(iri, path, extra))
+    blocks.append(("gsndesign:build-augmentation", [
         ("a", ["prov:Activity"]),
-        ("rdfs:label", [Lit("development/dev_tools/build_full.py", lang="en")]),
-        ("prov:used", section_iris),
-        ("prov:generated", ["gsndesign:file-ontogsn-shapes-0-full"]),
-        ("prov:wasAssociatedWith", ["gsndesign:agent-build-full-py"]),
+        ("rdfs:label", [Lit("development/dev_tools/build_augmentation.py", lang="en")]),
+        ("prov:used", ["gsndesign:file-ontogsn-augmentation-ttl",
+                       "gsndesign:file-ontogsn-augmentation-shapes-ttl",
+                       "gsndesign:file-ontogsn-main-ttl", "gsndesign:file-ontogsn-main-shapes"]),
+        ("prov:generated", everything_iris),
+        ("prov:wasAssociatedWith", ["gsndesign:agent-build-augmentation-py"]),
     ]))
-    blocks.append(("gsndesign:agent-build-full-py", [
+    blocks.append(("gsndesign:agent-build-augmentation-py", [
         ("a", ["prov:SoftwareAgent", "prov:Plan"]),
-        ("rdfs:label", [Lit("development/dev_tools/build_full.py", lang="en")]),
-        ("gsndesign:path", [Lit("development/dev_tools/build_full.py")]),
+        ("rdfs:label", [Lit("development/dev_tools/build_augmentation.py", lang="en")]),
+        ("gsndesign:path", [Lit("development/dev_tools/build_augmentation.py")]),
     ]))
 
-    # The slices are the ontology itself, cut into sections, so they are specializations
-    # of it and owe it their version number. The shapes above are a different graph with
-    # a version of their own, which is why they are derived from the ontology but not
-    # specializations of it.
-    slices = sorted(glob.glob(os.path.join(REPO, "ontology", "serializations", "separated",
-                                           "*.ttl")) +
-                    glob.glob(os.path.join(REPO, "ontology", "serializations", "separated",
-                                           "*.jsonld")))
-    slice_iris = []
-    for path in slices:
-        version = declared_version(path)
-        iri = "gsndesign:file-" + slug(os.path.basename(path).rsplit(".", 1)[0] + "-" +
-                                     path.rsplit(".", 1)[1])
-        slice_iris.append(iri)
-        extra = [("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-ttl"]),
-                 ("prov:specializationOf", ["<https://w3id.org/OntoGSN/ontology>"]),
-                 ("prov:wasGeneratedBy", ["gsndesign:build-separated"])]
-        if version:
-            extra.append(("gsndesign:declaredVersion", [Lit(version)]))
-        blocks.append(file_block(iri, path, extra))
-    blocks.append(("gsndesign:build-separated", [
-        ("a", ["prov:Activity"]),
-        ("rdfs:label", [Lit("development/dev_tools/build_separated.py", lang="en")]),
-        ("prov:used", ["gsndesign:file-ontogsn-ttl"]),
-        ("prov:generated", slice_iris),
-        ("prov:wasAssociatedWith", ["gsndesign:agent-build-separated-py"]),
+    # The list of the statements of the standard is written by hand from the standard. The
+    # baseline of the coverage is generated from that list and from the decisions.
+    coverage = os.path.join(REPO, "development", "design", "ontogsn-design-coverage.ttl")
+    baseline = os.path.join(REPO, "development", "dev_tools", "testdata",
+                            "coverage_baseline.txt")
+    blocks.append(file_block("gsndesign:file-ontogsn-design-coverage", coverage, [
+        ("gsndesign:declaredVersion", [Lit(declared_version(coverage) or "unknown")]),
+        ("prov:wasDerivedFrom", ["gsndesign:GSNCommunityStandardV3"]),
     ]))
-    blocks.append(("gsndesign:agent-build-separated-py", [
+    blocks.append(file_block("gsndesign:file-coverage-baseline", baseline, [
+        ("prov:wasDerivedFrom", ["gsndesign:file-ontogsn-design-coverage",
+                                 "<https://w3id.org/OntoGSN/design/data>"]),
+        ("prov:wasGeneratedBy", ["gsndesign:build-coverage-baseline"]),
+    ]))
+    blocks.append(("gsndesign:build-coverage-baseline", [
+        ("a", ["prov:Activity"]),
+        ("rdfs:label", [Lit("development/dev_tools/coverage_check.py", lang="en")]),
+        ("prov:used", ["gsndesign:file-ontogsn-design-coverage",
+                       "<https://w3id.org/OntoGSN/design/data>"]),
+        ("prov:generated", ["gsndesign:file-coverage-baseline"]),
+        ("prov:wasAssociatedWith", ["gsndesign:agent-coverage-check-py"]),
+    ]))
+    blocks.append(("gsndesign:agent-coverage-check-py", [
         ("a", ["prov:SoftwareAgent", "prov:Plan"]),
-        ("rdfs:label", [Lit("development/dev_tools/build_separated.py", lang="en")]),
-        ("gsndesign:path", [Lit("development/dev_tools/build_separated.py")]),
+        ("rdfs:label", [Lit("development/dev_tools/coverage_check.py", lang="en")]),
+        ("gsndesign:path", [Lit("development/dev_tools/coverage_check.py")]),
     ]))
 
     preamble = (
-        "# GENERATED by development/dev_tools/prov_inventory.py. Everything here is recoverable from the\n"
-        "# repository, so unlike ontogsn-design-data.ttl this file is rebuilt, not\n"
-        "# edited. Re-run after adding a query or rebuilding a serialization.\n\n"
+        "# Generated by development/dev_tools/prov_inventory.py. ontogsn-design-data.ttl is edited by\n"
+        "# hand, but this file is not. The script builds all of it from the repository. Run the\n"
+        "# script again after you add a query or rebuild a serialization.\n\n"
         "<https://w3id.org/OntoGSN/design/inventory> a owl:Ontology ;\n"
         "    owl:imports <https://w3id.org/OntoGSN/design> ;\n"
-        "    dc:title \"OntoGSN Design Record - requirements, questions, queries and builds\"@en ;\n"
+        "    dc:title \"OntoGSN-Design - requirements, questions, queries and builds\"@en ;\n"
         "    owl:versionInfo \"1.0.0\" .\n\n")
 
     if args.check:
@@ -485,7 +552,10 @@ def main():
                 current = handle.read().replace(b"\r\n", b"\n")
         name = os.path.relpath(args.out, REPO).replace(os.sep, "/")
         if current != expected:
-            sys.exit(f"{name} is out of date - run python development/dev_tools/prov_inventory.py")
+            print(f"{name} is out of date - run python development/dev_tools/prov_inventory.py",
+                  file=sys.stderr)
+            # the code that check_all.py reads as: a stale file, and no other finding
+            sys.exit(3)
         print(f"{name} is current")
         return
 
@@ -494,7 +564,8 @@ def main():
 
     print(f"{len(requirements)} requirements, {len(questions)} competency questions, "
           f"{len(rows)} queries")
-    print(f"{len(sections) + len(slices) + 4} files with their derivation chains")
+    print(f"{len(everything) + 8} "
+          f"files with their derivation chains")
     if unanswered:
         print(f"\n{len(unanswered)} competency questions name a query file that does "
               f"not exist:")

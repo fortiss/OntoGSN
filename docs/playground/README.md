@@ -18,9 +18,10 @@ script and its check.
 
 | File | Difference |
 | :--- | :--- |
-| `index.html`, `assets/core/boot.js` | Playground versions. They do not have the Terminal, Audio, Video and Image panes, and the page has a link back to the website. |
-| `assets/data/ontologies/ontogsn.ttl` | A copy of `ontology/serializations/ontogsn.ttl` of this repository |
-| `assets/data/queries/*.sparql` | Without comments. The queries of the Workbench hold the comments. |
+| `core/app.config.js` | Playground version. It names the Playground, it has a link back to the website, and it has no entry for the Terminal, Audio, Video and Image panes. |
+| `data/documents/welcome.md` | Playground version. It names the Playground, and the text of the Workbench names the Workbench. |
+| `data/ontologies/ontogsn.ttl` | A copy of `ontology/ontogsn-main.ttl` of this repository |
+| `data/queries/*.sparql` | Without comments. The queries of the Workbench hold the comments. |
 | `README.md`, `VENDOR.json` | Not in the Workbench |
 
 ## Run it on your computer
@@ -37,9 +38,9 @@ Then open `http://localhost:8000/playground/`. The page loads Oxigraph and D3 fr
 
 ## The ASCE files
 
-`assets/data/asce.ttl`, `assets/data/asce_ontogsn_mapping.ttl` and `assets/data/kettle.axml`
+`data/ontologies/asce.ttl`, `data/ontologies/asce_ontogsn_mapping.ttl` and `data/examples/kettle.axml`
 belong to the Converter pane, which turns an ASCE `.axml` export into Turtle
-(`assets/panes/converter/converter.js`).
+(`panes/converter/converter.js`).
 
 | File | Role |
 | :--- | :--- |

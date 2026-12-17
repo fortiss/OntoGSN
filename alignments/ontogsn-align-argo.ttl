@@ -1,0 +1,199 @@
+@prefix gsnalign: <https://w3id.org/OntoGSN/alignment#> .
+@prefix gsn:      <https://w3id.org/OntoGSN/ontology#> .
+@prefix argo:     <http://www.github/argumentsontology/> .
+@prefix argoh:    <http://www.github/argumentsontology#> .
+@prefix cc:       <http://creativecommons.org/ns#> .
+@prefix dc:       <http://purl.org/dc/elements/1.1/> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix terms:    <http://purl.org/dc/terms/> .
+@prefix vann:     <http://purl.org/vocab/vann/> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@base <https://w3id.org/OntoGSN/alignment/argo> .
+
+
+<https://w3id.org/OntoGSN/alignment/argo> rdf:type owl:Ontology ;
+    owl:imports <https://w3id.org/OntoGSN/ontology> ,
+                <http://www.github/argumentsontology/> ;
+    cc:license "https://creativecommons.org/licenses/by/4.0/" ;
+    dc:title "OntoGSN-Alignments: ARGO"@en ;
+    dc:creator "Tomas Bueno Momčilović"@en ;
+    dc:publisher "https://www.fortiss.org/"@en ;
+    dc:description """A nominal alignment between OntoGSN-Main and the Arguments Ontology (ArgO/ARGO).
+
+Neither aligned ontology is modified. Every axiom below is in this graph, also the two axioms
+that have a gsn: term as their subject. OntoGSN-Main represents the GSN Community Standard v3
+only, so it holds no statement about ARGO.
+
+The alignment has three layers. Layer 1 is two sub-property axioms into ARGO relations. These
+relations have no domain, range or characteristics, and no axiom of ARGO uses them. The two
+axioms therefore entail nothing, and no data can violate them. Layer 2 is SKOS documentation,
+which entails nothing. Layer 3 adds three bridge classes and eight bridge properties for the
+correspondences that no direct axiom can state. The main one is the GSN inference step. A goal
+structure does not hold the step as an individual. The step is implicit in the links from a goal
+to the elements that support it.
+
+Known limitation at this version: gsn:Solution is not mapped, so a step that only evidence
+supports has no ARGO premises. See alignments/README.md."""@en ;
+    dc:source "Beverley, J., Otte, J. N., Franda, F., Guillon, J.-B., Donohue, B., Ruttenberg, A., & Schreiber, Y. ArgO: Arguments Ontology."@en ;
+    terms:created "2026-08-16"^^xsd:date ;
+    terms:modified "2026-12-19"^^xsd:date ;
+    vann:preferredNamespacePrefix "gsnalign" ;
+    owl:versionInfo "0.1.2" ;
+    gsnalign:alignedOntoGSNVersion "1.5.0" ;
+    gsnalign:alignedARGOVersion "ArgO v.4 development release; git 59dd512f58cf, 2025-12-03" ;
+    skos:note """The two annotations of the aligned versions apply to this whole file. An alignment is valid
+only for the versions that it was written for. ARGO is a development release, and OntoGSN-Main
+changes with each release, so each of them can change a term that this graph uses. If one of the
+two version strings changes, make sure that the alignment still holds."""@en ;
+    rdfs:seeAlso <https://w3id.org/OntoGSN/ontology> , <https://w3id.org/OntoGSN/alignment> .
+
+
+gsnalign:alignedOntoGSNVersion rdf:type owl:AnnotationProperty ;
+    rdfs:label "aligned OntoGSN-Main version"@en ;
+    skos:definition "The owl:versionInfo of the OntoGSN-Main release this alignment was written against."@en .
+
+gsnalign:alignedARGOVersion rdf:type owl:AnnotationProperty ;
+    rdfs:label "aligned ARGO version"@en ;
+    skos:definition "The version of ARGO this alignment was written against. ARGO's own owl:versionInfo names a development release without a number, so the git commit of the vendored copy is given alongside it."@en .
+
+gsnalign:layer rdf:type owl:AnnotationProperty ;
+    rdfs:label "alignment layer"@en ;
+    skos:definition "Which of the three layers a term or axiom belongs to: 'direct assertion', 'documentation' or 'bridge'."@en ;
+    skos:scopeNote "Layer 1 entails nothing, because its ARGO properties have no domain, range or characteristics. Layer 2 is SKOS documentation, which entails nothing. Only layer 3 adds inferences."@en .
+
+
+gsn:supportedBy rdfs:subPropertyOf argo:isSupportedBy .
+
+[] rdf:type owl:Axiom ;
+   owl:annotatedSource gsn:supportedBy ;
+   owl:annotatedProperty rdfs:subPropertyOf ;
+   owl:annotatedTarget argo:isSupportedBy ;
+   gsnalign:layer "direct assertion" .
+
+gsn:challenges rdfs:subPropertyOf argo:opposes .
+
+[] rdf:type owl:Axiom ;
+   owl:annotatedSource gsn:challenges ;
+   owl:annotatedProperty rdfs:subPropertyOf ;
+   owl:annotatedTarget argo:opposes ;
+   gsnalign:layer "direct assertion" .
+
+
+gsn:Argument   skos:closeMatch   argoh:complexargument .
+gsn:Goal       skos:relatedMatch argo:statement .
+gsn:Assumption skos:closeMatch   argo:supposition .
+
+[] rdf:type owl:Axiom ;
+   owl:annotatedSource gsn:Argument ;
+   owl:annotatedProperty skos:closeMatch ;
+   owl:annotatedTarget argoh:complexargument ;
+   gsnalign:layer "documentation" .
+
+[] rdf:type owl:Axiom ;
+   owl:annotatedSource gsn:Goal ;
+   owl:annotatedProperty skos:relatedMatch ;
+   owl:annotatedTarget argo:statement ;
+   gsnalign:layer "documentation" .
+
+[] rdf:type owl:Axiom ;
+   owl:annotatedSource gsn:Assumption ;
+   owl:annotatedProperty skos:closeMatch ;
+   owl:annotatedTarget argo:supposition ;
+   gsnalign:layer "documentation" .
+
+gsn:Strategy owl:disjointWith argo:actofinferring .
+
+[] rdf:type owl:Axiom ;
+   owl:annotatedSource gsn:Strategy ;
+   owl:annotatedProperty owl:disjointWith ;
+   owl:annotatedTarget argo:actofinferring ;
+   gsnalign:layer "documentation" .
+
+
+gsnalign:InferenceStep rdf:type owl:Class ;
+    rdfs:subClassOf argo:argument ;
+    rdfs:label "inference step"@en ;
+    gsnalign:layer "bridge" ;
+    skos:definition "One step of GSN reasoning, viewed as an ARGO argument: a parent goal together with the elements that support it."@en ;
+    skos:scopeNote "If a gsn:Strategy is between the goals, the path from the parent goal to a supporting goal has two links: Goal supportedBy Strategy supportedBy Goal. Without a strategy, the path has one link. Both forms give the same step."@en .
+
+gsnalign:CaseArgument rdf:type owl:Class ;
+    rdfs:subClassOf argoh:complexargument ;
+    rdfs:label "case argument"@en ;
+    gsnalign:layer "bridge" ;
+    skos:definition "The subtree of a GSN argument beneath one top goal, viewed as an ARGO complex argument."@en ;
+    skos:scopeNote "Only the largest complex argument is materialised. In the terms of ARGO, each subtree inside it is also a complex argument, but the alignment does not need these subtrees as individuals."@en .
+
+gsnalign:ElementContent rdf:type owl:Class ;
+    rdfs:subClassOf argo:sentencecontent ;
+    rdfs:label "element content"@en ;
+    gsnalign:layer "bridge" ;
+    skos:definition "The proposition that the statement of a GSN element expresses."@en ;
+    skos:scopeNote "Make one content individual for each statement. gsn:Context and gsn:Solution each cover a proposition and also a reference to an artefact with no proposition. Such a reference has no propositional content."@en .
+
+
+gsnalign:expressesContent rdf:type owl:ObjectProperty ;
+    rdfs:domain gsn:GSNElement ;
+    rdfs:range gsnalign:ElementContent ;
+    rdfs:label "expresses content"@en ;
+    gsnalign:layer "bridge" ;
+    skos:definition "Relates a GSN element to the proposition its statement expresses."@en ;
+    skos:note "This property joins an element to its content. Every mapping of content uses it. The property is not functional. Two elements with the same statement have one content."@en .
+
+gsnalign:concludes rdf:type owl:ObjectProperty ;
+    rdfs:subPropertyOf argo:hasConclusion ;
+    rdfs:domain gsnalign:InferenceStep ;
+    rdfs:range gsnalign:ElementContent ;
+    rdfs:label "concludes"@en ;
+    gsnalign:layer "bridge" ;
+    skos:definition "Relates an inference step to the content of the goal it establishes."@en .
+
+gsnalign:stepPremise rdf:type owl:ObjectProperty ;
+    rdfs:subPropertyOf argo:hasPremise ;
+    rdfs:domain gsnalign:InferenceStep ;
+    rdfs:range gsnalign:ElementContent ;
+    rdfs:label "step premise"@en ;
+    gsnalign:layer "bridge" ;
+    skos:definition "Relates an inference step to the content of a goal supporting it."@en .
+
+gsnalign:stepOf rdf:type owl:ObjectProperty ;
+    rdfs:subPropertyOf argo:properContinuantPartOf ;
+    rdfs:domain gsnalign:InferenceStep ;
+    rdfs:range gsnalign:CaseArgument ;
+    rdfs:label "step of"@en ;
+    gsnalign:layer "bridge" ;
+    skos:definition "Relates an inference step to the case argument it is part of."@en .
+
+gsnalign:describedByStrategy rdf:type owl:ObjectProperty ;
+    rdfs:domain gsnalign:InferenceStep ;
+    rdfs:range gsn:Strategy ;
+    rdfs:label "described by strategy"@en ;
+    gsnalign:layer "bridge" ;
+    skos:definition "Relates an inference step to the GSN strategy that describes it, where one is present."@en .
+
+gsnalign:undercuts rdf:type owl:ObjectProperty ;
+    rdfs:subPropertyOf argo:opposes ;
+    rdfs:domain gsnalign:ElementContent ;
+    rdfs:range gsnalign:InferenceStep ;
+    rdfs:label "undercuts"@en ;
+    gsnalign:layer "bridge" ;
+    skos:definition "Relates the content of a challenging element to an inference step. The content attacks the reasoning of the step."@en .
+
+gsnalign:forGoal rdf:type owl:ObjectProperty ,
+                          owl:FunctionalProperty ;
+    rdfs:domain gsnalign:InferenceStep ;
+    rdfs:range gsn:Goal ;
+    rdfs:label "for goal"@en ;
+    gsnalign:layer "bridge" ;
+    skos:definition "Relates an inference step to the parent goal that it was made from."@en .
+
+gsnalign:forTopGoal rdf:type owl:ObjectProperty ,
+                             owl:FunctionalProperty ;
+    rdfs:domain gsnalign:CaseArgument ;
+    rdfs:range gsn:Goal ;
+    rdfs:label "for top goal"@en ;
+    gsnalign:layer "bridge" ;
+    skos:definition "Relates a case argument to the top goal that it was made from."@en .

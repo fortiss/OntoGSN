@@ -1,0 +1,11 @@
+# name:      Context Scope
+# expect:    insert
+
+PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
+
+INSERT { ?B gsn:inScopeOf ?A }
+WHERE {
+  ?A a gsn:Context .
+  ?B gsn:inContextOf ?A .
+  FILTER NOT EXISTS { ?B gsn:inScopeOf ?A }
+}

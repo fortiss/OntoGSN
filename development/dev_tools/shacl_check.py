@@ -5,7 +5,8 @@
     python development/dev_tools/shacl_check.py --write-baseline   # record the current result
     python development/dev_tools/shacl_check.py -v                 # list every violation
 
-Two graphs are validated, and the second is the one that matters.
+Three graphs are validated. The second is the one that matters for the rules, and the
+third is the one that matters for the shapes.
 
 The first is the fixture as authored. The second is the fixture after ontology/queries/rules/ has been
 applied to a fixpoint - the rules assert flags of their own, and a rule that writes a property
@@ -19,6 +20,12 @@ diagnostic queries have something to find. Zero is therefore the wrong expectati
 is "exactly these, and nothing new", which is what a recorded baseline says and a bare count
 cannot.
 
+The third graph is testdata/shape_violations.ttl. It has one wrong node for each shape, and
+the node has the local name of its shape: bad:GoalShape for gsnsh:GoalShape. A shape that
+never reports constrains nothing, so the check fails if a shape does not report its node.
+The baseline also records each finding of this graph, because a wrong node can break more
+than one shape.
+
 The ontology is mixed into the data graph because the shapes use sh:class, which walks
 rdfs:subClassOf* and needs the hierarchy present. That means the ontology's own triples are
 validated too; findings against them are real findings about the ontology and are kept.
@@ -31,11 +38,14 @@ import os
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SHAPES = os.path.join(REPO, "ontology", "shapes", "ontogsn-shapes_0_full.ttl")
-ONTOLOGY = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
+SHAPES = os.path.join(REPO, "ontology", "shapes", "ontogsn-main-shapes.ttl")
+ONTOLOGY = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
 TESTDATA = os.path.join(REPO, "development", "dev_tools", "testdata")
 FIXTURE = os.path.join(REPO, "ontology", "example", "example_case.ttl")
 RULE_FIXTURE = os.path.join(TESTDATA, "rule_cases.ttl")
+VIOLATIONS = os.path.join(TESTDATA, "shape_violations.ttl")
+VIOLATIONS_NS = "https://w3id.org/OntoGSN/example/violations#"
+SHAPES_NS = "https://w3id.org/OntoGSN/shapes#"
 BASELINE = os.path.join(TESTDATA, "shacl_baseline.txt")
 
 MAX_PASSES = 20
@@ -45,6 +55,7 @@ PREFIXES = [
     ("https://w3id.org/OntoGSN/shapes#", "gsnsh:"),
     ("https://w3id.org/OntoGSN/example#", "ex:"),
     ("https://w3id.org/OntoGSN/example/rules#", "rc:"),
+    (VIOLATIONS_NS, "bad:"),
     ("http://www.w3.org/ns/shacl#", "sh:"),
     ("http://www.w3.org/1999/02/22-rdf-syntax-ns#", "rdf:"),
     ("http://www.w3.org/2000/01/rdf-schema#", "rdfs:"),
@@ -122,8 +133,43 @@ def materialise(paths):
     return buffer.getvalue().decode("utf-8"), converged
 
 
-def validate(data_source, is_text=False):
-    """Run pySHACL and return the findings as sorted, counted report lines."""
+def cache_sparql():
+    """Make rdflib parse each SPARQL query text one time in this process.
+
+    pySHACL gives the text of a SPARQL constraint to Graph.query() for each node that the
+    constraint is asked about, and rdflib parses the text each time: about a thousand
+    parses for a few dozen texts, and most of the time of a run. This puts a store in
+    front of the parser. The key is all that the parsed form depends on: the text, the
+    base and the prefixes of the graph. The evaluation of a query does not change its
+    parsed form, which is why rdflib offers prepareQuery() for the same use.
+    """
+    from rdflib.plugins.sparql import processor
+
+    if getattr(processor.SPARQLProcessor.query, "cached", False):
+        return
+    parsed = {}
+    evaluate = processor.SPARQLProcessor.query
+
+    def query(self, strOrQuery, initBindings=None, initNs=None, base=None, DEBUG=False):
+        if isinstance(strOrQuery, str):
+            key = (strOrQuery, base,
+                   tuple(sorted((str(k), str(v)) for k, v in (initNs or {}).items())))
+            if key not in parsed:
+                parsed[key] = processor.translateQuery(
+                    processor.parseQuery(strOrQuery), base, initNs)
+            strOrQuery = parsed[key]
+        return evaluate(self, strOrQuery, initBindings, initNs, base, DEBUG)
+
+    query.cached = True
+    processor.SPARQLProcessor.query = query
+
+
+def validate(data_source, is_text=False, silent=None):
+    """Run pySHACL and return the findings as sorted, counted report lines.
+
+    With `silent`, a list, also add the name of each shape that does not report the node
+    that has its name. See the note on shape_violations.ttl at the top of this file.
+    """
     import rdflib
     from pyshacl import validate as pyshacl_validate
 
@@ -150,6 +196,8 @@ def validate(data_source, is_text=False):
     )
 
     SH = rdflib.Namespace("http://www.w3.org/ns/shacl#")
+    if silent is not None:
+        silent.extend(silent_shapes(shapes, results, SH))
     lines = collections.Counter()
     for result in results.subjects(rdflib.RDF.type, SH.ValidationResult):
         severity = shorten(results.value(result, SH.resultSeverity)).replace("sh:", "")
@@ -170,7 +218,38 @@ def validate(data_source, is_text=False):
     return report
 
 
-def render(authored, post_rules, converged):
+def silent_shapes(shapes, results, SH):
+    """The named shapes that do not report the node, or the literal, that has their name."""
+    import rdflib
+
+    def owner(shape):
+        # a result names the property shape, which is a blank node of a named node shape
+        while isinstance(shape, rdflib.BNode):
+            parents = list(shapes.subjects(SH.property, shape))
+            if not parents:
+                return None
+            shape = parents[0]
+        return shape
+
+    reported = set()
+    for result in results.subjects(rdflib.RDF.type, SH.ValidationResult):
+        shape = owner(results.value(result, SH.sourceShape))
+        focus = results.value(result, SH.focusNode)
+        if shape is None or not str(shape).startswith(SHAPES_NS):
+            continue
+        name = str(shape)[len(SHAPES_NS):]
+        if isinstance(focus, rdflib.Literal):
+            if str(focus) == name:
+                reported.add(name)
+        elif str(focus) == VIOLATIONS_NS + name:
+            reported.add(name)
+    named = {str(shape)[len(SHAPES_NS):]
+             for shape in shapes.subjects(rdflib.RDF.type, SH.NodeShape)
+             if isinstance(shape, rdflib.URIRef) and str(shape).startswith(SHAPES_NS)}
+    return sorted(named - reported)
+
+
+def render(authored, post_rules, converged, violations, shape_count):
     out = ["# Generated by development/dev_tools/shacl_check.py. Do not edit by hand.",
            "#",
            "# The violations development/dev_tools/testdata/ is known to produce. The last section of",
@@ -188,7 +267,23 @@ def render(authored, post_rules, converged):
             f"## rules converged: {'yes' if converged else 'NO'}",
             ""]
     out += post_rules or ["(none)"]
+    out += ["",
+            f"## violations ({len(violations)} findings)",
+            "## shape_violations.ttl as written: one wrong node for each shape",
+            f"## each of the {shape_count} shapes reports its node",
+            ""]
+    out += violations or ["(none)"]
     return "\n".join(out) + "\n"
+
+
+def count_shapes():
+    """The number of named node shapes of OntoGSN-Main."""
+    import rdflib
+    SH = rdflib.Namespace("http://www.w3.org/ns/shacl#")
+    shapes = rdflib.Graph()
+    shapes.parse(SHAPES, format="turtle")
+    return len({s for s in shapes.subjects(rdflib.RDF.type, SH.NodeShape)
+                if isinstance(s, rdflib.URIRef) and str(s).startswith(SHAPES_NS)})
 
 
 def main():
@@ -205,6 +300,7 @@ def main():
         import rdflib  # noqa: F401
     except ImportError:
         sys.exit("pyshacl is not installed - pip install -r development/dev_tools/requirements.txt")
+    cache_sparql()
 
     print("validating example_case.ttl as authored ...")
     authored = validate([FIXTURE])
@@ -217,13 +313,25 @@ def main():
     post_rules = validate(materialised, is_text=True)
     print(f"  {len(post_rules)} finding(s)")
 
+    print("validating shape_violations.ttl, one wrong node for each shape ...")
+    silent = []
+    violations = validate([VIOLATIONS], silent=silent)
+    shape_count = count_shapes()
+    print(f"  {len(violations)} finding(s), and {shape_count - len(silent)} of {shape_count} "
+          f"shapes report their node")
+    if silent:
+        # no baseline can accept this: a shape that does not report its node tests nothing
+        sys.exit("\nthese shapes do not report their node of shape_violations.ttl:\n  "
+                 + "\n  ".join(silent))
+
     if args.verbose:
-        for title, findings in (("authored", authored), ("post-rules", post_rules)):
+        for title, findings in (("authored", authored), ("post-rules", post_rules),
+                                ("violations", violations)):
             print(f"\n--- {title} ---")
             for line in findings:
                 print(f"  {line}")
 
-    current = render(authored, post_rules, converged)
+    current = render(authored, post_rules, converged, violations, shape_count)
 
     if args.write_baseline:
         with open(BASELINE, "w", encoding="utf-8", newline="\n") as fh:
@@ -239,7 +347,8 @@ def main():
         expected = fh.read()
     if expected == current:
         print(f"\nSHACL findings match the baseline "
-              f"({len(authored)} authored, {len(post_rules)} post-rules)")
+              f"({len(authored)} authored, {len(post_rules)} post-rules, "
+              f"{len(violations)} for the wrong nodes)")
         return
 
     import difflib

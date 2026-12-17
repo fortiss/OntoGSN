@@ -1,0 +1,18 @@
+PREFIX gsn:    <https://w3id.org/OntoGSN/ontology#>
+PREFIX gsnaug: <https://w3id.org/OntoGSN/augmentation#>
+PREFIX schema: <http://schema.org/>
+
+SELECT ?lang ?filePath WHERE {
+  BIND({{SOLUTION_IRI}} AS ?sol)
+
+  ?sol gsn:refersTo ?code .
+  ?code a gsnaug:ArtefactPart ;
+        gsnaug:partOf ?file ;
+        gsnaug:tag    ?name .
+  ?file a schema:SoftwareSourceCode ;
+        schema:programmingLanguage ?lang ;
+        schema:url ?path .
+
+  BIND(CONCAT(STR(?path), "#", STR(?name)) AS ?filePath)
+}
+LIMIT 1

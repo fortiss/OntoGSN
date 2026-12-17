@@ -4,8 +4,9 @@ name: checks
 # that the derived files match their sources and that the design record still agrees
 # with the ontology. Regeneration stays a deliberate act by a person.
 on:
+  # A release branch gets a result at each push, and not only when its pull request opens.
   push:
-    branches: [main]
+    branches: [main, 'release/**']
   pull_request:
   workflow_dispatch:
 
@@ -25,19 +26,41 @@ jobs:
       # nothing to do with the commit under review.
       - run: pip install -r development/dev_tools/requirements.txt -c development/dev_tools/constraints.txt
 
-      # --strict fails the build when a derived file is stale, or when a stored query has
-      # not been verified against what is committed. The design-record report runs but does
+      # Node and the package pyodide are for one check, "files made in the browser". It
+      # runs the script of the front page in Pyodide under Node, and it compares each file
+      # with the file that Python makes. The check does not gate, and the two steps do not
+      # stop the job: without them the check prints SKIPPED.
+      - uses: actions/setup-node@v4
+        continue-on-error: true
+        with:
+          node-version: '22'
+
+      - run: python development/dev_tools/browser_check.py --install
+        continue-on-error: true
+
+      # --strict fails the build when a check that gates fails, for example when a stored
+      # query has not been verified against what is committed. The design-record report runs but does
       # not gate: it lists things needing human judgement - an axiom nobody has documented
       # yet, a sentence that needs rewriting - and CI should not fail because a decision is
       # outstanding.
       #
-      # The stored queries were the reason --strict-design was held back, and they are
-      # fixed: prov_check.py now reports nothing. Add the flag when you want an
-      # undocumented axiom to fail the build.
+      # The check of the website reports runs no tool. It says which reports the reports
+      # workflow regenerates after the merge, and it does not gate.
       #
-      # The reasoner and OOPS! checks run here and nowhere else - they are kept out of the
-      # pre-commit hook. Neither gates: both compare against a baseline that legitimately
-      # contains findings, and both print SKIPPED and pass when what they need is missing -
-      # a JVM for the reasoner, a reachable oops.linkeddata.es for the scanner.
+      # The profile, reasoner and OOPS! checks run here and nowhere else - they are kept out
+      # of the pre-commit hook. None gates: each compares against a baseline that legitimately
+      # contains findings, and each prints SKIPPED and passes when what it needs is missing -
+      # a JVM for the profile checker and the reasoner, and the build of OOPS! for the
+      # scanner. This job does not build OOPS!, so the scanner prints SKIPPED here. The
+      # reports workflow builds it and runs the same scan for the website.
+      #
+      # --release makes a stale generated file a failure. The step passes it for a pull
+      # request into main and for a run on main. On a release branch and on each other pull
+      # request, a stale generated file is a report: release.py prepare regenerates the
+      # derived files one time for each release.
+      #
+      # --no-store runs each check, and doc_counts.py counts each part again: CI takes no
+      # result from a store. check_all.py does the same when the variable CI is set, which
+      # GitHub sets. The flag states it here, so that the step does not depend on that.
       - name: derived files current, queries verified, record consistent, ontology reasons
-        run: python development/dev_tools/check_all.py --strict
+        run: python development/dev_tools/check_all.py --strict --no-store ${{ (github.base_ref == 'main' || github.ref == 'refs/heads/main') && '--release' || '' }}

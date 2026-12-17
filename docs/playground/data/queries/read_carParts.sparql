@@ -1,0 +1,58 @@
+PREFIX schema: <http://schema.org/>
+PREFIX ex:     <https://example.org/car-demo#>
+
+SELECT DISTINCT
+  ?part ?label ?carName ?vin ?shapeType
+  ?sizeX ?sizeY ?sizeZ ?radius ?height ?segments ?axis ?width ?height2
+  ?posX ?posY ?posZ ?rotX ?rotY ?rotZ
+  ?fillColor ?opacity ?transparent
+  ?toggleKey ?isActive ?textFrom
+WHERE {
+  ?car a schema:Car .
+  { ?car ex:hasPart ?part . } UNION { ?part schema:isPartOf ?car . }
+  FILTER(isIRI(?part))
+
+  OPTIONAL { ?car schema:name ?carName . }
+  OPTIONAL { ?car schema:vehicleIdentificationNumber ?vin . }
+
+  OPTIONAL { ?part schema:name ?name . }
+  OPTIONAL { ?part schema:identifier ?identifier . }
+  BIND(COALESCE(STR(?name), STR(?identifier), STR(?part)) AS ?label)
+
+  OPTIONAL {
+    ?part ex:hasShape ?shape .
+    ?shape a ?shapeType .
+    FILTER(?shapeType IN (ex:BoxShape, ex:CylinderShape, ex:PlaneShape))
+    OPTIONAL { ?shape ex:sizeX ?sizeX . }
+    OPTIONAL { ?shape ex:sizeY ?sizeY . }
+    OPTIONAL { ?shape ex:sizeZ ?sizeZ . }
+    OPTIONAL { ?shape ex:radius ?radius . }
+    OPTIONAL { ?shape ex:height ?height . }
+    OPTIONAL { ?shape ex:segments ?segments . }
+    OPTIONAL { ?shape ex:axis ?axis . }
+    OPTIONAL { ?shape ex:width ?width . }
+    OPTIONAL { ?shape ex:height2 ?height2 . }
+  }
+
+  OPTIONAL {
+    ?part ex:hasPose ?pose .
+    OPTIONAL { ?pose ex:posX ?posX . }
+    OPTIONAL { ?pose ex:posY ?posY . }
+    OPTIONAL { ?pose ex:posZ ?posZ . }
+    OPTIONAL { ?pose ex:rotX ?rotX . }
+    OPTIONAL { ?pose ex:rotY ?rotY . }
+    OPTIONAL { ?pose ex:rotZ ?rotZ . }
+  }
+
+  OPTIONAL {
+    ?part ex:hasStyle ?style .
+    OPTIONAL { ?style ex:fillColor ?fillColor . }
+    OPTIONAL { ?style ex:opacity ?opacity . }
+    OPTIONAL { ?style ex:transparent ?transparent . }
+  }
+
+  OPTIONAL { ?part ex:uiToggleKey ?toggleKey . }
+  OPTIONAL { ?part ex:isActive ?isActive . }
+  OPTIONAL { ?part ex:textFrom ?textFrom . }
+}
+ORDER BY ?part

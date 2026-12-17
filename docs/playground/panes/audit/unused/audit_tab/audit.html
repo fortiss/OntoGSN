@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hub: Audit</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img class="logo" src="assets/fortiss_white.png" alt="fortiss" />
+      <span class="brand-sep"></span>
+      <div>
+        <h1>Hub</h1>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <a class="tab" href="/">Assurance case</a>
+      <a class="tab" href="/links.html"
+         title="One claim's branch of the case, with the knowledge-graph items, evidence mechanisms and issues bound to it">Links</a>
+      <a class="tab active" href="/audit.html">Audit</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= AUDIT ================= -->
+    <!-- The compliance process as the user drew it, drawn by audit.js from
+         the diagram data it holds: the lanes, the steps, the ends and the
+         arrows, with the words the diagram carries and nothing else. The
+         step numbers and the attributes on the arrows stay off the page.
+         Over it, the process steps (/api/process): the boxes and arrows
+         with a step behind them, and their queries. -->
+    <section class="panel active" id="tab-audit">
+      <div class="panel-head">
+        <div>
+          <h2>Audit</h2>
+        </div>
+      </div>
+      <div class="au-grid">
+        <div class="card au-card">
+          <div class="au-toolbar">
+            <!-- The two subtabs: the steps with their queries, in OntoGSN
+                 proper or in the OntoGSN Augmentation (the choice under
+                 "Show coverage"), and a run of the process (audit.js). -->
+            <div class="ac-subtabs" id="au-subtabs" role="tablist" aria-label="View">
+              <button type="button" class="ac-subtab active" role="tab" aria-selected="true"
+                      data-mode="vocab"
+                      title="The queries each step runs, in OntoGSN proper or in the OntoGSN
+                             Augmentation, with each box and arrow coloured by how far
+                             the vocabulary covers it.">Overview</button>
+              <button type="button" class="ac-subtab" role="tab" aria-selected="false"
+                      data-mode="run"
+                      title="A run of the process over a simulated audit: the data entry,
+                             the boxes with work waiting, and the arrows to choose.">Run</button>
+            </div>
+          </div>
+          <div class="au-body">
+            <!-- The legend, left of the diagram. On the Overview subtab with
+                 the coverage shown, it names the three coverage colours;
+                 otherwise the drawing's own: the darker steps are the happy
+                 path, the lighter ones the deviations. The checkbox shows
+                 or hides the coverage colours; the choice under it picks
+                 the vocabulary the colours and the sidebar follow (audit.js). -->
+            <div class="au-legend" id="au-legend">
+              <label class="au-legend-toggle" id="au-coverage-toggle">
+                <input type="checkbox" id="au-coverage" checked /> Show coverage
+              </label>
+              <div class="au-legend-vocab" id="au-vocab" role="radiogroup" aria-label="Vocabulary">
+                <label title="The queries in OntoGSN proper.">
+                  <input type="radio" name="au-vocab" value="ontogsn" checked /> OntoGSN</label>
+                <label title="What each step runs in the OntoGSN Augmentation: the OntoGSN
+                              queries it reuses and the Augmentation's own; on an arrow,
+                              the competency queries the drawing names.">
+                  <input type="radio" name="au-vocab" value="augmentation" /> OntoGSN-Augmentation</label>
+              </div>
+              <ul class="au-legend-list" id="au-legend-coverage">
+                <li><span class="au-swatch au-swatch-covered"></span>Fully covered</li>
+                <li><span class="au-swatch au-swatch-partial"></span>Partially covered</li>
+                <li><span class="au-swatch au-swatch-augment"></span>Not covered</li>
+              </ul>
+              <ul class="au-legend-list" id="au-legend-run" hidden>
+                <li><span class="au-swatch au-swatch-pending"></span>Work waiting</li>
+              </ul>
+              <ul class="au-legend-list" id="au-legend-drawing" hidden>
+                <li><span class="au-swatch au-swatch-happy"></span>Happy path</li>
+                <li><span class="au-swatch au-swatch-deviation"></span>Deviations</li>
+              </ul>
+            </div>
+            <div class="au-canvas" id="au-canvas"></div>
+          </div>
+        </div>
+        <!-- One step's queries, opened by a click on its box
+             or arrow; closed by a second click. -->
+        <aside class="card au-detail" id="au-detail" hidden></aside>
+        <!-- A run of the process (/api/run), on the Run subtab: the run, its
+             open tasks with what each asks for, the simulated data entry and
+             the log. A click on a box shows that box's tasks only. -->
+        <aside class="card au-detail au-run" id="au-run" hidden></aside>
+      </div>
+      <!-- On the Run subtab, a step of a recorded run: the assurance case as
+           it stood after that step, drawn by the Assurance case page
+           (/?run=NAME&state=LABEL), read only, below the diagram. -->
+      <div class="card au-state" id="au-state" hidden>
+        <div class="au-state-head" id="au-state-head"></div>
+        <iframe id="au-state-frame" title="The assurance case after the step"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <script src="audit.js"></script>
+</body>
+</html>

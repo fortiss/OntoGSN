@@ -1,0 +1,11 @@
+# name:      Context Scope Inheritance
+# expect:    insert
+
+PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
+
+INSERT { ?C gsn:inScopeOf ?A }
+WHERE {
+  ?B gsn:inScopeOf ?A ;
+     gsn:supportedBy ?C .
+  FILTER NOT EXISTS { ?C gsn:inScopeOf ?A }
+}

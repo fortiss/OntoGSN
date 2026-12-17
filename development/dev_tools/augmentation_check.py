@@ -24,9 +24,9 @@ lists, and RL-AUG-current_report finds the newest report, which SWRL cannot do. 
 are kept out of the twin count. RL-AUG-current_report sets gsnaug:currentReport, the link that the SWRL forms of
 the groups truth_from_report and validity_from_report read in the place of the newest-report guard of the SPARQL twins.
 
-Deliberately standalone. development/dev_tools/check_all.py globs ontology/serializations/, ontology/shapes/ and ontology/queries/, so it
-never sees this directory - which is the point: the augmentation must not be able to break the
-core checks.
+development/dev_tools/check_all.py runs this script as one of its checks, and it gates there.
+The script reads only the Augmentation and the files of the ontology that it imports, so a
+failure here names the Augmentation and not the core.
 """
 import glob
 import os
@@ -36,6 +36,7 @@ from datetime import datetime, timezone
 from pyshacl import validate
 from rdflib import BNode, Graph, Literal, Namespace, RDF, URIRef
 from rdflib.namespace import RDFS, XSD
+from rdflib.plugins.sparql import prepareUpdate
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.join(REPO, "augmentation")
@@ -52,11 +53,11 @@ PROV = Namespace("http://www.w3.org/ns/prov#")
 
 ONTOLOGY = os.path.join(HERE, "ontogsn-augmentation.ttl")
 SHAPES = os.path.join(HERE, "shapes", "ontogsn-augmentation-shapes.ttl")
-FIXTURE = os.path.join(HERE, "testdata", "example_issues.ttl")
-CORE = os.path.join(REPO, "ontology", "serializations", "ontogsn.ttl")
+FIXTURE = os.path.join(HERE, "example", "example_issues.ttl")
+CORE = os.path.join(REPO, "ontology", "ontogsn-main.ttl")
 CORE_RULES = os.path.join(REPO, "ontology", "queries", "rules")
-AUG_RULES = os.path.join(HERE, "rules")
-DERIVATIONS = os.path.join(HERE, "derivations")
+AUG_RULES = os.path.join(HERE, "queries", "rules")
+DERIVATIONS = os.path.join(HERE, "queries", "derivations")
 
 failures = []
 
@@ -96,11 +97,11 @@ for rule in rules:
             atoms += 1
             node = ontology.value(node, RDF.rest)
     print(f"  {str(label):38} {atoms} atoms")
-check(len(rules) == 16, f"{len(rules)} SWRL rules", f"expected 16 SWRL rules, found {len(rules)}")
+check(len(rules) == 19, f"{len(rules)} SWRL rules", f"expected 19 SWRL rules, found {len(rules)}")
 
 # Each SWRL rule needs a SPARQL twin, so the two never drift.
 # in the order of the registry, because the rules do not all reach the same result in every order
-sparql_rules = [os.path.join(REPO, *f.split("/")) for f in registry.rules_in_order("augmentation/rules")]
+sparql_rules = [os.path.join(REPO, *f.split("/")) for f in registry.rules_in_order("augmentation/queries/rules")]
 check(len(sparql_rules) == len(rules),
       f"{len(sparql_rules)} SPARQL rules, one per SWRL rule",
       f"{len(sparql_rules)} SPARQL rules but {len(rules)} SWRL rules")
@@ -166,7 +167,7 @@ head("rules to a fixpoint")
 before = len(data)
 
 updates = []
-derivations = [os.path.join(REPO, *f.split("/")) for f in registry.rules_in_order("augmentation/derivations")]
+derivations = [os.path.join(REPO, *f.split("/")) for f in registry.rules_in_order("augmentation/queries/derivations")]
 core_rules = [os.path.join(REPO, *f.split("/")) for f in registry.rules_in_order("ontology/queries/rules")]
 for path in core_rules + sparql_rules + derivations:
     text = open(path, encoding="utf-8").read()
@@ -177,13 +178,23 @@ check(len(updates) > len(sparql_rules) + len(derivations),
       f"{len(updates)} update rules loaded ({len(sparql_rules)} augmentation rules, {len(derivations)} derivations)",
       "no core rules were loaded - the augmentation rules would run in isolation")
 
+# Each rule is parsed one time, with the prefixes of the graph, as Graph.update() does. A
+# round then runs the parsed form. A rule that does not parse is a failure.
+namespaces = dict(data.namespaces())
+prepared = []
+for name, text in updates:
+    try:
+        prepared.append((name, prepareUpdate(text, initNs=namespaces)))
+    except Exception as error:
+        failures.append(f"{name}: {error}")
+
 for round_number in range(1, 21):
     # Compared by content, not by size: a rule that deletes one value and inserts another
     # leaves the size alone, and two such rules alternating would pass for a fixpoint.
     snapshot = set(data)
-    for name, text in updates:
+    for name, update in prepared:
         try:
-            data.update(text)
+            data.update(update)
         except Exception as error:                       # a rule that cannot run is a failure
             failures.append(f"{name}: {error}")
     if set(data) == snapshot:
@@ -290,6 +301,24 @@ expected = [
         (EX["config-export-key-7"], AUG.currentReport, EX["key-check-report-1"]), True),
     ("a report over a part is not the current report of the whole artefact",
         (EX["config-export"], AUG.currentReport, None), False),
+    # validity_propagation: an instance with an open placeholder is not valid
+    ("an instance that is not yet instantiated is not valid",     (EX.G41, GSN.valid, Literal(False)), True),
+    ("an instance with no open placeholder gets no value",        (EX.G42, GSN.valid, None), False),
+    ("a template is no instance, so it gets no value",            (EX["G41-template"], GSN.valid, None), False),
+    # RL-AUG-invalid_support: G40 rests on G41, which is not valid, and on G42, which has no value.
+    # RL-GSN-mixed_support_invalidation does not fire here, because no support is valid.
+    ("an element with a support that is not valid is not valid",  (EX.G40, GSN.valid, Literal(False)), True),
+    # C30 is not valid. G30 holds it, and S30, G31 and Sn31 are under G30. The rules Context Scope
+    # and Context Scope Inheritance of OntoGSN-Main put each of them in the scope of C30.
+    ("the holder of a context that is not valid is not valid",    (EX.G30, GSN.valid, Literal(False)), True),
+    ("the strategy under the holder is in the scope of the context", (EX.S30, GSN.inScopeOf, EX.C30), True),
+    ("the goal under that strategy is in the scope too",          (EX.G31, GSN.inScopeOf, EX.C30), True),
+    ("each element in the scope is not valid",                    (EX.G31, GSN.valid, Literal(False)), True),
+    ("the solution in the scope is not valid",                    (EX.Sn31, GSN.valid, Literal(False)), True),
+    # The shape gsnsh:InContextOfPropertyShape of OntoGSN-Main reports a solution in a context.
+    ("no context link is stated on a solution",                   (EX.Sn31, GSN.inContextOf, None), False),
+    ("no context link is stated on an element below the holder",  (EX.G31, GSN.inContextOf, None), False),
+    ("a context with no validity value makes no element not valid", (EX.G2, GSN.valid, None), False),
 ]
 for name, triple, wanted in expected:
     found = (triple in data) if triple[2] is not None else bool(list(data.triples(triple)))
@@ -410,7 +439,7 @@ head("shapes reject what they are meant to reject")
 violations = Graph()
 violations.parse(CORE, format="turtle")
 violations.parse(ONTOLOGY, format="turtle")
-violations.parse(os.path.join(HERE, "testdata", "example_violations.ttl"), format="turtle")
+violations.parse(os.path.join(HERE, "example", "example_violations.ttl"), format="turtle")
 _, report, _ = validate(violations, shacl_graph=shapes, advanced=True, inference="none")
 
 BAD = Namespace("https://example.org/bad#")

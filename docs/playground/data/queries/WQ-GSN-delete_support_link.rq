@@ -1,0 +1,23 @@
+# expect: delete
+
+PREFIX gsn:    <https://w3id.org/OntoGSN/ontology#>
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX schema: <http://schema.org/>
+
+DELETE {
+  ?from ?predicate ?to .
+  ?relationship ?relationshipProperty ?relationshipValue .
+}
+WHERE {
+  VALUES (?fromId ?toId ?predicate) {
+    ("G1.1" "Sn2" gsn:supportedBy)
+  }
+  ?from schema:identifier ?fromId .
+  ?to schema:identifier ?toId .
+  ?from ?predicate ?to .
+  OPTIONAL {
+    ?relationship rdf:subject ?from ;
+                  rdf:object ?to ;
+                  ?relationshipProperty ?relationshipValue .
+  }
+}

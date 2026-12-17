@@ -1,0 +1,37 @@
+<div class="editor">
+  <label class="editor-label">
+    Action:
+    <!-- Each option names a write query of OntoGSN in data-query. The fields of the action
+         are the variables of the first VALUES block of that query. -->
+    <select id="editor-action">
+      <option data-query="@data/queries/WQ-GSN-create_goal_under_parent.rq">Add a goal below an element</option>
+      <option data-query="@data/queries/WQ-GSN-create_strategy_between_goals.rq">Add a strategy between an element and its support</option>
+      <option data-query="@data/queries/WQ-GSN-create_solution_with_artefact.rq">Add a solution with its artefact</option>
+      <option data-query="@data/queries/WQ-GSN-create_context_for_goal.rq">Add a context that refers to an artefact</option>
+      <option data-query="@data/queries/WQ-GSN-create_challenge_to_element.rq">Add a challenge to an element</option>
+      <option data-query="@data/queries/WQ-GSN-update_element_statement.rq">Change the statement of an element</option>
+      <option data-query="@data/queries/WQ-GSN-update_mark_element_invalid.rq">Mark an element as invalid</option>
+      <option data-query="@data/queries/WQ-GSN-update_solution_artefact.rq">Change the artefact of a solution</option>
+      <option data-query="@data/queries/WQ-GSN-delete_support_link.rq">Delete a link between two elements</option>
+      <option data-query="@data/queries/WQ-GSN-delete_challenge_and_its_effects.rq">Delete a challenge and its effects</option>
+      <option data-query="@data/queries/WQ-GSN-delete_element_and_its_links.rq">Delete an element and its links</option>
+    </select>
+  </label>
+
+  <p class="editor-hint">
+    Each element has an identifier, for example G1.1. The Table tab shows the identifier of each element.
+  </p>
+
+  <div id="editor-fields" class="editor-fields"></div>
+
+  <button id="editor-run" class="editor-run">
+    Run SPARQL UPDATE
+  </button>
+
+  <p id="editor-status" class="editor-status" role="status"></p>
+
+  <details class="editor-preview">
+    <summary>Preview query</summary>
+    <pre id="editor-preview" class="editor-preview-pre"></pre>
+  </details>
+</div>

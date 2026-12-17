@@ -1,49 +1,471 @@
 # Changelog
 
-The ontology-level view: what changed between two values of `owl:versionInfo` in
-`ontology/serializations/ontogsn.ttl`, for a reader who downloaded the TTL and never looks at this
-repository. Repository-level changes live in the commit log; each `v*` git tag marks the
-**last commit at that version**, so `git diff v1.2.2 v1.2.3 -- serializations/ontogsn.ttl`
-shows exactly what a version changed. A tag with a build suffix, such as `v1.3.0+1`, marks later
-changes around an unchanged ontology version: the shapes, the augmentation, the design record or
-the header metadata. Entries up to 1.3.0 are reconstructed by hand from the
-commit log and `development/design/`; from the next release on, an entry is written when the version
-number moves.
-
-From ontology 1.4.0, shapes 1.3.0, Augmentation 0.7.0, alignment 0.1.1 and design record 1.5.0 on,
-the kind of change decides which part of a number moves. The section "Which number moves" of
-`development/README.md` gives the protocol. The first line under the heading of each such entry
-states the part, for example `Version part: minor.`
-
-Each component of the repository has its own version number. Two components can have the same
-number, for example ontology 1.3.0 and design record 1.3.0, and that does not make them one
-release. These are the current versions:
+This file lists the changes in each version of the components of OntoGSN. OntoGSN is the
+framework: all components of this repository together. These are the current versions:
 
 | Component | Version | File |
 | :--- | :--- | :--- |
-| Ontology | 1.4.0 | `ontology/serializations/ontogsn.ttl` |
-| SHACL shapes | 1.3.0 | `ontology/shapes/ontogsn-shapes_0_full.ttl` |
-| Augmentation, and its shapes | 0.7.0 | `augmentation/ontogsn-augmentation.ttl` |
-| Alignment | 0.1.1 | `alignments/ontogsn-align.ttl` |
-| Design record | 1.5.0 | `development/design/ontogsn-design.ttl` |
+| Ontology | 1.5.0 | `ontology/ontogsn-main.ttl` |
+| SHACL shapes | 1.4.0 | `ontology/shapes/ontogsn-main-shapes.ttl` |
+| Augmentation, and its shapes | 0.8.0 | `augmentation/ontogsn-augmentation.ttl` |
+| Alignment | 0.2.0 | `alignments/ontogsn-align.ttl` |
+| Design record | 2.0.0 | `development/design/ontogsn-design.ttl` |
 
-The SHACL shapes (`ontology/shapes/`) version independently, but a shapes release is only meaningful
-against an ontology version, so both are listed together.
+The ontology has the name OntoGSN-Main. Each component has its own version number, so the same
+number on two components does not make them one release.
+
+A release of the framework has a calendar version, for example 2026.12.0, and it holds one
+version of each component. It has no entry of its own in this file. The section "Releases" of
+`development/README.md` gives the rules for the versions and the tags.
+
+How to read an entry:
+
+- The heading names the component, its version and its date. The newest entries are at the top.
+- The line `Version part:` states which part of the number moved: major, minor or patch. Older
+  entries do not have this line.
+- The first paragraph states if the change is breaking, and it gives a summary.
+- The list below it gives the details. The commit log and the design record in
+  `development/design/` give more.
+
+A version of the shapes belongs to a version of the ontology. These are the releases of the
+ontology:
 
 | Ontology | Date | Shapes | Breaking |
 | :--- | :--- | :--- | :--- |
-| 1.4.0 | 2026-11-19 | 1.3.0 | yes — for reasoners |
-| 1.3.1 | 2026-11-17 | 1.2.0 | yes — for reasoners |
-| 1.3.0 | 2026-11-05 | 1.1.0, 1.1.1 | yes — for reasoners |
+| 1.5.0 | 2026-12-19 | 1.4.0 | no |
+| 1.4.0 | 2026-11-19 | 1.3.0 | yes, for reasoners |
+| 1.3.1 | 2026-11-17 | 1.2.0 | yes, for reasoners |
+| 1.3.0 | 2026-11-05 | 1.1.0, 1.1.1 | yes, for reasoners |
 | 1.2.3 | 2026-08-15 | 1.0.0 | no |
-| 1.2.2 | 2026-08-05 | 1.0.0 (introduced 2026-08-06) | yes — for reasoners |
-| 1.2.1 | 2026-01-23 | — | no |
-| 1.2 | 2025-07-10 | — | first version in this repository |
-
-Versions 1.0 and 1.1 predate this repository; no artefact of either survives here to diff.
-The ontology as published is described in the paper (arXiv:2506.11023).
+| 1.2.2 | 2026-08-05 | 1.0.0 (introduced 2026-08-06) | yes, for reasoners |
+| 1.2.1 | 2026-01-23 | none | no |
+| 1.2 | 2025-07-10 | none | first version in this repository |
 
 ---
+
+## File names and folders (2026-12-09)
+
+**Breaking for a tool that reads a file by its path.** The files of OntoGSN-Main have the prefix
+`ontogsn-main`, and the three component folders have one layout. No triple changes, so no
+component moves its version. The section "The layout of a component" of `development/README.md`
+is the standard, and the layout is frozen from this release on.
+
+- The source of OntoGSN-Main is `ontology/ontogsn-main.ttl`, at the root of its folder. It was
+  `ontology/serializations/ontogsn.ttl`. The folder `serializations/` holds only generated files:
+  `ontogsn-main.rdf` and `ontogsn-main.jsonld`.
+- **Breaking for a tool that reads a pruned file, a skeletal file or the file of a section.**
+  The repository does not store these files, and it does not store a shapes file in RDF/XML
+  or JSON-LD: 90 files leave, and the folder `ontology/serializations/separated/` with them.
+  The download table of the website makes each file in the browser at a click, with Pyodide.
+  `development/dev_tools/variants.py` makes the same file in a copy of the repository. The
+  README of `ontology/serializations/` has the names and the command.
+- A file that is made on request has the name `ontogsn-main[-<scope>][-<section>]`, for
+  example `ontogsn-main-pruned-core.ttl`. A name with no scope is a complete file, so
+  `ontogsn-main-core.ttl` was `ontogsn-complete_1_core.ttl`. A shapes file of a section has the
+  name `ontogsn-main-shapes-<section>.ttl`. It was `ontogsn-shapes_1_core.ttl`. The numbers are
+  gone from both. The file with all sections has no section in its name, for example
+  `ontogsn-main-shapes.ttl`, which was `ontogsn-shapes_0_full.ttl`.
+- The files that hold the Augmentation together with OntoGSN-Main have the prefix
+  `ontogsn-everything`. The folder `augmentation/serializations/` stores four of them:
+  `ontogsn-everything.ttl`, `.rdf`, `.jsonld` and `ontogsn-everything-shapes.ttl`. They were
+  `ontogsn-augmentation-with-main-complete.*` and `ontogsn-augmentation-with-main-shapes.ttl`.
+- In the Augmentation, the SPARQL rules, the derivations and the registry are under `queries/`:
+  `augmentation/queries/rules/`, `augmentation/queries/derivations/` and
+  `augmentation/queries/registry.csv`. The folder `augmentation/testdata/` is
+  `augmentation/example/`.
+- The IRIs of the components under `https://w3id.org/OntoGSN` do not change. Until the new
+  rules are live at w3id.org, 4 files have a copy at their old path, and
+  `development/dev_tools/layout_check.py` keeps each copy equal to its source. The copies are
+  not part of the layout.
+- The tags up to `v1.4.0` and `augmentation-v0.7.0` keep the old paths.
+- In the design record, the nodes of two files have new names:
+  `gsndesign:file-ontogsn-main-ttl` and `gsndesign:file-ontogsn-main-shapes`.
+- **Breaking for a tool that reads a section by its IRI.** No section of OntoGSN-Main has an
+  IRI of its own. The IRIs `https://w3id.org/OntoGSN/ontology/core` to `/ontology/dialectic`
+  are in no file. These IRIs, and the IRIs `https://w3id.org/OntoGSN/shapes/core` to
+  `/shapes/dialectic`, lead to no file after this release, because the repository does not
+  store the file of a section. The file of Core GSN has the IRI of OntoGSN-Main, and the file of an
+  extension has a blank node as its ontology node. A section file states `owl:versionInfo`
+  and no `owl:versionIRI`.
+- The pruned and skeletal files hold the general class axiom on the top goal and, in the
+  pruned files, the seven axiom annotations. They did not hold them before, because the
+  pruning removed each blank node that no named term led to. The complete files of one
+  section hold six axiom annotations that they did not hold before.
+- `layout_check.py` is new. It fails when a component folder holds an entry that the standard
+  does not name, or when an RDF file does not start with a prefix of its component.
+- In the design record of the Augmentation, the decision `aug-dd-0125` and its reason name the
+  four stored files of Everything and the files that are made on request.
+- `variants.py`, `browser_check.py` and the website script `docs/assets/js/og-generate.js` are
+  new. `build_separated.py` and `build_full.py` are gone, and `build_augmentation.py` writes
+  only the four files of Everything.
+
+## Ontology 1.5.0 — 2026-12-19 — shapes 1.4.0
+
+Version part: minor. Shapes: minor.
+
+**Not breaking.** One property and two rules are new, and they derive only the new property.
+The ontology has the name OntoGSN-Main. The name OntoGSN now stands for the framework:
+OntoGSN-Main with its shapes, the Augmentation, the alignments and the design record. No other
+term that a reasoner reads changes, and no rule of 1.4.0 changes. Three axioms that another axiom entails are removed.
+One annotation and one shape are new, and one shape that the ontology entails is removed. The
+annotation property `gsn:coreOrExtension` is removed, and a file of the design record states the
+section of each term. The number 1.4.1 was never released: the work on this version started as
+a patch.
+
+- `gsn:inScopeOf` is new. It relates an element to each context that is in scope for it. The
+  standard states that a context is connected to the entirety of the argument that supports the
+  element to which it is applied (1:2.2.11 for a goal, 1:2.2.16 for a strategy). The property is
+  inferred, not asserted. Two rules derive it: Context Scope from each `gsn:inContextOf` link to
+  a `gsn:Context`, and Context Scope Inheritance one step down each `gsn:supportedBy` link. Their
+  SPARQL twins are `RL-GSN-context_scope` and `RL-GSN-context_scope_inheritance`. OntoGSN-Main
+  has 63 SWRL rules. Until now, only the shape `gsnsh:GoalInScopeOfContextShape` and the read
+  `RQ-GSN-context_in_scope_for_goal` looked up the support chain.
+- The scope is not stated as `gsn:inContextOf`. A solution is in the scope of a context, and
+  `gsn:inContextOf` does not admit a solution. A rule that states `gsn:inContextOf` on each
+  element below also makes the modular example inconsistent: Module Context Propagation then
+  states a context link between two modules in both directions, and the property is asymmetric.
+  No rule of OntoGSN-Main reads `gsn:inScopeOf`.
+- The header of `ontogsn-main.ttl`: `dc:title` is "OntoGSN-Main", `dc:description` starts with
+  "OntoGSN-Main is an ontology", and `terms:bibliographicCitation` names OntoGSN-Main 1.5.0,
+  and then the framework, "In OntoGSN (Version 2026.12.0)".
+  `owl:priorVersion` names 1.4.0.
+- `gsn:GSNElement`, `gsn:Argument` and `gsn:RelationshipWithConfidence` each had two restrictions
+  on `schema:identifier`: `some xsd:string` and `exactly 1 xsd:string`. The second entails the
+  first, so the restriction `some xsd:string` is removed from the three classes. The decisions
+  `dd-0130`, `dd-0661` and `dd-0674` of the design record are retired.
+- The prefix `[OntoGSN]` of 25 definitions does not change. Its scope note has a new wording,
+  see the last item.
+- `gsn:offDiagram` has the annotation `gsn:renderedAs`, with the preferred symbol of clause
+  1:2.2.20 of the standard: a shaded triangle that spans nominally one-third of the edge in the
+  direction of the off-diagram link. It was the one decorator of Core GSN with no rendering.
+- Shapes 1.4.0: the new shape `gsnsh:FinalArgumentIsDevelopedShape` warns on a goal or a strategy
+  of an argument with `gsn:final` true, if it is undeveloped or if nothing supports it. It
+  follows clause 0:3.1: "Ultimately, claims should be supported by reference to evidence." A case
+  with a final argument can get warnings that it did not get with shapes 1.3.0.
+- Shapes 1.4.0: the shape `gsnsh:TemplateShape` is removed. It asked that each `gsn:Template` is
+  a `gsn:Pattern`. The ontology states that `gsn:Template` is a subclass of `gsn:Pattern`, and
+  the shapes read the data together with the ontology, so the shape never reported. The decision
+  `dd-0859` of the design record is retired. The shapes file has 87 shapes.
+- The `dc:description` of each shapes file names "the OntoGSN-Main ontology". The titles of the
+  shapes files do not change.
+- Shapes 1.4.0: `ontology/shapes/ontogsn-main-shapes.ttl` is the source of the shapes, and a
+  person edits it. The file of a section is made from it on request. The file has no
+  `owl:imports`, no ontology node for a section and no `#` comment. Each SPARQL constraint
+  reads its prefixes from `<https://w3id.org/OntoGSN/shapes>`, which has the three prefix
+  declarations. The IRIs `https://w3id.org/OntoGSN/shapes/core` to `/shapes/dialectic` are in
+  no file. The file of Core GSN has `<https://w3id.org/OntoGSN/shapes>` as its ontology node,
+  and the file of an extension has a blank node, with the title "OntoGSN SHACL Shapes: " and
+  the name of the section. No shape changes what it reports.
+- Decisions `dd-1162` to `dd-1167` of the design record place the six axiom annotations in
+  Core GSN.
+- Decisions `dd-1158` to `dd-1160` of the design record give the reasons for the annotation and
+  for the shape.
+- The files of OntoGSN-Main that are made on request have the titles "OntoGSN-Main" and
+  "OntoGSN-Main: " with the name of the section. Each one is also made in RDF/XML.
+- Each shapes file is also made in RDF/XML and in JSON-LD, on request.
+- `gsnaug:augmentedOntoGSNVersion` and `gsnalign:alignedOntoGSNVersion` have the value `1.5.0`.
+  The IRIs of the two properties do not change.
+- The statement records `st-0051` and `st-0052` of the design record state the new title and the
+  new description.
+- The reasons that annotations held are now in the design record only. The `skos:note` of
+  `gsn:inModule` keeps the two sentences that say how to use the property. Of the 12 shape
+  comments that gave a reason, 10 are removed, and the comments of `gsnsh:DefeaterShape` and
+  `gsnsh:SuccessfulChallengeCastsDoubtShape` keep the sentences that say how to use the shape.
+  The record already held the reason of each, except two sentences on the top goal, which are
+  now in `why-0213`. No shape changes what it reports.
+- Eight annotations have a plainer wording, and none changes its meaning. They are the scope
+  note of the prefix `[OntoGSN]`, the definitions of `gsn:inModule`, `gsn:Relationship` and
+  `gsn:RelationshipWithConfidence`, and the notes of `gsn:inModule`,
+  `gsn:transitivelySupportedBy`, `gsn:transitivelyChallenges` and
+  `gsn:transitivelyInContextOf`. Each of the four notes now starts with "Inferred, not
+  asserted." The statement records `st-0940`, `st-0945`, `st-0977`, `st-0982`, `st-1026`,
+  `st-1030` and `st-1036` of the design record state the new texts.
+- Shapes 1.4.0: 18 messages have a plainer wording, and no shape changes what it reports. A
+  message now says "have a statement" where it said "carry a statement", and a message with a
+  semicolon is now two sentences. The statement records of the 18 shapes state the new messages.
+- The source `ontogsn-main.ttl` holds no `#` comment line. No triple changed.
+- The annotation property `gsn:coreOrExtension` is removed, with its 145 values: on 74 terms, on
+  the 63 SWRL rules, on 7 axiom annotations and on 1 general class axiom. No axiom, no rule and
+  no shape constraint read it, so a reasoner derives the same triples. The section of the
+  standard of each term and each rule is now in `development/design/ontogsn-design-sections.ttl`,
+  as `gsndesign:section`. A file of one section holds the same terms and rules as before. Its
+  header does not state `gsn:coreOrExtension`, and its `dc:title` names the section. By the
+  protocol "Which number moves", the removal is minor. Decision `dd-1178` of the design record
+  gives the reason.
+- Shapes 1.4.0: the 87 shapes do not state `gsn:coreOrExtension`. No constraint changed, and the
+  shapes report the same results. The section of each shape is in
+  `development/design/ontogsn-design-sections.ttl`. The `dc:description` of the shapes file names
+  that file.
+
+## Design record 2.0.0 (2026-12-19)
+
+Version part: major.
+
+**Breaking** for a tool that reads `gsndesign:quotedText` of a passage of the standard. The
+record can now be measured against the standard. A new file lists each statement of Part 0, Part 1
+and the Glossary of the GSN Community Standard v3, with its kind and the passages of the record
+that quote it. The words of the standard are now in one place: the statements hold them, and a
+passage holds them only where they differ from its statements.
+
+- 287 of the 320 passages have no `gsndesign:quotedText`. Their words are their statements,
+  through `gsndesign:quotedIn`, in the order of the standard. 33 passages keep their words: 18
+  quote text outside the scope, and 15 quote a part of a sentence or text that no statement holds.
+  `coverage_check.py` builds the words of a passage, and it fails if a passage holds words that
+  are the sum of its statements. The workbook takes the column "Item in source" from there.
+  Decision `dd-1161` gives the reason.
+
+- `development/design/ontogsn-design-coverage.ttl` is new. It holds 487 statements, and 358 of
+  them are normative: a requirement, a permission or a definition. It quotes the text of each
+  statement under the license of the standard, CC BY 4.0.
+- The vocabulary has the new class `gsndesign:StandardStatement`, and the new properties
+  `gsndesign:statementKind`, `gsndesign:modalVerb`, `gsndesign:ordinal`, `gsndesign:quotedIn`,
+  `gsndesign:coverageOverride` and `gsndesign:restates`. `gsndesign:StatementKind` has four
+  members, and `gsndesign:CoverageStatus` has three.
+- `gsndesign:restates` links a statement to a statement in another place of the standard that
+  says all that it says. A statement with no decision takes the status of the statement that it
+  restates, and the tables count it apart, as represented or as deliberately not represented
+  "through another statement".
+- A statement has a part, a section, a clause, a page and a quoted text. The domain of
+  `gsndesign:part` and of `gsndesign:section` is now a decision or a statement. The domain of
+  `gsndesign:quotedText`, `gsndesign:clause` and `gsndesign:page` is now a passage or a statement.
+- `development/dev_tools/coverage_check.py` computes the coverage in both directions: how many
+  normative statements have a decision, and how many axioms and rules cite a passage. It compares
+  the result with a baseline. `check_all.py` runs it, and `doc_counts.py` writes its numbers into
+  `development/design/README.md`, which also gives the rule for a statement.
+- The four decisions on the two shapes of the top goal, `dd-0968` to `dd-0971`, now use the
+  passage `src-0042`, the glossary entry "Top Goal". They had no passage and no flag.
+- The first measure found 66 normative statements with no decision. Each one now has a status.
+  25 restate another statement and take its status. 19 got a passage on the live decision that
+  represents them: 4 passages of retired decisions, and 11 new passages. 20 got a decision to
+  represent nothing, `dd-1147` to `dd-1157`. The last 2 led to the new annotation and the new
+  shape of ontology 1.5.0 and shapes 1.4.0, with the decisions `dd-1158` to `dd-1160`.
+- Four decisions now cite a passage and lose `gsndesign:noSourceRecorded`: `dd-0938`, `dd-0950`,
+  `dd-0953` and `dd-0955`.
+- Each decision to represent nothing has a rationale. `dd-0628` is retired: the definition of
+  `gsn:contract`, `dd-0630`, represents its sentence. `dd-0573` is retired: its sentence, 1:4.3.6,
+  is to be represented in a later version, and until then it is the one normative statement with
+  no decision.
+- Decisions `dd-1142` to `dd-1144` and `dd-1146` give the reasons for the list, the status and
+  the link.
+- The record holds the reasons that annotations of OntoGSN-Main and its shapes held before. 13
+  statement records state the shorter annotation, `why-0212` no longer points at a comment, and
+  `why-0213` takes the two sentences that the record did not hold. The records of the
+  Augmentation and of the alignment have 9 new rationales for the same reason: `aug-why-0083` to
+  `aug-why-0086` of the Augmentation, and `align-why-0079` to `align-why-0083` of the alignment.
+- The texts of the three records name the ontology OntoGSN-Main, as ontology 1.5.0 does. The
+  release nodes of the record are `gsndesign:ontology-1.5.0` and `gsndesign:shapes-1.4.0`.
+- The record has the name OntoGSN-Design. The titles of its files start with that name, for
+  example "OntoGSN-Design - the decisions".
+- Decision `dd-1145` states the names of the framework and of its components, and gives the
+  reason.
+- The texts of the three records and of the vocabulary have a plainer wording in more than 300
+  places, and none changes its meaning, with one exception. Where a text said what a thing is
+  and what it is not, it now says only what the thing is, unless the negative part is the fact
+  that a reader needs. An example is `aug-dd-0004` of the record of the Augmentation, which was
+  "modelled as a PROV software agent, not as a PROV activity". In the vocabulary, the
+  description, 22 definitions, 43 notes and 4 scope notes changed. In the record of
+  OntoGSN-Main, 31 rationales, 42 retirement reasons, 19 decision sentences and 6 comments
+  changed. In the record of the Augmentation, 62 rationales, 34 decision sentences, 17
+  retirement reasons, 3 notes, the description and 1 comment changed. In the record of the
+  alignment, 29 rationales, 13 notes, 8 decision sentences, the description, 1 definition and 2
+  comments changed. A retirement reason that several decisions share counts once. The comments
+  of the two generated files changed in the same way.
+- Each read query now has a question as its text, and each write query has an operation. The
+  texts of 31 queries in `ontology/queries/registry.csv` and of 8 queries in
+  `augmentation/queries/registry.csv` changed, and the two README files of the queries with them.
+- The record states how each SPARQL twin of the Augmentation differs from its SWRL rule, as it
+  does for OntoGSN-Main since 1.4.0. The record of the Augmentation has one statement record
+  for each of its 16 SWRL rules, with `gsndesign:ruleName` and the text of the rule. The
+  inventory joins each twin in `augmentation/queries/rules/` to its record with
+  `gsndesign:translatesStatement`, and it states the differences with `gsndesign:differsBy`.
+  3 twins are exact, 8 have a retraction and 11 have a guard. `record_check.py` compares
+  each of the 16 records with its rule. A statement record of a rule now writes an individual,
+  such as `revise`, with no question mark.
+- The decision `dd-0911` about the shape `gsnsh:ArgumentContentShape` moves to Core GSN, as the
+  shape did. Its position key is `S04.SH086`, and it was `S07.SH001`. Its rationale `why-0184`
+  no longer says that the axiom is annotated as part of the Confidence Argument Extension.
+- The decision `dd-0573` is live again, with the rationale `why-0292`. It represents nothing for
+  the statement `std-0305` (1:4.3.6), because this release has no term for the view that names
+  the contract of a module. So each of the 358 normative statements of the standard has a
+  decision. The record has 917 live decisions, and 137 of them represent nothing.
+- A locator of the alignment record that points into `ontogsn-main.ttl` or into
+  `ontogsn-augmentation.ttl` names the term and the predicate, and no line number, for example
+  `ontogsn-main.ttl, gsn:Goal, skos:definition`.
+- The three records state the new checksum of each source file that lost its `#` comment lines.
+- The records of the Augmentation and of the alignments use the namespace
+  `https://w3id.org/OntoGSN/design#` and the prefix `gsndesign:`. The prefixes `gsnaugdesign:` and
+  `gsnaligndesign:` are gone. A name of the Augmentation record starts with `aug-`, and a name of
+  the alignment record starts with `align-`: `gsnaugdesign:dd-0001` is now `gsndesign:aug-dd-0001`.
+- The ontology IRI of the Augmentation record is `https://w3id.org/OntoGSN/design/augmentation`,
+  and the one of the alignment record is `https://w3id.org/OntoGSN/design/alignment`. Of the IRIs
+  of the design record, only `https://w3id.org/OntoGSN/design` has a rule at w3id.org.
+- The vocabulary has four new terms: `gsndesign:CitedArtefact`, `gsndesign:CitedPassage`,
+  `gsndesign:passageText` and `gsndesign:locator`. They replace the local terms of the two
+  records. The domain of `gsndesign:locator` is `gsndesign:SourcePassage` or
+  `gsndesign:CitedPassage`.
+- `development/design/ontogsn-design-sections.ttl` is new. It states the section of the standard
+  of each term, each SWRL rule and each shape of OntoGSN-Main with `gsndesign:section`: 74 terms,
+  63 rules and 87 shapes. A rule has its `rdfs:label` as the key. An axiom annotation has the
+  section of the term that it annotates. So the annotation on the subclass axiom of `gsn:Argument`
+  moves from the Confidence Argument Extension to Core GSN, and the shape
+  `gsnsh:ArgumentContentShape` moves with it. `variants.py` reads the file and makes
+  the file of one section. Its ontology IRI is `https://w3id.org/OntoGSN/design/sections`,
+  and it has no rule at w3id.org.
+- `gsndesign:section` has no `rdfs:domain`. It applies to a decision, to a statement of the
+  standard, and to a term, a rule and a shape of OntoGSN-Main. Its range stays
+  `gsndesign:StandardSection`.
+- 86 decisions about `gsn:coreOrExtension` are retired: 76 about the value of a term, 7 about
+  the value of an axiom annotation and 3 about the declaration of the property. Decision
+  `dd-1178` supersedes them, with the rationale `why-0291`. The record has 916 live decisions.
+- The statement records of the 87 shape nodes state the shapes without `gsn:coreOrExtension`.
+- The record states the new checksum of `ontogsn-main.ttl` and of `ontogsn-main-shapes.ttl`.
+
+## Alignment 0.2.0 (2026-12-19)
+
+Version part: minor.
+
+**Breaking for a tool that reads `ontogsn-align.ttl` alone.** The alignment is now one file for
+each aligned model, and three models are new. `alignments/ontogsn-align.ttl` keeps the ontology
+IRI `https://w3id.org/OntoGSN/alignment` and imports OntoGSN-Main and the four files. It states no correspondence
+itself. A tool that does not follow `owl:imports`, such as `rdflib`, must parse the four files.
+No term is renamed or removed.
+
+| File | Ontology IRI | Content |
+| :--- | :--- | :--- |
+| `ontogsn-align-argo.ttl` | `https://w3id.org/OntoGSN/alignment/argo` | The alignment with ARGO, with the axioms of 0.1.1. The bridge terms keep their IRIs in `gsnalign:` |
+| `ontogsn-align-aif.ttl` | `https://w3id.org/OntoGSN/alignment/aif` | New. 10 SKOS mappings to the ontology of the Argument Interchange Format |
+| `ontogsn-align-amo.ttl` | `https://w3id.org/OntoGSN/alignment/amo` | New. 9 SKOS mappings to the Argument Model Ontology, which encodes the argument model of Toulmin |
+| `ontogsn-align-sacm.ttl` | `https://w3id.org/OntoGSN/alignment/sacm` | New. 45 SKOS mappings to the Structured Assurance Case Metamodel 2.3. 18 of them are from terms of the Augmentation |
+
+- The three new alignments state SKOS mappings only. They state no subclass axiom and no
+  sub-property axiom, and they import no aligned model.
+- SACM is a metamodel and has no ontology. The SACM file gives 29 names in the new namespace
+  `gsnsacm:` to the SACM elements that it maps to. Each name points at the element of the
+  normative metamodel file of SACM.
+- Each file records the versions that it was written against. The new annotation properties are
+  `gsnalign:alignedAIFVersion`, `gsnalign:alignedAMOVersion`, `gsnalign:alignedSACMVersion` and
+  `gsnalign:alignedAugmentationVersion`.
+- In the ARGO file, the notes on `gsn:challenges` and `gsn:supportedBy` describe ontology 1.4.0:
+  a challenge can target a relationship, and a module can be the subject of a support link. No
+  axiom changes. Both notes then moved to the record of the alignment.
+- The reasons that notes held are now in the record of the alignment only. The 16 `skos:note`
+  values of the ARGO file that gave a reason are removed, and the 2 notes that say how to use
+  the file stay. The record held the reason of 11 of them. The other 5 are the new rationales
+  `align-why-0079` to `align-why-0083`.
+- `alignments/vendor/amo.ttl` is a copy of AMO 1.0.2, which its license CC BY 4.0 allows.
+  `align_check.py` looks up the terms of ARGO and of AMO in the two copies. AIF states no
+  license and is not copied.
+- `alignments/catalog-v001.xml` maps the IRIs of the four files to the local files.
+- Each file has its own version. `ontogsn-align.ttl` is 0.2.0. The ARGO file is 0.1.2, a patch
+  for its notes, and the three new files start at 0.1.0.
+- `release_check.py` compares the version of each file with the design record. `doc_counts.py`
+  counts the mappings. `graffoo_check.py` reads the ARGO file.
+- The record of the alignment gives the reasons in `align-dd-0028` to `align-dd-0085`. 39 of these decisions
+  have a statement, and 19 are decisions to represent nothing.
+- Each file is written against ontology 1.5.0, and its texts name the ontology OntoGSN-Main. The
+  label of `gsnalign:alignedOntoGSNVersion` is "aligned OntoGSN-Main version".
+- The component has the name OntoGSN-Alignments, which is the title of `ontogsn-align.ttl`. The
+  title of each of the four files is that name with the model, for example "OntoGSN-Alignments:
+  AIF".
+- Four texts have a plainer wording, and none changes its meaning: the definitions of
+  `gsnalign:forGoal` and `gsnalign:forTopGoal` and one comment in `ontogsn-align-argo.ttl`, and
+  the description of `ontogsn-align-sacm.ttl`. The version numbers of the two files do not change.
+- Nine more annotations of `ontogsn-align-argo.ttl` have a plainer wording, and none changes its
+  meaning: the description and the note of the header, the scope notes of `gsnalign:layer`,
+  `gsnalign:InferenceStep` and `gsnalign:CaseArgument`, the definition and the scope note of
+  `gsnalign:ElementContent`, the note of `gsnalign:expressesContent`, and the definition of
+  `gsnalign:undercuts`. The two definitions now state only what the term is.
+- The five alignment files hold no `#` comment line. No triple changed.
+- The header of each of the five alignment files no longer has the `rdfs:seeAlso` link to
+  `https://w3id.org/OntoGSN/alignment/design`. The design record names its sources, and a
+  source does not name the design record.
+
+## Augmentation 0.8.0 (2026-12-19)
+
+Version part: minor.
+
+**Breaking for reasoners in one case.** `gsnaug:tag` has the range `xsd:string`. A case with a
+tag that has a language tag or another datatype is now inconsistent. Each tag in the examples and
+in the RSC audit hub is a plain string, so no known case changes. No term is renamed or removed,
+and no rule of 0.7.0 changes.
+
+**New conclusions in a case.** Three rules are new. A case with an element that is not valid, or with
+an instance that is still uninstantiated, now gets `gsn:valid false` on more elements.
+
+- Three rules are new, in the group `validity_propagation`. `RL-AUG-uninstantiated_invalid` makes an
+  instance that is still `gsn:uninstantiated` not valid. `RL-AUG-invalid_support` carries
+  `gsn:valid false` from a support to the element above it. `RL-AUG-invalid_context` makes each
+  element in the scope of a `gsn:Context` that is not valid not valid. It reads `gsn:inScopeOf` of
+  OntoGSN-Main 1.5.0. The Augmentation now has 19 SWRL rules, and each has a SPARQL twin. The RSC
+  audit hub wrote the rules for its change impact analysis. The GSN Community Standard states
+  none of the three, so they are rules of the Augmentation. The standard states the scope of a
+  context, so that part of the rules of the hub is in OntoGSN-Main.
+- The three rules name only terms of OntoGSN-Main. The ID standard in
+  `development/dev_tools/README.md` has an exception for them: a SWRL rule and its SPARQL twin
+  have the scope of the component whose source file holds the rule. `registry.py` accepts a twin
+  in `augmentation/queries/rules/` that names no `gsnaug:` term.
+- `gsnaug:tag` has the range `xsd:string`. `gsnaug:readsTerm` and `gsnaug:writesTerm` have the
+  range `owl:Thing`, as `gsnaug:linksTo` has. OOPS! no longer reports P11 for the three
+  properties.
+- `sh:ValidationReport` is declared as a class, and `sh:conforms` as a data property. No axiom is
+  stated on either term. OOPS! no longer reports `sh:ValidationReport` as an untyped class (P34).
+  The OWL 2 DL profile checker no longer reports `sh:conforms` as undeclared in the eight rules
+  that read a report. OOPS! now reports `sh:conforms` under P11, because the term has no domain
+  and no range here.
+- With OntoGSN-Main, the Augmentation has 94 violations of the OWL 2 DL profile. It had 102. Of the
+  94, 63 are in OntoGSN-Main, and 31 are terms of PROV-O, which the check does not load. No violation
+  is the Augmentation's own.
+- The header has a version IRI and a prior version, a citation, the DOI of the OntoGSN deposit
+  that holds the Augmentation, the dates issued and modified, a status and a logo. The licence,
+  the publisher and the source are IRIs.
+- The version IRI `https://w3id.org/OntoGSN/augmentation/0.8.0` redirects to the file at the git
+  tag `augmentation-v0.8.0`.
+- `augmentation/serializations/ontogsn-augmentation.rdf` and `ontogsn-augmentation.jsonld` are
+  new. They hold the graph of the source in RDF/XML and in JSON-LD, and
+  `development/dev_tools/build.py` writes them. The IRI of the Augmentation and its version IRI
+  answer with them when a client asks for one of these formats.
+- The shapes take the number 0.8.0 with the Augmentation. No shape changes what it reports.
+- The reasons that annotations held are now in the record of the Augmentation only. Of the 35
+  `skos:note` values, 6 are removed, and 3 keep the sentences that say how to use the term. 18
+  of the 22 `rdfs:comment` values of the shapes are removed. The record held the reason of 17
+  of the 27 values. The other 10 are in the new rationales `aug-why-0083` to `aug-why-0086`.
+- `augmentation/serializations/` is new. It holds the Augmentation alone, and the Augmentation
+  together with OntoGSN-Main as one file, at the scopes complete, pruned and skeletal, each in
+  Turtle, RDF/XML and JSON-LD. It also holds the shapes of OntoGSN-Main and of the Augmentation
+  as one file in the three formats, and the shapes of the Augmentation in RDF/XML and JSON-LD.
+  `development/dev_tools/build_augmentation.py` generates the 23 files, and `check_all.py`
+  checks that they are current. The generation does not change `ontogsn-augmentation.ttl` or the
+  shapes.
+- The Augmentation is written against ontology 1.5.0, and its texts name the ontology
+  OntoGSN-Main. The label of `gsnaug:augmentedOntoGSNVersion` is "augmented OntoGSN-Main version".
+- The component has the name OntoGSN-Augmentation, with a hyphen. The title, the description and
+  the citation of the header use it, and so does the title of the shapes file. The citation
+  names the framework after the component, "In OntoGSN (Version 2026.12.0)".
+- The record of the Augmentation gives the reasons in `aug-dd-0121` to `aug-dd-0125`. `aug-dd-0122`
+  supersedes `aug-dd-0061`. `aug-dd-0125` is the decision on the generated files.
+- Four statement records of the record named terms that an earlier release renamed or removed:
+  `gsnaug:Answer`, `gsnaug:answers` and `gsnaug:StorageSystem`. `aug-st-0037`, `aug-st-0051` and `aug-st-0071`
+  now state the vocabulary as it is. `aug-dd-0060` is retired, and `aug-dd-0079` supersedes it.
+- Eleven annotations have a plainer wording, and none changes its meaning. They are the
+  definitions of `gsnaug:Requirement`, `gsnaug:ownedBy`, `gsnaug:ArtefactPart` and
+  `gsnaug:heldBy`, the notes of `gsnaug:AuditCycle`, `gsnaug:decides`, `gsnaug:System`,
+  `gsnaug:issueOutcome`, `gsnaug:instantiatedWith` and `gsnaug:checkedWith`, and the scope note
+  of `gsnaug:Role`. The definition of `gsnaug:ownedBy` is now "The agent who is responsible for
+  this element or artefact."
+- Seven more annotations have a plainer wording: the description of the header, the notes of
+  `gsnaug:Mechanism`, `gsnaug:replaces`, `gsnaug:raisedBy`, `gsnaug:instantiatedFrom` and
+  `gsnaug:script`, and the scope note of `gsnaug:Requirement`. The description now names the
+  Augmentation "a container for the interfaces between the OntoGSN-Main assurance cases and the
+  domain ontologies", and it names the groups of terms in short form. The note of `gsnaug:script`
+  no longer names the shebang and the PowerShell `#requires` line as examples.
+- `augmentation/queries/rules/README.md` is new. It lists each SPARQL twin with its level and with
+  its differences from the SWRL rule. The design record holds the differences. No rule
+  changes.
+- The source `ontogsn-augmentation.ttl` and the shapes file `ontogsn-augmentation-shapes.ttl` hold
+  no `#` comment line. No triple changed.
+- The description of the shapes file states the two ends of `gsnaug:linksTo` correctly. The union
+  of six classes is the range of `gsnaug:raisedAgainst` and the domain of `gsnaug:linksTo`.
+- The question of `RQ-AUG-assured_system` says "organization". The query did not change.
 
 ## Ontology 1.4.0 — 2026-11-19 — shapes 1.3.0
 

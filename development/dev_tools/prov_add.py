@@ -31,6 +31,7 @@ import matching
 import nl
 import prov_check
 import prov_ttl
+import sections
 import shapes_model
 import ttl_model
 from prov_ttl import Lit
@@ -125,8 +126,8 @@ def draft(graph, record, labels, uid, position, section_iri, part_iri, known):
     # Looked up, not hardcoded. The release node carries its version in its IRI, so it is
     # renamed at every release; a literal here goes stale silently and points new records at
     # a graph that no longer exists.
-    in_graph = release_node(graph, "ontology/shapes/ontogsn-shapes_0_full.ttl"
-                            if text.startswith("gsnsh:") else "ontology/serializations/ontogsn.ttl")
+    in_graph = release_node(graph, "ontology/shapes/ontogsn-main-shapes.ttl"
+                            if text.startswith("gsnsh:") else "ontology/ontogsn-main.ttl")
     st_pairs = [("a", ["gsndesign:StatementRecord"]),
                 ("prov:wasGeneratedBy", [decision]),
                 ("gsndesign:inGraph", [in_graph]),
@@ -180,12 +181,13 @@ def main():
         part_by_iri[iri] = graph.value(holder, P.part) if holder is not None else None
 
     def placement(record):
-        """-> the StandardSection this record belongs in, from gsn:coreOrExtension."""
-        value = record.get("section")                       # shapes carry it directly
+        """-> the StandardSection this record belongs in, from the design file
+        development/design/ontogsn-design-sections.ttl."""
+        value = record.get("section")           # a shape and a rule carry it directly
         if not value:
             node = record.get("s") if "dl" not in record else record.get("node")
             if isinstance(node, ttl_model.URIRef):
-                value = onto.value(node, ttl_model.GSN.coreOrExtension)
+                value = sections.load().term(node)
         return section_iri_by_label.get(str(value or ""), P["sec-core"])
 
     blocks, shown = [], []

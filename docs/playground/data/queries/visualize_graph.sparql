@@ -1,0 +1,24 @@
+PREFIX schema: <http://schema.org/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX gsn: <https://w3id.org/OntoGSN/ontology#>
+PREFIX ex:   <https://example.org/car-demo#>
+
+SELECT DISTINCT ?s ?p ?o ?typeS ?typeO ?relS ?relO
+WHERE {
+  {
+    ?s ?p ?o .
+    FILTER(?p IN (gsn:supportedBy, gsn:inContextOf, gsn:challenges))
+    OPTIONAL { ?s a ?typeS . }
+    OPTIONAL { ?o a ?typeO . }
+    OPTIONAL { ?o rdf:subject ?relS ; rdf:object ?relO . }
+  }
+  UNION
+  {
+      ?s a ?typeS .
+      FILTER(?typeS IN (gsn:Goal, gsn:Strategy, gsn:Solution, gsn:Context, gsn:Assumption, gsn:Justification))
+      FILTER NOT EXISTS { ?s gsn:supportedBy|gsn:inContextOf|gsn:challenges ?x . }
+      FILTER NOT EXISTS { ?y gsn:supportedBy|gsn:inContextOf|gsn:challenges ?s . }
+  }
+}
+ORDER BY ?s

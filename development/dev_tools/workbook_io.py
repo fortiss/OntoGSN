@@ -8,12 +8,12 @@ of truth, and the sheet is now generated from that graph, keeping the same colum
 reader who knew the old file still recognises this one.
 
 Two columns were renamed when the augmentation and the alignment joined the sheet. Only
-the OntoGSN rows rest on the GSN Community Standard; the other two rest on an industrial
+the OntoGSN-Main rows rest on the GSN Community Standard; the other two rest on an industrial
 process model, on PROV-O and SHACL, and on ARGO. "Item in GSN Community Standard" became
 "Item in source" and "Page(s)" became "Page(s) / locator", which is what those records
 carry instead of a page.
 """
-from openpyxl import Workbook
+from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
@@ -64,6 +64,24 @@ def _sheet(wb, title, rows, columns, header_colour):
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = ws.dimensions
     return ws
+
+
+def cells(live, archived):
+    """The text of each cell that write() puts into the workbook: by sheet, row by row."""
+    def sheet(rows, columns):
+        return [list(columns)] + [[str(r.get(c, "")) for c in columns] for r in rows]
+    return {LIVE_SHEET: sheet(live, LIVE_COLS), ARCHIVE_SHEET: sheet(archived, ARCHIVE_COLS)}
+
+
+def read_cells(path):
+    """The text of each cell of a workbook file, in the form of cells()."""
+    wb = load_workbook(path, read_only=True)
+    try:
+        return {ws.title: [["" if value is None else str(value) for value in row]
+                           for row in ws.iter_rows(values_only=True)]
+                for ws in wb.worksheets}
+    finally:
+        wb.close()
 
 
 def write(path, live, archived):
