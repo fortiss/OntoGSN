@@ -103,18 +103,21 @@ def entries(text):
             for match in ENTRY.finditer(text)}
 
 
-def last_release():
-    """The git reference of the last release: the newest tag of the framework, or main of
-    origin if the framework has no tag yet."""
+def last_release(since=None):
+    """The git reference of the last release: since, if given, else the newest tag of the
+    framework, or main of origin if the framework has no tag yet."""
+    if since:
+        git("rev-parse", "--verify", since + "^{commit}")
+        return since
     tags = [tag for tag in git("tag", "--list", "ontogsn-*").split() if tag]
     if tags:
         return max(tags, key=lambda tag: release_check.version_tuple(tag[len("ontogsn-"):]))
     return "origin/main"
 
 
-def moved_entries():
+def moved_entries(since=None):
     """The entries of the CHANGELOG that the last release does not have."""
-    base = last_release()
+    base = last_release(since)
     before = entries(git("show", base + ":" + release_check.CHANGELOG))
     now = entries(read(release_check.CHANGELOG))
     return base, {key: heading for key, heading in now.items() if key not in before}
@@ -226,14 +229,14 @@ def place(lines, start, heading, body):
     lines[last + 1:last + 1] = ([] if in_list and body[0].startswith("- ") else [""]) + body
 
 
-def join_fragments(check=False):
+def join_fragments(check=False, since=None):
     """Join the fragment files into the open entries of the CHANGELOG, and delete them.
     With check, print the result and write nothing. -> the names of the files."""
     names = fragment_files()
     if not names:
         print("no changelog fragment in " + FRAGMENTS)
         return []
-    base = last_release()
+    base = last_release(since)
     released = {line.rstrip("\r") for line in
                 git("show", base + ":" + release_check.CHANGELOG).split("\n")
                 if line.startswith("## ")}
@@ -272,12 +275,12 @@ def join_fragments(check=False):
 
 
 def changelog(args):
-    join_fragments(check=args.check)
+    join_fragments(check=args.check, since=args.since)
 
 
-def set_dates(date):
+def set_dates(date, since=None):
     """Write the release date for each component that moved. -> the files that changed."""
-    base, moved = moved_entries()
+    base, moved = moved_entries(since)
     if not moved:
         sys.exit("CHANGELOG.md has no entry that {} does not have. Nothing moved.".format(base))
     print("since {}: {}".format(base, ", ".join("{} {}".format(*key) for key in sorted(moved))))
@@ -363,8 +366,8 @@ def prepare(args):
                  "This branch is {1}.".format(framework, branch))
 
     # the fragments first, because the entries of the CHANGELOG state what moved
-    join_fragments()
-    for path in set_dates(args.date):
+    join_fragments(since=args.since)
+    for path in set_dates(args.date, args.since):
         print("wrote the date into " + path)
     # the generators first, because a checksum is of a generated file too
     run("check_all.py", "--fix", "--no-check")
@@ -440,6 +443,12 @@ def publish(args):
     run("release_check.py", "--online")
 
 
+# a release merged into main before its tags: main holds its entries, so the base is the
+# commit of main before the merge
+SINCE = ("compare the CHANGELOG with this commit, and not with the last tag of the framework "
+         "or main of origin. Use it if the release is merged into main and has no tag yet")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Do the steps of a release that need no decision.")
     commands = ap.add_subparsers(dest="command", required=True)
@@ -448,6 +457,7 @@ def main():
     one.add_argument("--date", required=True, help="the day of the merge, as year-month-day")
     one.add_argument("--no-reports", action="store_true",
                      help="do not regenerate the website reports, which need a JVM")
+    one.add_argument("--since", metavar="COMMIT", help=SINCE)
     two = commands.add_parser("publish", help="create the tags of the release on main of origin, "
                                               "and update upstream")
     two.add_argument("--push", action="store_true",
@@ -456,6 +466,7 @@ def main():
                                                   "development/changelog.d/ into CHANGELOG.md")
     three.add_argument("--check", action="store_true",
                        help="print the result, and write and delete nothing")
+    three.add_argument("--since", metavar="COMMIT", help=SINCE)
     args = ap.parse_args()
     {"prepare": prepare, "publish": publish, "changelog": changelog}[args.command](args)
 

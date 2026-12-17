@@ -193,7 +193,10 @@ that need no decision, and it runs on the machine of the person who starts it.
 entries of the CHANGELOG, and it deletes each file that it joined. `release.py changelog` does
 this join alone, and with `--check` it prints the result and writes nothing. Then
 `release.py prepare` finds the components that moved: it compares the entries of the CHANGELOG
-with the last tag of the framework. It commits nothing. `release.py publish` reads the versions
+with the last tag of the framework. If the framework has no tag, it compares them with `main`
+of `origin`. If the release is merged into `main` and has no tag yet, pass
+`--since {commit}`: the commit of `main` before the merge. It commits nothing.
+`release.py publish` reads the versions
 from `main` of `origin`, and without `--push` it only says what it would do. It never moves a tag.
 
 Three things happen with no command after the merge. The reports workflow assesses the
