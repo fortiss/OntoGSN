@@ -660,7 +660,7 @@ differs from the slug of its `# name:`. `registry.py` holds this test.
 The script makes sure that the header lines are complete, that the `gsn:` namespace is
 correct, and that every `gsn:` term named exists in the ontology. It runs the query and makes
 sure that the result is what `expect` says. It fails when any SPARQL file in `ontology/queries/`,
-`augmentation/` or `docs/playground/assets/data/queries/` holds any other comment.
+`augmentation/` or `docs/playground/data/queries/` holds any other comment.
 
 `development/design/ontogsn-design-queries.ttl` records a `gsndesign:verificationKey` per query,
 hashed over the query, the ontology, the fixtures and `CHECKER_VERSION`. Edit one query and
@@ -854,7 +854,7 @@ with `ontology/ontogsn-main.ttl` of this branch.
 | File in `docs/playground/` | Who changes it |
 | :--- | :--- |
 | A copied file | Nobody here. Change the Workbench, then sync again. |
-| `index.html`, `assets/core/boot.js`, `assets/data/welcome.md` | You. They are the Playground versions of three Workbench files. The first two do not have the excluded panes, and the welcome text names the Playground. The script does not overwrite them. It tells you when the Workbench file changed. After you bring the change over, run the sync with `--reviewed`. |
+| `core/app.config.js`, `data/documents/welcome.md` | You. They are the Playground versions of two Workbench files. The first gives the name, the link back to the website and the panes, without the excluded panes. The welcome text names the Playground. The script does not overwrite them. It tells you when the Workbench file changed. After you bring the change over, run the sync with `--reviewed`. |
 | `README.md` | You |
 | `VENDOR.json` | The script. It records the commit and a checksum of each copied file. |
 

@@ -1,0 +1,13 @@
+# expect: change
+
+PREFIX gsn:    <https://w3id.org/OntoGSN/ontology#>
+PREFIX schema: <http://schema.org/>
+
+DELETE { ?element gsn:valid ?old }
+INSERT { ?element gsn:valid false }
+WHERE {
+  VALUES ?elementId { "G1.1" }
+  ?element schema:identifier ?elementId .
+  OPTIONAL { ?element gsn:valid ?old }
+  FILTER(!BOUND(?old) || STR(?old) != "false")
+}

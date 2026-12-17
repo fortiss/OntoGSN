@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hub: Links</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img class="logo" src="assets/fortiss_white.png" alt="fortiss" />
+      <span class="brand-sep"></span>
+      <div>
+        <h1>Hub</h1>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <a class="tab" href="/">Assurance case</a>
+      <a class="tab active" href="/links.html">Links</a>
+      <a class="tab" href="/audit.html"
+         title="The compliance process as drawn: who does what, in which order">Audit</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= LINKS ================= -->
+    <!-- One control claim's branch of the case, drawn with the same dots as
+         the map, and under it the knowledge-graph items it is bound to, the
+         evidence mechanisms behind its solutions and the issues raised
+         against it. links.js draws everything from /case.js and /links.json
+         (both written by tools/ac_build.py). -->
+    <section class="panel active" id="tab-links">
+      <div class="panel-head">
+        <div>
+          <h2>Links between the case and the knowledge graph</h2>
+        </div>
+      </div>
+      <div class="lk-head">
+        <label>Claim
+          <select id="lk-goal" title="A control claim: one control, one system, one audit category, one year"></select>
+        </label>
+        <span class="ac-muted" id="lk-count"></span>
+      </div>
+      <p class="lk-intro" id="lk-intro"></p>
+      <div id="lk-segments"></div>
+      <div class="card lk-detail" id="lk-detail" hidden></div>
+    </section>
+  </main>
+
+  <script src="/case.js"></script>
+  <script src="api.js"></script>
+  <script src="assurance.js"></script>
+  <script src="links.js"></script>
+</body>
+</html>

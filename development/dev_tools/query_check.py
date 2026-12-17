@@ -75,7 +75,8 @@ RECORD = os.path.join(REPO, "development", "design", "ontogsn-design-queries.ttl
 # every SPARQL file of the repository, not only the stored queries, must hold no comment
 # other than its header lines
 SPARQL_DIRS = [os.path.join(REPO, *d.split("/")) for d in
-               ("ontology/queries", "augmentation", "docs/playground/assets/data/queries")]
+               ("ontology/queries", "augmentation", "docs/playground/data/queries")]
+PLAYGROUND_QUERIES = "docs/playground/data/queries/"
 CORE_RULE_DIR = "ontology/queries/rules/"
 RULE_DIRS = (CORE_RULE_DIR, "augmentation/queries/rules/", "augmentation/queries/derivations/")
 
@@ -212,6 +213,13 @@ def kept_fields(name):
         return ("name",)
     if name.startswith("ontology/queries/"):
         return ("expect",)
+    # a copy of a stored query of OntoGSN-Main in the Playground keeps the header of its source
+    if name.startswith(PLAYGROUND_QUERIES):
+        base = name[len(PLAYGROUND_QUERIES):]
+        if base.startswith("RL-GSN-"):
+            return ("name", "expect")
+        if base.startswith("WQ-GSN-") or base.startswith("RQ-GSN-"):
+            return ("expect",)
     return ()
 
 

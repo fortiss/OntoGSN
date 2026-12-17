@@ -1,0 +1,264 @@
+<!-- data-ignore-updates names the updates that do not change the graph. The pane does not
+     draw the graph again after one of them. -->
+<div class="gsn-graph-ui" data-ignore-updates="@data/queries/update_doneForChecklist.sparql">
+    <div class="gsn-toolbar-row">
+        <span class="gsn-row-label">Show</span>
+
+        <label class="gsn-chip" title="Context, assumptions and justifications">
+            <input id="toggle-context" type="checkbox" checked>
+            context
+        </label>
+
+        <label class="gsn-chip" title="Defeaters (challenges)">
+            <input id="toggle-defeat" type="checkbox" checked>
+            defeater
+        </label>
+
+        <label class="gsn-chip" title="Mark the elements that are valid">
+            <input type="checkbox" data-query="@data/queries/visualize_valid_nodes.sparql" data-class="valid">
+            valid
+        </label>
+
+        <label class="gsn-chip" title="Mark the elements that are invalid">
+            <input type="checkbox" data-query="@data/queries/visualize_invalid_nodes.sparql" data-class="invalid">
+            invalid
+        </label>
+
+        <label class="gsn-chip" title="Mark the elements that are not true">
+            <input type="checkbox" data-query="@data/queries/visualize_untrue_nodes.sparql" data-class="untrue">
+            not true
+        </label>
+
+        <label class="gsn-chip" title="Mark the elements that a challenge puts in doubt">
+            <input type="checkbox" data-query="@data/queries/visualize_doubt_nodes.sparql" data-class="doubt">
+            in doubt
+        </label>
+
+        <label class="gsn-chip" title="Mark the elements that a challenge defeats">
+            <input type="checkbox" data-query="@data/queries/visualize_defeated_nodes.sparql" data-class="defeated">
+            defeated
+        </label>
+
+        <label class="gsn-chip" title="Mark the goals that are undeveloped">
+            <input type="checkbox" data-query="@data/queries/visualize_undev_nodes.sparql" data-class="undev">
+            undeveloped
+        </label>
+
+        <label class="gsn-chip" title="Artefacts (evidential or contextual)">
+            <input type="checkbox" data-query="@data/queries/read_all_collections.sparql" data-class="collection">
+            artefacts
+        </label>
+    </div>
+
+    <div class="gsn-toolbar-row gsn-graph-rules">
+        <span class="gsn-row-label">Rules</span>
+
+        <!-- An OntoGSN rule is an update. The store keeps its result until the page loads again.
+             The read query after the rule marks each element that has the flag of the rule. -->
+        <label class="gsn-chip"
+            title="OntoGSN rule RL-GSN-assumption_invalidation: an element in the context of an invalid assumption is invalid">
+            <input type="checkbox" data-queries="@data/queries/RL-GSN-assumption_invalidation.rq;
+                    @data/queries/visualize_invalid_nodes.sparql" data-class="invalid">
+            Invalid assumptions
+        </label>
+
+        <label class="gsn-chip"
+            title="OntoGSN rule RL-GSN-contradictory_goal_truth: a true element with a false goal as its support is invalid">
+            <input type="checkbox" data-queries="@data/queries/RL-GSN-contradictory_goal_truth.rq;
+                    @data/queries/visualize_invalid_nodes.sparql" data-class="invalid">
+            Contradicting truth
+        </label>
+
+        <label class="gsn-chip"
+            title="OntoGSN rule RL-GSN-solution_propagation_false: an element with a false solution as its support is not true">
+            <input type="checkbox" data-queries="@data/queries/RL-GSN-solution_propagation_false.rq;
+                    @data/queries/visualize_untrue_nodes.sparql" data-class="untrue">
+            Untrue solution
+        </label>
+
+        <label class="gsn-chip"
+            title="OntoGSN rule RL-GSN-challenge_doubt: an element that a true goal challenges is in doubt">
+            <input type="checkbox" data-queries="@data/queries/RL-GSN-challenge_doubt.rq;
+                    @data/queries/visualize_doubt_nodes.sparql" data-class="doubt">
+            Challenge doubt
+        </label>
+
+        <label class="gsn-chip"
+            title="OntoGSN rules RL-GSN-challenge_defeat and RL-GSN-undeveloped_defeat: an element is defeated if a valid solution challenges it, or if it is in doubt and a developed goal challenges it">
+            <input type="checkbox" data-queries="@data/queries/RL-GSN-challenge_defeat.rq;
+                    @data/queries/RL-GSN-undeveloped_defeat.rq;
+                    @data/queries/visualize_defeated_nodes.sparql" data-class="defeated">
+            Challenge defeat
+        </label>
+
+        <label class="gsn-chip"><input type="checkbox" data-queries="@data/queries/rule_checkLoadWeight.sparql;
+                    @data/queries/propagate_overloadedCar.sparql;
+                    @data/queries/write_challenge_overloadedCar.sparql"
+                data-delete-query="@data/queries/delete_challenge_overloadedCar.sparql"
+                data-state-query="@data/queries/read_challenge_overloadedCar.sparql" data-class="rule" data-event="car:overloadChanged">
+            Overloaded car
+        </label>
+
+        <!-- A rule has no inverse. The button loads the data from the files again, and the
+             rule check boxes go off. -->
+        <button class="gsn-reset" type="button" data-act="reset-data"
+            title="Load the data again from the files. The results of the rules and the changes of the editor go away.">
+            Reset data
+        </button>
+    </div>
+</div>
+
+<div class="gsn-canvas">
+    <svg class="gsn-svg">
+        <g class="gsn-viewport"></g>
+    </svg>
+
+    <p class="gsn-empty" hidden>No elements to show.</p>
+
+    <div class="gsn-canvas-foot">
+        <!-- The key uses the node classes of the graph, so each shape has the colors of the graph. -->
+        <div class="gsn-key">
+            <button class="gsn-key-toggle" type="button" data-act="toggle-key" aria-expanded="true"
+                title="Hide the legend">
+                Legend
+                <svg class="gsn-key-caret" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6"></path>
+                </svg>
+            </button>
+
+            <div class="gsn-key-list">
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node goal">
+                            <rect x="4" y="4" width="72" height="28"></rect>
+                        </g>
+                    </svg>
+                    goal
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node strategy">
+                            <polygon points="12,4 76,4 68,32 4,32"></polygon>
+                        </g>
+                    </svg>
+                    strategy
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="20 4 40 28" aria-hidden="true">
+                        <g class="gsn-node solution">
+                            <circle cx="40" cy="18" r="14"></circle>
+                        </g>
+                    </svg>
+                    solution
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node ctx">
+                            <rect x="4" y="4" width="72" height="28"></rect>
+                        </g>
+                    </svg>
+                    context
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node ctx">
+                            <ellipse cx="40" cy="18" rx="34" ry="14"></ellipse>
+                        </g>
+                    </svg>
+                    assumption / justification
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node def">
+                            <rect x="4" y="4" width="72" height="28"></rect>
+                        </g>
+                    </svg>
+                    defeater
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node valid">
+                            <rect x="4" y="4" width="72" height="28"></rect>
+                        </g>
+                    </svg>
+                    valid
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node invalid">
+                            <rect x="4" y="4" width="72" height="28"></rect>
+                        </g>
+                    </svg>
+                    invalid
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node untrue">
+                            <rect x="4" y="4" width="72" height="28"></rect>
+                        </g>
+                    </svg>
+                    not true
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node doubt">
+                            <rect x="4" y="4" width="72" height="28"></rect>
+                        </g>
+                    </svg>
+                    in doubt
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node defeated">
+                            <rect x="4" y="4" width="72" height="28"></rect>
+                        </g>
+                    </svg>
+                    defeated
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node">
+                            <rect x="4" y="4" width="72" height="28"></rect>
+                            <path class="undev-diamond" d="M40 6 L60 18 L40 30 L20 18 Z"></path>
+                        </g>
+                    </svg>
+                    undeveloped
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node collection item">
+                            <rect x="4" y="4" width="72" height="28"></rect>
+                        </g>
+                    </svg>
+                    artefacts
+                </span>
+
+                <span class="gsn-key-item">
+                    <svg class="gsn-legend-node" viewBox="0 0 80 36" aria-hidden="true">
+                        <g class="gsn-node rule">
+                            <rect x="4" y="4" width="72" height="28"></rect>
+                        </g>
+                    </svg>
+                    rule effects
+                </span>
+            </div>
+        </div>
+
+        <div class="gsn-graph-hud">
+            <span class="gsn-hint">scroll: zoom · drag: pan</span>
+            <div id="modulesBar" class="modules-bar" data-tab-group="modules" role="group" aria-label="Modules"></div>
+        </div>
+    </div>
+</div>

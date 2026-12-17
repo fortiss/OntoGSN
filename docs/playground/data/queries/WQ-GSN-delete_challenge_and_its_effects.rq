@@ -1,0 +1,29 @@
+# expect: delete
+
+PREFIX gsn:    <https://w3id.org/OntoGSN/ontology#>
+PREFIX rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX schema: <http://schema.org/>
+
+DELETE {
+  ?challenge ?outgoing ?object .
+  ?subject ?incoming ?challenge .
+  ?relationship ?relationshipProperty ?relationshipValue .
+  ?target gsn:inDoubt ?doubt .
+  ?target gsn:defeated ?defeated .
+}
+WHERE {
+  VALUES ?challengeId { "CG1" }
+  ?challenge schema:identifier ?challengeId .
+  {
+    ?challenge gsn:challenges ?target .
+    OPTIONAL { ?target gsn:inDoubt ?doubt }
+    OPTIONAL { ?target gsn:defeated ?defeated }
+  } UNION {
+    ?challenge ?outgoing ?object .
+  } UNION {
+    ?subject ?incoming ?challenge .
+  } UNION {
+    ?relationship (rdf:subject|rdf:object) ?challenge ;
+                  ?relationshipProperty ?relationshipValue .
+  }
+}

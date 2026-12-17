@@ -1,0 +1,14 @@
+# expect: change
+
+PREFIX gsn:    <https://w3id.org/OntoGSN/ontology#>
+PREFIX schema: <http://schema.org/>
+
+DELETE { ?element gsn:statement ?old }
+INSERT { ?element gsn:statement ?new }
+WHERE {
+  VALUES (?elementId ?new) {
+    ("G1.2" "False positive detections do not lead to unsafe braking demands in any operating mode.")
+  }
+  ?element schema:identifier ?elementId .
+  OPTIONAL { ?element gsn:statement ?old }
+}

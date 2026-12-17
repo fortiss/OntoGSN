@@ -61,6 +61,9 @@ EXCLUDE = (
     # queries that only the excluded panes run
     "data/queries/read_all_goals.sparql",
     "data/queries/read_all_solutions.sparql",
+    # the input data of the builder. No pane reads it: the Audit pane reads the built case
+    # data/examples/rsc_assurance_case.json
+    "data/examples/rsc/*",
     # documentation of the Workbench and its pictures
     "*README.md",
     "panes/*/image.png",

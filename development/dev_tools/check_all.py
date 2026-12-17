@@ -240,7 +240,7 @@ CHECKS = [
                   "ontology/ontogsn-main.ttl",
                   "development/design/ontogsn-design-queries.ttl",
                   "augmentation/queries/", "augmentation/queries/rules/",
-                  "augmentation/queries/derivations/", "docs/playground/assets/data/queries/",
+                  "augmentation/queries/derivations/", "docs/playground/data/queries/",
                   # the section of a rule
                   "development/design/ontogsn-design-sections.ttl")},
     # docs/playground/ is a copy of the OntoGSN Workbench with the ontology of this branch.

@@ -1,0 +1,22 @@
+@prefix py:     <https://example.org/python-code#> .
+@prefix gsn:    <https://w3id.org/OntoGSN/ontology#> .
+@prefix gsnaug: <https://w3id.org/OntoGSN/augmentation#> .
+@prefix schema: <http://schema.org/> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+
+# The code file is an artefact, and a function is a part of it (OntoGSN Augmentation).
+# The tag of the part is the name of the function. The solution case:Sn11 refers to
+# the part, in example_ac.ttl.
+# The path of the file is relative to the data folder.
+
+py:db_utils a gsn:Artefact , schema:SoftwareSourceCode ;
+  schema:identifier "db_utils" ;
+  rdfs:label "db_utils.py" ;
+  schema:programmingLanguage "Python" ;
+  schema:url "examples/code_example.py" .
+
+py:SqlSanitizer_v1 a gsnaug:ArtefactPart , gsn:Artefact ;
+  schema:identifier "SqlSanitizer_v1" ;
+  rdfs:label "sanitize_input in db_utils.py" ;
+  gsnaug:partOf py:db_utils ;
+  gsnaug:tag "sanitize_input" .

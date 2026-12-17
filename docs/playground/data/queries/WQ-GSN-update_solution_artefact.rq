@@ -1,0 +1,18 @@
+# expect: change
+
+PREFIX gsn:    <https://w3id.org/OntoGSN/ontology#>
+PREFIX schema: <http://schema.org/>
+
+DELETE { ?solution gsn:refersTo ?oldArtefact }
+INSERT { ?solution gsn:refersTo ?newArtefact }
+WHERE {
+  VALUES (?solutionId ?newArtefactId) {
+    ("Sn3" "Ev1")
+  }
+  ?solution a gsn:Solution ;
+            schema:identifier ?solutionId .
+  ?newArtefact a gsn:Artefact ;
+               schema:identifier ?newArtefactId .
+  OPTIONAL { ?solution gsn:refersTo ?oldArtefact }
+  FILTER(!BOUND(?oldArtefact) || ?oldArtefact != ?newArtefact)
+}
