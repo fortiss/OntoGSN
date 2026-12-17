@@ -62,7 +62,7 @@ Recorded on 2026-11-12. Rows 5 and 6 are judgments, not tasks. Flaws 2, 4, 7 and
 
 ## Reports to other projects
 
-The entry in Linked Open Vocabularies (row 4) goes out after the release. The other five reports go out after the paper.
+The entry in Linked Open Vocabularies (row 4) goes out after the release. The other reports go out after the paper.
 
 | # | Defect or gap | Report to | After the report |
 | :--- | :--- | :--- | :--- |
@@ -72,6 +72,7 @@ The entry in Linked Open Vocabularies (row 4) goes out after the release. The ot
 | 4 | OntoGSN has no entry in Linked Open Vocabularies | https://lov.linkeddata.es/dataset/lov/suggest | Nothing |
 | 5 | WIDOCO `v1.4.25` prints the heading "Release:" with the date of `terms:created`, the day of the first version. The place is `Constants.java`, lines 999 and 1000, and `Configuration.java`, lines 738 to 757. `reports.py`, `correct_release_heading()`, writes the date of `terms:issued` after each run | Propose to `dgarijo/Widoco`: print the issued date in the heading when the ontology has one | Remove the function and its call, and raise `TEMPLATE_VERSION["widoco"]` |
 | 6 | WIDOCO `v1.4.25` writes eleven links to an annotation property with no `#`, so they answer 404: `implements` on the page of the Augmentation, and ten on the page of OntoGSN-Main (`intent`, `motivation`, `applicability`, `structure`, `participants`, `collaboration`, `consequences`, `implementation`, `examples`, `knownUses`). `reports.py`, `correct_term_links`, adds the `#` since `1705f9e` | Find the place in the WIDOCO source first, then report to `dgarijo/Widoco` | Remove the function |
+| 7 | Eleven defects of five engines, which the evaluations of the RSC audit hub found: HermiT 1.4.5.519 (2), Openllet 2.6.5 (2), the SWRLAPI 2.1.4 with Drools (4), Oxigraph 0.5.13 (2) and rdflib 7.6.0 (1). `docs/FINDINGS.md` of the hub, "Defects of the engines", has each defect and the workaround of the hub. The defect of rdflib is the cause of flaw 3 | The project of each engine: `Galigator/openllet`, `protegeproject/swrlapi`, `oxigraph/oxigraph` and `RDFLib/rdflib`. Find the place for HermiT first. One issue for each defect, with a minimal case | The hub gets no change after its evaluations. Remove a workaround in the tool that takes over its reasoner package. For rdflib, close flaw 3 |
 
 ## Design work
 
@@ -104,6 +105,9 @@ The section numbers are fixed, because the RSC audit hub and the notes of the pa
 | 27 | Simple English for the texts with no Claudism | 308 texts in 14 Turtle files | No version. One question on the modal verbs of the standard |
 | 28 | Open work on the alignments, and three checks from the lessons | Alignment, tooling | A new version of the Alignment |
 | 29 | The view that names the contract of a module | OntoGSN-Main, Modular Extension | The next version of OntoGSN-Main |
+| 30 | What an audit read of an artefact, and the period that it audits | Augmentation: four data properties | Minor release of the Augmentation. Next to section 14 |
+| 31 | A form of a rule that starts from the changed triples | The SPARQL forms of the rules, tooling | After the paper. Not tested |
+| 32 | OntoGSN subsumes the GSN models of other tools | A comparison of the models, then the Augmentation and the alignments | After the paper. One minor release of the Augmentation for each set of new terms |
 
 ### 0. Connecting with domain ontologies
 
@@ -688,7 +692,7 @@ that work stay open for the ontology. Nothing is built.
 | Item | Detail |
 | :--- | :--- |
 | Two cycles of one audit | the core has no term that tells the copies of one cycle from the copies of the next. The hub needs none: a run is one cycle and has its own graph, and the IRIs of its nodes hold the cycle. With the Augmentation, the case is `gsnaug:coveredIn` its `gsnaug:AuditCycle`. A case that holds two cycles in one graph, with OntoGSN alone, cannot say which copy belongs to which cycle |
-| The builder's terms without an upstream term | the builder of the hub writes its own `hub:` terms. Most have an upstream fit, and the backlog of the hub names it. These have none. For the record of a run of a mechanism: `hub:rows`, `hub:outcomeTrue`, `hub:outcomeFalse`, `hub:connected`. For what a viewer shows of an artefact: `hub:snippet`, `hub:snippetTable`, `hub:items`, `hub:position`, `hub:cleared`. The hub keeps them as exceptions, or proposes terms here (`docs/FUTURE-WORK.md` of the hub, "The builder's own terms") |
+| The builder's terms without an upstream term | the builder of the hub writes its own `hub:` terms. Most have an upstream fit, and the backlog of the hub names it. These have none. For the record of a run of a mechanism: `hub:rows`, `hub:outcomeTrue`, `hub:outcomeFalse`, `hub:connected`. For what a viewer shows of an artefact: `hub:snippet`, `hub:snippetTable`, `hub:items`, `hub:position`, `hub:cleared`. The builder is in the Workbench now. The Workbench keeps them as exceptions, or proposes terms here. Its task list holds the rows |
 
 #### 23a. To settle before implementing
 
@@ -803,10 +807,76 @@ Noted on 2026-12-08. The maintainer decided on that day that none of this is in 
 
 ### 29. The view that names the contract of a module
 
-Decision of the maintainer of 2026-12-05. `std-0305` (1:4.3.6) is the one normative statement of the standard with no decision in the design record. The sentence says that a goal structure with an unspecified contract refers to the higher-level view, for example the architecture view, which names the contract details. Its decision to represent nothing, `dd-0573`, is retired, because a later release represents the statement.
+`std-0305` (1:4.3.6) says that a goal structure with an unspecified contract refers to the higher-level view, for example the architecture view, which names the contract details. The decision `dd-0573` represents nothing for it, with the rationale `why-0292`: this release has no term for such a view. A later release represents the statement. Retire `dd-0573` then.
 
 | Item | Detail |
 | :--- | :--- |
 | The change | A link from a module with an unspecified contract to the view that names the contract |
 | The record | One decision that cites `src-0186` |
 | Version | The next version of OntoGSN-Main. A new term is a minor release by the protocol |
+
+### 30. What an audit read of an artefact, and the period that it audits
+
+Noted on 2026-12-13 by the RSC audit hub. The change impact analysis of the hub must tell a change after an audit from the state that the audit read. The Augmentation has no term for that, so the hub states four data properties in a namespace of its own (`process/impact/cia/audit-reading.ttl` of the hub). They are candidates for the Augmentation. Nothing is built here.
+
+| Property of the hub | Domain and range | Reading |
+| :--- | :--- | :--- |
+| `dom:auditedFrom` | `gsnaug:AuditCycle` → `xsd:dateTime` | the start of the period that the audit cycle audits. The cycle itself runs from `prov:startedAtTime` to `prov:endedAtTime` |
+| `dom:auditedUntil` | `gsnaug:AuditCycle` → `xsd:dateTime` | the end of that period |
+| `dom:sourceRevision` | `gsn:Artefact` → `xsd:integer` | the revision or the version of the item that the artefact was derived from, as the audit read it |
+| `dom:sourceChecksum` | `gsn:Artefact` → `xsd:string` | the checksum of the text that the artefact was derived from, as the audit read it |
+
+#### 30a. To settle before implementing
+
+| Question | Detail |
+| :--- | :--- |
+| One term with section 14 | section 14 searches for a fingerprint of the content of an artefact. `dom:sourceChecksum` is the fingerprint of the source of the artefact. Decide on both together, and reuse an existing checksum term first |
+| The audited period | check `prov:` and `time:` for a term before a new one. The period is not the time of the cycle |
+| Version | a new property is a minor release of the Augmentation |
+
+### 31. A form of a rule that starts from the changed triples
+
+Noted on 2026-12-13 by the RSC audit hub. A runner applies every selected rule over the whole graph, in rounds until a round changes nothing. So the time of a change impact analysis follows the size of the graph, and not the number of changes. In an analysis of the hub, only a few of the 82 rules derive a triple (`docs/FINDINGS.md` of the hub, "The change impact analysis"). Nothing is built.
+
+| Item | Detail |
+| :--- | :--- |
+| The idea | a second SPARQL form of each rule, which matches one body atom against the changed triples only, and the other atoms against the whole graph |
+| Where | the SPARQL forms and the tools. The SWRL forms do not change: a reasoner decides itself what it derives again |
+| Who writes the form | a generator, and not a person. Row 1 of the part "Speed of development" plans a generator of the SPARQL form, which can write this form too |
+| What it waits for | a runner that records the changed triples of a write. Not tested |
+
+### 32. OntoGSN subsumes the GSN models of other tools
+
+Noted on 2026-12-15, after the review of the related work for the paper. The aim of the maintainer: OntoGSN subsumes the GSN model of each other tool. Each term of another model maps to a term of OntoGSN with the same meaning, so a case of that tool converts into OntoGSN with no loss. The reverse conversion loses terms, so no other model can replace OntoGSN. The review found no tool that scores higher than OntoGSN on the representation of GSN, the typed referents, the open formats, the derived status, the review data and the provenance. A score is coarse, so it does not prove subsumption. A mapping of each model proves it. The terms of the standard go into OntoGSN-Main, and the other terms into the Augmentation, each one with its tool as a source in the design record. Nothing is built.
+
+| Step | Detail |
+| :--- | :--- |
+| 1. The models | the public models of the tools. OWL: ARCADE (with SAO), RITE, RACK, Open-DSC. EMF: OpenCert of AMASS, ACCESS / ACME, CertWare (GSN, ARM and SACM 1.0), D-Case Editor, AGSN, MMINT-A, the safety cases of AutoFOCUS 3 (ExplicitCase). MPS: FASTEN. Languages: Resolute, SADL, s(CASP) of Clarissa. Other: gsn2x (YAML), SGSN (Java classes). Each model at a named commit |
+| 2. The coverage table | one row for each term of a model: its OntoGSN term, and the kind of match (same meaning, broader, narrower, none) |
+| 3. A decision for each gap | a new term of the Augmentation, an axiom of an alignment in `alignments/`, or out of scope with a reason |
+| 4. The converters | a converter of a case reads the coverage table. The converters belong to the Workbench, and its task list holds them |
+
+#### 32a. Probable gaps
+
+A search of the names in `ontology/ontogsn-main.ttl` and `augmentation/ontogsn-augmentation.ttl` on 2026-12-15. It reads names only, and step 2 replaces it.
+
+| Feature of another model | Tools | OntoGSN on 2026-12-15 |
+| :--- | :--- | :--- |
+| Multiple, optional, choice, uninstantiated | OpenCert of AMASS, MMINT-A, D-Case Editor | OntoGSN-Main has them. No gap |
+| A typed parameter or a placeholder of a template | D-Case Editor, MMINT-A, ACCELERATE, a model-based instantiation of patterns | No term |
+| A maintenance status: challenged, actually impacted, potentially impacted | ExplicitCase, MMINT-A | No status. The Augmentation names an impact once |
+| The approval and the custody of evidence | CertWare (SACM 1.0), OpenCert of AMASS (CACM) | The Augmentation has provenance, and no approval |
+| A numeric confidence: a Bayesian network, an evidential reasoning score | Open-DSC, AGSN | Only the confidence of the standard |
+| Dialogue moves, and the acceptance of a claim by a person | DiaSAR | No term |
+| A formal property of a claim, which a solver or a prover checks | MMINT-A (Lean), Resolute, Clarissa / s(CASP), FASTEN.Safe (NuSMV) | No term. A claim is text |
+| A recipe that runs a tool for evidence: a command and a test of its output | FASTEN, ETB2 | `gsnaug:Mechanism` with a flag for a run with no manual step, and no command or test |
+| A monitor node that reads a live value | D-Case Editor | The Augmentation names a monitor once |
+
+#### 32b. To settle before implementing
+
+| Question | Detail |
+| :--- | :--- |
+| Same meaning | a test for a match: the definition of each term, or a case that converts both ways with no loss |
+| Scope | GSN models only, or also the metamodels of evidence and of the domain (RACK, Open-DSC). SACM has an alignment already |
+| Order | the OWL models first, because an alignment there is one file. Then the EMF models |
+| Version | each set of new terms is a minor release of the Augmentation |
