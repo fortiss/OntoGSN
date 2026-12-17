@@ -12,7 +12,7 @@
 
 <https://w3id.org/OntoGSN/shapes> rdf:type owl:Ontology ;
     dc:title "OntoGSN SHACL Shapes"@en ;
-    dc:description "SHACL shapes for validating assurance-case data expressed with the OntoGSN-Main ontology (https://w3id.org/OntoGSN/ontology). Every shape is annotated with gsn:coreOrExtension, so the graph can be sliced back into its GSN Community Standard v3 sections."@en ;
+    dc:description "SHACL shapes for validating assurance-case data expressed with the OntoGSN-Main ontology (https://w3id.org/OntoGSN/ontology). The file development/design/ontogsn-design-sections.ttl of the repository states the section of the GSN Community Standard v3 of each shape."@en ;
     dc:source "https://w3id.org/OntoGSN/ontology" ;
     owl:versionInfo "1.4.0" ;
     sh:declare [
@@ -29,7 +29,6 @@
 gsnsh:ArgumentShape rdf:type sh:NodeShape ;
     rdfs:label "Argument shape"@en ;
     sh:targetClass gsn:Argument ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:property [
         sh:path schema:identifier ;
         sh:datatype xsd:string ;
@@ -50,7 +49,6 @@ gsnsh:ArgumentShape rdf:type sh:NodeShape ;
 gsnsh:ArtefactReferenceShape rdf:type sh:NodeShape ;
     rdfs:label "Artefact Reference shape"@en ;
     sh:targetClass gsn:ArtefactReference ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:property [
         sh:path gsn:refersTo ;
         sh:class gsn:Artefact ;
@@ -62,7 +60,6 @@ gsnsh:ArtefactReferenceShape rdf:type sh:NodeShape ;
 gsnsh:AssumptionShape rdf:type sh:NodeShape ;
     rdfs:label "Assumption shape"@en ;
     sh:targetClass gsn:Assumption ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:property [
         sh:path gsn:statement ;
         sh:minCount 1 ;
@@ -75,7 +72,6 @@ gsnsh:AssumptionShape rdf:type sh:NodeShape ;
 gsnsh:AssuranceCaseShape rdf:type sh:NodeShape ;
     rdfs:label "Assurance Case shape"@en ;
     sh:targetClass gsn:AssuranceCase ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:property [
         sh:path gsn:contains ;
         sh:or ( [ sh:class gsn:Argument ] [ sh:class gsn:Artefact ] ) ;
@@ -103,7 +99,6 @@ gsnsh:AssuranceCaseShape rdf:type sh:NodeShape ;
 gsnsh:ContextShape rdf:type sh:NodeShape ;
     rdfs:label "Context shape"@en ;
     sh:targetClass gsn:Context ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:property [
         sh:path gsn:statement ;
         sh:minCount 1 ;
@@ -116,7 +111,6 @@ gsnsh:ContextShape rdf:type sh:NodeShape ;
 gsnsh:GSNElementShape rdf:type sh:NodeShape ;
     rdfs:label "GSN Element shape"@en ;
     sh:targetClass gsn:GSNElement ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:property [
         sh:path schema:identifier ;
         sh:datatype xsd:string ;
@@ -130,7 +124,6 @@ gsnsh:GSNElementShape rdf:type sh:NodeShape ;
 gsnsh:GoalShape rdf:type sh:NodeShape ;
     rdfs:label "Goal shape"@en ;
     sh:targetClass gsn:Goal ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:property [
         sh:path gsn:statement ;
         sh:minCount 1 ;
@@ -164,7 +157,6 @@ gsnsh:GoalInScopeOfContextShape rdf:type sh:NodeShape ;
     rdfs:label "Goal in the scope of a context"@en ;
     rdfs:comment "A context constrains the scope of the goal that it is linked to, and of the argument that supports that goal. So a goal is in the scope of a context if it, or a goal or strategy above it, is in the context of one."@en ;
     sh:targetClass gsn:Goal ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:severity sh:Warning ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -185,7 +177,6 @@ gsnsh:GoalInScopeOfContextShape rdf:type sh:NodeShape ;
 gsnsh:FinalArgumentIsDevelopedShape rdf:type sh:NodeShape ;
     rdfs:label "A final argument is developed"@en ;
     sh:targetClass gsn:Goal , gsn:Strategy ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:severity sh:Warning ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -207,7 +198,6 @@ gsnsh:FinalArgumentIsDevelopedShape rdf:type sh:NodeShape ;
 gsnsh:JustificationShape rdf:type sh:NodeShape ;
     rdfs:label "Justification shape"@en ;
     sh:targetClass gsn:Justification ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:property [
         sh:path gsn:statement ;
         sh:minCount 1 ;
@@ -221,7 +211,6 @@ gsnsh:RelationshipShape rdf:type sh:NodeShape ;
     rdfs:label "Relationship shape"@en ;
     rdfs:comment "gsn:Relationship is a reification (rdfs:subClassOf rdf:Statement) used to attach decorators and confidence to a GSN link."@en ;
     sh:targetClass gsn:Relationship ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:property [
         sh:path rdf:subject ;
         sh:or ( [ sh:class gsn:Goal ]
@@ -270,7 +259,6 @@ gsnsh:RelationshipShape rdf:type sh:NodeShape ;
 gsnsh:SolutionShape rdf:type sh:NodeShape ;
     rdfs:label "Solution shape"@en ;
     sh:targetClass gsn:Solution ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:property [
         sh:path gsn:statement ;
         sh:minCount 1 ;
@@ -290,7 +278,6 @@ gsnsh:SolutionShape rdf:type sh:NodeShape ;
 gsnsh:SolutionEvidenceShape rdf:type sh:NodeShape ;
     rdfs:label "Solution evidence shape"@en ;
     sh:targetClass gsn:Solution ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:or (
         [ sh:path gsn:uninstantiated ; sh:hasValue true ]
         [ sh:path gsn:refersTo ; sh:minCount 1 ]
@@ -301,7 +288,6 @@ gsnsh:SolutionEvidenceShape rdf:type sh:NodeShape ;
 gsnsh:StrategyShape rdf:type sh:NodeShape ;
     rdfs:label "Strategy shape"@en ;
     sh:targetClass gsn:Strategy ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:property [
         sh:path gsn:statement ;
         sh:minCount 1 ;
@@ -331,7 +317,6 @@ gsnsh:StrategyShape rdf:type sh:NodeShape ;
 gsnsh:ContainsPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:contains — domain"@en ;
     sh:targetSubjectsOf gsn:contains ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:or ( [ sh:class gsn:Argument ]
             [ sh:class gsn:AssuranceCase ]
             [ sh:class gsn:Module ]
@@ -343,7 +328,6 @@ gsnsh:ContainsPropertyShape rdf:type sh:NodeShape ;
 gsnsh:InContextOfPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:inContextOf — domain"@en ;
     sh:targetSubjectsOf gsn:inContextOf ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:or ( [ sh:class gsn:Goal ]
             [ sh:class gsn:Strategy ]
             [ sh:class gsn:Module ] ) ;
@@ -353,7 +337,6 @@ gsnsh:InContextOfPropertyShape rdf:type sh:NodeShape ;
 gsnsh:InContextOfRangePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:inContextOf — range"@en ;
     sh:targetObjectsOf gsn:inContextOf ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:or ( [ sh:class gsn:Assumption ]
             [ sh:class gsn:Context ]
             [ sh:class gsn:Justification ]
@@ -364,7 +347,6 @@ gsnsh:InContextOfRangePropertyShape rdf:type sh:NodeShape ;
 gsnsh:RefersToPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:refersTo — domain"@en ;
     sh:targetSubjectsOf gsn:refersTo ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:or ( [ sh:class gsn:ArtefactReference ]
             [ sh:class gsn:InstantiationDataReference ] ) ;
     sh:message "Only an artefact reference or an instantiation data reference may refer to an artefact."@en ;
@@ -373,7 +355,6 @@ gsnsh:RefersToPropertyShape rdf:type sh:NodeShape ;
 gsnsh:RefersToRangePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:refersTo — range"@en ;
     sh:targetObjectsOf gsn:refersTo ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:class gsn:Artefact ;
     sh:message "A reference must point at an artefact."@en ;
     sh:severity sh:Violation .
@@ -381,7 +362,6 @@ gsnsh:RefersToRangePropertyShape rdf:type sh:NodeShape ;
 gsnsh:SupportedByPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:supportedBy — domain"@en ;
     sh:targetSubjectsOf gsn:supportedBy ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:or ( [ sh:class gsn:Goal ]
             [ sh:class gsn:Strategy ]
             [ sh:class gsn:Module ] ) ;
@@ -391,7 +371,6 @@ gsnsh:SupportedByPropertyShape rdf:type sh:NodeShape ;
 gsnsh:SupportedByRangePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:supportedBy — range"@en ;
     sh:targetObjectsOf gsn:supportedBy ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:or ( [ sh:class gsn:Goal ]
             [ sh:class gsn:Module ]
             [ sh:class gsn:Solution ]
@@ -402,7 +381,6 @@ gsnsh:SupportedByRangePropertyShape rdf:type sh:NodeShape ;
 gsnsh:OffDiagramPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:offDiagram"@en ;
     sh:targetSubjectsOf gsn:offDiagram ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:class gsn:GSNElement ;
     sh:message "Only a GSN element may be marked as off-diagram."@en ;
     sh:severity sh:Violation ;
@@ -417,7 +395,6 @@ gsnsh:OffDiagramPropertyShape rdf:type sh:NodeShape ;
 gsnsh:RelationshipTypePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:relationshipType"@en ;
     sh:targetSubjectsOf gsn:relationshipType ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:class gsn:Relationship ;
     sh:message "Only a relationship may have a relationship type."@en ;
     sh:severity sh:Violation ;
@@ -433,7 +410,6 @@ gsnsh:RelationshipTypePropertyShape rdf:type sh:NodeShape ;
 gsnsh:StatementPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:statement"@en ;
     sh:targetSubjectsOf gsn:statement ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:or ( [ sh:class gsn:Argument ] [ sh:class gsn:AssuranceCase ] [ sh:class gsn:GSNElement ] ) ;
     sh:message "Only an assurance case, an argument or a GSN element may have a statement."@en ;
     sh:severity sh:Violation ;
@@ -455,7 +431,6 @@ gsnsh:StatementPropertyShape rdf:type sh:NodeShape ;
 gsnsh:StructuredPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:structured"@en ;
     sh:targetSubjectsOf gsn:structured ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:class gsn:Argument ;
     sh:message "Only an argument may be marked as structured."@en ;
     sh:severity sh:Violation ;
@@ -471,7 +446,6 @@ gsnsh:StructuredPropertyShape rdf:type sh:NodeShape ;
 gsnsh:TopPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:top"@en ;
     sh:targetSubjectsOf gsn:top ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:class gsn:Goal ;
     sh:message "Only a goal may be marked as a top goal."@en ;
     sh:severity sh:Violation ;
@@ -487,7 +461,6 @@ gsnsh:TopPropertyShape rdf:type sh:NodeShape ;
 gsnsh:TruePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:true"@en ;
     sh:targetSubjectsOf gsn:true ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:or ( [ sh:class gsn:GSNElement ] [ sh:class gsn:Relationship ] ) ;
     sh:message "Only a GSN element or a relationship may be marked as true."@en ;
     sh:severity sh:Violation ;
@@ -502,7 +475,6 @@ gsnsh:TruePropertyShape rdf:type sh:NodeShape ;
 gsnsh:UndevelopedPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:undeveloped"@en ;
     sh:targetSubjectsOf gsn:undeveloped ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:or ( [ sh:class gsn:Goal ] [ sh:class gsn:Relationship ] [ sh:class gsn:Strategy ] ) ;
     sh:message "Only a goal, a strategy or a relationship may be marked as undeveloped."@en ;
     sh:severity sh:Violation ;
@@ -518,7 +490,6 @@ gsnsh:UndevelopedPropertyShape rdf:type sh:NodeShape ;
 gsnsh:UndevelopedHasNoSupportShape rdf:type sh:NodeShape ;
     rdfs:label "An undeveloped element is not supported"@en ;
     sh:targetSubjectsOf gsn:undeveloped ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:or (
         [ sh:not [ sh:property [ sh:path gsn:undeveloped ; sh:name "undeveloped" ; sh:hasValue true ] ] ]
         [ sh:property [ sh:path gsn:supportedBy ; sh:name "supported by" ; sh:maxCount 0 ] ]
@@ -529,7 +500,6 @@ gsnsh:UndevelopedHasNoSupportShape rdf:type sh:NodeShape ;
 gsnsh:ValidPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:valid"@en ;
     sh:targetSubjectsOf gsn:valid ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:or ( [ sh:class gsn:Argument ] [ sh:class gsn:GSNElement ]
             [ sh:class gsn:Pattern ] [ sh:class gsn:Relationship ] ) ;
     sh:message "Only an argument, a pattern, a GSN element or a relationship may be marked as valid."@en ;
@@ -545,7 +515,6 @@ gsnsh:ValidPropertyShape rdf:type sh:NodeShape ;
 gsnsh:IdentifierPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "schema:identifier"@en ;
     sh:targetObjectsOf schema:identifier ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:datatype xsd:string ;
     sh:message "An identifier must be written as text."@en ;
     sh:severity sh:Violation .
@@ -553,7 +522,6 @@ gsnsh:IdentifierPropertyShape rdf:type sh:NodeShape ;
 gsnsh:TopGoalHasNoParentShape rdf:type sh:NodeShape ;
     rdfs:label "Top goal has no supported parent goal in scope"@en ;
     sh:targetClass gsn:Goal ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:severity sh:Violation ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -581,7 +549,6 @@ gsnsh:TopGoalHasNoParentShape rdf:type sh:NodeShape ;
 gsnsh:UnparentedGoalIsTopShape rdf:type sh:NodeShape ;
     rdfs:label "Goal without a parent goal in scope is a top goal"@en ;
     sh:targetClass gsn:Goal ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:severity sh:Warning ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -607,7 +574,6 @@ gsnsh:UnparentedGoalIsTopShape rdf:type sh:NodeShape ;
 gsnsh:SupportedByIrreflexiveShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:supportedBy is irreflexive and asymmetric"@en ;
     sh:targetSubjectsOf gsn:supportedBy ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:severity sh:Violation ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -638,7 +604,6 @@ gsnsh:SupportedByIrreflexiveShape rdf:type sh:NodeShape ;
 gsnsh:InContextOfIrreflexiveShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:inContextOf is irreflexive and asymmetric"@en ;
     sh:targetSubjectsOf gsn:inContextOf ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:severity sh:Violation ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -669,7 +634,6 @@ gsnsh:InContextOfIrreflexiveShape rdf:type sh:NodeShape ;
 gsnsh:SupportCycleShape rdf:type sh:NodeShape ;
     rdfs:label "The support structure is acyclic"@en ;
     sh:targetClass gsn:GSNElement ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:severity sh:Violation ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -686,7 +650,6 @@ gsnsh:SupportCycleShape rdf:type sh:NodeShape ;
 gsnsh:TrueClaimSolutionShape rdf:type sh:NodeShape ;
     rdfs:label "A claim marked true rests only on solutions marked true"@en ;
     sh:targetSubjectsOf gsn:supportedBy ;
-    gsn:coreOrExtension "Core GSN"@en ;
     sh:severity sh:Warning ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -711,7 +674,6 @@ gsnsh:CatalogueShape rdf:type sh:NodeShape ;
     rdfs:label "Catalogue shape"@en ;
     rdfs:comment "A pattern catalogue may be created to collate a series of patterns; where such a catalogue is created the structure and format of the definition should be consistent and each pattern’s definition should have a unique {pattern identifier}."@en ;
     sh:targetClass gsn:Catalogue ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:severity sh:Violation ;
     sh:property [
         sh:path gsn:contains ;
@@ -746,7 +708,6 @@ gsnsh:InstantiationDataReferenceShape rdf:type sh:NodeShape ;
     rdfs:label "Instantiation Data Reference shape"@en ;
     rdfs:comment "This symbol indicates that the GSN argument below the attached element is to be instantiated as a template argument. It provides a reference to the information used to instantiate the template argument."@en ;
     sh:targetClass gsn:InstantiationDataReference ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:property [
         sh:path gsn:attachedTo ;
         sh:or ( [ sh:class gsn:GSNElement ] [ sh:class gsn:Template ] ) ;
@@ -759,7 +720,6 @@ gsnsh:InstantiationDataReferenceShape rdf:type sh:NodeShape ;
 gsnsh:PatternShape rdf:type sh:NodeShape ;
     rdfs:label "Pattern shape"@en ;
     sh:targetClass gsn:Pattern ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:property [
         sh:path schema:description ;
         sh:nodeKind sh:Literal ;
@@ -826,7 +786,6 @@ gsnsh:PatternShape rdf:type sh:NodeShape ;
 gsnsh:AttachedToPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:attachedTo — domain"@en ;
     sh:targetSubjectsOf gsn:attachedTo ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:class gsn:InstantiationDataReference ;
     sh:message "Only an instantiation data reference may be attached to a template."@en ;
     sh:severity sh:Violation .
@@ -834,7 +793,6 @@ gsnsh:AttachedToPropertyShape rdf:type sh:NodeShape ;
 gsnsh:AttachedToRangePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:attachedTo — range"@en ;
     sh:targetObjectsOf gsn:attachedTo ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:or ( [ sh:class gsn:GSNElement ] [ sh:class gsn:Template ] ) ;
     sh:message "Instantiation data must be attached to a template or to an element of one."@en ;
     sh:severity sh:Violation .
@@ -842,7 +800,6 @@ gsnsh:AttachedToRangePropertyShape rdf:type sh:NodeShape ;
 gsnsh:InstantiationOfPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:instantiationOf — domain"@en ;
     sh:targetSubjectsOf gsn:instantiationOf ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:or ( [ sh:class gsn:Argument ] [ sh:class gsn:GSNElement ] ) ;
     sh:message "Only an argument or a GSN element may be an instantiation of a pattern."@en ;
     sh:severity sh:Violation .
@@ -850,7 +807,6 @@ gsnsh:InstantiationOfPropertyShape rdf:type sh:NodeShape ;
 gsnsh:InstantiationOfRangePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:instantiationOf — range"@en ;
     sh:targetObjectsOf gsn:instantiationOf ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:or ( [ sh:class gsn:Pattern ] [ sh:class gsn:GSNElement ] ) ;
     sh:message "An instantiation must point at a pattern, or at an element of a pattern."@en ;
     sh:severity sh:Violation .
@@ -858,7 +814,6 @@ gsnsh:InstantiationOfRangePropertyShape rdf:type sh:NodeShape ;
 gsnsh:RelatedToPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:relatedTo — domain"@en ;
     sh:targetSubjectsOf gsn:relatedTo ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:class gsn:Pattern ;
     sh:message "Only a pattern may be related to another pattern."@en ;
     sh:severity sh:Violation .
@@ -866,7 +821,6 @@ gsnsh:RelatedToPropertyShape rdf:type sh:NodeShape ;
 gsnsh:RelatedToRangePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:relatedTo — range"@en ;
     sh:targetObjectsOf gsn:relatedTo ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:class gsn:Pattern ;
     sh:message "A related item must be another pattern."@en ;
     sh:severity sh:Violation .
@@ -874,7 +828,6 @@ gsnsh:RelatedToRangePropertyShape rdf:type sh:NodeShape ;
 gsnsh:RelatedToSelfShape rdf:type sh:NodeShape ;
     rdfs:label "A pattern is not related to itself"@en ;
     sh:targetSubjectsOf gsn:relatedTo ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:severity sh:Violation ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -891,7 +844,6 @@ gsnsh:RelatedToSelfShape rdf:type sh:NodeShape ;
 gsnsh:ChoicePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:choice"@en ;
     sh:targetSubjectsOf gsn:choice ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:class gsn:Relationship ;
     sh:message "Only a relationship may be marked as a choice."@en ;
     sh:severity sh:Violation ;
@@ -907,7 +859,6 @@ gsnsh:ChoicePropertyShape rdf:type sh:NodeShape ;
 gsnsh:FinalPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:final"@en ;
     sh:targetSubjectsOf gsn:final ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:or ( [ sh:class gsn:Argument ] [ sh:class gsn:Pattern ] ) ;
     sh:message "Only an argument or a pattern may be marked as final."@en ;
     sh:severity sh:Violation ;
@@ -922,7 +873,6 @@ gsnsh:FinalPropertyShape rdf:type sh:NodeShape ;
 gsnsh:CardinalityPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:minCardinality and gsn:maxCardinality"@en ;
     sh:targetSubjectsOf gsn:minCardinality ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:class gsn:Relationship ;
     sh:message "Only a relationship may have a minimum cardinality."@en ;
     sh:severity sh:Violation ;
@@ -944,7 +894,6 @@ gsnsh:CardinalityPropertyShape rdf:type sh:NodeShape ;
 gsnsh:MaxCardinalityPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:maxCardinality"@en ;
     sh:targetSubjectsOf gsn:maxCardinality ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:class gsn:Relationship ;
     sh:message "Only a relationship may have a maximum cardinality."@en ;
     sh:severity sh:Violation ;
@@ -960,7 +909,6 @@ gsnsh:MaxCardinalityPropertyShape rdf:type sh:NodeShape ;
 gsnsh:MultiplePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:multiple"@en ;
     sh:targetSubjectsOf gsn:multiple ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:class gsn:Relationship ;
     sh:message "Only a relationship may be marked as multiple."@en ;
     sh:severity sh:Violation ;
@@ -975,7 +923,6 @@ gsnsh:MultiplePropertyShape rdf:type sh:NodeShape ;
 gsnsh:OptionalPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:optional"@en ;
     sh:targetSubjectsOf gsn:optional ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:class gsn:Relationship ;
     sh:message "Only a relationship may be marked as optional."@en ;
     sh:severity sh:Violation ;
@@ -991,7 +938,6 @@ gsnsh:OptionalPropertyShape rdf:type sh:NodeShape ;
 gsnsh:PublishedPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:published"@en ;
     sh:targetSubjectsOf gsn:published ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:or ( [ sh:class gsn:Argument ] [ sh:class gsn:Pattern ] ) ;
     sh:message "Only an argument or a pattern may be marked as published."@en ;
     sh:severity sh:Violation ;
@@ -1006,7 +952,6 @@ gsnsh:PublishedPropertyShape rdf:type sh:NodeShape ;
 gsnsh:UninstantiatedPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:uninstantiated"@en ;
     sh:targetSubjectsOf gsn:uninstantiated ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:class gsn:GSNElement ;
     sh:message "Only a GSN element may be marked as uninstantiated."@en ;
     sh:severity sh:Violation ;
@@ -1031,7 +976,6 @@ gsnsh:PatternSectionDomainShape rdf:type sh:NodeShape ;
     sh:targetSubjectsOf gsn:motivation ;
     sh:targetSubjectsOf gsn:participants ;
     sh:targetSubjectsOf gsn:structure ;
-    gsn:coreOrExtension "Argument Pattern Extension"@en ;
     sh:class gsn:Pattern ;
     sh:message "The pattern documentation sections (intent, motivation, structure, participants, collaboration, applicability, consequences, implementation, examples and known uses) may only be stated on a pattern."@en ;
     sh:severity sh:Violation .
@@ -1040,7 +984,6 @@ gsnsh:ModuleShape rdf:type sh:NodeShape ;
     rdfs:label "Module shape"@en ;
     rdfs:comment "Goal structures can be partitioned into separate, but interrelated, modules. This can allow the division of an overall goal structure into separate goal structures focusing on particular aspects of the overall argument. A module may contain one or more arguments and may contain other modules."@en ;
     sh:targetClass gsn:Module ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:property [
         sh:path gsn:contains ;
         sh:or ( [ sh:class gsn:Argument ] [ sh:class gsn:Module ] ) ;
@@ -1085,7 +1028,6 @@ gsnsh:ViewShape rdf:type sh:NodeShape ;
     rdfs:label "View shape"@en ;
     rdfs:comment "The argument view depicts the argument inside an individual module."@en ;
     sh:targetClass gsn:View ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:property [
         sh:path gsn:viewType ;
         sh:in ( "architecture" "argument" ) ;
@@ -1100,7 +1042,6 @@ gsnsh:ConsistentWithPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:consistentWith — domain"@en ;
     rdfs:comment "By making the relationship to the away goal the author is asserting not only the inference of support for the parent goal, but also that the context in which the away goal is declared is consistent with the context and assumptions in scope for the parent goal."@en ;
     sh:targetSubjectsOf gsn:consistentWith ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:or ( [ sh:class gsn:Assumption ] [ sh:class gsn:Context ] ) ;
     sh:message "Only an assumption or a context may be declared consistent with something."@en ;
     sh:severity sh:Violation .
@@ -1108,7 +1049,6 @@ gsnsh:ConsistentWithPropertyShape rdf:type sh:NodeShape ;
 gsnsh:ConsistentWithRangePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:consistentWith — range"@en ;
     sh:targetObjectsOf gsn:consistentWith ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:or ( [ sh:class gsn:Assumption ] [ sh:class gsn:Context ] ) ;
     sh:message "An element can only be consistent with an assumption or a context."@en ;
     sh:severity sh:Violation .
@@ -1116,7 +1056,6 @@ gsnsh:ConsistentWithRangePropertyShape rdf:type sh:NodeShape ;
 gsnsh:ConsistentWithSymmetricShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:consistentWith is symmetric"@en ;
     sh:targetSubjectsOf gsn:consistentWith ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:severity sh:Warning ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -1135,7 +1074,6 @@ gsnsh:DepictsPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:depicts — domain"@en ;
     rdfs:comment "The argument view depicts the argument inside an individual module."@en ;
     sh:targetSubjectsOf gsn:depicts ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:class gsn:View ;
     sh:message "Only a view may depict something."@en ;
     sh:severity sh:Violation .
@@ -1143,7 +1081,6 @@ gsnsh:DepictsPropertyShape rdf:type sh:NodeShape ;
 gsnsh:DepictsRangePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:depicts — range"@en ;
     sh:targetObjectsOf gsn:depicts ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:class gsn:Module ;
     sh:message "A view may only depict a module."@en ;
     sh:severity sh:Violation .
@@ -1152,7 +1089,6 @@ gsnsh:SubstitutedByPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:substitutedBy — domain"@en ;
     rdfs:comment "There may be occasions when a goal or strategy requires fuller justification than can be provided within the confines of a GSN justification element. In such cases, an away goal can be substituted for the justification."@en ;
     sh:targetSubjectsOf gsn:substitutedBy ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:class gsn:Justification ;
     sh:message "Only a justification may be substituted by something."@en ;
     sh:severity sh:Violation .
@@ -1160,7 +1096,6 @@ gsnsh:SubstitutedByPropertyShape rdf:type sh:NodeShape ;
 gsnsh:SubstitutedByRangePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:substitutedBy — range"@en ;
     sh:targetObjectsOf gsn:substitutedBy ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:class gsn:Goal ;
     sh:property [
         sh:path gsn:away ;
@@ -1176,7 +1111,6 @@ gsnsh:AwayPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:away"@en ;
     rdfs:comment "An away element reference repeats a claim or evidence presented in another argument module."@en ;
     sh:targetSubjectsOf gsn:away ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:or ( [ sh:class gsn:Assumption ]
             [ sh:class gsn:Context ]
             [ sh:class gsn:Goal ]
@@ -1195,7 +1129,6 @@ gsnsh:AwayPropertyShape rdf:type sh:NodeShape ;
 gsnsh:ContractPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:contract"@en ;
     sh:targetSubjectsOf gsn:contract ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:class gsn:Module ;
     sh:message "Only a module may be marked as a contract module."@en ;
     sh:severity sh:Violation ;
@@ -1212,7 +1145,6 @@ gsnsh:PublicPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:public"@en ;
     rdfs:comment "This indicates that the element is publicly visible in one or more interfaces of the module and can be referenced as an away element."@en ;
     sh:targetSubjectsOf gsn:public ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:or ( [ sh:class gsn:Assumption ]
             [ sh:class gsn:Context ]
             [ sh:class gsn:Goal ]
@@ -1231,7 +1163,6 @@ gsnsh:PublicPropertyShape rdf:type sh:NodeShape ;
 gsnsh:ToBeSupportedByContractPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:toBeSupportedByContract"@en ;
     sh:targetSubjectsOf gsn:toBeSupportedByContract ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:class gsn:Goal ;
     sh:message "Only a goal may be marked as to be supported by contract."@en ;
     sh:severity sh:Violation ;
@@ -1247,7 +1178,6 @@ gsnsh:ToBeSupportedByContractPropertyShape rdf:type sh:NodeShape ;
 gsnsh:ViewTypePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:viewType"@en ;
     sh:targetSubjectsOf gsn:viewType ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:class gsn:View ;
     sh:message "Only a view may have a view type."@en ;
     sh:severity sh:Violation ;
@@ -1262,7 +1192,6 @@ gsnsh:ViewTypePropertyShape rdf:type sh:NodeShape ;
 gsnsh:ModuleContextCycleShape rdf:type sh:NodeShape ;
     rdfs:label "The context links between modules are acyclic"@en ;
     sh:targetClass gsn:Module ;
-    gsn:coreOrExtension "Modular Extension"@en ;
     sh:severity sh:Violation ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -1280,7 +1209,6 @@ gsnsh:ArgumentContentShape rdf:type sh:NodeShape ;
     rdfs:label "Argument content shape"@en ;
     rdfs:comment "The corresponding argument could be located in a paragraph of accompanying text, a goal in the local argument, or a goal in a separate module."@en ;
     sh:targetClass gsn:Argument ;
-    gsn:coreOrExtension "Confidence Argument Extension"@en ;
     sh:or (
         [ sh:property [ sh:path gsn:contains ; sh:name "contains" ;
                         sh:qualifiedValueShape [ sh:class gsn:ArtefactReference ] ;
@@ -1299,7 +1227,6 @@ gsnsh:RelationshipWithConfidenceShape rdf:type sh:NodeShape ;
     rdfs:label "Relationship with Confidence shape"@en ;
     rdfs:comment "An Assurance Claim Point (ACP) can be used in GSN to indicate that a confidence argument is associated with an assertion in a risk argument."@en ;
     sh:targetClass gsn:RelationshipWithConfidence ;
-    gsn:coreOrExtension "Confidence Argument Extension"@en ;
     sh:property [
         sh:path schema:identifier ;
         sh:datatype xsd:string ;
@@ -1353,7 +1280,6 @@ gsnsh:RelationshipWithConfidenceShape rdf:type sh:NodeShape ;
 gsnsh:AssociatedWithPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:associatedWith — domain"@en ;
     sh:targetSubjectsOf gsn:associatedWith ;
-    gsn:coreOrExtension "Confidence Argument Extension"@en ;
     sh:or ( [ sh:class gsn:ArtefactReference ] [ sh:class gsn:RelationshipWithConfidence ] ) ;
     sh:message "Only an artefact reference or a relationship with confidence may be associated with an argument."@en ;
     sh:severity sh:Violation .
@@ -1361,7 +1287,6 @@ gsnsh:AssociatedWithPropertyShape rdf:type sh:NodeShape ;
 gsnsh:AssociatedWithRangePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:associatedWith — range"@en ;
     sh:targetObjectsOf gsn:associatedWith ;
-    gsn:coreOrExtension "Confidence Argument Extension"@en ;
     sh:class gsn:Argument ;
     sh:message "An association must point at an argument."@en ;
     sh:severity sh:Violation .
@@ -1369,7 +1294,6 @@ gsnsh:AssociatedWithRangePropertyShape rdf:type sh:NodeShape ;
 gsnsh:ArgumentTypePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:argumentType"@en ;
     sh:targetSubjectsOf gsn:argumentType ;
-    gsn:coreOrExtension "Confidence Argument Extension"@en ;
     sh:class gsn:Argument ;
     sh:message "Only an argument may have an argument type."@en ;
     sh:severity sh:Violation ;
@@ -1385,7 +1309,6 @@ gsnsh:AssuranceClaimPointPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:assuranceClaimPoint"@en ;
     rdfs:comment "An Assurance Claim Point (ACP) can be used in GSN to indicate that a confidence argument is associated with an assertion in a risk argument."@en ;
     sh:targetSubjectsOf gsn:assuranceClaimPoint ;
-    gsn:coreOrExtension "Confidence Argument Extension"@en ;
     sh:or ( [ sh:class gsn:ArtefactReference ] [ sh:class gsn:RelationshipWithConfidence ] ) ;
     sh:message "Only an artefact reference or a relationship with confidence may be marked as an assurance claim point."@en ;
     sh:severity sh:Violation ;
@@ -1400,7 +1323,6 @@ gsnsh:AssuranceClaimPointPropertyShape rdf:type sh:NodeShape ;
 gsnsh:AssuranceClaimPointHasArgumentShape rdf:type sh:NodeShape ;
     rdfs:label "Assurance claim point carries a confidence argument"@en ;
     sh:targetSubjectsOf gsn:assuranceClaimPoint ;
-    gsn:coreOrExtension "Confidence Argument Extension"@en ;
     sh:or (
         [ sh:not [ sh:property [ sh:path gsn:assuranceClaimPoint ; sh:name "assurance claim point" ; sh:hasValue true ] ] ]
         [ sh:property [ sh:path gsn:associatedWith ; sh:name "associated with" ;
@@ -1414,7 +1336,6 @@ gsnsh:DefeaterShape rdf:type sh:NodeShape ;
     rdfs:label "Defeater shape"@en ;
     rdfs:comment "The source of challenge being applied; can be directed at any part of an argument."@en ;
     sh:targetClass gsn:Defeater ;
-    gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:or ( [ sh:class gsn:Goal ] [ sh:class gsn:Solution ] ) ;
     sh:message "Only a goal or a solution can be a defeater. Membership of this class is meant to be inferred by the reasoner, not stated by hand."@en ;
     sh:severity sh:Violation ;
@@ -1431,7 +1352,6 @@ gsnsh:ChallengesPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:challenges — domain"@en ;
     rdfs:comment "Allows a Challenge to any GSN entity to be documented. A goal, (core element) can be used in a dialectic context to assert a challenge to part of the argument. A solution, (core element) can be used to present a reference to an evidence item that asserts a challenge to part of the argument."@en ;
     sh:targetSubjectsOf gsn:challenges ;
-    gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:or ( [ sh:class gsn:Goal ] [ sh:class gsn:Solution ] ) ;
     sh:message "Only a goal or a solution, acting as a defeater, may challenge part of an argument."@en ;
     sh:severity sh:Violation .
@@ -1439,7 +1359,6 @@ gsnsh:ChallengesPropertyShape rdf:type sh:NodeShape ;
 gsnsh:ChallengesRangePropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:challenges — range"@en ;
     sh:targetObjectsOf gsn:challenges ;
-    gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:or ( [ sh:class gsn:GSNElement ] [ sh:class gsn:Relationship ] ) ;
     sh:message "A challenge must be directed at a GSN element or a relationship."@en ;
     sh:severity sh:Violation .
@@ -1447,7 +1366,6 @@ gsnsh:ChallengesRangePropertyShape rdf:type sh:NodeShape ;
 gsnsh:ChallengesIrreflexiveShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:challenges is irreflexive"@en ;
     sh:targetSubjectsOf gsn:challenges ;
-    gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:severity sh:Warning ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -1467,7 +1385,6 @@ gsnsh:DefeatedPropertyShape rdf:type sh:NodeShape ;
     rdfs:comment "This decorator symbol indicates that the element is defeated. The Defeated decorator can be applied to any of the GSN elements."@en ,
                  "Defeated Relationship indicates that the relationship is defeated. The Defeated decorator can be applied to any of the GSN relationships."@en ;
     sh:targetSubjectsOf gsn:defeated ;
-    gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:or ( [ sh:class gsn:GSNElement ] [ sh:class gsn:Relationship ] ) ;
     sh:message "Only a GSN element or a relationship may be marked as defeated."@en ;
     sh:severity sh:Violation ;
@@ -1483,7 +1400,6 @@ gsnsh:InDoubtPropertyShape rdf:type sh:NodeShape ;
     rdfs:label "gsn:inDoubt"@en ;
     rdfs:comment "The dialectic challenge within this structure asserts that if the claim presented in Goal CG1 is true then this is sufficient to establish that the claim in Goal G1 in the original structure is in doubt."@en ;
     sh:targetSubjectsOf gsn:inDoubt ;
-    gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:or ( [ sh:class gsn:AssuranceCase ]
             [ sh:class gsn:GSNElement ]
             [ sh:class gsn:Relationship ] ) ;
@@ -1500,7 +1416,6 @@ gsnsh:InDoubtPropertyShape rdf:type sh:NodeShape ;
 gsnsh:DefeatedElementIsNotTrueShape rdf:type sh:NodeShape ;
     rdfs:label "A defeated element is not true"@en ;
     sh:targetSubjectsOf gsn:defeated ;
-    gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:or (
         [ sh:not [ sh:property [ sh:path gsn:defeated ; sh:name "defeated" ; sh:hasValue true ] ] ]
         [ sh:not [ sh:property [ sh:path gsn:true ; sh:name "true" ; sh:hasValue true ] ] ]
@@ -1512,7 +1427,6 @@ gsnsh:SuccessfulChallengeCastsDoubtShape rdf:type sh:NodeShape ;
     rdfs:label "A successful challenge casts doubt on its target"@en ;
     rdfs:comment "Complements, rather than replaces, the SWRL rules of the Dialectic Extension. Run the reasoner if the assertion is expected to be inferred."@en ;
     sh:targetSubjectsOf gsn:challenges ;
-    gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:severity sh:Info ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
@@ -1531,7 +1445,6 @@ gsnsh:SuccessfulChallengeCastsDoubtShape rdf:type sh:NodeShape ;
 gsnsh:ChallengeCycleShape rdf:type sh:NodeShape ;
     rdfs:label "The challenges are acyclic"@en ;
     sh:targetSubjectsOf gsn:challenges ;
-    gsn:coreOrExtension "Dialectic Extension"@en ;
     sh:severity sh:Violation ;
     sh:sparql [
         rdf:type sh:SPARQLConstraint ;
