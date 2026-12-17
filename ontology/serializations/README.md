@@ -52,7 +52,7 @@ never asserts them. A file at each scope states `owl:versionInfo`.
 | `confidence` | Confidence Argument Extension |
 | `dialectic` | Dialectic Extension |
 
-A term is in the section that its annotation `gsn:coreOrExtension` names. Each blank node
+A term is in the section that `development/design/ontogsn-design-sections.ttl` states for it. Each blank node
 that a term leads to goes with the term, so a class keeps its restrictions and a rule keeps
 its atoms. The five section files hold each triple of the file with all sections.
 
