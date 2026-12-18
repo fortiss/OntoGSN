@@ -108,6 +108,7 @@ The section numbers are fixed, because the RSC audit hub and the notes of the pa
 | 30 | What an audit read of an artefact, and the period that it audits | Augmentation: four data properties | Minor release of the Augmentation. Next to section 14 |
 | 31 | A form of a rule that starts from the changed triples | The SPARQL forms of the rules, tooling | After the paper. Not tested |
 | 32 | OntoGSN subsumes the GSN models of other tools | A comparison of the models, then the Augmentation and the alignments | After the paper. One minor release of the Augmentation for each set of new terms |
+| 33 | The truth value of a defeated goal | OntoGSN-Main, rule `RL-GSN-solution_propagation_true` | Breaking for reasoners |
 
 ### 0. Connecting with domain ontologies
 
@@ -880,3 +881,21 @@ A search of the names in `ontology/ontogsn-main.ttl` and `augmentation/ontogsn-a
 | Scope | GSN models only, or also the metamodels of evidence and of the domain (RACK, Open-DSC). SACM has an alignment already |
 | Order | the OWL models first, because an alignment there is one file. Then the EMF models |
 | Version | each set of new terms is a minor release of the Augmentation |
+
+### 33. The truth value of a defeated goal
+
+Noted on 2026-12-18 by the RSC audit hub, from the plays of the worlds `n20` and `worst`. Nothing is built.
+
+| Item | Detail |
+| :--- | :--- |
+| What the SPARQL form does | `RL-GSN-solution_propagation_true` sets no `gsn:true true` on a defeated goal, and it does not remove an old `gsn:true false`. `RL-GSN-solution_propagation_false` has no test of the defeat. So a defeated goal can turn false, but not true again |
+| What the hub saw | in the play of `worst`, 9 defeated goals end with `gsn:true false`, and each of their solutions is true |
+| What the SWRL form does | it cannot state "the goal is not defeated". Under SWRL, the same goals are true |
+| What it changes | the truth value of a defeated goal. `RL-GSN-solution_propagation_true` is one of the 18 rules that the RSC audit selects, so its evaluation 2 must run again after the change |
+
+#### 33a. To settle before implementing
+
+| Question | Detail |
+| :--- | :--- |
+| The meaning | does a defeated goal have a truth value? If not, the defeat removes `gsn:true`, and both propagation rules skip a defeated goal |
+| The other premises | the SPARQL form also tests that each other solution is true and that no assumption is false. The same question holds for a stale false value there |
