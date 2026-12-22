@@ -30,6 +30,11 @@ is requirement, permission or definition. Each normative statement gets one stat
 A passage can quote several statements, and its decisions can address only some of them.
 gsndesign:coverageOverride on a statement replaces the derived status in that case.
 
+Each decision to represent nothing states one reason, gsndesign:noFormalismReason. A
+statement that is deliberately not represented takes the reason of its decisions, and the
+report counts the statements for each reason. The reason "not about the standard" is for a
+decision on the ontology or on the record, so a statement does not take it.
+
 The standard says some things in more than one place. gsndesign:restates links a statement
 to a statement that says all that it says. A statement with no decision takes the status of
 the statement that it restates, and the report counts it apart:
@@ -53,6 +58,9 @@ statements share, a gsndesign:quotedIn that names no passage or a passage that d
 hold the text, a passage with neither words nor statements, a passage whose words are the
 sum of its statements, an override without a note, a gsndesign:restates that names no normative
 statement with a status of its own, or a passage that quotes no statement and has no reason.
+It also fails if a decision to represent nothing does not have one reason of the list, if
+another decision has a reason, or if the decisions of one statement give no reason or more
+than one.
 
 --source needs a copy of the standard, which is not in this repository
 (http://scsc.uk/SCSC-141C). It makes sure that the text of each statement is in that copy,
@@ -100,6 +108,13 @@ SECTIONS = (("sec-part0-glossary", "Part 0 and Glossary"), ("sec-core", "Core GS
             ("sec-confidence", "Confidence Argument Extension"),
             ("sec-dialectic", "Dialectic Extension"))
 FORMS = ("axiom", "rule", "shape", "annotation only")
+# the members of gsndesign:NoFormalismReason, with the heading of each one in the report
+REASONS = (("reason-drawing", "Drawing or view"), ("reason-covered", "Covered"),
+           ("reason-no-axiom", "No axiom needed"), ("reason-no-form", "No form"),
+           ("reason-unclear", "Unclear in the standard"),
+           ("reason-document", "Document or practice"), ("reason-later", "Later release"))
+# the reason of a decision on the ontology or on the record: no statement takes it
+NOT_ABOUT_STANDARD = "reason-not-standard"
 # annotation properties of RDFS that the ontology uses and does not declare
 BUILT_IN_ANNOTATIONS = {"label", "comment"}
 RESTRICTION = re.compile(r"^(only|some|value|exactly|min|max) ")
@@ -147,6 +162,10 @@ class Record:
 
     def formalism(self, decision):
         return local(self.graph.value(decision, DESIGN.formalism))
+
+    def reasons(self, decision):
+        """The reasons that a decision states for representing nothing."""
+        return sorted(local(r) for r in self.graph.objects(decision, DESIGN.noFormalismReason))
 
     def key(self, decision):
         record = self.graph.value(decision, PROV.generated)
@@ -323,6 +342,22 @@ def problems(statements, record, coverage):
             elif own_status(other, record)[0] == NO_DECISION:
                 found.append("%s: it restates %s, which has no decision of its own"
                              % (s.id, target))
+        if s.kind in NORMATIVE and own_status(s, record)[0] == NOT_REPRESENTED:
+            reasons = reasons_of(s, record)
+            if len(reasons) != 1:
+                found.append("%s: its decisions to represent nothing give %s"
+                             % (s.id, "more than one reason: " + ", ".join(reasons)
+                                if reasons else "no reason about the standard"))
+    known = {name for name, _ in REASONS} | {NOT_ABOUT_STANDARD}
+    for decision in sorted(record.live, key=str):
+        reasons = record.reasons(decision)
+        if record.formalism(decision) != "NoFormalism":
+            if reasons:
+                found.append("%s: only a decision to represent nothing has a "
+                             "gsndesign:noFormalismReason" % local(decision))
+        elif len(reasons) != 1 or reasons[0] not in known:
+            found.append("%s: a decision to represent nothing needs one "
+                         "gsndesign:noFormalismReason of the list" % local(decision))
     quoted = {p for s in statements for p in s.passages}
     quoting = statements_by_passage(statements)
     for passage in sorted(record.passages):
@@ -375,6 +410,15 @@ def status_of(statement, record, by_id):
     return status
 
 
+def reasons_of(statement, record):
+    """The reasons why a statement is not represented, from its decisions to represent
+    nothing. A decision on the ontology or on the record can use the same passage, and its
+    reason does not count."""
+    return sorted({reason for d in decisions_of(statement, record)
+                   if record.formalism(d) == "NoFormalism"
+                   for reason in record.reasons(d)} - {NOT_ABOUT_STANDARD})
+
+
 def forms_of(statement, record):
     """The forms of a represented statement. 'annotation only' excludes the other three."""
     forms = {record.form(d) for d in decisions_of(statement, record)} - {None}
@@ -390,9 +434,9 @@ def measure(statements, record):
     status = {s.id: status_of(s, record, by_id) for s in normative}
 
     def holder(s):
-        """The statement whose decisions give the forms: the restated statement, for a
-        statement that is represented through it."""
-        return restated(s, by_id) if status[s.id] == REPRESENTED_THROUGH else s
+        """The statement whose decisions give the forms or the reason: the restated
+        statement, for a statement that takes its status through it."""
+        return restated(s, by_id) if status[s.id] in THROUGH.values() else s
     rows = collections.OrderedDict()
     for code, label in SECTIONS:
         rows[label] = [s for s in normative if s.section == code]
@@ -404,6 +448,9 @@ def measure(statements, record):
         forms = collections.Counter(
             form for s in group if status[s.id] in (REPRESENTED, REPRESENTED_THROUGH)
             for form in forms_of(holder(s), record))
+        reasons = collections.Counter(
+            reason for s in group if status[s.id] in (NOT_REPRESENTED, NOT_REPRESENTED_THROUGH)
+            for reason in reasons_of(holder(s), record))
         return {"normative": len(group), "represented": counted[REPRESENTED],
                 "represented_through": counted[REPRESENTED_THROUGH],
                 "represented_sum": counted[REPRESENTED] + counted[REPRESENTED_THROUGH],
@@ -411,7 +458,10 @@ def measure(statements, record):
                 "not_represented_through": counted[NOT_REPRESENTED_THROUGH],
                 "no_decision": counted[NO_DECISION],
                 "decided": len(group) - counted[NO_DECISION],
-                "forms": {form: forms[form] for form in FORMS}}
+                "not_represented_sum": counted[NOT_REPRESENTED]
+                                       + counted[NOT_REPRESENTED_THROUGH],
+                "forms": {form: forms[form] for form in FORMS},
+                "reasons": {name: reasons[name] for name, _ in REASONS}}
 
     sections = collections.OrderedDict((label, tally(group)) for label, group in rows.items())
     for label, _ in list(sections.items()):
@@ -476,6 +526,9 @@ def measure(statements, record):
         first = re.split(r"(?<=[.!?])\s", str(why))[0] if why else ""
         families.append((len(decisions), rationale, terms, first))
     families.sort(key=lambda f: (-f[0], f[1]))
+    decision_reasons = collections.Counter(
+        reason for d in record.live if record.formalism(d) == "NoFormalism"
+        for reason in record.reasons(d))
     citing = sum(1 for d in record.live
                  if any(local(u) in record.passages for u in graph.objects(d, PROV.used)))
     return {
@@ -488,6 +541,7 @@ def measure(statements, record):
         "restating": [s for s in normative if s.restates],
         "faithfulness": groups, "outside": outside, "families": families,
         "own_definitions": own_definitions, "flag_rules": flag_rules,
+        "decision_reasons": decision_reasons,
         "decisions_citing": citing, "live": len(record.live),
         "passages": len(record.passages),
         "passages_quoting": len({p for s in statements for p in s.passages}),
@@ -536,6 +590,14 @@ def forms_table(found):
                   "As an annotation only"), rows)
 
 
+def reasons_table(found):
+    rows = [(label, row["not_represented_sum"]) + tuple(row["reasons"][name]
+                                                        for name, _ in REASONS)
+            for label, row in found["sections"].items()]
+    return table(("Section", "Deliberately not represented, sum")
+                 + tuple(heading for _, heading in REASONS), rows)
+
+
 def kinds_table(found):
     rows = []
     for kind, row in found["kinds"].items():
@@ -574,6 +636,15 @@ def report(found):
                 "counts in each. A statement that is represented through another statement "
                 "has the forms of that statement.", ""]
     out += forms_table(found)
+    out += ["", "The reasons of the statements that are deliberately not represented. A "
+                "statement that is not represented through another statement has the reason "
+                "of that statement.", ""]
+    out += reasons_table(found)
+    reasons = found["decision_reasons"]
+    out += ["", "The %d decisions to represent nothing, by reason: %s"
+            % (sum(reasons.values()),
+               ", ".join("%d %s" % (reasons[name], heading.lower()) for name, heading
+                         in REASONS + ((NOT_ABOUT_STANDARD, "Not about the standard"),)))]
     out += ["", "The statements by kind", ""]
     out += kinds_table(found)
     out += ["", "The modal verbs of the requirements and the permissions", ""]

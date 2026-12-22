@@ -588,6 +588,7 @@ def coverage_part():
     return {"counts": coverage_counts(),
             "tables": {"coverage_by_section": coverage_check.completeness_table(found),
                        "coverage_forms": coverage_check.forms_table(found),
+                       "coverage_reasons": coverage_check.reasons_table(found),
                        "coverage_faithfulness": coverage_check.faithfulness_table(found)},
             "problems": [coverage_check.COVERAGE + ": " + line
                          for line in coverage_check.problems(*coverage_inputs())]}

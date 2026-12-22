@@ -108,6 +108,7 @@ The section numbers are fixed, because the RSC audit hub and the notes of the pa
 | 30 | What an audit read of an artefact, and the period that it audits | Augmentation: four data properties | Minor release of the Augmentation. Next to section 14 |
 | 31 | A form of a rule that starts from the changed triples | The SPARQL forms of the rules, tooling | After the paper. Not tested |
 | 32 | OntoGSN subsumes the GSN models of other tools | A comparison of the models, then the Augmentation and the alignments | After the paper. One minor release of the Augmentation for each set of new terms |
+| 33 | The truth value of a defeated goal | OntoGSN-Main, rule `RL-GSN-solution_propagation_true` | Breaking for reasoners |
 
 ### 0. Connecting with domain ontologies
 
@@ -847,11 +848,11 @@ Noted on 2026-12-13 by the RSC audit hub. A runner applies every selected rule o
 
 ### 32. OntoGSN subsumes the GSN models of other tools
 
-Noted on 2026-12-15, after the review of the related work for the paper. The aim of the maintainer: OntoGSN subsumes the GSN model of each other tool. Each term of another model maps to a term of OntoGSN with the same meaning, so a case of that tool converts into OntoGSN with no loss. The reverse conversion loses terms, so no other model can replace OntoGSN. The review found no tool that scores higher than OntoGSN on the representation of GSN, the typed referents, the open formats, the derived status, the review data and the provenance. A score is coarse, so it does not prove subsumption. A mapping of each model proves it. The terms of the standard go into OntoGSN-Main, and the other terms into the Augmentation, each one with its tool as a source in the design record. Nothing is built.
+Noted on 2026-12-15, after the review of the related work for the paper. The aim of the maintainer: OntoGSN subsumes the GSN model of each other tool. Each term of another model maps to a term of OntoGSN with the same meaning, so a case of that tool converts into OntoGSN with no loss. The reverse conversion loses terms, so no other model can replace OntoGSN. The review found no tool that scores higher than OntoGSN on the representation of GSN, the typed referents, the open formats, the derived status, the review data and the provenance. A score is coarse, so it does not prove subsumption. A mapping of each model proves it. The terms of the standard go into OntoGSN-Main, and the other terms into the Augmentation, each one with its tool as a source in the design record. A pilot of step 1 exists in the repository `ontogsn_relwork`: the models of ARCADE, RACK, RITE and Open-DSC, each at a named commit, with a term list. No other step is built.
 
 | Step | Detail |
 | :--- | :--- |
-| 1. The models | the public models of the tools. OWL: ARCADE (with SAO), RITE, RACK, Open-DSC. EMF: OpenCert of AMASS, ACCESS / ACME, CertWare (GSN, ARM and SACM 1.0), D-Case Editor, AGSN, MMINT-A, the safety cases of AutoFOCUS 3 (ExplicitCase). MPS: FASTEN. Languages: Resolute, SADL, s(CASP) of Clarissa. Other: gsn2x (YAML), SGSN (Java classes). Each model at a named commit |
+| 1. The models | the public models of the tools. OWL: ARCADE (with SAO), Open-DSC. SADL: RACK, which commits no OWL, and RITE, which also holds the OWL that SADL generates. EMF: OpenCert of AMASS, ACCESS / ACME, CertWare (GSN, ARM and SACM 1.0), D-Case Editor, AGSN, MMINT-A, the safety cases of AutoFOCUS 3 (ExplicitCase). MPS: FASTEN. Languages: Resolute, s(CASP) of Clarissa. Other: gsn2x (YAML), SGSN (Java classes). Each model at a named commit |
 | 2. The coverage table | one row for each term of a model: its OntoGSN term, and the kind of match (same meaning, broader, narrower, none) |
 | 3. A decision for each gap | a new term of the Augmentation, an axiom of an alignment in `alignments/`, or out of scope with a reason |
 | 4. The converters | a converter of a case reads the coverage table. The converters belong to the Workbench, and its task list holds them |
@@ -877,6 +878,35 @@ A search of the names in `ontology/ontogsn-main.ttl` and `augmentation/ontogsn-a
 | Question | Detail |
 | :--- | :--- |
 | Same meaning | a test for a match: the definition of each term, or a case that converts both ways with no loss |
-| Scope | GSN models only, or also the metamodels of evidence and of the domain (RACK, Open-DSC). SACM has an alignment already |
+| Scope | GSN models only, or also the metamodels of evidence and of the domain (RACK, Open-DSC). SACM has an alignment already. The pilot found that no file of the RACK model names GSN, and that SAO of ARCADE has no goal and no solution. Of the four models, only RITE and Open-DSC hold GSN terms |
 | Order | the OWL models first, because an alignment there is one file. Then the EMF models |
 | Version | each set of new terms is a minor release of the Augmentation |
+
+#### 32c. Where the work goes
+
+Noted on 2026-12-18. The release 2026.12.0 and its tags do not move.
+
+| Part | Place |
+| :--- | :--- |
+| The coverage table | the repository `ontogsn_relwork` |
+| The alignment files | a work branch of this repository, which starts from the release branch after the tag of 2026.12.0. A new file has the name `ontogsn-align-{tool}.ttl`, and it starts at 0.1.0 |
+| The release | a later release of the framework, in which the alignment moves. OntoGSN-Main keeps its version. The Augmentation moves its minor number only if a gap needs a new term |
+| Before the first file | make sure that `layout_check.py` accepts a new alignment file, and that the hub loads no alignment file. A new file needs a rule at w3id.org for its IRI |
+
+### 33. The truth value of a defeated goal
+
+Noted on 2026-12-18 by the RSC audit hub, from the plays of the worlds `n20` and `worst`. Nothing is built.
+
+| Item | Detail |
+| :--- | :--- |
+| What the SPARQL form does | `RL-GSN-solution_propagation_true` sets no `gsn:true true` on a defeated goal, and it does not remove an old `gsn:true false`. `RL-GSN-solution_propagation_false` has no test of the defeat. So a defeated goal can turn false, but not true again |
+| What the hub saw | in the play of `worst`, 9 defeated goals end with `gsn:true false`, and each of their solutions is true |
+| What the SWRL form does | it cannot state "the goal is not defeated". Under SWRL, the same goals are true |
+| What it changes | the truth value of a defeated goal. `RL-GSN-solution_propagation_true` is one of the 18 rules that the RSC audit selects, so its evaluation 2 must run again after the change |
+
+#### 33a. To settle before implementing
+
+| Question | Detail |
+| :--- | :--- |
+| The meaning | does a defeated goal have a truth value? If not, the defeat removes `gsn:true`, and both propagation rules skip a defeated goal |
+| The other premises | the SPARQL form also tests that each other solution is true and that no assumption is false. The same question holds for a stale false value there |

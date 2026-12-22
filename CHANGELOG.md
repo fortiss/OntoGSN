@@ -319,6 +319,17 @@ passage holds them only where they differ from its statements.
   `dd-1178` supersedes them, with the rationale `why-0291`. The record has 916 live decisions.
 - The statement records of the 87 shape nodes state the shapes without `gsn:coreOrExtension`.
 - The record states the new checksum of `ontogsn-main.ttl` and of `ontogsn-main-shapes.ttl`.
+- Each decision to represent nothing now states one reason. The vocabulary has the new class
+  `gsndesign:NoFormalismReason` with eight members, and the new property
+  `gsndesign:noFormalismReason`. The rationale of the decision holds the words, and the reason
+  is the class of those words. All 138 such decisions have a reason. No rationale changed.
+  Decision `dd-1179` gives the reason for the list.
+- `coverage_check.py` counts the statements that are deliberately not represented for each
+  reason. Of the 135 statements, 42 are a rule for the drawing or for a view. Another term, rule
+  or decision covers 35, and 31 need no axiom. 11 have no form in OWL, SWRL or SHACL, or no known
+  way to state them. 8 are unclear in the standard, 6 are about the document of a case or the
+  practice, and 2 wait for a later release. The script fails if a decision to represent nothing
+  does not have one reason, or if the decisions of one statement give more than one.
 
 ## Alignment 0.2.0 (2026-12-19)
 

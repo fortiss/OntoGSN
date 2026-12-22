@@ -171,6 +171,13 @@ gsndesign:CoverageStatus rdf:type owl:Class ;
     skos:definition "What the design record did with a normative statement of the standard: it represented it, it decided to represent nothing, or it holds no decision."@en ;
     skos:note "Derived from the decisions that use a passage of the statement, and not stored. development/dev_tools/coverage_check.py derives it. gsndesign:coverageOverride holds the status that a person set in place of the derived one. A statement with no decision takes the status of the statement that it restates (gsndesign:restates)."@en .
 
+###  https://w3id.org/OntoGSN/design#NoFormalismReason
+gsndesign:NoFormalismReason rdf:type owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "reason to represent nothing"@en ;
+    skos:definition "Why a decision represents nothing: one value from a short list."@en ;
+    skos:note "The rationale of the decision holds the words. The reason is the class of those words, so that the decisions to represent nothing can be counted for each reason."@en .
+
 
 #################################################################
 #    Object properties
@@ -295,6 +302,14 @@ gsndesign:coverageOverride rdf:type owl:ObjectProperty , owl:FunctionalProperty 
     rdfs:label "coverage override"@en ;
     skos:definition "The coverage status that a person set for this statement, in place of the derived status."@en ;
     skos:scopeNote "Each statement with an override has a skos:note that says why."@en .
+
+###  https://w3id.org/OntoGSN/design#noFormalismReason
+gsndesign:noFormalismReason rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain gsndesign:DesignDecision ;
+    rdfs:range gsndesign:NoFormalismReason ;
+    rdfs:label "reason to represent nothing"@en ;
+    skos:definition "The reason why this decision represents nothing."@en ;
+    skos:scopeNote "Asserted only on a decision with the formalism gsndesign:NoFormalism."@en .
 
 ###  https://w3id.org/OntoGSN/design#restates
 gsndesign:restates rdf:type owl:ObjectProperty , owl:FunctionalProperty ;
@@ -691,6 +706,23 @@ gsndesign:status-not-represented rdf:type gsndesign:CoverageStatus ; skos:prefLa
     skos:definition "Each live decision that uses a passage of the statement is a decision to represent nothing."@en .
 gsndesign:status-no-decision rdf:type gsndesign:CoverageStatus ; skos:prefLabel "no decision" ;
     skos:definition "No live decision uses a passage of the statement."@en .
+
+gsndesign:reason-drawing rdf:type gsndesign:NoFormalismReason ; skos:prefLabel "drawing or view" ;
+    skos:definition "The passage gives a rule for a symbol, a position, or what a view shows."@en .
+gsndesign:reason-covered rdf:type gsndesign:NoFormalismReason ; skos:prefLabel "covered" ;
+    skos:definition "Another term, rule or decision holds the content of the passage."@en .
+gsndesign:reason-no-axiom rdf:type gsndesign:NoFormalismReason ; skos:prefLabel "no axiom needed" ;
+    skos:definition "The ontology permits what the passage says as it is, or the passage adds no constraint."@en .
+gsndesign:reason-no-form rdf:type gsndesign:NoFormalismReason ; skos:prefLabel "no form" ;
+    skos:definition "OWL, SWRL and SHACL cannot state the content, or no way to state it is known."@en .
+gsndesign:reason-unclear rdf:type gsndesign:NoFormalismReason ; skos:prefLabel "unclear in the standard" ;
+    skos:definition "The passage does not say enough, or it contradicts another passage."@en .
+gsndesign:reason-document rdf:type gsndesign:NoFormalismReason ; skos:prefLabel "document or practice" ;
+    skos:definition "The passage is about GSN as a whole, the document of a case, or the process."@en .
+gsndesign:reason-later rdf:type gsndesign:NoFormalismReason ; skos:prefLabel "later release" ;
+    skos:definition "A later release represents the content, or this version does not enforce it."@en .
+gsndesign:reason-not-standard rdf:type gsndesign:NoFormalismReason ; skos:prefLabel "not about the standard" ;
+    skos:definition "The decision is about the ontology itself, the record, the versions or the names."@en .
 
 ###  https://w3id.org/OntoGSN/design#sectionCode
 gsndesign:sectionCode rdf:type owl:DatatypeProperty , owl:FunctionalProperty ;

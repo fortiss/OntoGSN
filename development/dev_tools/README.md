@@ -498,7 +498,7 @@ python development/dev_tools/coverage_check.py --source FILE      # compare the 
 | | `coverage_check.py` |
 | :--- | :--- |
 | Needs | `rdflib` only. `--source` with a PDF also needs PyMuPDF (`pip install pymupdf`) |
-| Asks | how many normative statements of the standard have a decision, and how many axioms and rules cite a passage |
+| Asks | how many normative statements of the standard have a decision, for which reason a statement is not represented, and how many axioms and rules cite a passage |
 | Costs | about four seconds |
 | Baseline | `development/dev_tools/testdata/coverage_baseline.txt` |
 | Gates | No. `doc_counts.py` reads the same numbers, and it gates |
@@ -510,6 +510,7 @@ that rule when you add or change a statement.
 | Change | What to do |
 | :--- | :--- |
 | A decision gets a passage, loses one, or is retired | Run `coverage_check.py`. If the new numbers are right, run it with `--write-baseline`, and then run `doc_counts.py`. |
+| A new decision to represent nothing | Give it one `gsndesign:noFormalismReason`. `development/design/README.md` has the list of the reasons. The script fails if the reason is missing. |
 | A new passage in the record | Add `gsndesign:quotedIn` to each statement that the passage quotes. If the passage quotes no statement of the scope, give it a `skos:scopeNote` in the coverage file. |
 | A statement of the list is wrong | Correct it by hand, by the rule. Never change an identifier. |
 | A statement repeats another statement of the standard | Add `gsndesign:restates` to it, with the statement that has the decision as the object. Do this only if the other statement says all that this statement says. |
