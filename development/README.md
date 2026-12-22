@@ -161,6 +161,12 @@ needs no tag and no CHANGELOG entry. If something outside this repository must p
 exact state, create a tag with a build suffix. Examples are the paper, a replication package and
 an evaluation run that records the tool versions. Do not move an existing tag to a later commit.
 
+One exception exists: the grace period of a release. For one day after the tags of a release, a
+fix of that release keeps the version numbers, and the tags of the release move to the new
+commit of `main`. The grace period ends earlier if a copy of the release exists outside the two
+remotes, for example a version of the Zenodo record. After the grace period, a fix gets a new
+number. The CHANGELOG item of such a fix states its date and that the tags moved.
+
 The DOI `10.5281/zenodo.17808330` resolves to the newest Zenodo copy. After a release that
 moves no major number, that copy is older than this repository. The git tag is then the archive of that
 release. Until ontology 1.3.0, the record held the ontology, with the version of the ontology.
@@ -198,6 +204,8 @@ of `origin`. If the release is merged into `main` and has no tag yet, pass
 `--since {commit}`: the commit of `main` before the merge. It commits nothing.
 `release.py publish` reads the versions
 from `main` of `origin`, and without `--push` it only says what it would do. It never moves a tag.
+To move the tags in the grace period, a person deletes the tags of the release on both remotes,
+and then runs `release.py publish --push` again.
 
 Three things happen with no command after the merge. The reports workflow assesses the
 published files and proposes the reports. It runs again each Monday, and it proposes a report
