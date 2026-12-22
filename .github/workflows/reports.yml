@@ -360,7 +360,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - run: pip install -c development/dev_tools/constraints.txt rdflib
+      # doc_counts.py needs all packages of the tools, and not rdflib alone: with rdflib alone
+      # it stops, and the proposal then holds no data file.
+      - run: pip install -r development/dev_tools/requirements.txt -c development/dev_tools/constraints.txt
       - name: write the report totals into the data file of the website
         continue-on-error: true
         run: python development/dev_tools/doc_counts.py

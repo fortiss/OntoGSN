@@ -43,6 +43,8 @@ ontology:
 
 ---
 
+## The copies at the old paths (2026-12-22)
+
 ## File names and folders (2026-12-09)
 
 **Breaking for a tool that reads a file by its path.** The files of OntoGSN-Main have the prefix

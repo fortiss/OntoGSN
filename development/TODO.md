@@ -24,6 +24,12 @@ Sections 4, 9 and 10 of the design work are tooling too, and so are the three ch
 | :--- | :--- | :--- | :--- |
 | Turn the check "Graffoo diagrams" on again, and draw the terms that the pages do not show. On 2026-12-09 the page "OntoGSN-Provenance" did not show `gsndesign:CitedArtefact`, `gsndesign:CitedPassage`, `gsndesign:locator` and `gsndesign:passageText`. One cell of `Graffoo Diagram.drawio` draws `gsn:coreOrExtension`, which left OntoGSN-Main with 1.5.0: delete the cell then, and delete the name from the note "Custom annotations" in `dev_tools/graffoo_combined.py` | `dev_tools/check_all.py`, where a comment in the table `CHECKS` marks the place of the entry, `dev_tools/graffoo_check.py` and `design/Graffoo Diagram.drawio` | The check is off since 2026-12-09, because the figures of the paper come from the diagrams, and a change of a page changes a figure. `graffoo_check.py --check` still runs by hand | Open. Small. After the paper |
 | A workflow that a person starts by hand, which runs `check_all.py --fix` and opens a pull request with the result | `.github/workflows/`, in the style of `reports.yml` | A contributor without Python can then get current derived files. A person starts the job and a person merges the pull request, so CI still never regenerates a file by itself. A job that pushes a commit to the branch is not an option: it cannot push to a fork, and a commit from a bot does not start the checks again. | Open. Wait until outside contributions need it. |
+| Keep the compact diagram of OntoGSN-Main as it is in the paper. Where the website or a document shows OntoGSN-Main as a diagram, it shows the compact diagram. A new drawing keeps the layout and the styling. After each change of the SVG file, render the figure for the paper again | `design/Graffoo Diagram OntoGSN-Main compact.svg` | A figure of the paper is a render of this file at commit `66354fd`: 4020 x 5256 pixels, three times the size of the SVG, made with a headless browser | Open. Small. After the paper, with the row on the check "Graffoo diagrams" |
+| Decide which parts of the configuration of the agent go into the repository: the instructions, the deny rules, the hooks, the skills and the rule files | The root of the repository and the folder of the agent | These files are in one clone only, so a second clone or a second computer does not have them. Row 32 of "Speed of development" found the same gap for a worktree | Open. After the paper. A decision first |
+| The store of the results keeps more than one result for each check, with the inputs as the key | `dev_tools/check_all.py` | The store keeps one result for each check, so a change and its undo run the check again | Open. Small |
+| A fast check that gates fails for a restriction on a class that no file declares | `dev_tools/check_all.py`, the checks of `--fast` | Such a restriction passes each fast check that gates. Found on 2026-12-09, at commit `ee6bd2a` | Open. Medium |
+| `diff_kind.py` names each code that it found, and not only the highest one | `dev_tools/diff_kind.py` | The script takes the highest code, so "in doubt" (11) hides "logic changed" (10) when two files differ. Both codes mean that the evaluations of the RSC audit hub run again, so no answer is wrong | Open. Small |
+| `diff_kind.py` counts only the triples of a rule that differ | `dev_tools/diff_kind.py`, `dev_tools/views.py` | When a rule loses one annotation, the script counts each triple of the rule as changed. The removal of `gsn:coreOrExtension` gave the code 10 with no change of logic | Open. Small |
 
 ## Speed of development
 
@@ -51,7 +57,7 @@ Recorded on 2026-12-09, from a review of the tools, the workflows and the 300 co
 
 ## Flaws
 
-Recorded on 2026-11-12. Rows 5 and 6 are judgments, not tasks. Flaws 2, 4, 7 and 8 are closed.
+Recorded on 2026-11-12. Rows 5 and 6 are judgments, not tasks. Flaws 2, 4, 7 and 8 are closed. Row 9 is from 2026-12-22.
 
 | # | Flaw | What "fixed" looks like | Status |
 | :--- | :--- | :--- | :--- |
@@ -59,6 +65,7 @@ Recorded on 2026-11-12. Rows 5 and 6 are judgments, not tasks. Flaws 2, 4, 7 and
 | 3 | The SPARQL twins of the groups `truth_from_report` and `validity_from_report` are slow in rdflib. The RSC audit hub measured more than 4 minutes for 33 reports and 23 parts. The places are `augmentation/README.md` (section "Run time of the SPARQL rules in rdflib"), `dev_tools/augmentation_check.py` and `ontology/example/run_rules.py` | A fixed join order in the tools, or Oxigraph for the augmentation rules as for the core rules | Open. The README documents the limit since 2026-11-11. The maintainer tests a fix in another repository. |
 | 5 | The process is heavy for the size, and one person wrote all commits. The places are `dev_tools/` and `design/` | A short contributor path that needs only `check_all.py` reduces the risk | Judgment |
 | 6 | Little evidence of outside use. The one named consumer is the RSC audit hub | A list of known users on the website is the usual answer | Judgment |
+| 9 | The website is not optimized for a phone. A look at the published site on a phone on 2026-12-22 found no defect in the tooltips of the table of the front page, in the submenus of Documentation and Evaluation, and in the two figures of `/alignments/`. Nobody listed yet what to optimize | Each page reads well on a narrow screen. The Playground gets its fixes from the Workbench, with the sync | Open. After the paper. First list what to optimize |
 
 ## Reports to other projects
 

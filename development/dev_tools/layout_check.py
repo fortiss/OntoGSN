@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
 """Make sure that each file of a component is where the layout standard puts it.
 
-    python development/dev_tools/layout_check.py            # write the copies at the old paths, then check
-    python development/dev_tools/layout_check.py --check    # check only, and write nothing
+    python development/dev_tools/layout_check.py --check
 
 The standard is the section "The layout of a component" of development/README.md. The layout
 is frozen since the framework release 2026.12.0: a tool, a redirect at w3id.org and a copy in
@@ -11,15 +10,8 @@ that the standard does not name, or when an RDF file of a component does not sta
 prefix of its component. It also fails when a Turtle source or a shapes file of a component
 holds a `#` comment line, as the section "Texts" of development/README.md states.
 
-The script has a second part, and that part is temporary. The redirects at w3id.org that are
-live point to the paths of before the release 2026.12.0. OLD_PATHS lists these paths. Each one
-holds a copy of the file at the new path, so that each IRI under https://w3id.org/OntoGSN
-answers while the pull request with the new rules waits at perma-id/w3id.org. The script
-writes the copies, and --check fails if a copy is missing or differs from its source.
-
-When the new rules are live at w3id.org, delete the copies, OLD_PATHS and the functions
-old_paths() and write_old_paths(), and delete the paragraph on the copies in
-development/README.md.
+The script writes nothing. It accepts --check, as each other check does, and the option
+changes nothing.
 """
 import argparse
 import io
@@ -53,18 +45,6 @@ IRI = re.compile(r'<[^<>"{}|^`\\\s]*>')
 # what a folder queries/ can hold beside its .rq files
 QUERY_ENTRIES = {"README.md", "registry.csv", "rules", "derivations"}
 
-# Temporary. old path -> new path, for each path that a live rule at w3id.org points to.
-OLD_PATHS = {
-    "ontology/serializations/ontogsn.ttl": "ontology/ontogsn-main.ttl",
-    "ontology/serializations/ontogsn.rdf": "ontology/serializations/ontogsn-main.rdf",
-    "ontology/serializations/ontogsn.jsonld": "ontology/serializations/ontogsn-main.jsonld",
-    "ontology/shapes/ontogsn-shapes_0_full.ttl": "ontology/shapes/ontogsn-main-shapes.ttl",
-}
-
-# The exit code if the one finding is a copy that differs from its source. check_all.py
-# reads it: such a result gates only with --release. Each other finding ends with the code 1.
-STALE = 3
-
 
 def read_bytes(relative):
     with io.open(os.path.join(REPO, relative), "rb") as handle:
@@ -83,8 +63,6 @@ def layout():
     """The findings against the standard."""
     findings = []
     for path in files():
-        if path in OLD_PATHS:
-            continue
         folder, _, rest = path.partition("/")
         prefixes, entries = COMPONENTS[folder]
         entry = rest.split("/")[0]
@@ -146,7 +124,7 @@ def comments():
     findings = []
     for path in files():
         rest = path.partition("/")[2]
-        if path in OLD_PATHS or not path.endswith(".ttl") \
+        if not path.endswith(".ttl") \
                 or not ("/" not in rest or rest.startswith(COMMENT_FREE)):
             continue
         text = read_bytes(path).decode("utf-8").replace("\r\n", "\n")
@@ -156,48 +134,19 @@ def comments():
     return findings
 
 
-def old_paths():
-    """Temporary. The copies at the old paths that are missing or differ from their source."""
-    findings = []
-    for old, new in sorted(OLD_PATHS.items()):
-        if not os.path.exists(os.path.join(REPO, old)):
-            findings.append("{}: the copy of {} is missing".format(old, new))
-        elif read_bytes(old) != read_bytes(new):
-            findings.append("{}: the copy differs from {}".format(old, new))
-    return findings
-
-
-def write_old_paths():
-    """Temporary. Write each copy that is missing or differs. Returns the number written."""
-    written = 0
-    for old, new in sorted(OLD_PATHS.items()):
-        content = read_bytes(new)
-        target = os.path.join(REPO, old)
-        if not os.path.exists(target) or read_bytes(old) != content:
-            with io.open(target, "wb") as handle:
-                handle.write(content)
-            written += 1
-    return written
-
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="check only, and write nothing")
-    args = ap.parse_args()
+    ap.add_argument("--check", action="store_true",
+                    help="accepted, and it changes nothing: the script writes no file")
+    ap.parse_args()
 
-    if not args.check:
-        print("{} copy(ies) at the old paths written".format(write_old_paths()))
-    findings = layout() + comments() + old_paths()
-    # A copy that differs is a stale generated file, and each other finding is a mistake.
-    stale_only = bool(findings) and all(": the copy differs from " in line for line in findings)
+    findings = layout() + comments()
     for line in findings:
-        print(("STALE: " if ": the copy differs from " in line else "LAYOUT: ") + line)
-    print("{} file(s) in {} component folder(s), {} copy(ies) at the old paths: {} finding(s)".format(
-        len(files()), len(COMPONENTS), len(OLD_PATHS), len(findings)))
+        print("LAYOUT: " + line)
+    print("{} file(s) in {} component folder(s): {} finding(s)".format(
+        len(files()), len(COMPONENTS), len(findings)))
     if findings:
-        if any("copy" in line for line in findings):
-            print("run python development/dev_tools/layout_check.py to write the copies")
-        sys.exit(STALE if stale_only else 1)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
