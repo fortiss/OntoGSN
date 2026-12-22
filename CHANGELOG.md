@@ -477,6 +477,10 @@ an instance that is still uninstantiated, now gets `gsn:valid false` on more ele
 - The description of the shapes file states the two ends of `gsnaug:linksTo` correctly. The union
   of six classes is the range of `gsnaug:raisedAgainst` and the domain of `gsnaug:linksTo`.
 - The question of `RQ-AUG-assured_system` says "organization". The query did not change.
+- The header states `schema:includedInDataCatalog` with the address of Linked Open Vocabularies
+  (LOV), which lists the Augmentation. FOOPS! reads this annotation for its two registry tests.
+  The item came on 2026-12-22, after the first tags of 2026.12.0 and within the grace period of
+  one day, so the tags of the release moved to the commit with this item.
 
 ## Ontology 1.4.0 — 2026-11-19 — shapes 1.3.0
 
