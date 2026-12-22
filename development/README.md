@@ -96,11 +96,6 @@ it gates. A change of the layout is a change of this section, of that script, of
 w3id.org and of the copies in the Workbench and in the hub. Make such a change only with a
 framework release.
 
-The redirects that are live at w3id.org point to the paths of before 2026.12.0. Until the new
-rules are live, 4 files have a copy at their old path, for example
-`ontology/serializations/ontogsn.ttl`. `layout_check.py` writes the copies and keeps each one
-equal to its source. Its header says what to delete when the new rules are live.
-
 ## Branches
 
 Each change starts on a branch that is not `main`. The branch `main` holds the last release, and

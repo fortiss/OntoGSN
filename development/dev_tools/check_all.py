@@ -42,8 +42,8 @@ The places that run the checks, from the smallest run:
 
 The derived files are regenerated one time for each release, in step 3 of "The steps of a
 release" in development/README.md. Between two releases, a change of a source makes a
-generated file stale, and that is no mistake. So ten checks have the field "derived" in
-CHECKS: the serializations, the files of Everything, the copies at the old paths, the
+generated file stale, and that is no mistake. So nine checks have the field "derived" in
+CHECKS: the serializations, the files of Everything, the
 record of the stored queries, the ontology copy of the Playground, the picture of the
 version graph, the data file and the tables that doc_counts.py writes, the checksums of the
 release nodes in the records of the Augmentation and of the alignment, the generated part
@@ -117,9 +117,8 @@ ttl_model.py selects each check that imports it.
 The run at the end of a turn of an agent reads the exit code only, so it passes --gating.
 The commit hook, the push hook and CI run these checks, and print their reports.
 
---fix runs six scripts before the checks: the two generators build.py and
-build_augmentation.py, layout_check.py, which writes the
-copies at the old paths, playground_sync.py, which copies the ontology into the Playground, prov_to_workbook.py, which builds the workbook of the design
+--fix runs five scripts before the checks: the two generators build.py and
+build_augmentation.py, playground_sync.py, which copies the ontology into the Playground, prov_to_workbook.py, which builds the workbook of the design
 record, and doc_counts.py, which corrects the counts that the
 READMEs and the website pages state. Each one writes only the files that
 changed, and a generator refuses to write a file that does not say what its source says. A person still starts it, and a person still stages the
@@ -212,15 +211,9 @@ CHECKS = [
                   "augmentation/shapes/ontogsn-augmentation-shapes.ttl",
                   "development/design/ontogsn-design-sections.ttl",
                   "development/dev_tools/variants.py", "development/dev_tools/build.py")},
-    # Each file of a component is where the standard of development/README.md puts it. Until the
-    # new rules are live at w3id.org, the same script keeps a copy of 4 files at their old paths,
-    # and --fix writes the copies. It is after the generators, because it copies what they write.
-    # A finding against the layout, and a copy that is missing, end with the code 1. If the
-    # one finding is a copy that differs from its source, the script ends with STALE.
+    # Each file of a component is where the standard of development/README.md puts it.
     {"name": "layout of the components",
-     "derived": True,
      "command": ["development/dev_tools/layout_check.py", "--check"],
-     "fix": ["development/dev_tools/layout_check.py"],
      "gating": True,
      "triggers": ("ontology/", "augmentation/", "alignments/",
                   "development/dev_tools/layout_check.py")},
@@ -819,8 +812,7 @@ def main():
                          "last commit: staged, not staged, or new")
     ap.add_argument("--fix", action="store_true",
                     help="regenerate the derived files first: build.py and "
-                         "build_augmentation.py, write the copies "
-                         "at the old paths: layout_check.py, build "
+                         "build_augmentation.py, build "
                          "the workbook of the design record: prov_to_workbook.py, and correct "
                          "the counts in the documents: doc_counts.py")
     ap.add_argument("--no-check", action="store_true",

@@ -47,8 +47,7 @@ The groups, in the order of the output. A group with no place is not printed.
 The default does not list the generated files and the copies: the folders serializations/
 (but its README), docs/playground/, docs/documentation/, docs/augmentation/, docs/evaluation/,
 alignments/vendor/ and .claude/, the inventory, ontogsn-design-queries.ttl, docs/_data/counts.json,
-the SVG files of the diagrams, the vendored scripts of the website and the copies at the
-old paths of layout_check.py. The last line states how many places that leaves out. --all
+the SVG files of the diagrams and the vendored scripts of the website. The last line states how many places that leaves out. --all
 lists them. No run reads .git/, node_modules/, a binary file such as the workbook, or this
 script, because its examples are no uses.
 
@@ -161,21 +160,12 @@ def shape_files():
     return found
 
 
-def old_paths():
-    """The copies at the old paths, which layout_check.py names while they exist."""
-    try:
-        import layout_check
-    except Exception:  # noqa: BLE001 - the list is an extra, and the script works without it
-        return set()
-    return set(getattr(layout_check, "OLD_PATHS", {}))
-
-
 class Names:
     """What the sources declare: the prefixes, the terms, the IDs, the rules and the nodes."""
 
     def __init__(self):
         self.sources = source_files()
-        self.shapes = [path for path in shape_files() if path not in old_paths()]
+        self.shapes = shape_files()
         self.records = [path for path in RECORDS + (COVERAGE,)
                         if os.path.exists(os.path.join(REPO, path))]
         self.prefixes = {}  # prefix -> namespace
@@ -488,8 +478,8 @@ def all_files():
             yield name if relative == "." else relative + "/" + name
 
 
-def is_left_out(path, copies):
-    if path in LEFT_OUT_FILES or path in copies or path.startswith(LEFT_OUT_FOLDERS):
+def is_left_out(path):
+    if path in LEFT_OUT_FILES or path.startswith(LEFT_OUT_FOLDERS):
         return True
     if "/serializations/" in path and not path.endswith(".md"):
         return True
@@ -644,7 +634,6 @@ def record_places(target, names, hits):
 
 def search(target, names, include_all=False, loose=False):
     """-> (group -> the places, the number of places and of files that the default leaves out)"""
-    copies = old_paths()
     places = {name: [] for name, _ in GROUPS}
     left_places = left_files = 0
     record_hits = {}
@@ -654,7 +643,7 @@ def search(target, names, include_all=False, loose=False):
     for path in all_files():
         if path == THIS:
             continue
-        out = is_left_out(path, copies)
+        out = is_left_out(path)
         found = []
         try:
             found = target.find(path, read_text(path), names, loose)

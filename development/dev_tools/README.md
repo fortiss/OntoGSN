@@ -79,12 +79,12 @@ without the stored parts.
 
 `.github/workflows/checks.yml` runs `check_all.py --strict --no-store` on every push to `main` or to a
 branch `release/**`, and on every pull request. `--no-store` runs each check, so CI takes no
-result from a store. It verifies; it never regenerates. Regeneration stays a deliberate act
+result from a store. It verifies, and it never regenerates. Regeneration stays a deliberate act
 by a person, because a build that silently rewrites the ontology's derived files would hide
 exactly the drift this is meant to surface.
 
-Ten checks compare a generated file or a recorded value with what its source gives now: the
-serializations, the files of Everything, the copies at the old paths, the ontology copy of
+Nine checks compare a generated file or a recorded value with what its source gives now: the
+serializations, the files of Everything, the ontology copy of
 the Playground, the data file and the tables of `doc_counts.py`, the generated part of the
 design record, the workbook, the picture of the version graph, the record of the stored
 queries, and the `gsndesign:fileChecksum` of each release node in the records of the
@@ -102,7 +102,7 @@ does not name, or a stale number in a text.
 | The Stop hook of the agent | `check_all.py --strict --changed --fast --gating --skip-words --quiet` | Report |
 
 The generated part of the design record and the workbook do not gate with `--release` either,
-as before. The script of each of the ten checks ends with the exit code 3 if its one
+as before. The script of each of the nine checks ends with the exit code 3 if its one
 finding is a stale generated file or a stale recorded value, and with 1 for each other
 finding. For `query_check.py --check`, the one finding with the code 3 is a stale key. A
 query with a static problem, a comment in a SPARQL file, and a query that the record states
@@ -349,8 +349,7 @@ link_check.py      each link of a website page vs the working tree and the pages
                    must offer and no page links to
 layout_check.py    each file of a component folder vs the section "The layout of a component"
                    of development/README.md, and each source and shapes file vs the rule
-                   that it holds no # comment line; without --check, it also writes the copies at
-                   the old paths, which stay until the new rules are live at w3id.org
+                   that it holds no # comment line
 version_graph.py   the version graph (docs/assets/versions/ontogsn-versions.ttl) vs the
                    headers of the component files; without --check, it also draws the SVG
                    of the graph
@@ -466,7 +465,8 @@ prepare` writes `gsndesign:fileChecksum` on the `gsndesign:FormalGraph` node at 
 
 **Does the hub need a new evaluation?** A change of a rule, a query or a shape constraint
 means that the evaluations of the RSC audit hub run again. `diff_kind.py` judges the change
-of each Turtle file since the last commit from the graphs of the two versions.
+of each Turtle file since the last commit from the graphs of the two versions. A file
+`registry.csv` holds the order and the group of each rule, so its change is in doubt.
 
 ```bash
 python development/dev_tools/diff_kind.py                             # each changed file
@@ -478,7 +478,7 @@ python development/dev_tools/diff_kind.py --old a.ttl --new b.ttl      # two fil
 | :--- | :--- | :--- |
 | 0 | Annotation words only: the words of an existing annotation, or the format of the file | Do not run again |
 | 10 | A rule, a query, a shape constraint or an axiom changed | Run again |
-| 11 | In doubt: a label, the header, a fixture, or an annotation that came or went | Run again |
+| 11 | In doubt: a label, the header, a fixture, a file `registry.csv`, or an annotation that came or went | Run again |
 | 12 | No answer: a file does not parse, or its blank nodes have a cycle | Run again |
 
 ## The coverage of the standard
