@@ -848,11 +848,11 @@ Noted on 2026-12-13 by the RSC audit hub. A runner applies every selected rule o
 
 ### 32. OntoGSN subsumes the GSN models of other tools
 
-Noted on 2026-12-15, after the review of the related work for the paper. The aim of the maintainer: OntoGSN subsumes the GSN model of each other tool. Each term of another model maps to a term of OntoGSN with the same meaning, so a case of that tool converts into OntoGSN with no loss. The reverse conversion loses terms, so no other model can replace OntoGSN. The review found no tool that scores higher than OntoGSN on the representation of GSN, the typed referents, the open formats, the derived status, the review data and the provenance. A score is coarse, so it does not prove subsumption. A mapping of each model proves it. The terms of the standard go into OntoGSN-Main, and the other terms into the Augmentation, each one with its tool as a source in the design record. Nothing is built.
+Noted on 2026-12-15, after the review of the related work for the paper. The aim of the maintainer: OntoGSN subsumes the GSN model of each other tool. Each term of another model maps to a term of OntoGSN with the same meaning, so a case of that tool converts into OntoGSN with no loss. The reverse conversion loses terms, so no other model can replace OntoGSN. The review found no tool that scores higher than OntoGSN on the representation of GSN, the typed referents, the open formats, the derived status, the review data and the provenance. A score is coarse, so it does not prove subsumption. A mapping of each model proves it. The terms of the standard go into OntoGSN-Main, and the other terms into the Augmentation, each one with its tool as a source in the design record. A pilot of step 1 exists in the repository `ontogsn_relwork`: the models of ARCADE, RACK, RITE and Open-DSC, each at a named commit, with a term list. No other step is built.
 
 | Step | Detail |
 | :--- | :--- |
-| 1. The models | the public models of the tools. OWL: ARCADE (with SAO), RITE, RACK, Open-DSC. EMF: OpenCert of AMASS, ACCESS / ACME, CertWare (GSN, ARM and SACM 1.0), D-Case Editor, AGSN, MMINT-A, the safety cases of AutoFOCUS 3 (ExplicitCase). MPS: FASTEN. Languages: Resolute, SADL, s(CASP) of Clarissa. Other: gsn2x (YAML), SGSN (Java classes). Each model at a named commit |
+| 1. The models | the public models of the tools. OWL: ARCADE (with SAO), Open-DSC. SADL: RACK, which commits no OWL, and RITE, which also holds the OWL that SADL generates. EMF: OpenCert of AMASS, ACCESS / ACME, CertWare (GSN, ARM and SACM 1.0), D-Case Editor, AGSN, MMINT-A, the safety cases of AutoFOCUS 3 (ExplicitCase). MPS: FASTEN. Languages: Resolute, s(CASP) of Clarissa. Other: gsn2x (YAML), SGSN (Java classes). Each model at a named commit |
 | 2. The coverage table | one row for each term of a model: its OntoGSN term, and the kind of match (same meaning, broader, narrower, none) |
 | 3. A decision for each gap | a new term of the Augmentation, an axiom of an alignment in `alignments/`, or out of scope with a reason |
 | 4. The converters | a converter of a case reads the coverage table. The converters belong to the Workbench, and its task list holds them |
@@ -878,9 +878,20 @@ A search of the names in `ontology/ontogsn-main.ttl` and `augmentation/ontogsn-a
 | Question | Detail |
 | :--- | :--- |
 | Same meaning | a test for a match: the definition of each term, or a case that converts both ways with no loss |
-| Scope | GSN models only, or also the metamodels of evidence and of the domain (RACK, Open-DSC). SACM has an alignment already |
+| Scope | GSN models only, or also the metamodels of evidence and of the domain (RACK, Open-DSC). SACM has an alignment already. The pilot found that no file of the RACK model names GSN, and that SAO of ARCADE has no goal and no solution. Of the four models, only RITE and Open-DSC hold GSN terms |
 | Order | the OWL models first, because an alignment there is one file. Then the EMF models |
 | Version | each set of new terms is a minor release of the Augmentation |
+
+#### 32c. Where the work goes
+
+Noted on 2026-12-18. The release 2026.12.0 and its tags do not move.
+
+| Part | Place |
+| :--- | :--- |
+| The coverage table | the repository `ontogsn_relwork` |
+| The alignment files | a work branch of this repository, which starts from the release branch after the tag of 2026.12.0. A new file has the name `ontogsn-align-{tool}.ttl`, and it starts at 0.1.0 |
+| The release | a later release of the framework, in which the alignment moves. OntoGSN-Main keeps its version. The Augmentation moves its minor number only if a gap needs a new term |
+| Before the first file | make sure that `layout_check.py` accepts a new alignment file, and that the hub loads no alignment file. A new file needs a rule at w3id.org for its IRI |
 
 ### 33. The truth value of a defeated goal
 
